@@ -287,8 +287,16 @@ export class PlayScene {
 
   // メロメロにした相手：ふつうは満足して去っていく。ボスねこ戦では てらまるの山へ
   charmAway(t) {
+    this.recordMet(t.id);
     if (this.boss && t.def.kind === 'human') this.boss.toPile(t, 'tera');
     else t.leave(this.cat.x, this.cat.y);
+  }
+
+  // アーカイブの ずかんに のせる（メロメロにした回数）。とちゅうで やめても のこるよう、すぐ保存
+  recordMet(id) {
+    const sv = this.game.save;
+    sv.archive = { ...sv.archive, met: { ...sv.archive?.met, [id]: (sv.archive?.met?.[id] ?? 0) + 1 } };
+    save(sv);
   }
 
   finishPlay() {

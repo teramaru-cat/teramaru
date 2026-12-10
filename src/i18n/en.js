@@ -13,6 +13,22 @@ export default {
     coins: 'Teramaru Coins',
     mai: '',
     best: 'Best',
+    shop: 'Shop',
+    archive: 'Archive',
+  },
+
+  shop: {
+    title: 'SHOP',
+    soon: ['Nothing for sale yet', 'Save up your Teramaru Coins!'],
+  },
+
+  archive: {
+    title: 'ARCHIVE',
+    tabs: { zukan: 'Who\'s Who', items: 'Finds', diary: 'Diary' },
+    soon: ['Coming soon', 'Stay tuned!'],
+    unknown: '???',
+    hint: 'Charm them to add them here',
+    count: 'Charmed',
   },
 
   common: { stage: 'Stage {label}', boss: 'Boss' },

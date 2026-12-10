@@ -12,6 +12,8 @@ import { startRotateCat } from './art/rotateCat.js';
 import { TitleScene } from './scenes/title.js';
 import { PlayScene } from './scenes/play.js';
 import { StageSelectScene } from './scenes/stageselect.js';
+import { ShopScene } from './scenes/shop.js';
+import { ArchiveScene } from './scenes/archive.js';
 import { setLang, detectLang, onLangChange, tr } from './i18n/index.js';
 
 const STEP = 1 / 60;
@@ -26,6 +28,8 @@ const game = {
   startPlay(stageId) { this.scenes.replace(new PlayScene(this, stageId)); },
   toTitle() { this.scenes.replace(new TitleScene(this)); },
   toStageSelect() { this.scenes.replace(new StageSelectScene(this)); },
+  toShop() { this.scenes.replace(new ShopScene(this)); },
+  toArchive() { this.scenes.replace(new ArchiveScene(this)); },
 };
 window.teramaru = game; // ブラウザのコンソールから確認できるように
 game.SPR = SPR;

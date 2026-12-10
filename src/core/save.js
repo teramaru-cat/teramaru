@@ -11,7 +11,7 @@ const DEFAULT = () => ({
   cleared: [], // クリアしたステージの id（チュートリアルなど、点数のないステージ）
   learned: {}, // 覚えたこと（トイレフィーバーなど。ボス戦で覚える）
   seenIntro: [], // 「あそびかた」（はじめての しくみ の説明）を見たステージの id
-  archive: {},
+  archive: { met: {} }, // met：メロメロにした相手の id → 回数（アーカイブの ずかん）
   settings: { mute: false },
 });
 

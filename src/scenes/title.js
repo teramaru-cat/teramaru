@@ -22,7 +22,9 @@ export class TitleScene {
     this.game = game;
     this.t = 0;
     this.town = getTown('shotengai');
-    this.menu = new Menu([{ id: 'start', label: tr('title.start') }]);
+    // 下のボタン：ショップ ／ はじめる ／ アーカイブ（はじめる が さいしょに えらばれている）
+    this.menu = new Menu(['shop', 'start', 'archive'].map((id) => ({ id, label: tr(`title.${id}`) })));
+    this.menu.focus = 1;
     this.hearts = [];
     this.name = [...tr('title.name')];
     this.done = this.letterAt(this.name.length) + 0.8; // 「はじめる」が出る時刻
@@ -41,7 +43,7 @@ export class TitleScene {
     this.game.save.settings = { ...this.game.save.settings, lang: lang() };
     save(this.game.save);
     this.langBtn.label = tr('langName');
-    this.menu.buttons[0].label = tr('title.start');
+    for (const b of this.menu.buttons) b.label = tr(`title.${b.id}`);
     this.name = [...tr('title.name')];
   }
 
@@ -88,6 +90,8 @@ export class TitleScene {
       if (fresh) this.game.startPlay(FIRST_STAGE);
       else this.game.toStageSelect();
     }
+    if (id === 'shop') this.game.toShop();
+    if (id === 'archive') this.game.toArchive();
   }
 
   draw(ctx) {
@@ -140,7 +144,11 @@ export class TitleScene {
     }
 
     if (this.ready) {
-      this.menu.layout(W / 2, 138, 96, 20, 6);
+      // まん中に はじめる、左右に 小さめの ショップ・アーカイブ
+      const [shop, start, arch] = this.menu.buttons;
+      start.place(W / 2 - 48, 138, 96, 20);
+      shop.place(W / 2 - 48 - 10 - 64, 138, 64, 20);
+      arch.place(W / 2 + 48 + 10, 138, 64, 20);
       this.menu.draw(ctx);
     }
     this.soundBtn.draw(ctx, { pressed: this.soundBtn.isHeld() });

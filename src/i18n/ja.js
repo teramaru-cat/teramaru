@@ -12,6 +12,22 @@ export default {
     coins: 'てらまるコイン',
     mai: 'まい',
     best: 'ベスト',
+    shop: 'ショップ',
+    archive: 'アーカイブ',
+  },
+
+  shop: {
+    title: 'ショップ',
+    soon: ['しょうひんは じゅんびちゅう', 'てらまるコインを ためておいてね'],
+  },
+
+  archive: {
+    title: 'アーカイブ',
+    tabs: { zukan: 'ずかん', items: 'おとしもの', diary: 'にっき' },
+    soon: ['じゅんびちゅう', 'おたのしみに'],
+    unknown: '？？？',
+    hint: 'メロメロにすると のるよ',
+    count: 'メロメロにした かず',
   },
 
   common: { stage: 'ステージ{label}', boss: 'ボス' },
