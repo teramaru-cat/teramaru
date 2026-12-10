@@ -1,5 +1,6 @@
 // タイトル画面
-// 登場の演出：てらまるが左から歩いてきて まん中で正面を向く → ロゴが1文字ずつ ぽよんと落ちる → サブタイトル → 「はじめる」。
+// 登場の演出：てらまるが左から歩いてきて まん中で正面を向き、おすわり → ロゴが1文字ずつ ぽよんと落ちる → サブタイトル → 「はじめる」。
+// てらまるの動きは ドット絵の こま送り：こまが かわるときだけ 絵の1ドット単位（画面では3ドット）で進む。なめらかには動かさない。
 // 2回目からは（同じ回の中で）さいしょから できあがった画面。演出中に タップ／決定 で とばせる。
 // そのあと：まばたき・しっぽ、ハート（大・中・小）が ふわふわ。
 
@@ -27,6 +28,9 @@ export class TitleScene {
     this.menu.focus = 1;
     this.hearts = [];
     this.name = [...tr('title.name')];
+    // 歩く こまの数：まん中の位置から さかのぼって、画面の左の外から はじまるように
+    this.steps = Math.ceil((this.catX() + 16 * 3) / (TitleScene.STEP * 3));
+    this.walk = this.steps / TitleScene.FPS; // まん中に着く時刻
     this.done = this.letterAt(this.name.length) + 0.8; // 「はじめる」が出る時刻
     if (game.titleSeen) this.t = this.done;
     game.titleSeen = true;
@@ -50,8 +54,11 @@ export class TitleScene {
   enter() { input.releaseAll(); audio.music('play'); }
 
   // 演出の時刻
-  static WALK = 2.4; // てらまるが まん中に着く
-  letterAt(i) { return TitleScene.WALK + 0.25 + i * 0.12; } // i 文字目が落ちはじめる
+  static FPS = 8; // 歩く こまの速さ（1秒に8こま）
+  static STEP = 3; // 1こまで進む はば（絵のドット）
+  static TURN = 0.25; // 正面を向いて立つ時間。そのあと おすわり
+  catX() { return Math.round(screen.W / 2 - (16 * 3) / 2); } // まん中の てらまるの 左はし
+  letterAt(i) { return this.walk + TitleScene.TURN + 0.25 + i * 0.12; } // i 文字目が落ちはじめる
   get subAt() { return this.letterAt(this.name.length) + 0.35; }
   get ready() { return this.t >= this.done; }
 
@@ -127,20 +134,18 @@ export class TitleScene {
 
     // てらまる（3倍。サブタイトルの下〜ボタンの上に収める）
     const k = 3;
-    const WALK = TitleScene.WALK;
-    if (this.t < WALK) {
-      // 左から歩いてくる
-      const img = SPR.catTitleWalk[Math.floor(this.t * 8) % 4];
-      const cx = -30 + (W / 2 + 30) * (this.t / WALK);
-      ctx.drawImage(img, Math.round(cx - (img.width * k) / 2), 130 - img.height * k, img.width * k, img.height * k);
+    const x = this.catX();
+    const put = (img, px) => ctx.drawImage(img, px, 130 - img.height * k, img.width * k, img.height * k);
+    if (this.t < this.walk) {
+      // 左から歩いてくる：こまが かわるたびに 3ドット（画面9ドット）ずつ進む
+      const n = Math.floor(this.t * TitleScene.FPS);
+      put(SPR.catTitleWalk[n % 4], x - (this.steps - n) * TitleScene.STEP * k);
+    } else if (this.t < this.walk + TitleScene.TURN) {
+      put(SPR.cat.down[0], x); // 正面を向いて 立つ
     } else {
-      // 正面を向いて すわる。ついたときに ちょこんと はねる
+      // おすわり：しっぽ（0.5秒ごと）と まばたき の こまを 切りかえる
       const set = SPR.catTitle[Math.floor(this.t / 0.5) % 2];
-      const img = this.t < this.blinkAt - 0.14 || this.t >= this.blinkAt ? set.open : set.blink;
-      const s = this.t - WALK;
-      const hop = s < 0.25 ? -Math.round(Math.sin((s / 0.25) * Math.PI) * 6) : this.ready ? Math.floor(this.t * 2) % 2 : 0;
-      const base = SPR.cat.down[0].width; // しっぽのぶん はばが広いので、体の まん中で合わせる
-      ctx.drawImage(img, Math.round(W / 2 - (base * k) / 2), 130 - img.height * k + hop, img.width * k, img.height * k);
+      put(this.t < this.blinkAt - 0.14 || this.t >= this.blinkAt ? set.open : set.blink, x);
     }
 
     if (this.ready) {

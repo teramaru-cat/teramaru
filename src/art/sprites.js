@@ -345,10 +345,22 @@ const DROP = ['..o..', '.obo.', '.obo.', 'obbbo', 'obwbo', 'obbbo', '.ooo.'];
 const PAW = ['p.p.p', '.....', '.ppp.', 'ppppp', 'ppppp', '.p.p.'];
 const BOLT = ['..oo.', '.oyo.', 'oyyo.', 'oyyyo', '.oyyo', '.oyo.', '.oo..'];
 
-// タイトルの正面てらまる。右に しっぽ（12列目から上書き、* はもとの点のまま）。まばたきは 目を線に
-const TITLE_TAIL = [
-  { 10: '*o....', 11: '*co...', 12: '*co...', 13: '*o....' },
-  { 10: '*.o...', 11: '*oco..', 12: '*co...', 13: '*o....' }, // 根もとから 全体で 右へ たおす
+// タイトルの正面てらまる：おすわり（16×18 のまま、頭を2段さげる）。
+// 頭〜胸は 正面の絵の 0〜9行目（首輪・すず・リボンも そのまま のる）、その下に おすわりの体。
+// 体：両わきに 後ろ足（おしり）が丸く ふくらみ、まん中に そろえた前足。左のおしりは茶、右は黒
+const SIT_BODY = [
+  '..occwwwwwwbbo..',
+  '.occcowwwwobbbo.',
+  '.occcowwwwobbbo.',
+  '.occcowwwwobbbo.',
+  '..ooowwoowwooo..',
+  '....oooooooo....',
+];
+// しっぽ：右のおしりの うしろから出る。床に 横に ねかせる ／ 先だけ 上に（0.5秒ごとに 切りかえて ふる）
+// [行, 列, 文字]（文字は その列から 上がき）
+const SIT_TAIL = [
+  [[15, 15, 'ooo'], [16, 13, 'occbo'], [17, 12, 'oooooo']],
+  [[13, 16, 'o'], [14, 15, 'obo'], [15, 15, 'oco'], [16, 13, 'occo'], [17, 12, 'ooooo']],
 ];
 // タイトルで 3倍に して歩くときの足：ひざで曲げず、足を まっすぐのまま 前後に ふる
 // （ゲームの歩き足は 上の1段が止まって下が動くので、大きくすると 変なところに 関節が あるように見える）
@@ -360,14 +372,14 @@ const TITLE_WALK_LEGS = [
   ['....owo....owo..', '....owo....owo..', '....owo....owo..', '....owo....owo..', '....ooo....ooo..'],
 ];
 function titleCat(front, pal) {
-  const rows = [...front, ...FB_LEGS.idle];
-  const make = (tail, blink) => makeSprite(rows.map((r, i) => {
-    const t = tail[i] ?? '*.....';
-    let row = r.slice(0, 12) + [...t].map((ch, j) => (ch === '*' ? r[12 + j] : ch)).join('');
-    if (blink && i === 5) row = row.replace('e', 'o').replace('g', 'o');
-    return row;
-  }), pal);
-  return TITLE_TAIL.map((t) => ({ open: make(t, false), blink: make(t, true) }));
+  const rows = ['................', '................', ...front.slice(0, 10), ...SIT_BODY].map((r) => `${r}..`); // しっぽのぶん 2列 広げる
+  const make = (tail, blink) => {
+    const out = rows.map((r) => [...r]);
+    for (const [y, x, str] of tail) [...str].forEach((ch, j) => { out[y][x + j] = ch; });
+    if (blink) out[7] = out[7].map((ch) => (ch === 'e' || ch === 'g' ? 'o' : ch)); // 目を 線に
+    return makeSprite(out.map((r) => r.join('')), pal);
+  };
+  return SIT_TAIL.map((t) => ({ open: make(t, false), blink: make(t, true) }));
 }
 
 export const SPR = {};
