@@ -345,23 +345,129 @@ const DROP = ['..o..', '.obo.', '.obo.', 'obbbo', 'obwbo', 'obbbo', '.ooo.'];
 const PAW = ['p.p.p', '.....', '.ppp.', 'ppppp', 'ppppp', '.p.p.'];
 const BOLT = ['..oo.', '.oyo.', 'oyyo.', 'oyyyo', '.oyyo', '.oyo.', '.oo..'];
 
-// タイトルの正面てらまる：おすわり（16×18 のまま、頭を2段さげる）。
-// 頭〜胸は 正面の絵の 0〜9行目（首輪・すず・リボンも そのまま のる）、その下に おすわりの体。
-// 体：両わきに 後ろ足（おしり）が丸く ふくらみ、まん中に そろえた前足。左のおしりは茶、右は黒
-const SIT_BODY = [
-  '..occwwwwwwbbo..',
-  '.occcowwwwobbbo.',
-  '.occcowwwwobbbo.',
-  '.occcowwwwobbbo.',
-  '..ooowwoowwooo..',
-  '....oooooooo....',
-];
-// しっぽ：右のおしりの うしろから出る。床に 横に ねかせる ／ 先だけ 上に（0.5秒ごとに 切りかえて ふる）
-// [行, 列, 文字]（文字は その列から 上がき）
-const SIT_TAIL = [
-  [[15, 15, 'ooo'], [16, 13, 'occbo'], [17, 12, 'oooooo']],
-  [[13, 16, 'o'], [14, 15, 'obo'], [15, 15, 'oco'], [16, 13, 'occo'], [17, 12, 'ooooo']],
-];
+// タイトルの おすわり（正面）。頭と胸の1段目（0〜9行目）は 正面の絵（首輪・すず・リボンも のる）、10行目から下が ここ。
+// 1つの形に 2こま（しっぽ：ねかせる／上げる）。右の2列は しっぽのぶん。見くらべ：sample/sit.html
+const SIT_STYLES = {
+  // ① すらり：胸と前足が縦に長い（写真 IMG_0183 に近い）。おしりは下のほうで 1ドットずつ ふくらむ
+  1: [
+    [
+      '...ocwwwwwwbo.....',
+      '...owwwwwwwwo.....',
+      '...owwwwwwwwo.....',
+      '...owwwwwwwwo.....',
+      '...occwwwwbbo.....',
+      '..occowwwwobbo....',
+      '..occowwwwobbo....',
+      '..occowwwwobbo....',
+      '..occowwwwobboooo.',
+      '..occowwwwobbccbo.',
+      '..ooooooooooooooo.',
+    ],
+    [
+      '...ocwwwwwwbo.....',
+      '...owwwwwwwwo.....',
+      '...owwwwwwwwo.....',
+      '...owwwwwwwwo.....',
+      '...occwwwwbbo.....',
+      '..occowwwwobboo...',
+      '..occowwwwobbobo..',
+      '..occowwwwobboco..',
+      '..occowwwwobboco..',
+      '..occowwwwobbcco..',
+      '..oooooooooooooo..',
+    ],
+  ],
+  // ② つりがね：首から下へ だんだん広がる（スケッチ IMG_0245 の形）
+  2: [
+    [
+      '...ocwwwwwwbo.....',
+      '...ocwwwwwwbo.....',
+      '..occwwwwwwbbo....',
+      '..occwwwwwwbbo....',
+      '..occowwwwobbo....',
+      '.occcowwwwobbbo...',
+      '.occcowwwwobbbo...',
+      '.occcowwwwobbbo...',
+      '.occcowwwwobbboooo',
+      '.occcowwwwobbbccbo',
+      '.ooooooooooooooooo',
+    ],
+    [
+      '...ocwwwwwwbo.....',
+      '...ocwwwwwwbo.....',
+      '..occwwwwwwbbo....',
+      '..occwwwwwwbbo....',
+      '..occowwwwobbo....',
+      '.occcowwwwobbboo..',
+      '.occcowwwwobbbobo.',
+      '.occcowwwwobbboco.',
+      '.occcowwwwobbboco.',
+      '.occcowwwwobbbcco.',
+      '.oooooooooooooooo.',
+    ],
+  ],
+  // ③ 前足くっきり：前足は つま先で 2本に わかれる。両わきに 後ろ足の先（白）
+  3: [
+    [
+      '...ocwwwwwwbo.....',
+      '...owwwwwwwwo.....',
+      '...owwwwwwwwo.....',
+      '..ocwwwwwwwwbo....',
+      '.occowwwwwwobbo...',
+      '.occowwwwwwobbo...',
+      '.occowwwwwwobbo...',
+      '.occowwwwwwobbo...',
+      '.occowwwwwwobboooo',
+      '.owwowwoowwowwccbo',
+      '.ooooooooooooooooo',
+    ],
+    [
+      '...ocwwwwwwbo.....',
+      '...owwwwwwwwo.....',
+      '...owwwwwwwwo.....',
+      '..ocwwwwwwwwbo....',
+      '.occowwwwwwobbo...',
+      '.occowwwwwwobboo..',
+      '.occowwwwwwobbobo.',
+      '.occowwwwwwobboco.',
+      '.occowwwwwwobboco.',
+      '.owwowwoowwowwcco.',
+      '.oooooooooooooooo.',
+    ],
+  ],
+  // ④ しっぽを前に：②の体で、しっぽを 前足の前に くるりと回す。先が はねる
+  4: [
+    [
+      '...ocwwwwwwbo.....',
+      '...ocwwwwwwbo.....',
+      '..occwwwwwwbbo....',
+      '..occwwwwwwbbo....',
+      '..occowwwwobbo....',
+      '.occcowwwwobbbo...',
+      '.occcowwwwobbbo...',
+      '.occcowwwwobbbo...',
+      '.occcowwwwobbbo...',
+      '.occoooooooobbo...',
+      '.ocobccccccccco...',
+      '.oooooooooooooo...',
+    ],
+    [
+      '...ocwwwwwwbo.....',
+      '...ocwwwwwwbo.....',
+      '..occwwwwwwbbo....',
+      '..occwwwwwwbbo....',
+      '..occowwwwobbo....',
+      '.occcowwwwobbbo...',
+      '.occcowwwwobbbo...',
+      '.occcowwwwobbbo...',
+      '.occoowwwwobbbo...',
+      '.ocobooooooobbo...',
+      '.ococccccccccco...',
+      '.oooooooooooooo...',
+    ],
+  ],
+};
+export const SIT_STYLE_IDS = Object.keys(SIT_STYLES).map(Number);
 // タイトルで 3倍に して歩くときの足：ひざで曲げず、足を まっすぐのまま 前後に ふる
 // （ゲームの歩き足は 上の1段が止まって下が動くので、大きくすると 変なところに 関節が あるように見える）
 const TITLE_WALK_LEGS = [
@@ -371,15 +477,11 @@ const TITLE_WALK_LEGS = [
   ['.....owo..owo...', '.....owo..owo...', '.....owo..owo...', '.....owo..owo...', '.....ooo..ooo...'], // 前後の足が まん中に よる
   ['....owo....owo..', '....owo....owo..', '....owo....owo..', '....owo....owo..', '....ooo....ooo..'],
 ];
+// おすわりの絵：形ごとに しっぽ2こま × 目あき／まばたき
 function titleCat(front, pal) {
-  const rows = ['................', '................', ...front.slice(0, 10), ...SIT_BODY].map((r) => `${r}..`); // しっぽのぶん 2列 広げる
-  const make = (tail, blink) => {
-    const out = rows.map((r) => [...r]);
-    for (const [y, x, str] of tail) [...str].forEach((ch, j) => { out[y][x + j] = ch; });
-    if (blink) out[7] = out[7].map((ch) => (ch === 'e' || ch === 'g' ? 'o' : ch)); // 目を 線に
-    return makeSprite(out.map((r) => r.join('')), pal);
-  };
-  return SIT_TAIL.map((t) => ({ open: make(t, false), blink: make(t, true) }));
+  const head = front.slice(0, 10).map((r) => `${r}..`);
+  const make = (body, blink) => makeSprite([...head, ...body].map((r, i) => (blink && i === 5 ? r.replace('e', 'o').replace('g', 'o') : r)), pal);
+  return Object.fromEntries(Object.entries(SIT_STYLES).map(([id, frames]) => [id, frames.map((body) => ({ open: make(body, false), blink: make(body, true) }))]));
 }
 
 export const SPR = {};

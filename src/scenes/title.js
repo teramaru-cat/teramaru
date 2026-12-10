@@ -1,6 +1,6 @@
 // タイトル画面
 // 登場の演出：てらまるが左から歩いてきて まん中で正面を向き、おすわり → ロゴが1文字ずつ ぽよんと落ちる → サブタイトル → 「はじめる」。
-// てらまるの動きは ドット絵の こま送り：こまが かわるときだけ 絵の1ドット単位（画面では3ドット）で進む。なめらかには動かさない。
+// てらまるの絵は ドット絵の こま送り（足・しっぽ・まばたきは こまの切りかえ）。左から まん中への移動だけは なめらかに すべらせる。
 // 2回目からは（同じ回の中で）さいしょから できあがった画面。演出中に タップ／決定 で とばせる。
 // そのあと：まばたき・しっぽ、ハート（大・中・小）が ふわふわ。
 
@@ -18,6 +18,8 @@ import { FIRST_STAGE } from '../data/areas.js';
 import { tr, lang, setLang, LANG_IDS } from '../i18n/index.js';
 import { save } from '../core/save.js';
 
+export const SIT_STYLE = 1; // タイトルの おすわりの形（art/sprites.js の SIT_STYLES）
+
 export class TitleScene {
   constructor(game) {
     this.game = game;
@@ -28,9 +30,8 @@ export class TitleScene {
     this.menu.focus = 1;
     this.hearts = [];
     this.name = [...tr('title.name')];
-    // 歩く こまの数：まん中の位置から さかのぼって、画面の左の外から はじまるように
-    this.steps = Math.ceil((this.catX() + 16 * 3) / (TitleScene.STEP * 3));
-    this.walk = this.steps / TitleScene.FPS; // まん中に着く時刻
+    this.walk = TitleScene.WALK;
+    this.sitStyle = SIT_STYLE; // おすわりの形（sample/sit.html で見くらべ）
     this.done = this.letterAt(this.name.length) + 0.8; // 「はじめる」が出る時刻
     if (game.titleSeen) this.t = this.done;
     game.titleSeen = true;
@@ -54,8 +55,8 @@ export class TitleScene {
   enter() { input.releaseAll(); audio.music('play'); }
 
   // 演出の時刻
-  static FPS = 8; // 歩く こまの速さ（1秒に8こま）
-  static STEP = 3; // 1こまで進む はば（絵のドット）
+  static WALK = 2.4; // 左の外から まん中に着くまで
+  static FPS = 8; // 歩く足の こまの速さ（1秒に8こま）
   static TURN = 0.25; // 正面を向いて立つ時間。そのあと おすわり
   catX() { return Math.round(screen.W / 2 - (16 * 3) / 2); } // まん中の てらまるの 左はし
   letterAt(i) { return this.walk + TitleScene.TURN + 0.25 + i * 0.12; } // i 文字目が落ちはじめる
@@ -137,14 +138,14 @@ export class TitleScene {
     const x = this.catX();
     const put = (img, px) => ctx.drawImage(img, px, 130 - img.height * k, img.width * k, img.height * k);
     if (this.t < this.walk) {
-      // 左から歩いてくる：こまが かわるたびに 3ドット（画面9ドット）ずつ進む
-      const n = Math.floor(this.t * TitleScene.FPS);
-      put(SPR.catTitleWalk[n % 4], x - (this.steps - n) * TitleScene.STEP * k);
+      // 左から歩いてくる：足は こまの切りかえ、位置は なめらかに
+      const img = SPR.catTitleWalk[Math.floor(this.t * TitleScene.FPS) % 4];
+      put(img, Math.round(-img.width * k + (x + img.width * k) * (this.t / this.walk)));
     } else if (this.t < this.walk + TitleScene.TURN) {
       put(SPR.cat.down[0], x); // 正面を向いて 立つ
     } else {
       // おすわり：しっぽ（0.5秒ごと）と まばたき の こまを 切りかえる
-      const set = SPR.catTitle[Math.floor(this.t / 0.5) % 2];
+      const set = SPR.catTitle[this.sitStyle][Math.floor(this.t / 0.5) % 2];
       put(this.t < this.blinkAt - 0.14 || this.t >= this.blinkAt ? set.open : set.blink, x);
     }
 
