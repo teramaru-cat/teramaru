@@ -37,6 +37,7 @@ export class ShopScene {
     const sv = game.save;
     sv.owned ??= [];
     sv.wear ??= {};
+    this.layout(); // 最初の1こまを 描く前に 並びを決めておく
   }
 
   enter() { input.releaseAll(); }

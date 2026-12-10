@@ -25,6 +25,7 @@ export class ArchiveScene {
     this.backBtn = new Button('back', tr('select.back'), { font: 'small', pad: 6 });
     this.tabBtns = ARCHIVE_TABS.map((t) => new Button(`tab:${t.id}`, tr(`archive.tabs.${t.id}`), { font: 'small', pad: 3 }));
     this.cards = [];
+    this.layout();
   }
 
   enter() { input.releaseAll(); }
