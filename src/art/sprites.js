@@ -353,10 +353,11 @@ const TITLE_TAIL = [
 // タイトルで 3倍に して歩くときの足：ひざで曲げず、足を まっすぐのまま 前後に ふる
 // （ゲームの歩き足は 上の1段が止まって下が動くので、大きくすると 変なところに 関節が あるように見える）
 const TITLE_WALK_LEGS = [
-  ['..owo.......owo.', '..owo.......owo.', '..owo.......owo.', '..owo.......owo.', '..ooo.......ooo.'], // 前足は前、後ろ足は後ろ
-  SIDE_LEGS.idle,
-  ['....owo...owo...', '....owo...owo...', '....owo...owo...', '....owo...owo...', '....ooo...ooo...'], // 前後の足が まん中に よる
-  SIDE_LEGS.idle,
+  // 足は胴体の下（3〜14列）からはみ出さない。後ろ足は 3〜7列、前足は 10〜14列の間で ふる
+  ['...owo......owo.', '...owo......owo.', '...owo......owo.', '...owo......owo.', '...ooo......ooo.'], // 前足は前、後ろ足は後ろ
+  ['....owo....owo..', '....owo....owo..', '....owo....owo..', '....owo....owo..', '....ooo....ooo..'],
+  ['.....owo..owo...', '.....owo..owo...', '.....owo..owo...', '.....owo..owo...', '.....ooo..ooo...'], // 前後の足が まん中に よる
+  ['....owo....owo..', '....owo....owo..', '....owo....owo..', '....owo....owo..', '....ooo....ooo..'],
 ];
 function titleCat(front, pal) {
   const rows = [...front, ...FB_LEGS.idle];
