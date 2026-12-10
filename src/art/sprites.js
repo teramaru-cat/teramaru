@@ -415,6 +415,14 @@ export function dressCat(items = []) {
   };
 }
 
+// ショップで ためしに つけた 大きい正面の てらまる（つける物の組み合わせごとに 作りおき）
+const TRY = {};
+export function catTryOn(items) {
+  const key = items.map((it) => it.id).sort().join(',');
+  TRY[key] ??= makeSprite(dress('bigFront', CAT_BIG_FRONT, items), { ...BIG_PAL, ...wearPal(items) });
+  return TRY[key];
+}
+
 // ショップの たなに出す、品物だけの絵
 const ICON = {};
 export function itemIcon(item) {

@@ -10,7 +10,7 @@ import { Button, panel } from '../core/ui.js';
 import { audio } from '../core/audio.js';
 import { save } from '../core/save.js';
 import { UI } from '../art/palette.js';
-import { SPR, dressCat, itemIcon } from '../art/sprites.js';
+import { SPR, dressCat, itemIcon, catTryOn } from '../art/sprites.js';
 import { drawDigits, digitsWidth } from '../art/digits.js';
 import { WEAR, wornItems } from '../data/wear.js';
 import { tr } from '../i18n/index.js';
@@ -91,6 +91,7 @@ export class ShopScene {
   pick(i) {
     if (i === this.sel) { this.act(); return; } // 同じ品物を もう一度 おしたら ボタンと同じ
     this.sel = i;
+    this.trying = true; // えらんだ品物を てらまるに ためしに つける
     this.thanks = 0;
     audio.sfx('ui');
   }
@@ -114,6 +115,7 @@ export class ShopScene {
       const { [it.slot]: _, ...rest } = sv.wear;
       void _;
       sv.wear = rest;
+      this.trying = false; // はずしたら ためしづけも やめて、はずした すがたを 見せる
       audio.sfx('ui');
     }
     save(sv);
@@ -188,8 +190,10 @@ export class ShopScene {
     for (let x = cL + 8; x < cL + cW - 4; x += 12) ctx.fillRect(x, cTop + 8, 1, 18);
     drawPresence(ctx, cx, cTop - 26, this.t);
 
-    // てらまる：カウンターの前に すわって、いま つけている物を 見せる
-    const cat = SPR.catHD.down;
+    // てらまる：カウンターの前に すわって、いま つけている物を 見せる。
+    // 品物を えらんでいる間は、それを ためしに つけた すがた（同じ場所の物と 入れかえ）
+    const pick = this.item(this.sel);
+    const cat = pick && this.trying ? catTryOn([...wornItems(this.sv).filter((w) => w.slot !== pick.slot), pick]) : SPR.catHD.down;
     this.catX = cL + cW - 4;
     ctx.drawImage(cat, Math.round(this.catX - cat.width / 2), H - 36 - cat.height); // 足もとが ことばの枠の すぐ上
     for (const h of this.hearts) {
