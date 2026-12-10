@@ -1,0 +1,97 @@
+// おとしものの絵（等倍のドット。ふちは こい茶）。名前・出る場所は src/data/finds.js
+const INK = '#2a1d17';
+
+export const FIND_ROWS = {
+  // ネジ（頭と、みぞの ある 軸）
+  neji: {
+    rows: [
+      '.oooooo.',
+      'oggggggo',
+      '.oooooo.',
+      '..ogdo..',
+      '..odgo..',
+      '..ogdo..',
+      '..odgo..',
+      '...oo...',
+    ],
+    pal: { o: INK, g: '#b8bcc4', d: '#7a7e88' },
+  },
+  // ボタン（あなが 2つ）
+  button: {
+    rows: [
+      '..ooooo..',
+      '.orrrrro.',
+      'orrrrrrro',
+      'orrororro',
+      'orrrrrrro',
+      '.orrrrro.',
+      '..ooooo..',
+    ],
+    pal: { o: INK, r: '#e06070' },
+  },
+  // ビーだま（中に うずまき）
+  biidama: {
+    rows: [
+      '..oooo..',
+      '.obbbbo.',
+      'obbccbbo',
+      'obcbbcbo',
+      'obbccbbo',
+      '.obbbbo.',
+      '..oooo..',
+    ],
+    pal: { o: INK, b: '#a8dcf0', c: '#3aa0d0' },
+  },
+  // カギ
+  kagi: {
+    rows: [
+      '.ooo......',
+      'oYYYoooooo',
+      'oYoYYYYYYo',
+      'oYYYooYoYo',
+      '.ooo..o.o.',
+    ],
+    pal: { o: INK, Y: '#e8c040' },
+  },
+  // どんぐり（ぼうしつき）
+  donguri: {
+    rows: [
+      '...o...',
+      '.ooooo.',
+      'ocdcdco',
+      'ooooooo',
+      'obbbbbo',
+      'obbbbbo',
+      '.obbbo.',
+      '..ooo..',
+    ],
+    pal: { o: INK, c: '#8a5a30', d: '#6a4020', b: '#c88a48' },
+  },
+  // はとの はね（ななめ）
+  hane: {
+    rows: [
+      '......ooo',
+      '.....owwo',
+      '....owgwo',
+      '...owgwo.',
+      '..owgwo..',
+      '.owgwo...',
+      '.ogoo....',
+      'oo.......',
+    ],
+    pal: { o: INK, w: '#d8dce8', g: '#8890a8' },
+  },
+  // ビンの ふた（王冠。ふちが ギザギザ）
+  oukan: {
+    rows: [
+      '.o.ooo.o.',
+      'ooYYYYYoo',
+      '.oYyyyYo.',
+      'oYyYYYyYo',
+      '.oYyyyYo.',
+      'ooYYYYYoo',
+      '.o.ooo.o.',
+    ],
+    pal: { o: INK, Y: '#e8c040', y: '#b08010' },
+  },
+};

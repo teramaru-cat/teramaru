@@ -9,6 +9,7 @@ import { TARGETS } from '../data/targets.js';
 import { ANIMAL_ROWS } from './animals.js';
 import { bossSprites } from './bosscat.js';
 import { dress, wearPal, itemRows } from './wear.js';
+import { FIND_ROWS } from './finds.js';
 
 function hexToRgb(hex) {
   const n = parseInt(hex.slice(1), 16);
@@ -564,6 +565,8 @@ export function buildSprites() {
   SPR.food = {};
   for (const [k, f] of Object.entries(FOOD_ROWS)) SPR.food[k] = makeSprite(f.rows, f.pal);
   SPR.foodIcon = makeSprite(FOOD_ICON.rows, FOOD_ICON.pal);
+  SPR.finds = {};
+  for (const [k, f] of Object.entries(FIND_ROWS)) SPR.finds[k] = makeSprite(f.rows, f.pal); // おとしもの
   SPR.people = {};
   for (const [id, t] of Object.entries(TARGETS)) {
     if (t.kind === 'human') SPR.people[id] = [makePerson(t.look), makePerson(t.look, true), makeCrouch(t.look)];

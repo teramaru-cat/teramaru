@@ -1,6 +1,6 @@
 // アーカイブ・ショップに並べるもの
 // ずかん：メロメロにしたことのある相手がのる（保存データの archive.met に回数）。ならび順はここで決める。
-// ショップの品物は src/data/wear.js
+// おとしものの ならびは src/data/finds.js の じゅん。ショップの品物は src/data/wear.js
 
 export const ZUKAN = [
   'ownerA', 'ownerB', // てらまるのいえ
@@ -12,6 +12,6 @@ export const ZUKAN = [
 // アーカイブのタブ。ready でないものは「じゅんびちゅう」
 export const ARCHIVE_TABS = [
   { id: 'zukan', ready: true },
-  { id: 'items', ready: false }, // おとしもの（ネジなど 食べられない落とし物）
+  { id: 'items', ready: true }, // おとしもの（ネジなど 食べられない落とし物。src/data/finds.js）
   { id: 'diary', ready: false }, // てらまるの にっき
 ];

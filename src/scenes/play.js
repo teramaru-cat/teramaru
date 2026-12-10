@@ -24,6 +24,7 @@ import { ResultScene } from './result.js';
 import { PauseScene } from './pause.js';
 import { Tutorial, drawHowTo } from '../game/tutorial.js';
 import { BossBattle } from '../game/boss.js';
+import { Finds } from '../game/finds.js';
 import { save } from '../core/save.js';
 import { tr } from '../i18n/index.js';
 
@@ -70,6 +71,8 @@ export class PlayScene {
     this.spawner = new Spawner(this.town, stageId);
     this.spawner.fill(this.cat);
     this.strays = new Strays(this.town, stageId, this.cat); // ほかの猫（ステージ2〜）
+    // おとしもの（ネジなど）。チュートリアルには 落ちていない
+    this.finds = new Finds(this.stage.tutorial ? [] : this.spawner.spots, stageId, game.save.archive?.items ?? {}, this.cat);
     this.hiss = 0; // シャー！の残り秒
     this.fx = new Effects(); // 街の中の演出（座標は街）
     this.flash = 0; // 白いフェード
@@ -269,6 +272,7 @@ export class PlayScene {
     this.checkScratch();
     this.checkLitter();
     this.checkFlavor();
+    this.checkFinds(dt);
 
     // ターゲットに触れたら、てらまりんぐへ（トイレのあとのダッシュ中は自動で成功）
     const t = this.spawner.touching(this.cat, (x) => this.guarded(x));
@@ -297,6 +301,22 @@ export class PlayScene {
     const sv = this.game.save;
     sv.archive = { ...sv.archive, met: { ...sv.archive?.met, [id]: (sv.archive?.met?.[id] ?? 0) + 1 } };
     save(sv);
+  }
+
+  // おとしものに ふれたら ひろう（時間は 止まらない）。とちゅうで やめても のこるよう、すぐ保存
+  checkFinds(dt) {
+    this.finds.update(dt);
+    const f = this.finds.take(this.cat);
+    if (!f) return;
+    const sv = this.game.save;
+    const items = sv.archive?.items ?? {};
+    const first = !items[f.id];
+    sv.archive = { ...sv.archive, items: { ...items, [f.id]: (items[f.id] ?? 0) + 1 } };
+    save(sv);
+    audio.sfx('catch');
+    const name = tr(`find.${f.id}`);
+    this.fx.add(new PopText(f.x, f.y - 18, tr('play.found', { name }), UI.orangeD, 1.4));
+    if (first) this.fx.add(new PopText(f.x, f.y - 28, tr('play.foundNew'), UI.pink, 1.4));
   }
 
   finishPlay() {
@@ -950,6 +970,7 @@ export class PlayScene {
     const things = this.town.props.map((p) => ({ y: p.y, draw: () => this.drawProp(ctx, p, cx, cy) }));
     for (const t of this.spawner.targets) if (t.state !== 'gone') things.push({ y: t.y, draw: () => t.draw(ctx, cx, cy) });
     if (this.boss) things.push(...this.boss.things(ctx, cx, cy));
+    things.push(...this.finds.things(ctx, cx, cy));
     for (const s of this.strays.list) things.push({ y: s.y, draw: () => this.drawStray(ctx, s, cx, cy) });
     things.push({ y: this.cat.y, draw: () => this.drawCat(ctx, cx, cy) });
     this.drawZones(ctx, cx, cy);

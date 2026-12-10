@@ -43,6 +43,8 @@ export default {
     unknown: '???',
     hint: 'Charm them to add them here',
     count: 'Charmed',
+    itemHint: 'Pick them up around town',
+    itemCount: 'Found',
   },
 
   common: { stage: 'Stage {label}', boss: 'Boss' },
@@ -61,6 +63,8 @@ export default {
   },
 
   play: {
+    found: 'Found: {name}!',
+    foundNew: 'NEW!',
     confirm: 'OK',
     onedari: 'Beg',
     mojimoji: 'squirm…',
@@ -256,6 +260,9 @@ export default {
     dog: { name: 'Dog on a Walk', words: ['lick lick', 'woof!'] },
     pigeons: { name: 'Pigeon Flock', words: ['coo', 'coo coo'] },
     bench: { name: 'Park Bench' },
+  },
+  find: {
+    neji: 'Screw', button: 'Button', biidama: 'Marble', kagi: 'Key', donguri: 'Acorn', hane: 'Feather', oukan: 'Bottle Cap',
   },
   item: {
     bread: 'Bread', onigiri: 'Rice Ball', candy: 'Candy', fish: 'Fish',

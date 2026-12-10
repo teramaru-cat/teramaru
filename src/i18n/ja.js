@@ -42,6 +42,8 @@ export default {
     unknown: '？？？',
     hint: 'メロメロにすると のるよ',
     count: 'メロメロにした かず',
+    itemHint: 'まちで ひろうと のるよ',
+    itemCount: 'ひろった かず',
   },
 
   common: { stage: 'ステージ{label}', boss: 'ボス' },
@@ -60,6 +62,8 @@ export default {
   },
 
   play: {
+    found: '{name}を ひろった！',
+    foundNew: 'はじめて！',
     confirm: 'けってい',
     onedari: 'おねだり',
     mojimoji: 'もじもじ…',
@@ -262,6 +266,10 @@ export default {
     dog: { name: '散歩中の犬', words: ['ペロペロ', 'わんっ'] },
     pigeons: { name: '鳩の群れ', words: ['クルック', 'ポッポー'] },
     bench: { name: '公園のベンチ' },
+  },
+  // おとしもの（src/data/finds.js）
+  find: {
+    neji: 'ネジ', button: 'ボタン', biidama: 'ビーだま', kagi: 'カギ', donguri: 'どんぐり', hane: 'はとの はね', oukan: 'ビンの ふた',
   },
   item: {
     bread: '食パン', onigiri: 'おにぎり', candy: 'お菓子', fish: 'おさかな',
