@@ -349,6 +349,14 @@ const TITLE_TAIL = [
   { 10: '*o....', 11: '*co...', 12: '*co...', 13: '*o....' },
   { 10: '*.o...', 11: '*oco..', 12: '*co...', 13: '*o....' }, // 根もとから 全体で 右へ たおす
 ];
+// タイトルで 3倍に して歩くときの足：ひざで曲げず、足を まっすぐのまま 前後に ふる
+// （ゲームの歩き足は 上の1段が止まって下が動くので、大きくすると 変なところに 関節が あるように見える）
+const TITLE_WALK_LEGS = [
+  ['..owo.......owo.', '..owo.......owo.', '..owo.......owo.', '..owo.......owo.', '..ooo.......ooo.'], // 前足は前、後ろ足は後ろ
+  SIDE_LEGS.idle,
+  ['....owo...owo...', '....owo...owo...', '....owo...owo...', '....owo...owo...', '....ooo...ooo...'], // 前後の足が まん中に よる
+  SIDE_LEGS.idle,
+];
 function titleCat() {
   const rows = [...FRONT_TOP, ...FB_LEGS.idle];
   const make = (tail, blink) => makeSprite(rows.map((r, i) => {
@@ -372,6 +380,7 @@ export function buildSprites() {
   SPR.catLying = makeSprite(LYING, CAT);
   // タイトル画面の てらまる（正面・すわり）：しっぽ2つ × 目あき／まばたき
   SPR.catTitle = titleCat();
+  SPR.catTitleWalk = TITLE_WALK_LEGS.map((legs) => makeSprite([...SIDE_TOP, ...legs], RIGHT_PAL));
   // かまって画面の大きい てらまる（等倍で描いた絵）
   SPR.catHD = { paw: makeSprite(CAT_BIG_PAW, BIG_PAL), down: makeSprite(CAT_BIG_FRONT, BIG_PAL), right: makeSprite(CAT_BIG_SIDE, BIG_PAL), back: [makeSprite(CAT_BIG_BACK_A, BIG_PAL), makeSprite(CAT_BIG_BACK_B, BIG_PAL)] };
   // ほかの猫（形はてらまると同じで、色ちがい）：黒猫・グレーのしま猫

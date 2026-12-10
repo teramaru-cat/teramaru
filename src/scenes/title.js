@@ -130,7 +130,7 @@ export class TitleScene {
     const WALK = TitleScene.WALK;
     if (this.t < WALK) {
       // 左から歩いてくる
-      const img = SPR.cat.right[1 + (Math.floor(this.t * 6) % 2)];
+      const img = SPR.catTitleWalk[Math.floor(this.t * 8) % 4];
       const cx = -30 + (W / 2 + 30) * (this.t / WALK);
       ctx.drawImage(img, Math.round(cx - (img.width * k) / 2), 130 - img.height * k, img.width * k, img.height * k);
     } else {

@@ -14,7 +14,7 @@ import { tr } from '../i18n/index.js';
 import { drawBackdrop, drawCoins } from './frame.js';
 import { drawVoiceBox, drawPresence } from '../game/voice.js';
 
-const COLS = 3;
+const COLS = 4;
 const ROWS = 2;
 
 export class ShopScene {
@@ -43,11 +43,12 @@ export class ShopScene {
     drawCoins(ctx, this.game.save.coins, W - 6, 7);
 
     // たな（右がわ）：木の板と、品物の わく
-    const cw = 52;
+    const LEFT = 78; // 左の カウンター・ウィルニャの はば
+    const gap = 6;
+    const cw = Math.floor((W - LEFT - 18 - gap * (COLS - 1)) / COLS);
     const ch = 36;
-    const gap = 8;
     const total = cw * COLS + gap * (COLS - 1);
-    const x0 = W - 18 - total;
+    const x0 = LEFT + 8;
     for (let r = 0; r < ROWS; r++) {
       const y = 34 + r * (ch + 14);
       for (let c = 0; c < COLS; c++) {
@@ -66,9 +67,9 @@ export class ShopScene {
     }
 
     // カウンター（左がわ）と、その上に うかぶ ウィルニャ
-    const cx = Math.round((x0 - 8) / 2);
+    const cx = Math.round(LEFT / 2);
     const cTop = 100;
-    const cW = Math.min(96, x0 - 24);
+    const cW = 48;
     const cL = cx - Math.round(cW / 2);
     ctx.fillStyle = UI.ink;
     ctx.fillRect(cL - 1, cTop - 1, cW + 2, 30);
@@ -79,7 +80,7 @@ export class ShopScene {
     ctx.fillStyle = '#a87040';
     ctx.fillRect(cL, cTop + 6, cW, 22); // 前の板
     ctx.fillStyle = '#8a5a30';
-    for (let x = cL + 8; x < cL + cW - 4; x += 16) ctx.fillRect(x, cTop + 8, 1, 18);
+    for (let x = cL + 8; x < cL + cW - 4; x += 12) ctx.fillRect(x, cTop + 8, 1, 18);
     drawPresence(ctx, cx, cTop - 26, this.t);
 
     // ウィルニャの ことば（1文字ずつ）
