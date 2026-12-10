@@ -19,7 +19,8 @@ export default {
 
   shop: {
     title: 'SHOP',
-    soon: ['Nothing for sale yet', 'Save up your Teramaru Coins!'],
+    soon: ['Welcome, nya! Nothing for sale yet, nya.', 'Save up your Teramaru Coins and wait, nya!'],
+    hello: ['Welcome, nya!', 'Pick what you like, nya.'],
   },
 
   archive: {

@@ -115,13 +115,14 @@ export class ArchiveScene {
     panel(ctx, c.x, y, c.w, c.h, focused ? '#ffe8b8' : known ? UI.cream : '#e4dccf');
     const fr = SPR.people[c.id];
     const img = known ? fr[Math.floor(this.t * 2) % 2 && focused ? 1 : 0] : silhouette(fr[0]);
-    ctx.drawImage(img, Math.round(c.x + c.w / 2 - img.width / 2), y + c.h - 5 - img.height);
+    // 子連れは 子どもも となりに（親と子を ひとまとまりにして まん中に）
+    const kid = c.id === 'family' && SPR.kids?.family ? SPR.kids.family[0] : null;
+    const kw = kid ? kid.width - 4 : 0;
+    const px = Math.round(c.x + c.w / 2 - (img.width + kw) / 2);
+    const foot = y + c.h - 5;
+    ctx.drawImage(img, px, foot - img.height);
+    if (kid) ctx.drawImage(known ? kid : silhouette(kid), px + img.width - 4, foot - kid.height);
     if (!known) drawText(ctx, '？', c.x + c.w / 2, y + 4, { font: 'small', color: '#6a6258', align: 'center' });
-    if (known && c.id === 'family' && SPR.kids?.family) {
-      // 子連れは 子どもも となりに
-      const k = SPR.kids.family[0];
-      ctx.drawImage(k, Math.round(c.x + c.w / 2 + 3), y + c.h - 5 - k.height);
-    }
   }
 }
 
