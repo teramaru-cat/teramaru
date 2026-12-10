@@ -324,6 +324,9 @@ const CAT_BIG_BACK_B = [
 ];
 
 // ---- ハート ----
+// 小さい・大きい ハート（ドットの大きさは同じで、形の大きさだけ ちがう）
+const HEART_S = ['.o.o.', 'ohoho', 'ohhho', '.oho.', '..o..'];
+const HEART_L = ['.ooo.ooo.', 'ohhhohhho', 'ohwhhhhho', 'ohwhhhhho', '.ohhhhho.', '..ohhho..', '...oho...', '....o....'];
 const HEART = [
   '.oo.oo.',
   'ohhohho',
@@ -344,7 +347,7 @@ const BOLT = ['..oo.', '.oyo.', 'oyyo.', 'oyyyo', '.oyyo', '.oyo.', '.oo..'];
 // タイトルの正面てらまる。右に しっぽ（12列目から上書き、* はもとの点のまま）。まばたきは 目を線に
 const TITLE_TAIL = [
   { 6: '.o....', 7: 'oco...', 8: 'oco...', 9: '*co...', 10: '*co...', 11: '*co...', 12: '*co...', 13: '*o....' },
-  { 6: '...o..', 7: '..oco.', 8: '.oco..', 9: '*co...', 10: '*co...', 11: '*co...', 12: '*co...', 13: '*o....' },
+  { 7: '..o...', 8: '.oco..', 9: '*co...', 10: '*co...', 11: '*co...', 12: '*co...', 13: '*o....' },
 ];
 function titleCat() {
   const rows = [...FRONT_TOP, ...FB_LEGS.idle];
@@ -390,6 +393,7 @@ export function buildSprites() {
   // おしりを前へ寄せたコマ：後ろ足の先より右の1列を抜いて、左を1つ空ける（ドットはくずさない）
   SPR.catLyingIn = makeSprite(LYING.map((r) => `.${r.slice(0, 7)}${r.slice(8)}`), CAT);
   SPR.heart = makeSprite(HEART, { o: '#8a2040', h: '#f06080', w: '#ffd0dc' });
+  SPR.hearts = [HEART_S, HEART, HEART_L].map((r) => makeSprite(r, { o: '#8a2040', h: '#f06080', w: '#ffd0dc' })); // 小・中・大
   SPR.drop = makeSprite(DROP, { o: '#1f4f9a', b: '#4aa0e0', w: '#ffffff' });
   SPR.dropEmpty = makeSprite(DROP, { o: '#8a8a90', b: '#d8d4cc', w: '#eeeae2' });
   SPR.paw = makeSprite(PAW, { p: '#d06070' });
