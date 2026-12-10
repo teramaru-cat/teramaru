@@ -318,7 +318,14 @@ export class PlayScene {
     for (const p of this.town.props) {
       if (!types.includes(p.type)) continue;
       const s = p.def.solid;
-      if (s) {
+      const r = p.def.reach;
+      if (r) {
+        // 丸い小物（噴水）は 見た目の水盤（だ円）に、足もと（はば10・高さ6）の いちばん近い点が とどくか
+        const cy = p.y + r.dy;
+        const nx = Math.max(c.x - 5, Math.min(p.x, c.x + 5));
+        const ny = Math.max(c.y - 6, Math.min(cy, c.y));
+        if (((nx - p.x) / r.rx) ** 2 + ((ny - cy) / r.ry) ** 2 < 1) return p;
+      } else if (s) {
         if (c.x > p.x - s.w / 2 - pad && c.x < p.x + s.w / 2 + pad && c.y > p.y - s.h - pad && c.y < p.y + pad + 4) return p;
       } else if (Math.hypot(c.x - p.x, c.y - p.y) < 12) {
         return p;
@@ -329,7 +336,7 @@ export class PlayScene {
 
   // 水飲み・噴水・池のふち。近づいたとき（はなれてから、また来たとき）に、ぺろぺろ飲む
   waterNear() {
-    return this.findProp(['water', 'fountain'], 8) ?? (this.town.nearPond(this.cat.x, this.cat.y, 13) ? 'pond' : null);
+    return this.findProp(['water', 'fountain'], 8) ?? (this.town.nearPond(this.cat.x, this.cat.y) ? 'pond' : null);
   }
 
   checkWater() {

@@ -78,9 +78,10 @@ export class Town {
     return false;
   }
 
-  // 足元のまわり（pad ドット）に池があるか（池のふちで水を飲める）
-  nearPond(x, y, pad) {
-    for (const [dx, dy] of [[-pad, 0], [pad, 0], [0, -pad - 3], [0, pad], [-pad, -pad], [pad, -pad], [-pad, pad], [pad, pad]]) {
+  // 足元のすぐそばに池があるか（池のふちで水を飲める）。
+  // 足の当たり箱（はば10・高さ6）の外がわ 3ドットくらいまで。上の池は 頭のぶん少し遠くまで
+  nearPond(x, y) {
+    for (const [dx, dy] of [[-8, 0], [8, 0], [0, -9], [0, 4], [-7, -7], [7, -7], [-7, 3], [7, 3]]) {
       if (this.grid[Math.floor((y + dy) / TILE)]?.[Math.floor((x + dx) / TILE)] === 'W') return true;
     }
     return false;

@@ -157,7 +157,7 @@ function fountain() {
   x.fillRect(25, 1, 2, 2);
   x.fillRect(19, 8, 2, 1);
   x.fillRect(31, 8, 2, 1);
-  return { img: c, ox: 26, oy: 38, solid: { w: 48, h: 18 } };
+  return { img: c, ox: 26, oy: 38, solid: { w: 48, h: 18 }, reach: { dy: -10, rx: 29, ry: 15 } };
 }
 
 function flowerpot() {
