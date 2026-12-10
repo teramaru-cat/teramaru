@@ -23,6 +23,7 @@ import { audio } from '../core/audio.js';
 import { ResultScene } from './result.js';
 import { PauseScene } from './pause.js';
 import { Tutorial, drawHowTo } from '../game/tutorial.js';
+import { BossBattle } from '../game/boss.js';
 import { save } from '../core/save.js';
 import { tr } from '../i18n/index.js';
 
@@ -74,6 +75,7 @@ export class PlayScene {
     this.flash = 0; // 白いフェード
     this.lastCam = { x: 0, y: 0 };
     this.tutorial = this.stage.tutorial ? new Tutorial(this) : null; // チュートリアルの流れ（game/tutorial.js）
+    this.boss = this.stage.boss ? new BossBattle(this) : null; // ボスねこ戦（game/boss.js）
     // そのステージで初めて出てくる しくみ の「あそびかた」（はじめて遊ぶときだけ。読んでいる間は時間が止まる）
     const seen = game.save.seenIntro ?? [];
     this.intro = this.stage.intro && !seen.includes(this.stage.id) ? { pages: this.stage.intro, i: 0, t: 0 } : null;
@@ -165,6 +167,7 @@ export class PlayScene {
     // 水飲み・爪とぎ・トイレの動きの間は、時間もお水も止める
     const busy = ['drink', 'scratch', 'toilet'].includes(this.action?.kind);
     if (this.rules.timer && !busy) st.timeLeft = Math.max(0, st.timeLeft - dt); // 時間なし（チュートリアル）なら減らない
+    if (this.boss && !busy && st.timeLeft > 0) this.boss.tick(dt); // ボスねこは時間が進んでいる間だけ動く
     if (thirst && this.rules.water && this.action?.kind !== 'faint' && !busy) st.thirst += dt;
     if (prevThirst < BAL.water.warn && st.thirst >= BAL.water.warn) audio.sfx('warn');
     if (Math.ceil(st.timeLeft) < prevSec && prevSec <= BAL.hurryAt && st.timeLeft > 0) audio.sfx('tick');
@@ -188,12 +191,16 @@ export class PlayScene {
     this.fx.update(dt);
     if (this.flash > 0) this.flash -= dt;
     if (this.tutorial?.update(dt)) return; // セリフ・病院の間は止める
+    if (this.boss?.update(dt)) return; // ボスねこ戦のセリフ・くらべっこの間は止める
     if (this.intro) { this.updateIntro(dt); return; }
 
     // 時間切れ → 「おしまい！」を少し見せてからリザルトへ
     if (this.ending > 0) {
       this.ending -= dt;
-      if (this.ending <= 0) this.game.scenes.replace(new ResultScene(this.game, this.stageId, this.state));
+      if (this.ending <= 0) {
+        if (this.boss) this.boss.startJudge(); // ボスねこ戦は、山の くらべっこ をしてから
+        else this.finishPlay();
+      }
       return;
     }
     if (this.state.timeLeft <= 0) { this.startEnding(); return; }
@@ -245,7 +252,8 @@ export class PlayScene {
 
     this.cat.update(dt, moveVector(this.catScreen()), this.town, this.speedMul(), this.turnRate());
     // ニガテゾーンには入れない：押し戻されて「シャー！」
-    if (this.strays.repel(this.cat, this.town)) {
+    const pushed = this.strays.repel(this.cat, this.town);
+    if (pushed | (this.boss?.repel(this.cat, this.town) ?? false)) {
       if (this.hiss <= 0) {
         this.fx.add(new PopText(this.cat.x, this.cat.y - 30, tr('play.hiss'), UI.red, 0.8));
         audio.sfx('hiss');
@@ -263,12 +271,28 @@ export class PlayScene {
     this.checkFlavor();
 
     // ターゲットに触れたら、てらまりんぐへ（トイレのあとのダッシュ中は自動で成功）
-    const t = this.spawner.touching(this.cat, (x) => this.strays.guards(x));
+    const t = this.spawner.touching(this.cat, (x) => this.guarded(x));
     if (t) {
       const mult = this.takeScratchBonus(t);
       if (this.state.toilet > 0) this.autoRing(t, mult);
-      else this.game.scenes.push(new RingingScene(this.game, this, t, mult));
+      else {
+        t.held = true; // てらまりんぐ中の相手（ボスねこが とらない）
+        this.game.scenes.push(new RingingScene(this.game, this, t, mult));
+      }
     }
+  }
+
+  // ほかの猫・ボスねこの そばにいて、てらまりんぐ・おねだりできない
+  guarded(t) { return this.strays.guards(t) || !!this.boss?.guards(t); }
+
+  // メロメロにした相手：ふつうは満足して去っていく。ボスねこ戦では てらまるの山へ
+  charmAway(t) {
+    if (this.boss && t.def.kind === 'human') this.boss.toPile(t, 'tera');
+    else t.leave(this.cat.x, this.cat.y);
+  }
+
+  finishPlay() {
+    this.game.scenes.replace(new ResultScene(this.game, this.stageId, this.state));
   }
 
   debugKeys() {
@@ -408,7 +432,7 @@ export class PlayScene {
   // おねだりできる相手（人・動物で、近くにいて、去っていないもの）
   onedariList() {
     const R = BAL.onedari.radius;
-    return this.spawner.targets.filter((t) => t.state === 'idle' && t.def.canOnedari && !this.strays.guards(t)
+    return this.spawner.targets.filter((t) => t.state === 'idle' && t.def.canOnedari && !this.guarded(t)
       && Math.hypot(t.x - this.cat.x, t.y - this.cat.y) <= R);
   }
 
@@ -584,7 +608,7 @@ export class PlayScene {
     this.timeBonus = 1.8;
     this.timeBonusText = `+${sec}`;
     audio.sfx('timeBonus');
-    target.leave(this.cat.x, this.cat.y);
+    this.charmAway(target);
     this.flash = 0.3;
     input.releaseAll();
   }
@@ -681,7 +705,7 @@ export class PlayScene {
       st.over = 0;
       this.fx.add(new PopText(this.cat.x, this.cat.y - 30, tr('play.toiletDone'), UI.orangeD));
       // トイレフィーバーは、使えるステージだけ（ボス猫戦で覚える）
-      if (this.rules.fever) {
+      if (this.rules.fever && (this.boss?.feverLearned ?? true)) {
         st.toilet = BAL.toilet.buff;
         this.feverIntro = 1.8;
         audio.sfx('fever');
@@ -732,7 +756,7 @@ export class PlayScene {
         }));
       }
     }
-    target.leave(this.cat.x, this.cat.y);
+    this.charmAway(target);
   }
 
   addDashSpark() {
@@ -766,7 +790,8 @@ export class PlayScene {
 
   // てらまりんぐが終わったとき（RingingScene から呼ばれる）
   onRingingEnd(target, won) {
-    if (won) target.leave(this.cat.x, this.cat.y);
+    target.held = false;
+    if (won) this.charmAway(target);
     this.flash = 0.3;
     this.tutorial?.onRingingEnd(target, won);
   }
@@ -839,7 +864,8 @@ export class PlayScene {
       ctx.fillRect(0, 0, screen.W, screen.H);
     }
     this.tutorial?.draw(ctx);
-    if (this.intro) this.drawIntro(ctx);
+    if (this.intro && !this.boss?.dialog) this.drawIntro(ctx); // ボスねこのセリフのあとに出す
+    this.boss?.drawOverlay(ctx);
     if (this.ending > 0) {
       const a = Math.min(1, (1.8 - this.ending) * 4);
       ctx.fillStyle = `rgba(20,12,8,${0.45 * a})`;
@@ -907,10 +933,12 @@ export class PlayScene {
 
     // 奥（上）から順に描く
     const things = this.town.props.map((p) => ({ y: p.y, draw: () => this.drawProp(ctx, p, cx, cy) }));
-    for (const t of this.spawner.targets) things.push({ y: t.y, draw: () => t.draw(ctx, cx, cy) });
+    for (const t of this.spawner.targets) if (t.state !== 'gone') things.push({ y: t.y, draw: () => t.draw(ctx, cx, cy) });
+    if (this.boss) things.push(...this.boss.things(ctx, cx, cy));
     for (const s of this.strays.list) things.push({ y: s.y, draw: () => this.drawStray(ctx, s, cx, cy) });
     things.push({ y: this.cat.y, draw: () => this.drawCat(ctx, cx, cy) });
     this.drawZones(ctx, cx, cy);
+    this.boss?.drawZone(ctx, cx, cy);
     things.sort((a, b) => a.y - b.y);
     for (const t of things) t.draw();
     if (this.hiss > 0) {
@@ -1024,13 +1052,51 @@ export class PlayScene {
   }
 
   // TP・ご飯（トイレまで ○/100）の数（てらまりんぐ画面でも使う）。right=true なら x を右端として並べる
+  // TP（ハートの数）。おねだりできるステージでは、次の目安までのゲージも出す（10目盛り）
+  //   おねだり（10）まで ピンク「あと○」→ おもちゃ（30）まで オレンジ「おもちゃ あと○」
+  //   → おいかけっこ（50）まで 青「おいかけっこ あと○」→ 「おいかけっこOK」
+  // 目安の数は balance.js（onedari.minTp と kamatte.weights）から。右よせ＝てらまりんぐ画面は、時計にかからないよう目盛りだけ
+  tpGoals() {
+    const W = BAL.kamatte.weights;
+    const from = (k) => Math.min(...W.filter((r) => r.w[k] > 0).map((r) => r.tp));
+    return [
+      { tp: BAL.onedari.minTp, key: 'play.tpLeft', col: UI.pink },
+      { tp: from(1), key: 'play.tpToy', col: UI.orange },
+      { tp: from(2), key: 'play.tpChase', col: '#4a90d0' },
+    ];
+  }
+
   drawCounters(ctx, x, y, right = false) {
     const tp = String(this.state.tp);
-    const w = 4 + 10 + digitsWidth(tp) + 5;
+    const now = this.state.tp;
+    const ready = now >= BAL.onedari.minTp;
+    const gauge = this.rules.onedari;
+    const SEG = 10;
+    const gw = SEG * 3 - 1;
+    const goals = this.tpGoals();
+    const gi = goals.findIndex((g) => now < g.tp);
+    const goal = goals[gi] ?? goals[goals.length - 1];
+    const base = gi > 0 ? goals[gi - 1].tp : 0;
+    const rate = gi < 0 ? 1 : (now - base) / (goal.tp - base);
+    let label = right ? '' : gi < 0 ? tr('play.tpAll') : tr(goal.key, { n: goal.tp - now });
+    const head = 4 + 10 + digitsWidth(tp) + 5 + gw + 4;
+    // せまい画面で時計にかかるときは「あと○」だけ（どの目安かは目盛りの色で）
+    if (label && x + head + textWidth(label, 'small') + 4 > screen.W / 2 - 26) label = gi < 0 ? '' : tr('play.tpLeft', { n: goal.tp - now });
+    const lw = label ? textWidth(label, 'small') + 4 : 0;
+    const w = gauge ? head + lw : 4 + 10 + digitsWidth(tp) + 5;
     if (right) x -= w;
-    panel(ctx, x, y, w, 16, this.state.tp >= BAL.onedari.minTp ? '#ffe0ea' : UI.cream); // おねだりできるときはピンク
+    panel(ctx, x, y, w, 16, ready && gauge ? '#ffe0ea' : UI.cream); // おねだりできるときはピンク
     ctx.drawImage(SPR.heart, x + 4, y + 5);
-    drawDigits(ctx, tp, x + 14, y + 5, { color: UI.ink });
+    let cx = x + 14 + drawDigits(ctx, tp, x + 14, y + 5, { color: UI.ink }) + 5;
+    if (!gauge) return w;
+    const blink = gi < 0 && Math.floor(this.t * 2) % 2 === 0; // ぜんぶ出るようになったら点滅
+    for (let i = 0; i < SEG; i++) {
+      const on = rate >= (i + 1) / SEG - 1e-9;
+      ctx.fillStyle = on ? (blink ? '#9cc8f0' : goal.col) : '#e0d4c0';
+      ctx.fillRect(cx + i * 3, y + 5, 2, 6);
+    }
+    cx += gw + 4;
+    if (label) drawText(ctx, label, cx, y + 4, { font: 'small', color: gi === 0 ? '#8a7a6a' : goal.col });
     return w;
   }
 
@@ -1183,6 +1249,7 @@ export class PlayScene {
       drawText(ctx, this.stage.name, 12 + slide, 53, { color: UI.ink });
     }
 
+    this.boss?.drawHud(ctx);
     this.drawOnedariHint(ctx);
     this.pauseBtn.draw(ctx, { pressed: this.pauseBtn.isHeld() });
     const ok = this.canOnedari();

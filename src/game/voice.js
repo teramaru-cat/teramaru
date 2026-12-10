@@ -21,8 +21,9 @@ export function totalChars(lines) { return lines.reduce((n, l) => n + [...l].len
 export function typeTime(lines) { return totalChars(lines) / CHAR_SPEED; }
 
 // 声の枠。x, y, w：枠の位置と幅。t：出しはじめてからの秒（1文字ずつ出す）。
-// name：名札を出すか。align：'center' | 'left'。返り値は枠の高さ
-export function drawVoiceBox(ctx, lines, { x, y, w, t = 99, now = 0, name = true, align = 'center', color = UI.ink, more = false }) {
+// name：名札を出すか。label：名札の文字（ふつうはウィルニャ）。tag：名札の色 [地, ふち, 文字]。
+// sparkle：枠の角のキラキラ（ウィルニャだけ）。align：'center' | 'left'。返り値は枠の高さ
+export function drawVoiceBox(ctx, lines, { x, y, w, t = 99, now = 0, name = true, label = VOICE.name, tag = ['#fff0b8', '#c89018', '#a06810'], sparkle = true, align = 'center', color = UI.ink, more = false }) {
   const h = lines.length * 10 + 8;
   panel(ctx, x, y, w, h, '#fffaf0');
   let n = shownChars(t);
@@ -33,9 +34,9 @@ export function drawVoiceBox(ctx, lines, { x, y, w, t = 99, now = 0, name = true
     drawText(ctx, s, tx, y + 5 + i * 10, { font: 'small', color, align });
   });
   if (name) {
-    const nw = textWidth(VOICE.name, 'small') + 8;
-    panel(ctx, x + 6, y - 7, nw, 11, '#fff0b8', '#c89018');
-    drawText(ctx, VOICE.name, x + 10, y - 5, { font: 'small', color: '#a06810' });
+    const nw = textWidth(label, 'small') + 8;
+    panel(ctx, x + 6, y - 7, nw, 11, tag[0], tag[1]);
+    drawText(ctx, label, x + 10, y - 5, { font: 'small', color: tag[2] });
   }
   // 次へ（▼がぴょこぴょこ）
   if (more && shownChars(t) >= totalChars(lines)) {
@@ -46,7 +47,7 @@ export function drawVoiceBox(ctx, lines, { x, y, w, t = 99, now = 0, name = true
     ctx.fillRect(bx - 1, by + 1, 3, 1);
     ctx.fillRect(bx, by + 2, 1, 1);
   }
-  drawFrameSparkles(ctx, x, y, w, h, now);
+  if (sparkle) drawFrameSparkles(ctx, x, y, w, h, now);
   return h;
 }
 

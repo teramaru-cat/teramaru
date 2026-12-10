@@ -27,6 +27,8 @@ function pickComment(sc, st, newBest) {
     return { mood: k, lines: list[Math.floor(Math.random() * list.length)] };
   };
   const total = sc.total;
+  // ボスねこ戦は、勝ち負けで決まる
+  if (st.boss) return st.boss.won ? { ...pick('bossWin'), mood: 'great' } : { ...pick('bossLose'), mood: 'low' };
   if (newBest && total >= 1000) return { ...pick('best'), mood: 'great' };
   if (total >= 2000) return pick('great');
   if ((st.faints ?? 0) > 0) return { ...pick('faint'), mood: 'low' };
@@ -76,6 +78,9 @@ export class ResultScene {
       { label: tr('result.kamatte'), detail: [], value: this.sc.kamaware },
       { label: tr('result.noMiss'), detail: [], value: this.sc.noMiss },
     ];
+    // ボスねこ戦：山の高さ（てらまる - ボスねこ）と、勝ったときのボーナス
+    if (state.boss) this.rows.push({ label: tr(state.boss.won ? 'result.bossWin' : 'result.bossLose'), detail: [state.boss.tera, '-', state.boss.boss], value: this.sc.boss });
+    this.rowGap = this.rows.length > 4 ? 11 : 13;
     this.showAll = ROW_GAP * this.rows.length + 0.9; // 全部出し終わる時間
     this.comment = pickComment(this.sc, state, this.newBest);
     this.catIn = ROW_GAP * this.rows.length; // てらまるが歩いてくる（0.6秒）
@@ -137,7 +142,7 @@ export class ResultScene {
     const rx = px + pw - 12;
     this.rows.forEach((r, i) => {
       if (this.t < ROW_GAP * (i + 1)) return;
-      const y = py + 28 + i * 13;
+      const y = py + 28 + i * this.rowGap;
       drawText(ctx, r.label, lx, y, { font: 'small', color: UI.ink });
       if (r.detail.length) drawMixed(ctx, r.detail, lx + 72, y, '#8a7a6a');
       drawDigits(ctx, r.value, rx, y + 1, { color: UI.ink, align: 'right' });

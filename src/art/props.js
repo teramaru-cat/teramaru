@@ -607,6 +607,25 @@ function jungleGym() {
   return { img: c, ox: 18, oy: 39, solid: { w: 34, h: 5 } };
 }
 
+// 空き地の土管（3本つみ。ボスねこの なわばり）：口を手前に向けたコンクリートの筒
+function pipes() {
+  const [c, x] = makeCanvas(46, 36);
+  const pipe = (cx, cy) => {
+    x.fillStyle = INK;
+    fillCircle(x, cx, cy, 11);
+    x.fillStyle = '#b4b0a8';
+    fillCircle(x, cx, cy, 10);
+    x.fillStyle = INK;
+    fillCircle(x, cx, cy, 7);
+    x.fillStyle = '#4a4648';
+    fillCircle(x, cx, cy, 6);
+  };
+  pipe(12, 24);
+  pipe(34, 24);
+  pipe(23, 11);
+  return { img: c, ox: 23, oy: 35, solid: { w: 42, h: 8 } };
+}
+
 export const PROPS = {};
 
 export function buildProps() {
@@ -635,5 +654,6 @@ export function buildProps() {
     slide: slide(),
     sandbox: sandbox(),
     jungleGym: jungleGym(),
+    pipes: pipes(),
   });
 }

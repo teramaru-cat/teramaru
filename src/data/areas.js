@@ -18,6 +18,7 @@ import { SHOTENGAI } from './maps/shotengai.js';
 import { PARK } from './maps/park.js';
 import { HOME } from './maps/home.js';
 import { JUTAKU } from './maps/jutaku.js';
+import { AKICHI } from './maps/akichi.js';
 import { tr } from '../i18n/index.js';
 
 // しくみ（ステージごとに、オン・オフや数を変える）
@@ -81,10 +82,12 @@ export const AREAS = [
       {
         id: 'bossneko',
         boss: true,
-        // ストーリーに縦にからむボス猫。戦いの途中でトイレフィーバーを覚える
-        map: null,
-        targets: {},
+        // うらの あきち で、大きなハチワレの ボスねこと、メロメロにした人の山の高さで しょうぶ（game/boss.js）
+        // 戦いの途中でトイレフィーバーを覚える
+        map: AKICHI,
+        targets: { salaryman: 3, grandma: 2, grandpa: 2, child: 2, family: 2, fishmonger: 2, baker: 2 },
         rules: { water: true, food: true, fever: true },
+        intro: ['boss'],
         unlock: { after: 'shotengai', score: 2000 },
       },
     ],

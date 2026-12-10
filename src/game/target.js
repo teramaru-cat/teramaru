@@ -40,7 +40,7 @@ export class Target {
       if (this.leaveT > 1.6) this.state = 'gone';
       return;
     }
-    const sp = this.charmed ? 0 : this.def.wander ?? 0;
+    const sp = this.charmed || this.bossHold ? 0 : this.def.wander ?? 0; // ボスねこに てらまりんぐされている間は止まる
     if (sp > 0) {
       this.wtime -= dt;
       if (this.wtime <= 0) {
@@ -75,7 +75,7 @@ export class Target {
     this.wdir = { x: dx / d, y: dy / d };
   }
 
-  canRing() { return this.state === 'idle' && this.cooldown <= 0 && !this.charmed; }
+  canRing() { return this.state === 'idle' && this.cooldown <= 0 && !this.charmed && !this.bossHold; }
 
   sprite() {
     const fr = SPR.people[this.id];

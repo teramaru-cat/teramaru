@@ -7,6 +7,7 @@ import { makePerson, makeCrouch, FOOD_ROWS, FOOD_ICON } from './people.js';
 import { makePortrait, makeBigBack } from './portrait.js';
 import { TARGETS } from '../data/targets.js';
 import { ANIMAL_ROWS } from './animals.js';
+import { bossSprites } from './bosscat.js';
 
 function hexToRgb(hex) {
   const n = parseInt(hex.slice(1), 16);
@@ -367,6 +368,7 @@ export function buildSprites() {
       left: frames(SIDE_TOP, SIDE_LEGS, side, true),
     };
   }
+  SPR.boss = bossSprites(makeSprite); // ボスねこ（大きなハチワレ。art/bosscat.js）
   // おしりを前へ寄せたコマ：後ろ足の先より右の1列を抜いて、左を1つ空ける（ドットはくずさない）
   SPR.catLyingIn = makeSprite(LYING.map((r) => `.${r.slice(0, 7)}${r.slice(8)}`), CAT);
   SPR.heart = makeSprite(HEART, { o: '#8a2040', h: '#f06080', w: '#ffd0dc' });

@@ -33,7 +33,7 @@ export class StageSelectScene {
     this.cards = []; // { id, x, y, w, h }
   }
 
-  isOpen(id) { return isOpen(id, this.game.save); }
+  isOpen(id) { return this.game.debug ? isReady(id) : isOpen(id, this.game.save); } // ?debug=1 なら、できているステージは全部ひらく
   get area() { return STAGES[this.sel].area; }
 
   enter() { input.releaseAll(); audio.music('play'); }
