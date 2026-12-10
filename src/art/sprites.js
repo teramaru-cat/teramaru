@@ -341,6 +341,22 @@ const DROP = ['..o..', '.obo.', '.obo.', 'obbbo', 'obwbo', 'obbbo', '.ooo.'];
 const PAW = ['p.p.p', '.....', '.ppp.', 'ppppp', 'ppppp', '.p.p.'];
 const BOLT = ['..oo.', '.oyo.', 'oyyo.', 'oyyyo', '.oyyo', '.oyo.', '.oo..'];
 
+// タイトルの正面てらまる。右に しっぽ（12列目から上書き、* はもとの点のまま）。まばたきは 目を線に
+const TITLE_TAIL = [
+  { 6: '.o....', 7: 'oco...', 8: 'oco...', 9: '*co...', 10: '*co...', 11: '*co...', 12: '*co...', 13: '*o....' },
+  { 6: '...o..', 7: '..oco.', 8: '.oco..', 9: '*co...', 10: '*co...', 11: '*co...', 12: '*co...', 13: '*o....' },
+];
+function titleCat() {
+  const rows = [...FRONT_TOP, ...FB_LEGS.idle];
+  const make = (tail, blink) => makeSprite(rows.map((r, i) => {
+    const t = tail[i] ?? '*.....';
+    let row = r.slice(0, 12) + [...t].map((ch, j) => (ch === '*' ? r[12 + j] : ch)).join('');
+    if (blink && i === 5) row = row.replace('e', 'o').replace('g', 'o');
+    return row;
+  }), CAT);
+  return TITLE_TAIL.map((t) => ({ open: make(t, false), blink: make(t, true) }));
+}
+
 export const SPR = {};
 
 export function buildSprites() {
@@ -351,6 +367,8 @@ export function buildSprites() {
     left: frames(SIDE_TOP, SIDE_LEGS, LEFT_PAL, true),
   };
   SPR.catLying = makeSprite(LYING, CAT);
+  // タイトル画面の てらまる（正面・すわり）：しっぽ2つ × 目あき／まばたき
+  SPR.catTitle = titleCat();
   // かまって画面の大きい てらまる（等倍で描いた絵）
   SPR.catHD = { paw: makeSprite(CAT_BIG_PAW, BIG_PAL), down: makeSprite(CAT_BIG_FRONT, BIG_PAL), right: makeSprite(CAT_BIG_SIDE, BIG_PAL), back: [makeSprite(CAT_BIG_BACK_A, BIG_PAL), makeSprite(CAT_BIG_BACK_B, BIG_PAL)] };
   // ほかの猫（形はてらまると同じで、色ちがい）：黒猫・グレーのしま猫
