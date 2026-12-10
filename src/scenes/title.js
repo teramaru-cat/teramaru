@@ -48,7 +48,7 @@ export class TitleScene {
   enter() { input.releaseAll(); audio.music('play'); }
 
   // 演出の時刻
-  static WALK = 1.3; // てらまるが まん中に着く
+  static WALK = 2.4; // てらまるが まん中に着く
   letterAt(i) { return TitleScene.WALK + 0.25 + i * 0.12; } // i 文字目が落ちはじめる
   get subAt() { return this.letterAt(this.name.length) + 0.35; }
   get ready() { return this.t >= this.done; }
@@ -126,7 +126,7 @@ export class TitleScene {
     const WALK = TitleScene.WALK;
     if (this.t < WALK) {
       // 左から歩いてくる
-      const img = SPR.cat.right[1 + (Math.floor(this.t * 8) % 2)];
+      const img = SPR.cat.right[1 + (Math.floor(this.t * 6) % 2)];
       const cx = -30 + (W / 2 + 30) * (this.t / WALK);
       ctx.drawImage(img, Math.round(cx - (img.width * k) / 2), 130 - img.height * k, img.width * k, img.height * k);
     } else {
