@@ -19,9 +19,22 @@ export default {
 
   shop: {
     title: 'SHOP',
-    soon: ['Welcome, nya! Nothing for sale yet, nya.', 'Save up your Teramaru Coins and wait, nya!'],
-    hello: ['Welcome, nya!', 'Pick what you like, nya.'],
+    hello: ['Welcome, nya!', 'Pick something from the shelves, nya.'],
+    empty: ['Nothing here yet, nya.', 'Stay tuned, nya!'],
+    price: '{name}  {n} coins',
+    ask: 'Want to buy it, nya?',
+    short: 'Not enough coins, nya... {n} more',
+    try: 'Want to try it on, nya?',
+    nice: 'Looks great on you, nya!',
+    thanks: ['Thank you, nya!', 'Put it on right away, nya.'],
+    buy: 'Buy',
+    wear: 'Wear',
+    remove: 'Take off',
+    have: 'Owned',
+    wearing: 'Wearing',
   },
+
+  wear: { collarRed: 'Red Collar', collarBlue: 'Blue Collar', collarBell: 'Bell Collar', ribbon: 'Pink Ribbon' },
 
   archive: {
     title: 'ARCHIVE',

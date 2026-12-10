@@ -8,6 +8,7 @@ import { makePortrait, makeBigBack } from './portrait.js';
 import { TARGETS } from '../data/targets.js';
 import { ANIMAL_ROWS } from './animals.js';
 import { bossSprites } from './bosscat.js';
+import { dress, wearPal } from './wear.js';
 
 function hexToRgb(hex) {
   const n = parseInt(hex.slice(1), 16);
@@ -357,32 +358,59 @@ const TITLE_WALK_LEGS = [
   ['....owo...owo...', '....owo...owo...', '....owo...owo...', '....owo...owo...', '....ooo...ooo...'], // 前後の足が まん中に よる
   SIDE_LEGS.idle,
 ];
-function titleCat() {
-  const rows = [...FRONT_TOP, ...FB_LEGS.idle];
+function titleCat(front, pal) {
+  const rows = [...front, ...FB_LEGS.idle];
   const make = (tail, blink) => makeSprite(rows.map((r, i) => {
     const t = tail[i] ?? '*.....';
     let row = r.slice(0, 12) + [...t].map((ch, j) => (ch === '*' ? r[12 + j] : ch)).join('');
     if (blink && i === 5) row = row.replace('e', 'o').replace('g', 'o');
     return row;
-  }), CAT);
+  }), pal);
   return TITLE_TAIL.map((t) => ({ open: make(t, false), blink: make(t, true) }));
 }
 
 export const SPR = {};
 
-export function buildSprites() {
+// てらまるの絵を（つけている 首輪・リボンを のせて）作りなおす。ショップで つけかえたときにも呼ぶ
+export function dressCat(items = []) {
+  const wp = wearPal(items);
+  const P = { ...CAT, ...wp };
+  const R = { ...RIGHT_PAL, ...wp };
+  const L = { ...LEFT_PAL, ...wp };
+  const B = { ...BIG_PAL, ...wp };
+  const front = dress('front', FRONT_TOP, items);
+  const back = dress('back', BACK_TOP, items);
+  const side = dress('side', SIDE_TOP, items);
   SPR.cat = {
-    down: frames(FRONT_TOP, FB_LEGS, CAT),
-    up: frames(BACK_TOP, FB_LEGS, CAT),
-    right: frames(SIDE_TOP, SIDE_LEGS, RIGHT_PAL),
-    left: frames(SIDE_TOP, SIDE_LEGS, LEFT_PAL, true),
+    down: frames(front, FB_LEGS, P),
+    up: frames(back, FB_LEGS, P),
+    right: frames(side, SIDE_LEGS, R),
+    left: frames(side, SIDE_LEGS, L, true),
   };
-  SPR.catLying = makeSprite(LYING, CAT);
+  const lying = dress('lying', LYING, items);
+  SPR.catLying = makeSprite(lying, P);
+  SPR.catLyingIn = makeSprite(lying.map((r) => `.${r.slice(0, 7)}${r.slice(8)}`), P); // 「よこにしてね」の枠の中
   // タイトル画面の てらまる（正面・すわり）：しっぽ2つ × 目あき／まばたき
-  SPR.catTitle = titleCat();
-  SPR.catTitleWalk = TITLE_WALK_LEGS.map((legs) => makeSprite([...SIDE_TOP, ...legs], RIGHT_PAL));
+  SPR.catTitle = titleCat(front, P);
+  SPR.catTitleWalk = TITLE_WALK_LEGS.map((legs) => makeSprite([...side, ...legs], R));
   // かまって画面の大きい てらまる（等倍で描いた絵）
-  SPR.catHD = { paw: makeSprite(CAT_BIG_PAW, BIG_PAL), down: makeSprite(CAT_BIG_FRONT, BIG_PAL), right: makeSprite(CAT_BIG_SIDE, BIG_PAL), back: [makeSprite(CAT_BIG_BACK_A, BIG_PAL), makeSprite(CAT_BIG_BACK_B, BIG_PAL)] };
+  SPR.catHD = {
+    paw: makeSprite(dress('bigPaw', CAT_BIG_PAW, items), B),
+    down: makeSprite(dress('bigFront', CAT_BIG_FRONT, items), B),
+    right: makeSprite(dress('bigSide', CAT_BIG_SIDE, items), B),
+    back: [makeSprite(dress('bigBack', CAT_BIG_BACK_A, items), B), makeSprite(dress('bigBack', CAT_BIG_BACK_B, items), B)],
+  };
+}
+
+// ショップの たなに出す、品物を1つだけ つけた 小さい正面の てらまる
+const PREVIEW = {};
+export function catPreview(item) {
+  PREVIEW[item.id] ??= makeSprite([...dress('front', FRONT_TOP, [item]), ...FB_LEGS.idle], { ...CAT, ...wearPal([item]) });
+  return PREVIEW[item.id];
+}
+
+export function buildSprites() {
+  dressCat([]);
   // ほかの猫（形はてらまると同じで、色ちがい）：黒猫・グレーのしま猫
   const STRAY = {
     black: { ...CAT, c: '#3d3640', b: '#2e2a32', w: '#4f4856', e: '#e8d040', g: '#e8d040', p: '#c87080' },
@@ -400,7 +428,6 @@ export function buildSprites() {
   }
   SPR.boss = bossSprites(makeSprite); // ボスねこ（大きなハチワレ。art/bosscat.js）
   // おしりを前へ寄せたコマ：後ろ足の先より右の1列を抜いて、左を1つ空ける（ドットはくずさない）
-  SPR.catLyingIn = makeSprite(LYING.map((r) => `.${r.slice(0, 7)}${r.slice(8)}`), CAT);
   SPR.heart = makeSprite(HEART, { o: '#8a2040', h: '#f06080', w: '#ffd0dc' });
   SPR.hearts = [HEART_S, HEART, HEART_L].map((r) => makeSprite(r, { o: '#8a2040', h: '#f06080', w: '#ffd0dc' })); // 小・中・大
   SPR.drop = makeSprite(DROP, { o: '#1f4f9a', b: '#4aa0e0', w: '#ffffff' });

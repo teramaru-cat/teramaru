@@ -6,7 +6,8 @@ import { loadFonts, useLatinFont } from './core/text.js';
 import { SceneStack } from './core/scenes.js';
 import { load } from './core/save.js';
 import { audio } from './core/audio.js';
-import { buildSprites, SPR } from './art/sprites.js';
+import { buildSprites, dressCat, SPR } from './art/sprites.js';
+import { wornItems } from './data/wear.js';
 import { buildProps } from './art/props.js';
 import { startRotateCat } from './art/rotateCat.js';
 import { TitleScene } from './scenes/title.js';
@@ -48,6 +49,7 @@ async function boot() {
   setLang(game.save.settings?.lang ?? detectLang());
   await loadFonts();
   buildSprites();
+  dressCat(wornItems(game.save)); // ショップで つけた 首輪・リボン
   // 「よこにしてね」の画面に、獲物をねらってフリフリするてらまる
   const rc = document.getElementById('rotate-cat');
   if (rc) startRotateCat(rc);
