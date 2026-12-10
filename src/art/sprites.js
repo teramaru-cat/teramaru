@@ -8,7 +8,7 @@ import { makePortrait, makeBigBack } from './portrait.js';
 import { TARGETS } from '../data/targets.js';
 import { ANIMAL_ROWS } from './animals.js';
 import { bossSprites } from './bosscat.js';
-import { dress, wearPal } from './wear.js';
+import { dress, wearPal, itemRows } from './wear.js';
 
 function hexToRgb(hex) {
   const n = parseInt(hex.slice(1), 16);
@@ -403,11 +403,11 @@ export function dressCat(items = []) {
   };
 }
 
-// ショップの たなに出す、品物を1つだけ つけた 小さい正面の てらまる
-const PREVIEW = {};
-export function catPreview(item) {
-  PREVIEW[item.id] ??= makeSprite([...dress('front', FRONT_TOP, [item]), ...FB_LEGS.idle], { ...CAT, ...wearPal([item]) });
-  return PREVIEW[item.id];
+// ショップの たなに出す、品物だけの絵
+const ICON = {};
+export function itemIcon(item) {
+  ICON[item.id] ??= makeSprite(itemRows(item), { ...CAT, ...wearPal([item]) });
+  return ICON[item.id];
 }
 
 export function buildSprites() {

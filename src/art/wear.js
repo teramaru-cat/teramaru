@@ -75,3 +75,41 @@ export function wearPal(items) {
   }
   return pal;
 }
+
+// ショップの たなに出す、品物だけの絵（てらまるに つけない）。文字は 上と同じ
+const RING = [
+  '....oooooo....',
+  '..ooKKKKKKoo..',
+  '.oKKooooooKKo.',
+  'oKKo......oKKo',
+  'oKo........oKo',
+  'oKKo......oKKo',
+  '.oKKooooooKKo.',
+  '..ooKKKKKKoo..',
+  '....oooooo....',
+];
+const BELL_ICON = [
+  '.....oYYo.....',
+  '....oYYYYo....',
+  '....oYyyYo....',
+  '.....oooo.....',
+];
+const BOW_ICON = [
+  '.oo.......oo.',
+  'oQQo.....oQQo',
+  'oQQQo...oQQQo',
+  'oQQQQoooQQQQo',
+  'oQQQQoqoQQQQo',
+  'oQQQQoooQQQQo',
+  '.oQQoQoQoQQo.',
+  '..oooQoQooo..',
+  '....oQoQo....',
+  '....oo.oo....',
+];
+
+// 品物の絵の 行
+export function itemRows(item) {
+  if (item.kind === 'collar') return item.bell ? [...RING.slice(0, 8), '....ooYYoo....', ...BELL_ICON.slice(1)] : RING;
+  if (item.kind === 'ribbon') return BOW_ICON;
+  return ['o'];
+}

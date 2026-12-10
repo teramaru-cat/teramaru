@@ -10,7 +10,7 @@ import { Button, panel } from '../core/ui.js';
 import { audio } from '../core/audio.js';
 import { save } from '../core/save.js';
 import { UI } from '../art/palette.js';
-import { SPR, dressCat, catPreview } from '../art/sprites.js';
+import { SPR, dressCat, itemIcon } from '../art/sprites.js';
 import { drawDigits, digitsWidth } from '../art/digits.js';
 import { WEAR, wornItems } from '../data/wear.js';
 import { tr } from '../i18n/index.js';
@@ -214,9 +214,9 @@ export class ShopScene {
     }
     const owned = this.owned(it);
     panel(ctx, c.x, y, c.w, c.h, focused ? '#ffe8b8' : UI.cream);
-    // 品物を つけた てらまる（小さい正面）
-    const img = catPreview(it);
-    ctx.drawImage(img, Math.round(c.x + c.w / 2 - img.width / 2), y + 2);
+    // 品物だけの絵（ねだんの上の あいだの まん中）
+    const img = itemIcon(it);
+    ctx.drawImage(img, Math.round(c.x + c.w / 2 - img.width / 2), Math.round(y + (c.h - 11) / 2 - img.height / 2));
     // 下：ねだん、または もってる／つけてる
     const by = y + c.h - 11;
     if (owned) {
