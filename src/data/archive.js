@@ -13,5 +13,5 @@ export const ZUKAN = [
 export const ARCHIVE_TABS = [
   { id: 'zukan', ready: true },
   { id: 'items', ready: true }, // おとしもの（ネジなど 食べられない落とし物。src/data/finds.js）
-  { id: 'diary', ready: false }, // てらまるの にっき
+  { id: 'diary', ready: true }, // てらまるの かんさつにっき（ウィルニャが書く。src/data/diary.js）
 ];

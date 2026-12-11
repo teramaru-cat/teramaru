@@ -47,6 +47,24 @@ export default {
     itemCount: 'Found',
   },
 
+  diary: {
+    title: "Teramaru Watch Diary",
+    day: 'Day {n}',
+    empty: ['Nothing written yet, nya.', "I'll write once you play in town, nya."],
+    went: 'Today we went to {stage}, nya.',
+    charmed: 'Charmed {n} folks, nya.',
+    none: "Couldn't charm anyone, nya...",
+    friend: 'Best buddy today: {name}, nya.',
+    firstMet: 'Made friends with {name}, nya!',
+    found: 'Picked up: {name}, nya.',
+    firstFound: 'First time finding a {name}, nya!',
+    and: ', ',
+    faint: 'Forgot to drink and fainted, nya.',
+    best: 'Best day ever, nya!',
+    bossWin: 'Beat the Boss Cat, nya!',
+    bossLose: 'Lost to the Boss Cat, nya...',
+  },
+
   common: { stage: 'Stage {label}', boss: 'Boss' },
 
   select: {

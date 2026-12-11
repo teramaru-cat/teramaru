@@ -1,5 +1,5 @@
 // アーカイブ：コインでは買えないもの・読み物
-// タブ：ずかん（メロメロにした相手）／おとしもの（街で ひろった物）／にっき（じゅんびちゅう）
+// タブ：ずかん（メロメロにした相手）／おとしもの（街で ひろった物）／にっき（ウィルニャが書く。1回あそぶと1ページ）
 // 会ったことのある相手・ひろった物だけ 絵と名前が出る。まだの物は かげと「？？？」。
 
 import { screen } from '../core/renderer.js';
@@ -12,6 +12,7 @@ import { SPR } from '../art/sprites.js';
 import { drawDigits, digitsWidth } from '../art/digits.js';
 import { ZUKAN, ARCHIVE_TABS } from '../data/archive.js';
 import { FINDS } from '../data/finds.js';
+import { diaryLines } from '../data/diary.js';
 import { tr } from '../i18n/index.js';
 import { drawBackdrop, drawNotice, silhouette, inside } from './frame.js';
 
@@ -26,6 +27,9 @@ export class ArchiveScene {
     this.backBtn = new Button('back', tr('select.back'), { font: 'small', pad: 6 });
     this.tabBtns = ARCHIVE_TABS.map((t) => new Button(`tab:${t.id}`, tr(`archive.tabs.${t.id}`), { font: 'small', pad: 3 }));
     this.cards = [];
+    this.page = 0; // にっき：0 が いちばん新しい ページ
+    this.prevBtn = new Button('prev', '<', { pad: 4 });
+    this.nextBtn = new Button('next', '>', { pad: 4 });
     this.layout();
   }
 
@@ -46,8 +50,21 @@ export class ArchiveScene {
     audio.sfx('ui');
   }
 
+  get diary() { return this.game.save.archive?.diary ?? []; }
+
+  turn(d) {
+    const p = this.page + d;
+    if (p < 0 || p >= this.diary.length) return;
+    this.page = p;
+    audio.sfx('ui');
+  }
+
   layout() {
     const W = screen.W;
+    // にっきの ページの 左右（< 古い ／ > 新しい）
+    this.book = { x: 34, y: 46, w: W - 68, h: screen.H - 52 };
+    this.prevBtn.place(8, 98, 20, 22);
+    this.nextBtn.place(W - 28, 98, 20, 22);
     this.backBtn.place(6, 6, 44, 16);
     const tw = 64;
     const x0 = Math.round(W / 2 - (tw * this.tabBtns.length + 4 * (this.tabBtns.length - 1)) / 2);
@@ -66,6 +83,11 @@ export class ArchiveScene {
       if (this.backBtn.contains(p.x, p.y)) { p.role = 'button:back'; audio.sfx('ui'); this.game.toTitle(); return; }
       const ti = this.tabBtns.findIndex((b) => b.contains(p.x, p.y));
       if (ti >= 0) { p.role = `button:${this.tabBtns[ti].id}`; this.setTab(ti); continue; }
+      if (this.tab === 2) {
+        // にっき：< は 1つ前（古い）、> は 1つ後（新しい）
+        if (this.prevBtn.contains(p.x, p.y)) { p.role = 'button:prev'; this.turn(1); continue; }
+        if (this.nextBtn.contains(p.x, p.y)) { p.role = 'button:next'; this.turn(-1); continue; }
+      }
       const c = this.cards.find((k) => inside(k, p));
       p.role = 'none';
       if (c && c.i !== this.sel) { this.sel = c.i; audio.sfx('ui'); }
@@ -80,8 +102,9 @@ export class ArchiveScene {
       if (input.hit(KEY.down) && this.sel + COLS < n) this.sel += COLS;
       if (input.hit(KEY.up)) { if (this.sel >= COLS) this.sel -= COLS; else this.setTab(this.tab - 1); }
     } else {
-      if (input.hit(KEY.left)) this.setTab(this.tab - 1);
-      if (input.hit(KEY.right)) this.setTab(this.tab + 1);
+      if (input.hit(KEY.left)) this.turn(1);
+      if (input.hit(KEY.right)) this.turn(-1);
+      if (input.hit(KEY.up)) this.setTab(this.tab - 1);
     }
   }
 
@@ -96,6 +119,7 @@ export class ArchiveScene {
     ctx.fillStyle = UI.orangeD;
     ctx.fillRect(tb.x + 4, tb.y + tb.h + 1, tb.w - 8, 2);
 
+    if (this.tab === 2) { this.drawDiary(ctx); return; }
     if (!ARCHIVE_TABS[this.tab].ready) {
       drawNotice(ctx, tr('archive.soon'), W / 2, 100);
       return;
@@ -143,5 +167,46 @@ export class ArchiveScene {
     if (kid) ctx.drawImage(known ? kid : silhouette(kid), px + img.width - 4, foot - kid.height);
     if (!known) drawText(ctx, '？', c.x + c.w / 2, y + 4, { font: 'small', color: '#6a6258', align: 'center' });
   }
+
+  // にっき：ノートの 1ページ（けい線の上に ウィルニャの 文。下に ひろった物の 絵と 名前）
+  drawDiary(ctx) {
+    const b = this.book;
+    const list = this.diary;
+    panel(ctx, b.x, b.y + 2, b.w, b.h, UI.ink);
+    panel(ctx, b.x, b.y, b.w, b.h, '#fffaf0');
+    if (!list.length) {
+      drawNotice(ctx, tr('diary.empty'), screen.W / 2, b.y + b.h / 2 - 10);
+      return;
+    }
+    const p = list[list.length - 1 - this.page];
+    // 上：題と 日にち
+    drawText(ctx, tr('diary.title'), b.x + 8, b.y + 5, { font: 'small', color: '#8a7a68' });
+    drawText(ctx, tr('diary.day', { n: p.day }), b.x + b.w - 8, b.y + 4, { color: UI.orangeD, align: 'right' });
+    ctx.fillStyle = '#e8b0a0';
+    ctx.fillRect(b.x + 4, b.y + 17, b.w - 8, 1);
+    // けい線と 文
+    const lines = diaryLines(p);
+    const top = b.y + 21;
+    const gap = 15;
+    for (let i = 0; i < 5; i++) {
+      ctx.fillStyle = '#d8e4f0';
+      ctx.fillRect(b.x + 6, top + i * gap + 13, b.w - 12, 1);
+      if (lines[i]) drawText(ctx, lines[i], b.x + 10, top + i * gap + 1, { color: UI.ink });
+    }
+    // ひろった物の 絵（右下）と、名まえ（ウィルニャ）
+    let x = b.x + 10;
+    const iy = b.y + b.h - 6;
+    for (const id of p.found) {
+      const img = SPR.finds[id];
+      if (!img) continue;
+      ctx.drawImage(img, x, iy - img.height);
+      x += img.width + 4;
+    }
+    drawText(ctx, `― ${tr('voice.name')}`, b.x + b.w - 8, iy - 10, { font: 'small', color: '#8a7a68', align: 'right' });
+    // ページを めくる ボタン（めくれる ほうだけ）
+    if (this.page < list.length - 1) this.prevBtn.draw(ctx, { pressed: this.prevBtn.isHeld() });
+    if (this.page > 0) this.nextBtn.draw(ctx, { pressed: this.nextBtn.isHeld() });
+  }
+
 }
 

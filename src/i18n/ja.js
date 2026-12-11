@@ -46,6 +46,25 @@ export default {
     itemCount: 'ひろった かず',
   },
 
+  // にっき：ウィルニャが てらまるを 見て 書く（src/data/diary.js）
+  diary: {
+    title: 'てらまる かんさつにっき',
+    day: '{n}にちめ',
+    empty: ['まだ なにも かいてないにゃ', 'まちで あそんだら かくにゃ'],
+    went: 'きょうは {stage}へ いったにゃ',
+    charmed: '{n}にんを メロメロに したにゃ',
+    none: 'だれも メロメロに できなかったにゃ…',
+    friend: '{name}と いちばん なかよしだったにゃ',
+    firstMet: 'はじめて {name}と なかよく なったにゃ',
+    found: '{name}を ひろったにゃ',
+    firstFound: 'はじめて {name}を みつけたにゃ！',
+    and: 'と ',
+    faint: 'おみずを わすれて たおれちゃったにゃ',
+    best: 'さいこうの いちにち だったにゃ！',
+    bossWin: 'ボスねこに かったにゃ！',
+    bossLose: 'ボスねこには まけちゃったにゃ…',
+  },
+
   common: { stage: 'ステージ{label}', boss: 'ボス' },
 
   select: {

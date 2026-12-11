@@ -14,6 +14,7 @@ import { finalScore } from '../game/score.js';
 import { getTown } from '../game/town.js';
 import { newlyOpened } from '../data/areas.js';
 import { drawVoiceBox } from '../game/voice.js';
+import { writeDiary } from '../data/diary.js';
 import { tr } from '../i18n/index.js';
 
 const ROW_GAP = 0.35; // 内訳を1行ずつ出す間隔（秒）
@@ -70,6 +71,7 @@ export class ResultScene {
       sv.unlocked.push(st.id);
       this.unlocked = st;
     }
+    writeDiary(sv, stageId, state, this.newBest); // アーカイブの にっきに 1ページ
     save(sv);
 
     this.rows = [

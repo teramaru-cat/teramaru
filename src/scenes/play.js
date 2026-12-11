@@ -53,6 +53,7 @@ export class PlayScene {
     // 1プレイ分の状態
     this.state = {
       timeLeft: BAL.playSeconds,
+      log: { met: {}, firstMet: [], found: [], firstFound: [] }, // にっきに 書くこと（メロメロにした相手・ひろった物・はじめての物）
       tp: 0, // 今持っているTP（おねだりで使う）
       fp: 0, // おなか（ご飯ポイントでたまる。BAL.tummy.full でいっぱい）
       tpTotal: 0, // スコア用：もらった合計
@@ -299,6 +300,9 @@ export class PlayScene {
   // アーカイブの ずかんに のせる（メロメロにした回数）。とちゅうで やめても のこるよう、すぐ保存
   recordMet(id) {
     const sv = this.game.save;
+    const log = this.state.log;
+    log.met[id] = (log.met[id] ?? 0) + 1;
+    if (!sv.archive?.met?.[id]) log.firstMet.push(id);
     sv.archive = { ...sv.archive, met: { ...sv.archive?.met, [id]: (sv.archive?.met?.[id] ?? 0) + 1 } };
     save(sv);
   }
@@ -311,6 +315,8 @@ export class PlayScene {
     const sv = this.game.save;
     const items = sv.archive?.items ?? {};
     const first = !items[f.id];
+    this.state.log.found.push(f.id);
+    if (first) this.state.log.firstFound.push(f.id);
     sv.archive = { ...sv.archive, items: { ...items, [f.id]: (items[f.id] ?? 0) + 1 } };
     save(sv);
     audio.sfx('catch');
