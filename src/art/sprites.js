@@ -97,7 +97,7 @@ const SIDE_TOP = [
   '..........oHFFFo',
   '..o.......oHFEwo',
   '.oco.oooooHFwwpo',
-  '.oco.occbcbbwwwo',
+  '.ocoocccbcbbwwwo', // しっぽの つけねの 背中にも ふち
   '..oocbccbcccwwo.',
   '...ocbccbbccwwo.',
   '...owwcccbbwwwo.',
