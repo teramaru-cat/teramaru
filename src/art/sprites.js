@@ -204,6 +204,15 @@ const CAT_BIG_SIDE = [
 "....ooooo...........ooooo.......",
 ];
 
+// 大きい横向き（かまって画面の絵）で 歩く足：K と同じ 歩き方（ひらく → 交差 → 逆に ひらく → 交差）。
+// 大きい絵なので 足は 45度（1段ごとに 1ドット）で ひらく。CAT_BIG_SIDE の 17行目から下を 入れかえる。W は 奥の足
+const CAT_BIG_WALK_LEGS = [
+  ['...oWowwwo.........oWowwwo......', '..oWWWowwwo.......oWWWowwwo.....', '.oWWWo.owwwo.....oWWWo.owwwo....', 'oWWWo...owwwo...oWWWo...owwwo...', 'ooooo...ooooo...ooooo...ooooo...'],
+  ['....owwwo...........owwwo.......', '....owwwo...........owwwo.......', '....owwwo...........owwwo.......', '....owwwo...........owwwo.......', '....ooooo...........ooooo.......'],
+  ['...owwwoWo.........owwwoWo......', '..owwwoWWWo.......owwwoWWWo.....', '.owwwo.oWWWo.....owwwo.oWWWo....', 'owwwo...oWWWo...owwwo...oWWWo...', 'ooooo...ooooo...ooooo...ooooo...'],
+  ['....owwwo...........owwwo.......', '....owwwo...........owwwo.......', '....owwwo...........owwwo.......', '....owwwo...........owwwo.......', '....ooooo...........ooooo.......'],
+];
+
 // おすわりで 向かって左の前足を上げる（おもちゃにパンチ）。左に3列ぶん前足の場所をあけてある
 const CAT_BIG_PAW = [
   ".........o..........o......",
@@ -612,6 +621,7 @@ export function dressCat(items = []) {
     paw: makeSprite(dress('bigPaw', CAT_BIG_PAW, items), B),
     down: makeSprite(dress('bigFront', CAT_BIG_FRONT, items), B),
     right: makeSprite(dress('bigSide', CAT_BIG_SIDE, items), B),
+    walk: CAT_BIG_WALK_LEGS.map((legs) => makeSprite([...dress('bigSide', CAT_BIG_SIDE, items).slice(0, 17), ...legs], { ...B, W: FAR_LEG })), // タイトルで 歩く（見くらべ中）
     back: [makeSprite(dress('bigBack', CAT_BIG_BACK_A, items), B), makeSprite(dress('bigBack', CAT_BIG_BACK_B, items), B)],
   };
 }

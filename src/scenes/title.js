@@ -19,7 +19,7 @@ import { tr, lang, setLang, LANG_IDS } from '../i18n/index.js';
 import { save } from '../core/save.js';
 
 export const SIT_STYLE = 1; // タイトルの おすわりの形（art/sprites.js の SIT_STYLES）
-export const WALK_STYLE = 'C'; // タイトルで 歩く足（art/sprites.js の TITLE_WALK_STYLES）
+export const WALK_STYLE = 'K'; // タイトルで 歩く足（art/sprites.js の TITLE_WALK_STYLES）
 
 export class TitleScene {
   constructor(game) {
@@ -58,7 +58,7 @@ export class TitleScene {
 
   // 演出の時刻
   static WALK = 2.4; // 左の外から まん中に着くまで
-  static FPS = 8; // 歩く足の こまの速さ（1秒に8こま）
+  static FPS = 5; // 歩く足の こまの速さ（1秒に5こま。街と同じ）
   static TURN = 0.25; // 正面を向いて立つ時間。そのあと おすわり
   catX() { return Math.round(screen.W / 2 - (16 * 3) / 2); } // まん中の てらまるの 左はし
   letterAt(i) { return this.walk + TitleScene.TURN + 0.25 + i * 0.12; } // i 文字目が落ちはじめる
@@ -135,21 +135,23 @@ export class TitleScene {
     }
     ctx.globalAlpha = 1;
 
-    // てらまる（3倍。サブタイトルの下〜ボタンの上に収める）
-    const k = 3;
+    // てらまる（サブタイトルの下〜ボタンの上に収める）
+    // 小さい絵は 3倍。'hd' は かまって画面の 大きい絵を 2倍で（見くらべ中。正面で立つ絵は ないので、着いたら すぐ おすわり）
+    const hd = this.sitStyle === 'hd';
+    const k = hd ? 2 : 3;
+    const ground = hd ? 137 : 130; // 足もと
     const x = this.catX();
-    const put = (img, px) => ctx.drawImage(img, px, 130 - img.height * k, img.width * k, img.height * k);
+    const put = (img, px) => ctx.drawImage(img, px, ground - img.height * k, img.width * k, img.height * k);
     if (this.t < this.walk) {
       // 左から歩いてくる：足は こまの切りかえ、位置は なめらかに
-      const frames = SPR.catTitleWalk[this.walkStyle];
+      const frames = hd ? SPR.catHD.walk : SPR.catTitleWalk[this.walkStyle];
       const img = frames[Math.floor(this.t * (this.walkFps ?? TitleScene.FPS)) % frames.length];
-      put(img, Math.round(-img.width * k + (x + img.width * k) * (this.t / this.walk)));
-    } else if (this.t < this.walk + TitleScene.TURN) {
+      const end = x + 24 - (img.width * k) / 2; // 横向きの絵の まん中を おすわりの まん中に
+      put(img, Math.round(-img.width * k + (end + img.width * k) * (this.t / this.walk)));
+    } else if (!hd && this.t < this.walk + TitleScene.TURN) {
       put(SPR.cat.down[0], x); // 正面を向いて 立つ
-    } else if (this.sitStyle === 'hd') {
-      // かまって画面の 大きい おすわりの絵（2倍）を そのまま（見くらべ用。しっぽ・まばたきの こまは まだ ない）
-      const img = SPR.catHD.down;
-      ctx.drawImage(img, Math.round(screen.W / 2 - img.width), 130 - img.height * 2, img.width * 2, img.height * 2);
+    } else if (hd) {
+      put(SPR.catHD.down, x); // かまって画面の 大きい おすわり（しっぽ・まばたきの こまは まだ）
     } else {
       // おすわり：しっぽ（0.5秒ごと）と まばたき の こまを 切りかえる
       const set = SPR.catTitle[this.sitStyle][Math.floor(this.t / 0.5) % 2];

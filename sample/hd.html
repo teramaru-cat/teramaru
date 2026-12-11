@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <base href="../">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>小さい絵 と なでなでの絵 見くらべ</title>
+  <style>
+    :root { --bg: #f6efe2; --ink: #3a2a20; --card: #fffaf0; --line: #e2d4bc; }
+    body { margin: 0; background: var(--bg); color: var(--ink); font-family: system-ui, sans-serif; }
+    main { max-width: 1520px; margin: 0 auto; padding: 16px; }
+    h1 { font-size: 20px; margin: 4px 0 4px; }
+    p.note { margin: 0 0 16px; font-size: 14px; }
+    section { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 12px; margin-bottom: 14px; }
+    h2 { font-size: 16px; margin: 0 0 8px; }
+    h2 span { font-weight: normal; font-size: 13px; margin-left: 8px; color: #7a6450; }
+    .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: flex-end; }
+    canvas { image-rendering: pixelated; border-radius: 6px; }
+    canvas.view { max-width: 100%; }
+    canvas.big { background: #cfe8c0; }
+    /* ゲームの画面（スプライトを作るために動かすだけ。見せない） */
+    #screen, #rotate { display: none !important; }
+  </style>
+</head>
+<body>
+  <canvas id="screen" width="320" height="180"></canvas>
+  <div id="rotate"><canvas id="rotate-cat" width="22" height="11"></canvas></div>
+  <main>
+    <h1>タイトルの てらまる：小さい絵 と なでなでの大きい絵</h1>
+    <p class="note">歩き方は どちらも K（ひらく → 交差 → 逆に ひらく → 交差、1秒に5こま）。左：タイトル画面（7秒ごとに くり返し）。まん中：歩く アップ。右：おすわりの アップ（どちらも 画面に出る大きさを さらに 3倍）。</p>
+    <div id="list"></div>
+  </main>
+  <script type="module" src="src/main.js"></script>
+  <script type="module">
+    import { TitleScene } from './src/scenes/title.js';
+    import { SPR } from './src/art/sprites.js';
+    import { screen } from './src/core/renderer.js';
+
+    const STYLES = [
+      { name: '小さい絵（いまの ゲームの絵、3倍）', sub: '歩き K → 正面で立つ → おすわり①。街の中の てらまると 同じ絵', style: 1 },
+      { name: 'なでなでの 大きい絵（2倍）', sub: '大きい横向きの絵に K の歩き（大きいので 足は 45度で ひらく）→ かまって画面の おすわり。正面で立つ絵・しっぽ・まばたきの こまは まだ', style: 'hd' },
+    ];
+    const LOOP = 7;
+    const FIX = Number(new URLSearchParams(location.search).get('t')) || 0; // ?t=5 で その時刻に止める（確かめる用）
+
+    function waitGame() {
+      return new Promise((ok) => {
+        const tick = () => (window.teramaru?.scenes ? ok(window.teramaru) : setTimeout(tick, 50));
+        tick();
+      });
+    }
+    const game = await waitGame();
+    await new Promise((ok) => setTimeout(ok, 300));
+
+    const views = [];
+    const list = document.getElementById('list');
+    for (const st of STYLES) {
+      const sec = document.createElement('section');
+      sec.innerHTML = `<h2>${st.name}<span>${st.sub}</span></h2>`;
+      const row = document.createElement('div');
+      row.className = 'row';
+      const sc = new TitleScene(game);
+      sc.sitStyle = st.style;
+      sc.t = 0;
+      const cv = document.createElement('canvas');
+      cv.className = 'view';
+      cv.width = screen.W;
+      cv.height = 180;
+      cv.style.width = `${Math.round(screen.W * 1.6)}px`;
+      // アップ：おすわりの絵を 8倍（1ドット＝8×8）
+      const big = document.createElement('canvas');
+      big.className = 'big';
+      big.width = 64;
+      big.height = 80;
+      big.style.width = `${64 * 3}px`;
+      big.style.height = `${80 * 3}px`;
+      const walk = document.createElement('canvas');
+      walk.className = 'big';
+      walk.width = 72;
+      walk.height = 56;
+      walk.style.width = `${72 * 3}px`;
+      walk.style.height = `${56 * 3}px`;
+      row.append(cv, walk, big);
+      sec.appendChild(row);
+      list.appendChild(sec);
+      views.push({ sc, ctx: cv.getContext('2d'), bctx: big.getContext('2d'), wctx: walk.getContext('2d'), style: st.style, blinkAt: 2, bt: 0 });
+    }
+
+    let last = performance.now();
+    function frame(now) {
+      const dt = Math.max(0, Math.min(0.05, (now - last) / 1000)); // 最初の1こまは now が last より前のことがある
+      last = now;
+      for (const v of views) {
+        const sc = v.sc;
+        sc.t = FIX || sc.t + dt;
+        if (sc.t > LOOP) { sc.t = 0; sc.landed = 0; }
+        if (sc.t >= sc.blinkAt) sc.blinkAt = sc.t + 2.5 + Math.random() * 2.5;
+        sc.draw(v.ctx);
+        // アップ
+        v.bt = FIX || v.bt + dt;
+        if (v.bt >= v.blinkAt) v.blinkAt = v.bt + 2.5 + Math.random() * 2.5;
+        v.wctx.imageSmoothingEnabled = false;
+        v.wctx.clearRect(0, 0, 72, 56);
+        {
+          const hd = v.style === 'hd';
+          const fr = hd ? SPR.catHD.walk : SPR.catTitleWalk.K;
+          const k = hd ? 2 : 3;
+          const img = fr[Math.floor(v.bt * 5) % fr.length];
+          v.wctx.drawImage(img, Math.round(36 - (img.width * k) / 2), 54 - img.height * k, img.width * k, img.height * k);
+        }
+        v.bctx.imageSmoothingEnabled = false;
+        v.bctx.clearRect(0, 0, 64, 80);
+        if (v.style === 'hd') {
+          const img = SPR.catHD.down;
+          v.bctx.drawImage(img, 32 - img.width, 78 - img.height * 2, img.width * 2, img.height * 2);
+        } else {
+          const set = SPR.catTitle[v.style][Math.floor(v.bt / 0.5) % 2];
+          const img = v.bt < v.blinkAt - 0.14 || v.bt >= v.blinkAt ? set.open : set.blink;
+          v.bctx.drawImage(img, 8, 78 - img.height * 3, img.width * 3, img.height * 3);
+        }
+      }
+      requestAnimationFrame(frame);
+    }
+    requestAnimationFrame(frame);
+  </script>
+</body>
+</html>
