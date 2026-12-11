@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <base href="../">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>歩く てらまるの おしりの ふち 見くらべ</title>
+  <style>
+    body { margin: 0; background: #f6efe2; color: #3a2a20; font-family: system-ui, sans-serif; }
+    main { max-width: 1200px; margin: 0 auto; padding: 16px; }
+    h1 { font-size: 20px; margin: 4px 0; }
+    p.note { font-size: 14px; }
+    section { background: #fffaf0; border: 1px solid #e2d4bc; border-radius: 10px; padding: 12px; margin-bottom: 14px; }
+    h2 { font-size: 16px; margin: 0 0 8px; }
+    .row { display: flex; gap: 16px; flex-wrap: wrap; align-items: flex-end; }
+    figure { margin: 0; text-align: center; font-size: 13px; }
+    canvas { image-rendering: pixelated; background: #cfe8c0; border-radius: 6px; display: block; }
+    canvas.town { background: #eadfc6; }
+    #screen, #rotate { display: none !important; }
+  </style>
+</head>
+<body>
+  <canvas id="screen" width="320" height="180"></canvas>
+  <div id="rotate"><canvas id="rotate-cat" width="22" height="11"></canvas></div>
+  <main>
+    <h1>タイトルで 歩いてくる てらまる：おしりの 黒い ふち</h1>
+    <p class="note">おしりの 上（しっぽの つけねの 下）と、おしりの 下（後ろ足の 上）で、黒い ふちが 1ドット 内がわへ へこんで、ななめに つながる だけに なっていた。2倍に すると そこが ふちの 切れめに 見えた。へこみを なくして まるく つなげた（4こま とも 同じ 直し）。</p>
+    <div id="list"></div>
+  </main>
+  <script type="module" src="src/main.js"></script>
+  <script type="module">
+    import { SPR } from './src/art/sprites.js';
+    const wait = () => new Promise((ok) => { const t = () => (window.teramaru?.scenes ? ok(window.teramaru) : setTimeout(t, 50)); t(); });
+    await wait();
+    await new Promise((ok) => setTimeout(ok, 300));
+    const NEW = SPR.catHD.walk.real;
+    // 前の 絵：いまの 絵の 2か所を もとに もどす
+    const OLD = NEW.map((img) => {
+      const c = document.createElement('canvas'); c.width = img.width; c.height = img.height;
+      const g = c.getContext('2d'); g.drawImage(img, 0, 0);
+      const ink = g.getImageData(6, 11, 1, 1).data;
+      g.clearRect(6, 11, 1, 1); g.clearRect(8, 21, 1, 1);
+      g.fillStyle = `rgb(${ink[0]},${ink[1]},${ink[2]})`; g.fillRect(7, 11, 1, 1); g.fillRect(9, 21, 1, 1);
+      return c;
+    });
+    const list = document.getElementById('list');
+    const section = (title) => { const s = document.createElement('section'); s.innerHTML = `<h2>${title}</h2><div class="row"></div>`; list.append(s); return s.querySelector('.row'); };
+    const fig = (row, label, w, h, cls) => {
+      const f = document.createElement('figure'); const c = document.createElement('canvas');
+      c.width = w; c.height = h; if (cls) c.className = cls; f.append(c, label); row.append(f);
+      const g = c.getContext('2d'); g.imageSmoothingEnabled = false; return g;
+    };
+    // 1. 大きく（おしりの まわり）
+    let row = section('おしりの まわりを 大きく（8倍、こま1）');
+    for (const [label, set] of [['前', OLD], ['直した', NEW]]) {
+      const g = fig(row, label, 20 * 10, 26 * 10);
+      g.drawImage(set[0], 0, 4, 20, 26, 0, 0, 200, 260);
+    }
+    // 2. 4こま
+    row = section('4こま（4倍）　上：前　下：直した');
+    for (const [label, set] of [['前', OLD], ['直した', NEW]]) {
+      for (let i = 0; i < 4; i++) {
+        const img = set[i]; const g = fig(row, `${label} ${i + 1}`, img.width * 4, img.height * 4);
+        g.drawImage(img, 0, 0, img.width * 4, img.height * 4);
+      }
+      row.append(Object.assign(document.createElement('div'), { style: 'flex-basis:100%' }));
+    }
+    // 3. タイトルと 同じ 2倍で 歩く
+    row = section('タイトルと 同じ 2倍で 歩く');
+    const walkers = [['前', OLD], ['直した', NEW]].map(([label, set]) => ({ g: fig(row, label, 300, 80, 'town'), set }));
+    const fps = 6;
+    const tick = (ms) => {
+      const t = ms / 1000;
+      for (const { g, set } of walkers) {
+        const img = set[Math.floor(t * fps) % 4];
+        g.clearRect(0, 0, 300, 80);
+        const x = Math.round(((t * 40) % 380) - img.width * 2);
+        g.drawImage(img, x, 76 - img.height * 2, img.width * 2, img.height * 2);
+      }
+      requestAnimationFrame(tick);
+    };
+    requestAnimationFrame(tick);
+  </script>
+</body>
+</html>
