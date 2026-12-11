@@ -14,7 +14,7 @@ const COLLAR = {
   bigFront: [[13, 7, 16]],
   bigPaw: [[13, 10, 19]],
   bigSide: [[10, 18, 18], [11, 19, 19], [12, 20, 21], [13, 22, 24]],
-  bigBack: [[14, 6, 17]],
+  bigBack: [[14, 8, 19]],
 };
 
 // すず（首輪の まん中の下）：[行, 列, 文字]
@@ -40,7 +40,7 @@ const RIBBON = {
   bigFront: [3, 3, BOW_L],
   bigPaw: [3, 6, BOW_L],
   bigSide: [2, 17, BOW_L],
-  bigBack: [3, 15, BOW_L],
+  bigBack: [3, 17, BOW_L],
 };
 
 function put(rows, r, c, ch) {
