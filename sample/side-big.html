@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <base href="../">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>横向きの 大きい てらまる 見くらべ</title>
+  <style>
+    body { margin: 0; background: #f6efe2; color: #3a2a20; font-family: system-ui, sans-serif; }
+    main { max-width: 1200px; margin: 0 auto; padding: 16px; }
+    h1 { font-size: 20px; margin: 4px 0; }
+    p.note { font-size: 14px; }
+    section { background: #fffaf0; border: 1px solid #e2d4bc; border-radius: 10px; padding: 12px; margin-bottom: 14px; }
+    h2 { font-size: 16px; margin: 0 0 8px; }
+    .row { display: flex; gap: 12px; flex-wrap: wrap; align-items: flex-end; }
+    canvas { image-rendering: pixelated; background: #cfe8c0; border-radius: 6px; }
+    canvas.view { background: none; width: 480px; height: 248px; }
+    #screen, #rotate { display: none !important; }
+  </style>
+</head>
+<body>
+  <canvas id="screen" width="320" height="180"></canvas>
+  <div id="rotate"><canvas id="rotate-cat" width="22" height="11"></canvas></div>
+  <main>
+    <h1>横向きの 大きい てらまる（動物と おもちゃで 遊ぶ ところ）</h1>
+    <p class="note">前の 横向きの 絵（体が長く 足が短い）を、タイトルで 歩く 新しい 絵の 足が そろった こまに かえた。首輪・すず・リボンも のるようにした（歩く 絵にも のる）。</p>
+    <div id="list"></div>
+  </main>
+  <script type="module" src="src/main.js"></script>
+  <script type="module">
+    import { SPR, makeSprite, catTryOn } from './src/art/sprites.js';
+    import { CAT } from './src/art/palette.js';
+    import { dress, wearPal } from './src/art/wear.js';
+    import { WEAR } from './src/data/wear.js';
+    import { KamatteScene } from './src/scenes/kamatte.js';
+    import { TARGETS } from './src/data/targets.js';
+    const wait = () => new Promise((ok) => { const t = () => (window.teramaru?.scenes ? ok(window.teramaru) : setTimeout(t, 50)); t(); });
+    const game = await wait();
+    await new Promise((ok) => setTimeout(ok, 300));
+    const PAL = { ...CAT, W: '#ffffff' };
+    const OLD = ["....................o....o......", "..o................obo..obo.....", ".oco...............obboobbbo....", ".oco..............obbbbbbbbbo...", ".oco..............obbbbbbbbbbo..", ".oco..............obbbbbbeebbbo.", "..oco.............obbbbbeWoebwo.", "..occooooooooooooobbbbbeeoebwwo.", "...occcbbcccbbccbcbbbbbbeebbwwpo", "...occcbbcccbbccbbbbbbbbwwwwwwo.", "...occcbbcccbbccbbbbbbbbwwwwwo..", "...occcbbcccbbcccbbbbbbwwwwwo...", "...owccbbcccbbcccbbbbbwwwwwo....", "...owwwwcccccccccwwwwwwwwwo.....", "...owwwwwwwwwwwwwwwwwwwwwwo.....", "...owwwwwwwwwwwwwwwwwwwwwwo.....", "....owwwwooooooooooowwwwo.......", "....owwwo...........owwwo.......", "....owwwo...........owwwo.......", "....owwwo...........owwwo.......", "....owwwo...........owwwo.......", "....ooooo...........ooooo......."]; // 前の 横向きの 絵（32×22）
+    const items = ['collarBell', 'ribbon'].map((id) => WEAR.find((w) => w.id === id));
+    const OLD_WEAR = makeSprite(dress('bigSide', OLD, []), PAL);
+    const list = document.getElementById('list');
+    const cv = (img, z) => {
+      const c = document.createElement('canvas'); c.width = img.width + 2; c.height = img.height + 2;
+      c.style.width = `${(img.width + 2) * z}px`; c.style.height = `${(img.height + 2) * z}px`;
+      c.getContext('2d').drawImage(img, 1, 1);
+      return c;
+    };
+    const section = (title, imgs) => {
+      const sec = document.createElement('section');
+      sec.innerHTML = `<h2>${title}</h2>`;
+      const row = document.createElement('div'); row.className = 'row';
+      row.append(...imgs.map((i) => cv(i, 6)));
+      sec.append(row); list.append(sec);
+    };
+    section('前（左）と 新しい 絵（右）。くらべる用に 正面の おすわりも（6倍）', [makeSprite(OLD, PAL), SPR.catHD.right, SPR.catHD.down]);
+    // 首輪・すず・リボンを つけた 絵（てらまるに いったん つけて 作り直し、もどす）
+    const { dressCat } = await import('./src/art/sprites.js');
+    dressCat(items);
+    const worn = [SPR.catHD.right, ...SPR.catHD.walk.real];
+    dressCat([]);
+    section('首輪（すず）と リボンを つけた 横向き と 歩く 4こま（6倍）', worn);
+
+    // ゲームの 画面：動物と おもちゃで 遊ぶ（ゲームの 絵を そのまま 動かす）
+    game.startPlay('jutaku');
+    await new Promise((ok) => setTimeout(ok, 300));
+    const play = game.scenes.top();
+    const sec = document.createElement('section');
+    sec.innerHTML = '<h2>ゲームの 画面：動物と おもちゃで 遊ぶ（0.8秒ごとに パンチ）</h2>';
+    const row = document.createElement('div'); row.className = 'row';
+    const views = [];
+    for (const t of Object.entries(TARGETS).filter(([, d]) => d.kind === 'animal').slice(0, 2).map(([id, def]) => ({ id, def }))) { // 動物の 相手（ゲームの 中身と 同じ id と def）
+      const sc = new KamatteScene(game, play, t, 'toy');
+      sc.phase = 'play';
+      const c = document.createElement('canvas'); c.className = 'view'; c.width = 240; c.height = 124;
+      const ctx = c.getContext('2d'); ctx.imageSmoothingEnabled = false;
+      row.append(c); views.push({ sc, ctx });
+    }
+    sec.append(row); list.append(sec);
+    const FIX = Number(new URLSearchParams(location.search).get('t')) || 0;
+    let last = performance.now();
+    function frame(now) {
+      const dt = FIX ? 0 : Math.max(0, Math.min(0.05, (now - last) / 1000));
+      last = now;
+      for (const v of views) {
+        if (FIX) v.sc.pt = FIX; else v.sc.pt += dt;
+        v.sc.punch = Math.max(0, v.sc.punch - dt);
+        if (Math.floor(v.sc.pt / 0.8) !== Math.floor((v.sc.pt - dt) / 0.8)) v.sc.punch = 0.25;
+        v.ctx.clearRect(0, 0, 240, 124);
+        v.sc.drawStage(v.ctx, { x: 0, y: 0 });
+      }
+      requestAnimationFrame(frame);
+    }
+    requestAnimationFrame(frame);
+  </script>
+</body>
+</html>

@@ -182,33 +182,8 @@ const CAT_BIG_FRONT = [
   "....oowwwwwowwwwwwoo.oo.",
   "......oooooooooooo......",
 ];
-// 横向き（右向き）：背中は茶に黒のしま、おなかと足は白、しっぽは上に
-const CAT_BIG_SIDE = [
-"....................o....o......",
-"..o................obo..obo.....",
-".oco...............obboobbbo....",
-".oco..............obbbbbbbbbo...",
-".oco..............obbbbbbbbbbo..",
-".oco..............obbbbbbeebbbo.",
-"..oco.............obbbbbeWoebwo.",
-"..occooooooooooooobbbbbeeoebwwo.",
-"...occcbbcccbbccbcbbbbbbeebbwwpo",
-"...occcbbcccbbccbbbbbbbbwwwwwwo.",
-"...occcbbcccbbccbbbbbbbbwwwwwo..",
-"...occcbbcccbbcccbbbbbbwwwwwo...",
-"...owccbbcccbbcccbbbbbwwwwwo....",
-"...owwwwcccccccccwwwwwwwwwo.....",
-"...owwwwwwwwwwwwwwwwwwwwwwo.....",
-"...owwwwwwwwwwwwwwwwwwwwwwo.....",
-"....owwwwooooooooooowwwwo.......",
-"....owwwo...........owwwo.......",
-"....owwwo...........owwwo.......",
-"....owwwo...........owwwo.......",
-"....owwwo...........owwwo.......",
-"....ooooo...........ooooo.......",
-];
 
-// 大きい横向きで 歩く絵（タイトル用・見くらべ中）。かまって画面の CAT_BIG_SIDE は 体が長く 足が短いので、歩くと 別の生き物に見えた。
+// 大きい横向きで 歩く絵（タイトル用）。real の 2こめ（足が そろった こま）は かまって画面の 横向きで 立つ 絵にも 使う。前の 横向きの 絵は 体が長く 足が短いので、別の生き物に見えた。
 // そこで 猫の比率（体は短め・足は長め・頭は小さめ、背中と おしりは まるく）で 描き直した 30×24。
 // 歩き方は K（ひらく → 交差 → 逆に ひらく → 交差）。足は 2段ごとに 1ドット ひらく。W は 奥の足。首輪は まだ のらない
 const CAT_BIG_WALK = {
@@ -1374,8 +1349,8 @@ export function dressCat(items = []) {
     down: makeSprite(dress('bigFront', CAT_BIG_FRONT, items), B),
     downBlink: makeSprite(bigBlink(dress('bigFront', CAT_BIG_FRONT, items)), B), // まばたき
     stand: makeSprite(dress('bigFront', CAT_BIG_STAND, items), { ...B, n: FAR_LEG }), // 正面を 向いて 立つ
-    right: makeSprite(dress('bigSide', CAT_BIG_SIDE, items), B),
-    walk: Object.fromEntries(Object.entries(CAT_BIG_WALK).map(([id, fr]) => [id, fr.map((rows) => makeSprite(rows, { ...B, W: FAR_LEG }))])), // 歩く（見くらべ中。頭の大きさ 9・8・7）
+    right: makeSprite(dress('bigSide', CAT_BIG_WALK.real[1], items), { ...B, W: FAR_LEG }), // 横向きで 立つ（歩く絵の 足が そろった こま）
+    walk: Object.fromEntries(Object.entries(CAT_BIG_WALK).map(([id, fr]) => [id, fr.map((rows) => makeSprite(id === 'real' ? dress('bigSide', rows, items) : rows, { ...B, W: FAR_LEG }))])), // 歩く（real が いまの絵。首輪・リボンも のる）
     back: [makeSprite(dress('bigBack', CAT_BIG_BACK_A, items), B), makeSprite(dress('bigBack', CAT_BIG_BACK_B, items), B)],
   };
 }
