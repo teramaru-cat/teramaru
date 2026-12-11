@@ -138,8 +138,8 @@ const LYING = [
 // 向かって左は黒い模様に茶色の目（耳の内側ピンク）、右は目のまわりが黒で黄緑の目、頭のてっぺんは茶、額から鼻へ白い筋。W＝目の光
 const BIG_PAL = { ...CAT, W: '#ffffff', m: '#ebbd8f' }; // m＝口もとの うす茶（ひげの つけね）
 // おすわり（正面。なでなで用）：写真をもとに、横向きの 大きい絵と 同じ 大きさに（頭は はば14、体は 下へ ひろがる）。
-// 体：正面からは ほとんど 白（わき腹の 柄は 見えない）。向かって左の 腰から 下に 黒（写真 IMG_0745）。体は 頭より 少し 広いだけで、腰が 下で ふくらむ。
-// しっぽは 短いので 正面からは 見えない。前足は 2本 そろえて、足先は 1ドット 広い
+// 体：正面からは ほとんど 白（わき腹の 柄は 見えない）。向かって左の 腰から 下に 黒（写真 IMG_0745）。体は 肩から 丸く、腰が 下で ふくらんで、足もとで 丸く すぼまる。
+// しっぽは 短いので、向かって右の 腰の うしろに ちょびっと（先が 黒）。前足は 2本 そろえて、足先は 1ドット 広い
 // 耳は 外がわが まっすぐ 立った 三角（外の ふちが 頭の 横と つながる）
 // 顔（写真から）：向かって左は 耳から 目・頬まで 黒、目は 茶、目がしらの上に 茶。向かって右は 耳の外が 茶、目の上（まゆ）は 茶、目のまわりから 耳の つけねは 黒、目は 黄緑、外の頬は 茶。
 // 頭のてっぺんは 茶、額の 白い筋は 鼻へ 広がる。鼻は 小さく 2ドット（顔の まん中）、鼻の下の 左右に うす茶（ひげの つけね）、口は 描かない。目は 2×2 で 光は 左上。
@@ -159,8 +159,6 @@ const CAT_BIG_FRONT = [
   "......owwwwwwwwwwo......",
   "......owwwwwwwwwwo......",
   ".....owwwwwwwwwwwwo.....",
-  ".....owwwwwwwwwwwwo.....",
-  ".....owwwwwwwwwwwwo.....",
   "....owwwwwwwwwwwwwwo....",
   "....owwwwwwwwwwwwwwo....",
   "....owwwwwwwwwwwwwwo....",
@@ -168,19 +166,21 @@ const CAT_BIG_FRONT = [
   "....owwwwwwwwwwwwwwo....",
   "....owwwwwwwwwwwwwwo....",
   "....owwwwwwwwwwwwwwo....",
-  "....obwowwwwwwwwowwo....",
+  "....owwwwwwwwwwwwwwo....",
+  "...obwwwwwwwwwwwwwwwo...",
   "...obbwowwwwwwwwowwwo...",
-  "...obbbowwwwwwwwowwwo...",
-  "...obbbowwwwwwwwowwwo...",
-  "...obbbowwwowwwwowwwo...",
-  "...obbbowwwowwwwowwwo...",
-  "...obbbowwwowwwwowwwo...",
-  "...obbbowwwowwwwowwwo...",
-  "...obbbowwwowwwwowwwo...",
-  "...obbowwwwowwwwwowwo...",
-  "...obbowwwwowwwwwowwo...",
-  "....obwwwwwowwwwwwwo....",
-  ".....oooooooooooooo.....",
+  "..obbbwowwwwwwwwowwwwo..",
+  "..obbbbowwwwwwwwowwwwo..",
+  "..obbbbowwwwwwwwowwwwo..",
+  "..obbbbowwwowwwwowwwwo..",
+  "..obbbbowwwowwwwowwwwo..",
+  "..obbbbowwwowwwwowwwwwo.",
+  "..obbbbowwwowwwwowwwwobo",
+  "..obbbwowwwowwwwowwwwobo",
+  "...obbowwwwowwwwwowwocco",
+  "...obbowwwwowwwwwowwocco",
+  "....oowwwwwowwwwwwoo.oo.",
+  "......oooooooooooo......",
 ];
 // 横向き（右向き）：背中は茶に黒のしま、おなかと足は白、しっぽは上に
 const CAT_BIG_SIDE = [
@@ -942,28 +942,28 @@ const CAT_BIG_PAW = [
   "owwwwwo..owwwwwwwwwwo......",
   ".owwwwwo.owwwwwwwwwwo......",
   "..owwwwwowwwwwwwwwwwwo.....",
-  "...owwwwwwwwwwwwwwwwwo.....",
-  "....owwwwwwwwwwwwwwwwo.....",
+  "...owwwwwwwwwwwwwwwwwwo....",
+  "....owwwwwwwwwwwwwwwwwo....",
   ".....oowwwwwwwwwwwwwwwo....",
   ".......owwwwwwwwwwwwwwo....",
   ".......owwoowwwwwwwwwwo....",
   ".......owwwowwwwwwwwwwo....",
   ".......owwwwwwwwwwwwwwo....",
   ".......owwwwwwwwwwwwwwo....",
-  ".......owwwwwwwwwwwwwwo....",
-  ".......obwwwwwwwwwwowwo....",
+  "......obwwwwwwwwwwwwwwwo...",
   "......obbwwwwwwwwwwowwwo...",
-  "......obbbwwwwwwwwwowwwo...",
-  "......obbbwwwwwwwwwowwwo...",
-  "......obbbwwwwwwwwwowwwo...",
-  "......obbbwwwwwwwwwowwwo...",
-  "......obbbwwwwwwwwwowwwo...",
-  "......obbbwwwwwwwwwowwwo...",
-  "......obbbwwwwwwwwwowwwo...",
-  "......obbowwwwwwwwwwowwo...",
-  "......obbowwwwwwwwwwowwo...",
-  ".......obwwwwwwwwwwwwwo....",
-  "........oooooooooooooo.....",
+  ".....obbbwwwwwwwwwwowwwwo..",
+  ".....obbbbwwwwwwwwwowwwwo..",
+  ".....obbbbwwwwwwwwwowwwwo..",
+  ".....obbbbwwwwwwwwwowwwwo..",
+  ".....obbbbwwwwwwwwwowwwwo..",
+  ".....obbbbwwwwwwwwwowwwwwo.",
+  ".....obbbbwwwwwwwwwowwwwobo",
+  ".....obbbwwwwwwwwwwowwwwobo",
+  "......obbowwwwwwwwwwowwocco",
+  "......obbowwwwwwwwwwowwocco",
+  ".......oowwwwwwwwwwwwoo.oo.",
+  ".........oooooooooooo......",
 ];
 
 // うしろ姿のおすわり（なでなで用）：頭のうしろは向かって左が茶・右が黒、背中は茶と黒のかたまり。しっぽは床にそって右へ（2コマでゆらす）
