@@ -130,8 +130,11 @@ export class ArchiveScene {
     const id = this.ids[this.sel];
     const n = this.count(id);
     const zukan = this.tab === 0;
-    const y = H - 30;
-    panel(ctx, 8, y, W - 16, 24, UI.cream);
+    // おとしものは ひとこと（ウィルニャ）の 行が ふえるぶん 高い
+    const note = !zukan && n > 0;
+    const y = H - (note ? 42 : 30);
+    panel(ctx, 8, y, W - 16, note ? 36 : 24, UI.cream);
+    if (note) drawText(ctx, tr(`findNote.${id}`), 16, y + 21, { font: 'small', color: '#6a6258' });
     if (n > 0) {
       drawText(ctx, tr(zukan ? `target.${id}.name` : `find.${id}`), 16, y + 6, { color: UI.ink });
       const label = tr(zukan ? 'archive.count' : 'archive.itemCount');

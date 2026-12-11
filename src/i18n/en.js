@@ -282,6 +282,15 @@ export default {
   find: {
     neji: 'Screw', button: 'Button', biidama: 'Marble', kagi: 'Key', donguri: 'Acorn', hane: 'Feather', pin: 'Hair Clip',
   },
+  findNote: {
+    neji: "Fell off someone's bike, nya?",
+    button: "Popped off someone's shirt, nya?",
+    biidama: 'So pretty in the light, nya.',
+    kagi: 'Someone must be looking for it, nya.',
+    donguri: 'Fun to roll around, nya!',
+    hane: 'A pigeon left it behind, nya.',
+    pin: 'The little flower is so cute, nya.',
+  },
   item: {
     bread: 'Bread', onigiri: 'Rice Ball', candy: 'Candy', fish: 'Fish',
     meat: 'Meat', tomato: 'Tomato', jerky: 'Jerky', crumbs: 'Crumbs',

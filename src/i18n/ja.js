@@ -290,6 +290,16 @@ export default {
   find: {
     neji: 'ネジ', button: 'ボタン', biidama: 'ビーだま', kagi: 'カギ', donguri: 'どんぐり', hane: 'はとの はね', pin: 'ヘアピン',
   },
+  // おとしものの ひとこと（ウィルニャ）
+  findNote: {
+    neji: 'どこかの じてんしゃから おちたのかにゃ',
+    button: 'だれかの ふくから とれちゃったのかにゃ',
+    biidama: 'ひかりに かざすと きれいだにゃ',
+    kagi: 'おとした ひと こまってるかもにゃ',
+    donguri: 'ころころ ころがして あそべるにゃ',
+    hane: 'はとが おとしていったにゃ',
+    pin: 'おはなの かざりが かわいいにゃ',
+  },
   item: {
     bread: '食パン', onigiri: 'おにぎり', candy: 'お菓子', fish: 'おさかな',
     meat: 'ほねつき肉', tomato: 'トマト', jerky: 'ジャーキー', crumbs: 'パンくず',
