@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <base href="../">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>街の歩き方 と タイトルの B・C 見くらべ</title>
+  <title>歩き方 見くらべ（街・B・C・4本足）</title>
   <style>
     :root { --bg: #f6efe2; --ink: #3a2a20; --card: #fffaf0; --line: #e2d4bc; }
     body { margin: 0; background: var(--bg); color: var(--ink); font-family: system-ui, sans-serif; }
@@ -30,7 +30,7 @@
   <canvas id="screen" width="320" height="180"></canvas>
   <div id="rotate"><canvas id="rotate-cat" width="22" height="11"></canvas></div>
   <main>
-    <h1>街の歩き方（いま）と タイトルの B・C 見くらべ</h1>
+    <h1>街の歩き方（いま）と タイトルの B・C、4本足の D・E 見くらべ</h1>
     <p class="note">どれも 同じ てらまるの 横向きの絵で、足の こまだけ ちがいます。「街の中」は ゲームと同じ大きさ（1ドット＝画面1ドット）の街を 歩く速さ40で歩きます（ここでは 3倍に拡大して表示）。「タイトル」は 3倍の絵。</p>
     <div class="ctl">こまの速さ：
       <button data-fps="5">1秒に5こま（いまの街）</button><button data-fps="8">1秒に8こま（いまのタイトル）</button>
@@ -61,6 +61,8 @@
       { name: 'いまの 街の歩き方', sub: 'ふみ出す（ななめ）→ そろえる → 寄せる（上の1段は そのまま、下だけ 1ドット 内がわへ）→ そろえる', frames: [town[1], town[0], town[2], town[0]] },
       { name: 'B 2ドット ななめ', sub: 'ふみ出す → そろえる → 逆向きに ななめ → そろえる', frames: SPR.catTitleWalk.B },
       { name: 'C Bに 足上げ', sub: 'Bの そろえる こまで、前へ はこぶ足を 1段上げて 少し前へ', frames: SPR.catTitleWalk.C },
+      { name: 'D 4本足（奥も白）', sub: '止まると 手前・奥・奥・手前。ななめに 向かい合う足（手前の前足と 奥の後ろ足）が いっしょに動く', frames: SPR.catTitleWalk.D },
+      { name: 'E 4本足（奥は少し暗い色）', sub: 'Dの 奥の2本を 少し暗い色の ベタ塗りに（影ではなく、奥の足 だけの色）', frames: SPR.catTitleWalk.E },
     ];
 
     const bg = getTown('jutaku').image;

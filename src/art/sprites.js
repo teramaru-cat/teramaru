@@ -472,6 +472,7 @@ export const SIT_STYLE_IDS = Object.keys(SIT_STYLES).map(Number);
 // タイトルで 3倍に して歩くときの足（4こま：ふみ出す → 足をそろえる → 逆に ふみ出す → そろえる）。
 // 足は ななめにするが、段の長さを そろえて 1本の まっすぐな ななめ線に見せる（段が ばらばらだと 変なところに ひざが あるように見える）。
 // 見くらべ：sample/walk.html
+const FAR_LEG = '#d9d0c2'; // 4本足の 奥の足の色（E）
 const TITLE_WALK_STYLES = {
   // A：1ドット ななめ（2段ごとに 1ドット ずれる、段の長さは そろえる）
   A: [
@@ -493,6 +494,20 @@ const TITLE_WALK_STYLES = {
     ['...owo.....owo..', '...owo.....owo..', '....owo....owo..', '....ooo....owo..', '...........ooo..'],
     ['...owo.....owo..', '....owo...owo...', '....owo...owo...', '.....owo.owo....', '.....ooo.ooo....'],
     ['...owo.....owo..', '...owo.....owo..', '...owo......owo.', '...owo......ooo.', '...ooo..........'],
+  ],
+  // D：4本足（奥の2本も 白。止まると 手前・奥・奥・手前 と ならぶ。ななめに 向かい合う足が いっしょに動く）
+  D: [
+    ['...owowo.owowo..', '..owo.owowo.owo.', '..owo.owowo.owo.', '.owo...owo...owo', '.ooo...ooo...ooo'],
+    ['...owowo.owowo..', '...owowo.owowo..', '...owowo.owowo..', '...owowo.owowo..', '...ooooo.ooooo..'],
+    ['...owowo.owowo..', '....owo...owo...', '....owo...owo...', '...owowo.owowo..', '...ooooo.ooooo..'],
+    ['...owowo.owowo..', '...owowo.owowo..', '...owowo.owowo..', '...owowo.owowo..', '...ooooo.ooooo..'],
+  ],
+  // E：Dの 奥の2本を 少し暗い色（W）の ベタ塗りに
+  E: [
+    ['...owoWo.oWowo..', '..owo.oWoWo.owo.', '..owo.oWoWo.owo.', '.owo...oWo...owo', '.ooo...ooo...ooo'],
+    ['...owoWo.oWowo..', '...owoWo.oWowo..', '...owoWo.oWowo..', '...owoWo.oWowo..', '...ooooo.ooooo..'],
+    ['...owoWo.oWowo..', '....owo...owo...', '....owo...owo...', '...oWowo.owoWo..', '...ooooo.ooooo..'],
+    ['...owoWo.oWowo..', '...owoWo.oWowo..', '...owoWo.oWowo..', '...owoWo.oWowo..', '...ooooo.ooooo..'],
   ],
 };
 // おすわりの絵：形ごとに しっぽ2こま × 目あき／まばたき
@@ -525,7 +540,7 @@ export function dressCat(items = []) {
   SPR.catLyingIn = makeSprite(lying.map((r) => `.${r.slice(0, 7)}${r.slice(8)}`), P); // 「よこにしてね」の枠の中
   // タイトル画面の てらまる（正面・すわり）：しっぽ2つ × 目あき／まばたき
   SPR.catTitle = titleCat(front, P);
-  SPR.catTitleWalk = Object.fromEntries(Object.entries(TITLE_WALK_STYLES).map(([id, fr]) => [id, fr.map((legs) => makeSprite([...side, ...legs], R))]));
+  SPR.catTitleWalk = Object.fromEntries(Object.entries(TITLE_WALK_STYLES).map(([id, fr]) => [id, fr.map((legs) => makeSprite([...side, ...legs], { ...R, W: FAR_LEG }))]));
   // かまって画面の大きい てらまる（等倍で描いた絵）
   SPR.catHD = {
     paw: makeSprite(dress('bigPaw', CAT_BIG_PAW, items), B),
