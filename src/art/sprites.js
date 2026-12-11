@@ -139,7 +139,7 @@ const LYING = [
 const BIG_PAL = { ...CAT, W: '#ffffff' };
 // おすわり（正面。なでなで用）：本物の写真をもとに。頭は小さめ、体は縦に長い。
 // 顔（写真から）：向かって左は 耳から 目・頬まで 黒、目は 茶、目がしらの上に 茶。向かって右は 耳の外が 茶、目の上（まゆ）は 茶、目のまわりから 耳の つけねは 黒、目は 黄緑、外の頬は 茶。
-// 頭のてっぺんは 茶、額の 白い筋は 鼻へ 広がる。鼻は ピンクの 逆三角、その下に 口（ㅅ）。目は 3×2 で 光は 左上。体は白で、右のわき腹に茶、左の腰に黒、しっぽの先は黒
+// 頭のてっぺんは 茶、額の 白い筋は 鼻へ 広がる。鼻は ピンクの 小さい 逆三角、口は 描かない。目は 2×2 で 光は 左上。体は白で、右のわき腹に茶、左の腰に黒、しっぽの先は黒
 const CAT_BIG_FRONT = [
   "......o..........o......",
   ".....obo........obo.....",
@@ -149,11 +149,11 @@ const CAT_BIG_FRONT = [
   "....obbbbcccccccbbbo....",
   "....obbbbbcwwccbbbbo....",
   "...obbbbbbcwwccbbbbbo...",
-  "...obbWeebbwwbbWggbbo...",
-  "...obbeeebwwwwbgggbco...",
-  "...obbbbbwppppwbbbcco...",
-  "...obbwwwwwppwwwwccwo...",
-  "....owwwwwowwowwwwwo....",
+  "...obbbWebbwwbbWgbbbo...",
+  "...obbbeebwwwwbggbbco...",
+  "...obbbbbwpppwwbbbcco...",
+  "...obbwwwwwpwwwwwccwo...",
+  "....owwwwwwwwwwwwwwo....",
   "....owwwwwwwwwwwwwwo....",
   ".....owwwwwwwwwwwwo.....",
   "......owwwwwwwwwwo......",
@@ -932,11 +932,11 @@ const CAT_BIG_PAW = [
   ".......obbbbcccccccbbbo....",
   ".......obbbbbcwwccbbbbo....",
   "......obbbbbbcwwccbbbbbo...",
-  "......obbWeebbwwbbWggbbo...",
-  "......obbeeebwwwwbgggbco...",
-  "......obbbbbwppppwbbbcco...",
-  "......obbwwwwwppwwwwccwo...",
-  ".......owwwwwowwowwwwwo....",
+  "......obbbWebbwwbbWgbbbo...",
+  "......obbbeebwwwwbggbbco...",
+  "......obbbbbwpppwwbbbcco...",
+  "......obbwwwwwpwwwwwccwo...",
+  ".......owwwwwwwwwwwwwwo....",
   "...oo..owwwwwwwwwwwwwwo....",
   "..oppo..owwwwwwwwwwwwo.....",
   ".owwwwo..owwwwwwwwwwo......",
