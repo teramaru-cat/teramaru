@@ -37,8 +37,10 @@
     import { screen } from './src/core/renderer.js';
 
     const STYLES = [
-      { name: '小さい絵（いまの ゲームの絵、3倍）', sub: '歩き K → 正面で立つ → おすわり①。街の中の てらまると 同じ絵', style: 1 },
-      { name: 'なでなでの 大きい絵（2倍）', sub: '歩く絵は 猫の比率で 描き直し（体は短め・足は長め・頭は小さめ）、K の歩き → かまって画面の おすわり。正面で立つ絵・しっぽ・まばたき・首輪は まだ', style: 'hd' },
+      { name: '小さい絵（いまの ゲームの絵、3倍）', sub: '歩き K → 正面で立つ → おすわり①。タイトル・街は これで 決まり', style: 1 },
+      { name: 'なでなでの 大きい絵：頭 9×8（前の案）', sub: '顔が大きすぎた', style: 'hd', big: 9 },
+      { name: 'なでなでの 大きい絵：頭 8×7', sub: '頭を 1まわり 小さく', style: 'hd', big: 8 },
+      { name: 'なでなでの 大きい絵：頭 7×6', sub: '頭を 2まわり 小さく、耳も 小さく', style: 'hd', big: 7 },
     ];
     const LOOP = 7;
     const FIX = Number(new URLSearchParams(location.search).get('t')) || 0; // ?t=5 で その時刻に止める（確かめる用）
@@ -61,6 +63,7 @@
       row.className = 'row';
       const sc = new TitleScene(game);
       sc.sitStyle = st.style;
+      sc.bigWalk = st.big;
       sc.t = 0;
       const cv = document.createElement('canvas');
       cv.className = 'view';
@@ -83,7 +86,7 @@
       row.append(cv, walk, big);
       sec.appendChild(row);
       list.appendChild(sec);
-      views.push({ sc, ctx: cv.getContext('2d'), bctx: big.getContext('2d'), wctx: walk.getContext('2d'), style: st.style, blinkAt: 2, bt: 0 });
+      views.push({ sc, ctx: cv.getContext('2d'), bctx: big.getContext('2d'), wctx: walk.getContext('2d'), style: st.style, big: st.big, blinkAt: 2, bt: 0 });
     }
 
     let last = performance.now();
@@ -103,7 +106,7 @@
         v.wctx.clearRect(0, 0, 72, 56);
         {
           const hd = v.style === 'hd';
-          const fr = hd ? SPR.catHD.walk : SPR.catTitleWalk.K;
+          const fr = hd ? SPR.catHD.walk[v.big] : SPR.catTitleWalk.K;
           const k = hd ? 2 : 3;
           const img = fr[Math.floor(v.bt * 5) % fr.length];
           v.wctx.drawImage(img, Math.round(36 - (img.width * k) / 2), 54 - img.height * k, img.width * k, img.height * k);

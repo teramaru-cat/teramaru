@@ -144,7 +144,7 @@ export class TitleScene {
     const put = (img, px) => ctx.drawImage(img, px, ground - img.height * k, img.width * k, img.height * k);
     if (this.t < this.walk) {
       // 左から歩いてくる：足は こまの切りかえ、位置は なめらかに
-      const frames = hd ? SPR.catHD.walk : SPR.catTitleWalk[this.walkStyle];
+      const frames = hd ? SPR.catHD.walk[this.bigWalk ?? 7] : SPR.catTitleWalk[this.walkStyle];
       const img = frames[Math.floor(this.t * (this.walkFps ?? TitleScene.FPS)) % frames.length];
       const end = x + 24 - (img.width * k) / 2; // 横向きの絵の まん中を おすわりの まん中に
       put(img, Math.round(-img.width * k + (end + img.width * k) * (this.t / this.walk)));
