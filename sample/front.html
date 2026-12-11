@@ -21,45 +21,50 @@
   <canvas id="screen" width="320" height="180"></canvas>
   <div id="rotate"><canvas id="rotate-cat" width="22" height="11"></canvas></div>
   <main>
-    <h1>正面の 大きい てらまる（なでなで・タイトルの おすわり）</h1>
-    <p class="note">鼻は 2ドットに 小さく（顔の まん中）。口もとの 茶は 写真の 色に 近い うす茶で、こい茶より やわらかく。左から：顔の アップ（16倍）、おすわり（8倍）、前足を上げた絵（8倍）、画面に出る大きさ（2倍）。</p>
+    <h1>正面の 大きい てらまる（なでなで・ショップ・タイトルの おすわり）</h1>
+    <p class="note">おすわり全体を 横向きの 大きい絵（歩く すがた）に 合わせて 描き直した。左から：横向きの 歩く絵（くらべる用）、おすわり、前足を上げた絵、首輪（すず）と リボンを つけた絵（どれも 8倍）、画面に出る大きさ（2倍）。</p>
     <div id="list"></div>
   </main>
   <script type="module" src="src/main.js"></script>
   <script type="module">
-    import { SPR, makeSprite } from './src/art/sprites.js';
+    import { SPR, makeSprite, catTryOn } from './src/art/sprites.js';
     import { CAT } from './src/art/palette.js';
+    import { dress, wearPal } from './src/art/wear.js';
+    import { WEAR } from './src/data/wear.js';
     const wait = () => new Promise((ok) => { const t = () => (window.teramaru?.scenes ? ok() : setTimeout(t, 50)); t(); });
     await wait();
     await new Promise((ok) => setTimeout(ok, 300));
-    const PAL = { ...CAT, W: '#ffffff', m: '#ebbd8f' }; // m＝口もとの うす茶
-    const HEADS = {"prev": ["......o..........o......", ".....obo........obo.....", ".....obbo......obco.....", ".....obpboooooobpco.....", ".....obpbccccccbpco.....", "....obbbbcccccccbbbo....", "....obbbbbcwwccbbbbo....", "...obbbbbbcwwccbbbbbo...", "...obbbWebbwwbbWgbbbo...", "...obbbeebwwwwbggbbco...", "...obbbbbwppppwbbbcco...", "...obbwwwwwppwwwwccwo...", "....owwwwwwwwwwwwwwo...."], "A": ["......o..........o......", ".....obo........obo.....", ".....obbo......obco.....", ".....obpboooooobpco.....", ".....obpbccccccbpco.....", "....obbbbcccccccbbbo....", "....obbbbbcwwccbbbbo....", "...obbbbbbcwwccbbbbbo...", "...obbbWebbwwbbWgbbbo...", "...obbbeebwwwwbggbbco...", "...obbbbbwwppwwbbbcco...", "...obbwwwwwwwwwwwccwo...", "....owwwwwwwwwwwwwwo...."], "B": ["......o..........o......", ".....obo........obo.....", ".....obbo......obco.....", ".....obpboooooobpco.....", ".....obpbccccccbpco.....", "....obbbbcccccccbbbo....", "....obbbbbcwwccbbbbo....", "...obbbbbbcwwccbbbbbo...", "...obbbWebbwwbbWgbbbo...", "...obbbeebwwwwbggbbco...", "...obbbbbwwppwwbbbcco...", "...obbwwwmmwwmmwwccwo...", "....owwwwwwwwwwwwwwo...."], "C": ["......o..........o......", ".....obo........obo.....", ".....obbo......obco.....", ".....obpboooooobpco.....", ".....obpbccccccbpco.....", "....obbbbcccccccbbbo....", "....obbbbbcwwccbbbbo....", "...obbbbbbcwwccbbbbbo...", "...obbbWebbwwbbWgbbbo...", "...obbbeebwwwwbggbbco...", "...obbbbbwwppwwbbbcco...", "...obbwwwwmmmmwwwccwo...", "....owwwwwwwwwwwwwwo...."], "D": ["......o..........o......", ".....obo........obo.....", ".....obbo......obco.....", ".....obpboooooobpco.....", ".....obpbccccccbpco.....", "....obbbbcccccccbbbo....", "....obbbbbcwwccbbbbo....", "...obbbbbbcwwccbbbbbo...", "...obbbWebbwwbbWgbbbo...", "...obbbeebwwwwbggbbco...", "...obbbbbwwppwwbbbcco...", "...obbwwwmmwwmmwwccwo...", "....owwwwmmwwmmwwwwo...."]}; // 顔（0〜12行目）の 案
-    const swap = (img, pad, key) => { // 今の絵の 顔だけ 案の 行に かえる
-      const c = document.createElement('canvas'); c.width = img.width; c.height = img.height;
-      const x = c.getContext('2d'); x.drawImage(img, 0, 0);
-      x.clearRect(0, 0, img.width, 13);
-      x.drawImage(makeSprite(HEADS[key].map((r) => '.'.repeat(pad) + r), PAL), 0, 0);
-      return c;
+    const PAL = { ...CAT, W: '#ffffff', m: '#ebbd8f' };
+    const OLD = {"down": ["......o..........o......", ".....obo........obo.....", ".....obbo......obco.....", ".....obpboooooobpco.....", ".....obpbccccccbpco.....", "....obbbbcccccccbbbo....", "....obbbbbcwwccbbbbo....", "...obbbbbbcwwccbbbbbo...", "...obbbWebbwwbbWgbbbo...", "...obbbeebwwwwbggbbco...", "...obbbbbwwppwwbbbcco...", "...obbwwwmmwwmmwwccwo...", "....owwwwwwwwwwwwwwo....", "....owwwwwwwwwwwwwwo....", ".....owwwwwwwwwwwwo.....", "......owwwwwwwwwwo......", "......owwwwwwwwwwo......", "......owwwwwwwwwco......", ".....owwwwwwwwwwcco.....", ".....owwwwwwwwwwcco.....", ".....owwwwwwwwwwcco.....", "....owwwwwwwwwwwccco....", "....owwwwwwwwwwwccco....", "....owwwwwwwwwwwccco....", "....owwwwwwwwwwwccco....", "....owwwwwwwwwwwccco....", "...owwwwwwwwwwwwcccco...", "...obbwwowwwwwwocccco...", "...obbwwowwwwwwowwwwo...", "...obbbwowwwwwwowwwwo...", "..obbbbwowwowwwowwwwwo..", "..obbbbwowwowwwowwwwwoo.", "..obbbbwowwowwwowwwwwbbo", "..obbbbwowwowwwowwwwwbbb", "..obbbbwowwowwwowwwwwooo", "...oooooooooooooooooo...", "........................"], "paw": [".........o..........o......", "........obo........obo.....", "........obbo......obco.....", "........obpboooooobpco.....", "........obpbccccccbpco.....", ".......obbbbcccccccbbbo....", ".......obbbbbcwwccbbbbo....", "......obbbbbbcwwccbbbbbo...", "......obbbWebbwwbbWgbbbo...", "......obbbeebwwwwbggbbco...", "......obbbbbwwppwwbbbcco...", "......obbwwwmmwwmmwwccwo...", ".......owwwwwwwwwwwwwwo....", "...oo..owwwwwwwwwwwwwwo....", "..oppo..owwwwwwwwwwwwo.....", ".owwwwo..owwwwwwwwwwo......", ".owwwwo..owwwwwwwwwwo......", "..owwwwo.owwwwwwwwwco......", "...owwwwowwwwwwwwwwcco.....", "....owwwwwwwwwwwwwwcco.....", ".....owwwwwwwwwwwwwcco.....", "......owwwwwwwwwwwwccco....", ".......owowwwwwwwwwccco....", ".......owwowwwwwwwwccco....", ".......owwwwwwwwwwwccco....", ".......owwwwwwwwwwwccco....", "......owwwwwwwwwwwwcccco...", "......obbwwwwwwwwwocccco...", "......obbwwwwwwwwwowwwwo...", "......obbbwwwwwwwwowwwwo...", ".....obbbbwwwwwwwwowwwwwo..", ".....obbbbwwwwwwwwowwwwwoo.", ".....obbbbwwwwwwwwowwwwwbbo", ".....obbbbwwwwwwwwowwwwwbbb", ".....obbbbwwwwwwwwowwwwwooo", "......oooooooooooooooooo...", "..........................."]}; // 前の 絵（おすわり・前足を上げた絵）
+    const OLD_WEAR = { // 前の 絵での 首輪・すず・リボンの 位置
+      collar: [[16, 7, 16]], bell: [[17, 11, 'Y'], [17, 12, 'Y'], [18, 11, 'y'], [18, 12, 'y']], ribbon: [3, 3],
     };
+    const items = ['collarBell', 'ribbon'].map((id) => WEAR.find((w) => w.id === id));
+    const oldDressed = (() => {
+      const r = [...OLD.down];
+      const put = (y, x, ch) => { r[y] = r[y].slice(0, x) + ch + r[y].slice(x + 1); };
+      for (const [y, a, b] of OLD_WEAR.collar) for (let x = a; x <= b; x++) if (!'o.'.includes(r[y][x])) put(y, x, 'K');
+      for (const [y, x, ch] of OLD_WEAR.bell) put(y, x, ch);
+      ['QQ.QQ', 'QqoqQ', 'QQ.QQ'].forEach((l, dy) => [...l].forEach((ch, dx) => { if (ch !== '.') put(3 + dy, 3 + dx, ch); }));
+      return makeSprite(r, { ...PAL, ...wearPal(items) });
+    })();
+    const side = SPR.catHD.walk.real[1];
     const sets = [
-      ['前の案：鼻 上4・下2（大きすぎ）', 'prev'],
-      ['案A：鼻を 2ドットに（口もとは 白）', 'A'],
-      ['案B：鼻 2ドット ＋ 口もとの 左右に うす茶（ひげの つけね）← いまの ゲーム', 'B'],
-      ['案C：鼻 2ドット ＋ 鼻の すぐ下に うす茶', 'C'],
-      ['案D：鼻 2ドット ＋ 口もとの 左右に うす茶（2段で まるく）', 'D'],
-    ].map(([n, k]) => [n, swap(SPR.catHD.down, 0, k), swap(SPR.catHD.paw, 3, k)]);
+      ['前', makeSprite(OLD.down, PAL), makeSprite(OLD.paw, PAL), oldDressed],
+      ['描き直した後', SPR.catHD.down, SPR.catHD.paw, catTryOn(items)],
+    ];
     const list = document.getElementById('list');
-    const cv = (img, z, sx = 0, sy = 0, w = img.width, h = img.height) => {
-      const c = document.createElement('canvas'); c.width = w + 2; c.height = h + 2;
-      c.style.width = `${(w + 2) * z}px`; c.style.height = `${(h + 2) * z}px`;
-      c.getContext('2d').drawImage(img, sx, sy, w, h, 1, 1, w, h);
+    const cv = (img, z) => {
+      const c = document.createElement('canvas'); c.width = img.width + 2; c.height = img.height + 2;
+      c.style.width = `${(img.width + 2) * z}px`; c.style.height = `${(img.height + 2) * z}px`;
+      c.getContext('2d').drawImage(img, 1, 1);
       return c;
     };
-    for (const [name, down, paw] of sets) {
+    for (const [name, down, paw, worn] of sets) {
       const sec = document.createElement('section');
       sec.innerHTML = `<h2>${name}</h2>`;
       const row = document.createElement('div'); row.className = 'row';
-      row.append(cv(down, 16, 2, 0, 20, 15), cv(down, 8), cv(paw, 8), cv(down, 2));
+      row.append(cv(side, 8), cv(down, 8), cv(paw, 8), cv(worn, 8), cv(down, 2));
       sec.append(row); list.append(sec);
     }
   </script>
