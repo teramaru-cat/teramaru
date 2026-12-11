@@ -42,6 +42,7 @@ export class ArchiveScene {
   setTab(i) {
     if (i === this.tab || i < 0 || i >= ARCHIVE_TABS.length) return;
     this.tab = i;
+    this.layout(); // カードを すぐ ならべなおす（古い タブの カードのまま 描くと 止まってしまう）
     audio.sfx('ui');
   }
 
