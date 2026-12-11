@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <base href="../">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>正面の 大きい てらまる 見くらべ</title>
+  <style>
+    body { margin: 0; background: #f6efe2; color: #3a2a20; font-family: system-ui, sans-serif; }
+    main { max-width: 1200px; margin: 0 auto; padding: 16px; }
+    h1 { font-size: 20px; margin: 4px 0; }
+    p.note { font-size: 14px; }
+    section { background: #fffaf0; border: 1px solid #e2d4bc; border-radius: 10px; padding: 12px; margin-bottom: 14px; }
+    h2 { font-size: 16px; margin: 0 0 8px; }
+    .row { display: flex; gap: 12px; flex-wrap: wrap; align-items: flex-end; }
+    canvas { image-rendering: pixelated; background: #cfe8c0; border-radius: 6px; }
+    #screen, #rotate { display: none !important; }
+  </style>
+</head>
+<body>
+  <canvas id="screen" width="320" height="180"></canvas>
+  <div id="rotate"><canvas id="rotate-cat" width="22" height="11"></canvas></div>
+  <main>
+    <h1>正面の 大きい てらまる（なでなで・タイトルの おすわり）</h1>
+    <p class="note">上が 前、下が 写真から 描き直した顔。左から：顔の アップ（16倍）、おすわり（8倍）、前足を上げた絵（8倍）、画面に出る大きさ（2倍）。</p>
+    <div id="list"></div>
+  </main>
+  <script type="module" src="src/main.js"></script>
+  <script type="module">
+    import { SPR, makeSprite } from './src/art/sprites.js';
+    import { CAT } from './src/art/palette.js';
+    const wait = () => new Promise((ok) => { const t = () => (window.teramaru?.scenes ? ok() : setTimeout(t, 50)); t(); });
+    await wait();
+    await new Promise((ok) => setTimeout(ok, 300));
+    const PAL = { ...CAT, W: '#ffffff' };
+    const OLD_HEAD = ["......o..........o......", ".....obo........obo.....", ".....obbo......obbo.....", ".....obpboooooobpbo.....", ".....obpbccwwccbpbo.....", "....obbbbccwwccbbbbo....", "....obbbbbcwwcbbbbbo....", "...obbbbbbwwwwbbbbbbo...", "...obbbWebwwwwbWgbbbo...", "...obbbeebwwwwbggbbbo...", "...obbbbbbwwwwwccccwo...", "...owwwwwwwppwwccccwo...", "....owwwwwwwwwwwwwwo...."]; // 前の 顔（0〜12行目）
+    const swap = (img, pad) => { // 今の絵の 顔だけ 前の行に もどす
+      const c = document.createElement('canvas'); c.width = img.width; c.height = img.height;
+      const x = c.getContext('2d'); x.drawImage(img, 0, 0);
+      x.clearRect(0, 0, img.width, 13);
+      x.drawImage(makeSprite(OLD_HEAD.map((r) => '.'.repeat(pad) + r), PAL), 0, 0);
+      return c;
+    };
+    const sets = [
+      ['前', swap(SPR.catHD.down, 0), swap(SPR.catHD.paw, 3)],
+      ['描き直した後', SPR.catHD.down, SPR.catHD.paw],
+    ];
+    const list = document.getElementById('list');
+    const cv = (img, z, sx = 0, sy = 0, w = img.width, h = img.height) => {
+      const c = document.createElement('canvas'); c.width = w + 2; c.height = h + 2;
+      c.style.width = `${(w + 2) * z}px`; c.style.height = `${(h + 2) * z}px`;
+      c.getContext('2d').drawImage(img, sx, sy, w, h, 1, 1, w, h);
+      return c;
+    };
+    for (const [name, down, paw] of sets) {
+      const sec = document.createElement('section');
+      sec.innerHTML = `<h2>${name}</h2>`;
+      const row = document.createElement('div'); row.className = 'row';
+      row.append(cv(down, 16, 2, 0, 20, 15), cv(down, 8), cv(paw, 8), cv(down, 2));
+      sec.append(row); list.append(sec);
+    }
+  </script>
+</body>
+</html>
