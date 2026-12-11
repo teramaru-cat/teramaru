@@ -2,7 +2,7 @@
 // 絵は てらまるの ドット絵の 行（文字の並び）に 上がきして作る。だから どの画面の てらまるにも 同じように のる。
 // 見え方（view）ごとに、首輪の 位置（行と列）と リボンの 位置を 決めておく。
 //   front：正面（16×18） back：うしろ side：横（右向き。左向きは 反転） lying：寝そべり
-//   bigFront：かまっての大きい正面 bigPaw：大きい正面で前足を上げた絵 bigSide：大きい横 bigBack：大きいうしろ
+//   bigFront：かまっての大きい正面 bigPaw：大きい正面で前足を上げた絵 bigSide：大きい横 bigRear：大きい横で 後ろ足で 立つ（パンチ。頭は bigSide を 左へ5・下へ3） bigBack：大きいうしろ
 // 上がきの文字：K＝首輪の色 Y＝すず（金） y＝すずの かげ Q＝リボンの色 q＝リボンの こい色 o＝ふち
 
 // 首輪：ふちの o は そのまま、中だけ K に。[行, 左の列, 右の列]
@@ -42,6 +42,12 @@ const RIBBON = {
   bigSide: [2, 28, BOW_L],
   bigBack: [3, 15, BOW_L],
 };
+
+// 後ろ足で 立つ 横向き（パンチ）は、頭を 横向きの 絵から 左へ 5・下へ 3 ずらして 描いているので、位置も ずらす
+const REAR = { dx: -5, dy: 3 };
+COLLAR.bigRear = COLLAR.bigSide.map(([r, a, b]) => [r + REAR.dy, a + REAR.dx, b + REAR.dx]);
+BELL.bigRear = BELL.bigSide.map(([r, c, ch]) => [r + REAR.dy, c + REAR.dx, ch]);
+RIBBON.bigRear = [RIBBON.bigSide[0] + REAR.dy, RIBBON.bigSide[1] + REAR.dx, RIBBON.bigSide[2]];
 
 function put(rows, r, c, ch) {
   if (!rows[r] || c < 0 || c >= rows[r].length) return;

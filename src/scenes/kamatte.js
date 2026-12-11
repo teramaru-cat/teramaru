@@ -132,7 +132,7 @@ function drawWall(ctx, x, y, w, h) {
 export const TOY_STYLE = 3; // おもちゃの場面の形（sample/toy.html の番号）。③「見上げてパンチ」に決定
 export const ARM_STYLE = { gap: 0, k: 0.58, elbow: 'up', tx: 1, ty: 0 }; // サンプルの②「くっついて」に決定
 
-const PUNCH_PAW = { x: 44, y: 7 }; // パンチの 絵（catHD.punch）で 上げた 前足の 先
+const PUNCH_PAW = { x: 42, y: 4, dx: -5 }; // パンチの 絵（catHD.punch）で 上げた 前足の 先。dx：後ろ足を 立つ 絵に そろえる ずれ
 const PW = 240; // 枠の大きさ
 const PH = 124;
 const TITLE = (kind) => tr(`kamatte.${kind}`);
@@ -573,14 +573,12 @@ export class KamatteScene {
       img = SPR.catHD.down; // こっちを向いて おすわり
       squish = Math.sin(t * 9) > 0.3 ? 1 : 0; // なでられて頭が下がる
     }
-    if (this.kind === 'toy' && this.punch > 0) {
-      img = SPR.catHD.punch; // 前足を 上げて とびつく
-      cy = -14;
-    }
-    const cw = img === SPR.catHD.punch ? SPR.catHD.right.width : img.width; // パンチの 絵は 前足の ぶん 右に 広いので、体の 位置は 立つ 絵に そろえる
+    const punching = this.kind === 'toy' && this.punch > 0;
+    if (punching) img = SPR.catHD.punch; // 後ろ足で 立って 前足で パンチ（とび上がらない）
+    const cw = punching ? SPR.catHD.right.width : img.width; // パンチの 絵は 大きさが ちがうので、後ろ足の 位置を 立つ 絵に そろえる
 
     const ch = img.height;
-    const cx = catX - cw / 2;
+    const cx = catX - cw / 2 + (punching ? PUNCH_PAW.dx : 0);
     // なでなで（人）は、てらまるがブロック塀の上におすわり（人の手がとどく高さ）
     const lift = wallH;
     const cyy = b.y + PH - 6 - ch + cy - lift;
@@ -659,8 +657,8 @@ export class KamatteScene {
       const hy = animal ? py + 16 : py + (person.hand?.y ?? 40);
       // パンチ中は、上げた 前足の 先で おもちゃを とらえる（手は 体に ついたまま）
       const hit = this.punch > 0;
-      const tipX = hit ? Math.round(cx) + PUNCH_PAW.x + 10 : Math.round(b.x + 100 + Math.sin(t * 5) * 16);
-      const tipY = hit ? Math.round(cyy) + PUNCH_PAW.y : Math.round(b.y + 52 + Math.cos(t * 7) * 12);
+      const tipX = hit ? Math.round(cx) + PUNCH_PAW.x + 9 : Math.round(b.x + 100 + Math.sin(t * 5) * 16);
+      const tipY = hit ? Math.round(cyy) + PUNCH_PAW.y - 2 : Math.round(b.y + 52 + Math.cos(t * 7) * 12);
       // ひも：ドットの格子にそって描く（ぼかしなし）
       ctx.fillStyle = '#6a4a2a';
       const qx = (hx + tipX) / 2;
