@@ -532,7 +532,9 @@ export class KamatteScene {
     // 人は細かいドットの大きい絵（3倍の大きさで描いてあるので、そのまま 1倍で出す）
     const petBack = this.kind === 'nade' && !animal;
     // 人のなでなで（アップ）は大きいうしろ姿
-    const person = animal ? frames[this.kind === 'nade' && Math.floor(t * 3) % 2 ? 1 : 0] : petBack ? SPR.peopleBig[this.target.id] : SPR.peopleHD[this.target.id][this.kind === 'nade' ? 1 : 0];
+    // 犬（4こま）は いつも しっぽを ブンブン ふる。なでなでは ベロも 出す
+    const wag = Math.floor(t * 8) % 2;
+    const person = animal ? (frames.length === 4 ? frames[(this.kind === 'nade' ? 2 : 0) + wag] : frames[this.kind === 'nade' && Math.floor(t * 3) % 2 ? 1 : 0]) : petBack ? SPR.peopleBig[this.target.id] : SPR.peopleHD[this.target.id][this.kind === 'nade' ? 1 : 0];
     const pS = person.hd ? 1 : S;
     // なでなで（人）：てらまるがまん中で、こっちを向いておすわり。人はそのとなりに うしろ姿ですわる。
     // 立ってなでる人（腰の悪いおばあちゃん）のときは、てらまるはブロック塀の上
