@@ -502,6 +502,9 @@ export const SIT_STYLE_IDS = Object.keys(SIT_STYLES).map(Number);
 // 足は ななめにするが、段の長さを そろえて 1本の まっすぐな ななめ線に見せる（段が ばらばらだと 変なところに ひざが あるように見える）。
 // 見くらべ：sample/walk.html
 const FAR_LEG = '#d9d0c2'; // 4本足の 奥の足の色（E）
+// 猫の歩き方（しらべた こと）：足は 後ろ → 同じ側の前 → 反対の後ろ → 反対の前 の順（右後ろ→右前→左後ろ→左前）。
+// 左右の後ろ足どうし・前足どうしは 半周期ずれて 逆に動くので、4本見えるときは 各組が 1本 内・1本 外へ「ハ」の字にひらく。
+// 横から見て 左右の足が 交差するときは 2本に 重なる。
 const TITLE_WALK_STYLES = {
   // A：1ドット ななめ（2段ごとに 1ドット ずれる、段の長さは そろえる）
   A: [
@@ -552,6 +555,25 @@ const TITLE_WALK_STYLES = {
   I: [
     ['...owo.....owo..', '...owo.....owo..', '...owo.....owo..', '...owo.....owo..', '...ooo.....ooo..'],
     ['...owoWo.oWowo..', '...owoWo.oWowo..', '..owoWo...oWowo.', '..owoWo...oWowo.', '..ooooo...ooooo.'],
+  ],
+  // J：実際の歩き方から（2こま）。交差して2本 ↔ ひらいて4本（後ろ足の組も 前足の組も 1本が内・1本が外へ「ハ」の字。手前の2本が前・奥の2本が後ろ）。奥の足は少し暗い色
+  J: [
+    ['...owo.....owo..', '...owo.....owo..', '...owo.....owo..', '...owo.....owo..', '...ooo.....ooo..'],
+    ['...owo.....owo..', '..oWowo...oWowo.', '..oWowo...oWowo.', '.oWo.owo.oWo.owo', '.ooo.ooo.ooo.ooo'],
+  ],
+  // K：Jを 4こまに。ひらく → 交差 → 逆に ひらく（手前の2本が後ろ・奥の2本が前） → 交差
+  K: [
+    ['...owo.....owo..', '..oWowo...oWowo.', '..oWowo...oWowo.', '.oWo.owo.oWo.owo', '.ooo.ooo.ooo.ooo'],
+    ['...owo.....owo..', '...owo.....owo..', '...owo.....owo..', '...owo.....owo..', '...ooo.....ooo..'],
+    ['...owo.....owo..', '..owoWo...owoWo.', '..owoWo...owoWo.', '.owo.oWo.owo.oWo', '.ooo.ooo.ooo.ooo'],
+    ['...owo.....owo..', '...owo.....owo..', '...owo.....owo..', '...owo.....owo..', '...ooo.....ooo..'],
+  ],
+  // L：Kの 奥の足も 白（手前と奥の 区別が つかないので、2つの ひらきが 同じ絵に見える）
+  L: [
+    ['...owo.....owo..', '..owowo...owowo.', '..owowo...owowo.', '.owo.owo.owo.owo', '.ooo.ooo.ooo.ooo'],
+    ['...owo.....owo..', '...owo.....owo..', '...owo.....owo..', '...owo.....owo..', '...ooo.....ooo..'],
+    ['...owo.....owo..', '..owowo...owowo.', '..owowo...owowo.', '.owo.owo.owo.owo', '.ooo.ooo.ooo.ooo'],
+    ['...owo.....owo..', '...owo.....owo..', '...owo.....owo..', '...owo.....owo..', '...ooo.....ooo..'],
   ],
 };
 // おすわりの絵：形ごとに しっぽ2こま × 目あき／まばたき

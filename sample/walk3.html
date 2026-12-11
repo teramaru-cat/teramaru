@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <base href="../">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>歩き方 見くらべ（実際の歩き方から）</title>
+  <style>
+    :root { --bg: #f6efe2; --ink: #3a2a20; --card: #fffaf0; --line: #e2d4bc; }
+    body { margin: 0; background: var(--bg); color: var(--ink); font-family: system-ui, sans-serif; }
+    main { max-width: 1520px; margin: 0 auto; padding: 16px; }
+    h1 { font-size: 20px; margin: 4px 0 4px; }
+    p.note { margin: 0 0 12px; font-size: 14px; }
+    .ctl { margin: 0 0 14px; font-size: 14px; }
+    .ctl button { font: inherit; padding: 4px 10px; margin-right: 4px; border: 1px solid var(--line); border-radius: 6px; background: var(--card); cursor: pointer; }
+    .ctl button.on { background: #ffd9a0; border-color: #e8893a; }
+    section { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 12px; margin-bottom: 14px; }
+    h2 { font-size: 16px; margin: 0 0 8px; }
+    h2 span { font-weight: normal; font-size: 13px; margin-left: 8px; color: #7a6450; }
+    .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: flex-end; }
+    figure { margin: 0; font-size: 12px; color: #7a6450; }
+    figcaption { margin-top: 2px; }
+    canvas { image-rendering: pixelated; border-radius: 6px; display: block; }
+    canvas.big { background: #cfe8c0; }
+    /* ゲームの画面（スプライトを作るために動かすだけ。見せない） */
+    #screen, #rotate { display: none !important; }
+  </style>
+</head>
+<body>
+  <canvas id="screen" width="320" height="180"></canvas>
+  <div id="rotate"><canvas id="rotate-cat" width="22" height="11"></canvas></div>
+  <main>
+    <h1>歩き方 見くらべ（実際の 猫の歩き方から）</h1>
+    <p class="note"><b>しらべたこと</b>：猫は 後ろ足 → 同じ側の前足 → 反対側の後ろ足 → 反対側の前足 の順に 足を出す（右後ろ → 右前 → 左後ろ → 左前）。左右の後ろ足どうし・前足どうしは 半周期ずれて 逆に動く。だから 4本見えるときは、後ろ足の組も 前足の組も 1本が内がわ・1本が外がわへ「ハ」の字に ひらく。横から見て 左右の足が 交差するときは 2本に 重なって見える。</p>
+    <p class="note">どれも 同じ てらまるの 横向きの絵で、足の こまだけ ちがいます。「街の中」は ゲームと同じ大きさ（1ドット＝画面1ドット）の街を 歩く速さ40で歩きます（ここでは 3倍に拡大して表示）。「タイトル」は 3倍の絵。</p>
+    <div class="ctl">こまの速さ：
+      <button data-fps="3">1秒に3こま</button><button data-fps="4">1秒に4こま</button><button data-fps="5">1秒に5こま（いまの街）</button><button data-fps="6">1秒に6こま</button><button data-fps="8">1秒に8こま</button>
+    </div>
+    <div id="list"></div>
+  </main>
+  <script type="module" src="src/main.js"></script>
+  <script type="module">
+    import { SPR } from './src/art/sprites.js';
+    import { getTown } from './src/game/town.js';
+
+    const q = new URLSearchParams(location.search);
+    const FIX = Number(q.get('t')) || 0; // ?t=1 で その時刻に止める（確かめる用）
+    let fps = Number(q.get('fps')) || 5;
+
+    function waitGame() {
+      return new Promise((ok) => {
+        const tick = () => (window.teramaru?.scenes ? ok(window.teramaru) : setTimeout(tick, 50));
+        tick();
+      });
+    }
+    await waitGame();
+    await new Promise((ok) => setTimeout(ok, 300));
+
+    // 街の足は a → 立ち → b → 立ち（src/game/cat.js の WALK_ORDER）
+    const town = SPR.cat.right;
+    const ROWS = [
+      { name: 'いまの 街の歩き方（くらべる用）', sub: '4こま：ふみ出す → そろえる → 寄せる → そろえる', frames: [town[1], town[0], town[2], town[0]] },
+      { name: 'J 2こま', sub: '交差して2本 ↔ ひらいて4本（「ハ」の字が2つ。手前の2本が前・奥の2本が後ろ）。奥の足は 少し暗い色', frames: SPR.catTitleWalk.J },
+      { name: 'K 4こま', sub: 'ひらく → 交差 → 逆に ひらく（手前の2本が後ろ・奥の2本が前） → 交差。奥の足は 少し暗い色', frames: SPR.catTitleWalk.K },
+      { name: 'L 4こま（奥も白）', sub: 'Kの 奥の足も 白。手前と奥の 区別が つかないので、2つの ひらきは 同じ絵に見える', frames: SPR.catTitleWalk.L },
+    ];
+
+    const bg = getTown('jutaku').image;
+    const mk = (w, h, z, cls = '') => {
+      const c = document.createElement('canvas');
+      c.className = cls;
+      c.width = w;
+      c.height = h;
+      c.style.width = `${w * z}px`;
+      c.style.height = `${h * z}px`;
+      return c;
+    };
+    const fig = (canvas, cap) => {
+      const f = document.createElement('figure');
+      f.append(canvas);
+      f.insertAdjacentHTML('beforeend', `<figcaption>${cap}</figcaption>`);
+      return f;
+    };
+
+    const views = [];
+    const list = document.getElementById('list');
+    for (const r of ROWS) {
+      const sec = document.createElement('section');
+      sec.innerHTML = `<h2>${r.name}<span>${r.sub}</span></h2>`;
+      const row = document.createElement('div');
+      row.className = 'row';
+      const street = mk(160, 40, 3); // 街の中（ゲームの大きさの街を 3倍で表示）
+      const title = mk(16 * 3 + 6, 18 * 3 + 6, 3, 'big'); // タイトルと同じ 3倍の絵（さらに 3倍で表示）
+      const strip = mk(r.frames.length * 18, 20, 4, 'big'); // こまを ならべる（4倍）
+      const sctx = strip.getContext('2d');
+      r.frames.forEach((img, i) => sctx.drawImage(img, i * 18 + 1, 1));
+      row.append(fig(street, '街の中（ゲームと同じ大きさ）'), fig(title, 'タイトルの大きさ（3倍の絵）'), fig(strip, `${r.frames.length}こま`));
+      sec.appendChild(row);
+      list.appendChild(sec);
+      const ctxs = [street, title].map((c) => {
+        const x = c.getContext('2d');
+        x.imageSmoothingEnabled = false;
+        return x;
+      });
+      views.push({ frames: r.frames, street: ctxs[0], title: ctxs[1] });
+    }
+
+    const btns = [...document.querySelectorAll('.ctl button')];
+    const mark = () => btns.forEach((b) => b.classList.toggle('on', Number(b.dataset.fps) === fps));
+    btns.forEach((b) => b.addEventListener('click', () => { fps = Number(b.dataset.fps); mark(); }));
+    mark();
+
+    let t = 0;
+    let last = performance.now();
+    function frame(now) {
+      const dt = Math.max(0, Math.min(0.05, (now - last) / 1000)); // 最初の1こまは now が last より前のことがある
+      last = now;
+      t = FIX || t + dt;
+            const x = ((t * 40) % 200) - 20; // 歩く速さ 40ドット/秒
+      for (const v of views) {
+        const img = v.frames[Math.floor(t * fps) % v.frames.length];
+        v.street.drawImage(bg, -40, -60);
+        v.street.drawImage(img, Math.round(x), 40 - 2 - img.height);
+        v.title.clearRect(0, 0, v.title.canvas.width, v.title.canvas.height);
+        v.title.drawImage(img, 3, 3, img.width * 3, img.height * 3);
+      }
+      requestAnimationFrame(frame);
+    }
+    requestAnimationFrame(frame);
+  </script>
+</body>
+</html>
