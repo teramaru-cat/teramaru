@@ -35,6 +35,9 @@
     const game = await wait();
     await new Promise((ok) => setTimeout(ok, 300));
     const HD = SPR.animalsHD;
+    const { ANIMAL_HD_ROWS } = await import('./src/art/animals.js');
+    const { makeSprite } = await import('./src/art/sprites.js');
+    const DOG_THROAT = ["...................................odo.....odo........", "...................................oddo...oddo........", "..................................oddddo.oddddo.......", "..................................odddddodddddo.......", "..................................odddddffffddo.......", ".........ooo.......................offfffffffffo......", "........odddo......................offffffffffffo.....", ".......odddddo.....................offfffffffeWfo.....", "......oddddddo....................offffffffffeeffoo...", "......oddddoo.....................offfffffffffffffoo..", "......odddo.......................offfffffffffffffooo.", ".......odddoo.....................offffffffffffffffoo.", ".......odddddo....................offfffffffflllllolo.", "........odddddo...................offffffflllloooollo.", ".........odddddo..................offffffflllllllllo..", "..........odddddo..oooooooo......okkkkffffllllllllo...", "...........odddddooffffffffoooo..okkkkkkkkkklloooo....", "............offffffffffffffffffoofffffkkkkkkoo........", "...........offfffffffffffffffffffffffflllllo..........", "..........offffffffffffffffffffffffffflllllo..........", ".........offfffffffffffffffffffffffffflllllo..........", ".........offffffffffffffffffffffflllfflllllo..........", "........offffffffffffffffffffffffllllfllllo...........", "........offffffffffffffffffffffffllllooooo............", ".........offffffffffffffffffffffflllo.................", ".........offffffffffffffffffffffflllo.................", ".........offfffffffffffffffffffffllfo.................", ".........offfllllllllllllllllllllfffo.................", ".........offfffollllllllllllllofffffo.................", ".........offfffonnnllllllllnnnofffffo.................", ".........offfffonnnnnoooonnnnnofffffo.................", ".........offfffonnnno....onnnnofffffo.................", ".........offfffonnnno....onnnnofffffo.................", ".........offfffonnnno....onnnnofffffo.................", ".........olllllonnnno....onnnnolllllo.................", ".........olllllonnnnno...onnnnolllllo.................", ".........ollllllooooo.....ooooollllllo................", "..........oooooo...............oooooo................."]; // のど仏に 見えた 前の 犬（のどが 段に なっていた）
     const list = document.getElementById('list');
     // 絵を z 倍で（S は 絵の のばし方：前の 絵は 3）
     const cv = (img, z, S = 1) => {
@@ -52,6 +55,7 @@
       sec.append(row); list.append(sec);
       return row;
     };
+    section('犬の のど：前（のどが 段に なって、のど仏に 見えた）／ 直した 絵（あごから 胸まで なめらかに）', [cv(makeSprite(DOG_THROAT, ANIMAL_HD_ROWS.dog.pal), 6), cv(HD.dog[0], 6), cv(HD.dog[1], 6)]);
     for (const id of ['dog', 'pigeons']) {
       section(`${TARGETS[id].name}：前（3倍に のばした 絵）／ 新しい 絵（ふだん・${id === 'dog' ? 'うれしい' : 'つつく'}）／ てらまる（3倍で 表示）`,
         [cv(SPR.people[id][0], 3, 3), cv(HD[id][0], 3), cv(HD[id][1], 3), cv(SPR.catHD.right, 3)]);
