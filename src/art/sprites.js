@@ -967,7 +967,7 @@ const CAT_BIG_PAW = [
 ];
 
 // 正面を 向いて 立つ（タイトルで 歩いてきて おすわりする 前の 1こま）。頭と 首は おすわりと 同じ 行（首輪・リボンは bigFront の 位置）。
-// 前足 2本の 外に、後ろ足が おくの 色（n）で 少し 見える。向かって左の わき腹の はしに 黒
+// 正面からは 後ろ足は 前足の 真うしろに かくれて 見えない（外には 出ない）。向かって左の わき腹の はしに 黒
 const CAT_BIG_STAND = [
   ".....o............o.....",
   "....obo..........obo....",
@@ -990,18 +990,18 @@ const CAT_BIG_STAND = [
   "....obbwwwwwwwwwwwwo....",
   "....obbwwwwwwwwwwwwo....",
   "....obbwwwwwwwwwwwwo....",
-  "...ooobwwwwwwwwwwwooo...",
-  "...onnwwwwwwwwwwwwnno...",
-  "...onnowwwwoowwwwonno...",
-  "...onnowwwo..owwwonno...",
-  "...onnowwwo..owwwonno...",
-  "...onnowwwo..owwwonno...",
-  "...onnowwwo..owwwonno...",
-  "...onnowwwo..owwwonno...",
-  "...onnowwwo..owwwonno...",
-  "...onnowwwo..owwwonno...",
-  "...onnowwwwoowwwwonno...",
-  "....ooooooo..ooooooo....",
+  "....owbwwwwwwwwwwwwo....",
+  ".....owwwwwwwwwwwwo.....",
+  "......owwwwoowwwwo......",
+  "......owwwo..owwwo......",
+  "......owwwo..owwwo......",
+  "......owwwo..owwwo......",
+  "......owwwo..owwwo......",
+  "......owwwo..owwwo......",
+  "......owwwo..owwwo......",
+  "......owwwo..owwwo......",
+  "......owwwwoowwwwo......",
+  ".......oooo..oooo.......",
 ];
 
 // うしろ姿のおすわり（なでなで用）：頭のうしろは向かって左が茶・右が黒、背中は茶と黒のかたまり。しっぽは床にそって右へ（2コマでゆらす）
