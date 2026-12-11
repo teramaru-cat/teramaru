@@ -22,7 +22,7 @@
   <div id="rotate"><canvas id="rotate-cat" width="22" height="11"></canvas></div>
   <main>
     <h1>正面の 大きい てらまる（なでなで・タイトルの おすわり）</h1>
-    <p class="note">正面の写真（IMG_0215）から：目は 2×2 に 小さく、ㅅ の 口は なくした。鼻の下の 茶の ぶちを 3通りで。左から：顔の アップ（16倍）、おすわり（8倍）、前足を上げた絵（8倍）、画面に出る大きさ（2倍）。</p>
+    <p class="note">顔の まん中は 2ドットの あいだ なので、鼻は 偶数の はば（上4・下2）で まん中に そろえる。目は 2×2、口は 描かない。左から：顔の アップ（16倍）、おすわり（8倍）、前足を上げた絵（8倍）、画面に出る大きさ（2倍）。</p>
     <div id="list"></div>
   </main>
   <script type="module" src="src/main.js"></script>
@@ -33,7 +33,7 @@
     await wait();
     await new Promise((ok) => setTimeout(ok, 300));
     const PAL = { ...CAT, W: '#ffffff' };
-    const HEADS = {"old": ["......o..........o......", ".....obo........obo.....", ".....obbo......obbo.....", ".....obpboooooobpbo.....", ".....obpbccwwccbpbo.....", "....obbbbccwwccbbbbo....", "....obbbbbcwwcbbbbbo....", "...obbbbbbwwwwbbbbbbo...", "...obbbWebwwwwbWgbbbo...", "...obbbeebwwwwbggbbbo...", "...obbbbbbwwwwwccccwo...", "...owwwwwwwppwwccccwo...", "....owwwwwwwwwwwwwwo...."], "A": ["......o..........o......", ".....obo........obo.....", ".....obbo......obco.....", ".....obpboooooobpco.....", ".....obpbccccccbpco.....", "....obbbbcccccccbbbo....", "....obbbbbcwwccbbbbo....", "...obbbbbbcwwccbbbbbo...", "...obbbWebbwwbbWgbbbo...", "...obbbeebwwwwbggbbco...", "...obbbbbwpppwwbbbcco...", "...obbwwwwwpwwwwwccwo...", "....owwwwwwwwwwwwwwo...."], "B": ["......o..........o......", ".....obo........obo.....", ".....obbo......obco.....", ".....obpboooooobpco.....", ".....obpbccccccbpco.....", "....obbbbcccccccbbbo....", "....obbbbbcwwccbbbbo....", "...obbbbbbcwwccbbbbbo...", "...obbbWebbwwbbWgbbbo...", "...obbbeebwwwwbggbbco...", "...obbbbbwpppwwbbbcco...", "...obbwwwwcpcwwwwccwo...", "....owwwwwwwwwwwwwwo...."], "C": ["......o..........o......", ".....obo........obo.....", ".....obbo......obco.....", ".....obpboooooobpco.....", ".....obpbccccccbpco.....", "....obbbbcccccccbbbo....", "....obbbbbcwwccbbbbo....", "...obbbbbbcwwccbbbbbo...", "...obbbWebbwwbbWgbbbo...", "...obbbeebwwwwbggbbco...", "...obbbbbwpppwwbbbcco...", "...obbwwwccpccwwwccwo...", "....owwwwwcwcwwwwwwo...."]}; // 顔（0〜12行目）の 案
+    const HEADS = {"old": ["......o..........o......", ".....obo........obo.....", ".....obbo......obbo.....", ".....obpboooooobpbo.....", ".....obpbccwwccbpbo.....", "....obbbbccwwccbbbbo....", "....obbbbbcwwcbbbbbo....", "...obbbbbbwwwwbbbbbbo...", "...obbbWebwwwwbWgbbbo...", "...obbbeebwwwwbggbbbo...", "...obbbbbbwwwwwccccwo...", "...owwwwwwwppwwccccwo...", "....owwwwwwwwwwwwwwo...."], "prev": ["......o..........o......", ".....obo........obo.....", ".....obbo......obco.....", ".....obpboooooobpco.....", ".....obpbccccccbpco.....", "....obbbbcccccccbbbo....", "....obbbbbcwwccbbbbo....", "...obbbbbbcwwccbbbbbo...", "...obbbWebbwwbbWgbbbo...", "...obbbeebwwwwbggbbco...", "...obbbbbwpppwwbbbcco...", "...obbwwwwwpwwwwwccwo...", "....owwwwwwwwwwwwwwo...."], "A": ["......o..........o......", ".....obo........obo.....", ".....obbo......obco.....", ".....obpboooooobpco.....", ".....obpbccccccbpco.....", "....obbbbcccccccbbbo....", "....obbbbbcwwccbbbbo....", "...obbbbbbcwwccbbbbbo...", "...obbbWebbwwbbWgbbbo...", "...obbbeebwwwwbggbbco...", "...obbbbbwppppwbbbcco...", "...obbwwwwwppwwwwccwo...", "....owwwwwwwwwwwwwwo...."], "B": ["......o..........o......", ".....obo........obo.....", ".....obbo......obco.....", ".....obpboooooobpco.....", ".....obpbccccccbpco.....", "....obbbbcccccccbbbo....", "....obbbbbcwwccbbbbo....", "...obbbbbbcwwccbbbbbo...", "...obbbWebbwwbbWgbbbo...", "...obbbeebwwwwbggbbco...", "...obbbbbwppppwbbbcco...", "...obbwwwwcppcwwwccwo...", "....owwwwwwwwwwwwwwo...."]}; // 顔（0〜12行目）の 案
     const swap = (img, pad, key) => { // 今の絵の 顔だけ 案の 行に かえる
       const c = document.createElement('canvas'); c.width = img.width; c.height = img.height;
       const x = c.getContext('2d'); x.drawImage(img, 0, 0);
@@ -43,9 +43,9 @@
     };
     const sets = [
       ['前（はじめの 顔）', 'old'],
-      ['案A：鼻だけ（口も ぶちも なし）', 'A'],
-      ['案B：鼻の 下の 左右に 茶を 1ドットずつ', 'B'],
-      ['案C：鼻の 下の 左右に 茶（2段）', 'C'],
+      ['前の案：鼻 上3・下1（顔の まん中より 半ドット 左に ずれる）', 'prev'],
+      ['案A：鼻 上4・下2（まん中）', 'A'],
+      ['案B：案A ＋ 鼻の 下の 左右に 茶を 1ドットずつ', 'B'],
     ].map(([n, k]) => [n, swap(SPR.catHD.down, 0, k), swap(SPR.catHD.paw, 3, k)]);
     const list = document.getElementById('list');
     const cv = (img, z, sx = 0, sy = 0, w = img.width, h = img.height) => {
