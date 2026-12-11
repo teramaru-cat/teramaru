@@ -24,7 +24,7 @@
   <div id="rotate"><canvas id="rotate-cat" width="22" height="11"></canvas></div>
   <main>
     <h1>タイトルで 歩いてくる てらまる：おしりの 形</h1>
-    <p class="note">おしりの 上（しっぽの つけねの 下）と、おしりの 下（後ろ足の 上）で、黒い ふちが 1ドット 内がわへ へこんで、ななめに つながる だけに なっていた。2倍に すると そこが ふちの 切れめに 見えた。へこみを なくしたら、おしりの ふちが たてに まっすぐ 7ドット ならんで 四角く なった。そこで おしりの まん中（4ドット）を 外へ 1ドット ふくらませて まるく した（案B、4こま とも）。案C は もっと 長く ふくらませた もの。</p>
+    <p class="note">おしりの 上（しっぽの つけねの 下）と、おしりの 下（後ろ足の 上）で、黒い ふちが 1ドット 内がわへ へこんで、ななめに つながる だけに なっていた。2倍に すると そこが ふちの 切れめに 見えた。へこみを なくしたら、おしりの ふちが たてに まっすぐ 7ドット ならんで 四角く なった。そこで おしりを 外へ 1ドット ふくらませた。案B は まん中 4ドット、案C は 6ドット。ゲームは 案C（4こま とも）。</p>
     <div id="list"></div>
   </main>
   <script type="module" src="src/main.js"></script>
@@ -33,7 +33,7 @@
     const wait = () => new Promise((ok) => { const t = () => (window.teramaru?.scenes ? ok(window.teramaru) : setTimeout(t, 50)); t(); });
     await wait();
     await new Promise((ok) => setTimeout(ok, 300));
-    const NEW = SPR.catHD.walk.real; // 案B（ゲーム）
+    const NEW = SPR.catHD.walk.real; // 案C（ゲーム）
     // ほかの 案は いまの 絵を 1ドットずつ ぬりかえて つくる
     const edit = (fn) => NEW.map((img) => {
       const c = document.createElement('canvas'); c.width = img.width; c.height = img.height;
@@ -41,14 +41,14 @@
       const px = (x, y) => g.getImageData(x, y, 1, 1).data;
       const ink = px(5, 13);
       const put = (x, y, d) => { if (!d) return g.clearRect(x, y, 1, 1); g.fillStyle = `rgb(${d[0]},${d[1]},${d[2]})`; g.fillRect(x, y, 1, 1); };
-      // 案B → まっすぐ（ふくらみを もどす）
-      [13, 14, 15, 16].forEach((y) => { put(5, y, null); put(6, y, ink); });
+      // 案C → まっすぐ（ふくらみを もどす）
+      [12, 13, 14, 15, 16, 17].forEach((y) => { put(5, y, null); put(6, y, ink); });
       fn({ px, put, ink });
       return c;
     });
     const SQUARE = edit(() => {}); // さっきの（四角）
     const OLD = edit(({ put, ink }) => { put(6, 11, null); put(7, 11, ink); put(8, 21, null); put(9, 21, ink); }); // はじめ（ふちの へこみ）
-    const C = edit(({ put, px, ink }) => { for (let y = 12; y <= 17; y++) { put(6, y, px(7, y)); put(5, y, ink); } }); // 案C
+    const Bx = edit(({ put, px, ink }) => { for (let y = 13; y <= 16; y++) { put(6, y, px(7, y)); put(5, y, ink); } }); // 案B
     const list = document.getElementById('list');
     const section = (title) => { const s = document.createElement('section'); s.innerHTML = `<h2>${title}</h2><div class="row"></div>`; list.append(s); return s.querySelector('.row'); };
     const fig = (row, label, w, h, cls) => {
@@ -57,7 +57,7 @@
       const g = c.getContext('2d'); g.imageSmoothingEnabled = false; return g;
     };
     // 1. 大きく（おしりの まわり）
-    const SETS = [['はじめ', OLD], ['さっき（四角）', SQUARE], ['案B（ゲーム）', NEW], ['案C', C]];
+    const SETS = [['はじめ', OLD], ['さっき（四角）', SQUARE], ['案B', Bx], ['案C（ゲーム）', NEW]];
     let row = section('おしりの まわりを 大きく（8倍、こま1）');
     for (const [label, set] of SETS) {
       const g = fig(row, label, 20 * 10, 26 * 10);
