@@ -37,10 +37,9 @@
     import { screen } from './src/core/renderer.js';
 
     const STYLES = [
-      { name: '小さい絵（いまの ゲームの絵、3倍）', sub: '歩き K → 正面で立つ → おすわり①。タイトル・街は これで 決まり', style: 1 },
-      { name: 'なでなでの 大きい絵：頭 9×8（前の案）', sub: '顔が大きすぎた', style: 'hd', big: 9 },
-      { name: 'なでなでの 大きい絵：頭 8×7', sub: '頭を 1まわり 小さく', style: 'hd', big: 8 },
-      { name: 'なでなでの 大きい絵：頭 7×6', sub: '頭を 2まわり 小さく、耳も 小さく', style: 'hd', big: 7 },
+      { name: '小さい絵（いまの ゲームの絵、3倍）', sub: 'タイトル・街は これで 決まり（くらべる用）', style: 1 },
+      { name: 'なでなでの 大きい絵：頭 7×6（前の案）', sub: '頭を小さくした 前の案', style: 'hd', big: 7 },
+      { name: 'なでなでの 大きい絵：写真・動画から（新しい案）', sub: '小顔（頭は体の長さの 4分の1ほど）、体は まるく、足は白くて長め。肩は茶・背中の まん中に大きな黒・おしりは茶に黒のしま、目は黄緑', style: 'hd', big: 'photo' },
     ];
     const LOOP = 7;
     const FIX = Number(new URLSearchParams(location.search).get('t')) || 0; // ?t=5 で その時刻に止める（確かめる用）
