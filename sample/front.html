@@ -74,7 +74,7 @@
     }
     { // 上げた 前足の 肉球
       const sec = document.createElement('section');
-      sec.innerHTML = '<h2>上げた 前足の 肉球（前は 上が ピンク）</h2><p class="note">左から：前、A 肉球なし（ぜんぶ 白）、B 手のひらの 下に 小さく ← いまの ゲーム、C 手のひらの 下に 大きく（逆三角）（どれも 12倍）</p>';
+      sec.innerHTML = '<h2>上げた 前足の 肉球（前は 上が ピンク）</h2><p class="note">左から：前、A 肉球なし（ぜんぶ 白）、B 手のひらの 下に 小さく、C 手のひらの 下に 大きく（逆三角）← いまの ゲーム（どれも 12倍）</p>';
       const row = document.createElement('div'); row.className = 'row';
       const crop = (img) => { const c = document.createElement('canvas'); c.width = 14; c.height = 14; c.style.width = '168px'; c.style.height = '168px'; c.getContext('2d').drawImage(img, 0, 8, 14, 14, 0, 0, 14, 14); return c; };
       row.append(crop(makeSprite(PREV.paw, PAL)), ...['A', 'B', 'C'].map((k) => crop(makeSprite(PADS[k], PAL))));
