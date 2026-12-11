@@ -19,6 +19,7 @@ import { tr, lang, setLang, LANG_IDS } from '../i18n/index.js';
 import { save } from '../core/save.js';
 
 export const SIT_STYLE = 1; // タイトルの おすわりの形（art/sprites.js の SIT_STYLES）
+export const WALK_STYLE = 'C'; // タイトルで 歩く足（art/sprites.js の TITLE_WALK_STYLES）
 
 export class TitleScene {
   constructor(game) {
@@ -32,6 +33,7 @@ export class TitleScene {
     this.name = [...tr('title.name')];
     this.walk = TitleScene.WALK;
     this.sitStyle = SIT_STYLE; // おすわりの形（sample/sit.html で見くらべ）
+    this.walkStyle = WALK_STYLE; // 歩く足（sample/walk.html で見くらべ）
     this.done = this.letterAt(this.name.length) + 0.8; // 「はじめる」が出る時刻
     if (game.titleSeen) this.t = this.done;
     game.titleSeen = true;
@@ -139,7 +141,7 @@ export class TitleScene {
     const put = (img, px) => ctx.drawImage(img, px, 130 - img.height * k, img.width * k, img.height * k);
     if (this.t < this.walk) {
       // 左から歩いてくる：足は こまの切りかえ、位置は なめらかに
-      const img = SPR.catTitleWalk[Math.floor(this.t * TitleScene.FPS) % 4];
+      const img = SPR.catTitleWalk[this.walkStyle][Math.floor(this.t * TitleScene.FPS) % 4];
       put(img, Math.round(-img.width * k + (x + img.width * k) * (this.t / this.walk)));
     } else if (this.t < this.walk + TitleScene.TURN) {
       put(SPR.cat.down[0], x); // 正面を向いて 立つ

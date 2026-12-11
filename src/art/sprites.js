@@ -469,15 +469,32 @@ const SIT_STYLES = {
   ],
 };
 export const SIT_STYLE_IDS = Object.keys(SIT_STYLES).map(Number);
-// タイトルで 3倍に して歩くときの足：ひざで曲げず、足を まっすぐのまま 前後に ふる
-// （ゲームの歩き足は 上の1段が止まって下が動くので、大きくすると 変なところに 関節が あるように見える）
-const TITLE_WALK_LEGS = [
-  // 足は胴体の下（3〜14列）からはみ出さない。後ろ足は 3〜7列、前足は 10〜14列の間で ふる
-  ['...owo......owo.', '...owo......owo.', '...owo......owo.', '...owo......owo.', '...ooo......ooo.'], // 前足は前、後ろ足は後ろ
-  ['....owo....owo..', '....owo....owo..', '....owo....owo..', '....owo....owo..', '....ooo....ooo..'],
-  ['.....owo..owo...', '.....owo..owo...', '.....owo..owo...', '.....owo..owo...', '.....ooo..ooo...'], // 前後の足が まん中に よる
-  ['....owo....owo..', '....owo....owo..', '....owo....owo..', '....owo....owo..', '....ooo....ooo..'],
-];
+// タイトルで 3倍に して歩くときの足（4こま：ふみ出す → 足をそろえる → 逆に ふみ出す → そろえる）。
+// 足は ななめにするが、段の長さを そろえて 1本の まっすぐな ななめ線に見せる（段が ばらばらだと 変なところに ひざが あるように見える）。
+// 見くらべ：sample/walk.html
+const TITLE_WALK_STYLES = {
+  // A：1ドット ななめ（2段ごとに 1ドット ずれる、段の長さは そろえる）
+  A: [
+    ['...owo.....owo..', '...owo.....owo..', '..owo.......owo.', '..owo.......owo.', '..ooo.......ooo.'],
+    ['...owo.....owo..', '...owo.....owo..', '...owo.....owo..', '...owo.....owo..', '...ooo.....ooo..'],
+    ['...owo.....owo..', '...owo.....owo..', '....owo...owo...', '....owo...owo...', '....ooo...ooo...'],
+    ['...owo.....owo..', '...owo.....owo..', '...owo.....owo..', '...owo.....owo..', '...ooo.....ooo..'],
+  ],
+  // B：2ドット ななめ（つけねの1段のあと 2段ごとに 1ドット）
+  B: [
+    ['...owo.....owo..', '..owo.......owo.', '..owo.......owo.', '.owo.........owo', '.ooo.........ooo'],
+    ['...owo.....owo..', '...owo.....owo..', '...owo.....owo..', '...owo.....owo..', '...ooo.....ooo..'],
+    ['...owo.....owo..', '....owo...owo...', '....owo...owo...', '.....owo.owo....', '.....ooo.ooo....'],
+    ['...owo.....owo..', '...owo.....owo..', '...owo.....owo..', '...owo.....owo..', '...ooo.....ooo..'],
+  ],
+  // C：Bに 足を上げるこまを足す（前へ はこぶ足は 1段みじかく、少し前へ）
+  C: [
+    ['...owo.....owo..', '..owo.......owo.', '..owo.......owo.', '.owo.........owo', '.ooo.........ooo'],
+    ['...owo.....owo..', '...owo.....owo..', '....owo....owo..', '....ooo....owo..', '...........ooo..'],
+    ['...owo.....owo..', '....owo...owo...', '....owo...owo...', '.....owo.owo....', '.....ooo.ooo....'],
+    ['...owo.....owo..', '...owo.....owo..', '...owo......owo.', '...owo......ooo.', '...ooo..........'],
+  ],
+};
 // おすわりの絵：形ごとに しっぽ2こま × 目あき／まばたき
 function titleCat(front, pal) {
   const head = front.slice(0, 10).map((r) => `${r}..`);
@@ -508,7 +525,7 @@ export function dressCat(items = []) {
   SPR.catLyingIn = makeSprite(lying.map((r) => `.${r.slice(0, 7)}${r.slice(8)}`), P); // 「よこにしてね」の枠の中
   // タイトル画面の てらまる（正面・すわり）：しっぽ2つ × 目あき／まばたき
   SPR.catTitle = titleCat(front, P);
-  SPR.catTitleWalk = TITLE_WALK_LEGS.map((legs) => makeSprite([...side, ...legs], R));
+  SPR.catTitleWalk = Object.fromEntries(Object.entries(TITLE_WALK_STYLES).map(([id, fr]) => [id, fr.map((legs) => makeSprite([...side, ...legs], R))]));
   // かまって画面の大きい てらまる（等倍で描いた絵）
   SPR.catHD = {
     paw: makeSprite(dress('bigPaw', CAT_BIG_PAW, items), B),
