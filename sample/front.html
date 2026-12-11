@@ -22,7 +22,7 @@
   <div id="rotate"><canvas id="rotate-cat" width="22" height="11"></canvas></div>
   <main>
     <h1>正面の 大きい てらまる（なでなで・ショップ・タイトルの おすわり）</h1>
-    <p class="note">おすわり全体を 横向きの 大きい絵（歩く すがた）に 合わせて 描き直した。左から：横向きの 歩く絵（くらべる用）、おすわり、前足を上げた絵、首輪（すず）と リボンを つけた絵（どれも 8倍）、画面に出る大きさ（2倍）。</p>
+    <p class="note">おすわり全体を 横向きの 大きい絵（歩く すがた）に 合わせて 描き直した。正面からは わき腹の 柄は ほとんど 見えないので 体は 白く、耳は 外がわが まっすぐの 三角に。左から：横向きの 歩く絵（くらべる用）、おすわり、前足を上げた絵、首輪（すず）と リボンを つけた絵（どれも 8倍）、画面に出る大きさ（2倍）。</p>
     <div id="list"></div>
   </main>
   <script type="module" src="src/main.js"></script>
@@ -48,10 +48,12 @@
       ['QQ.QQ', 'QqoqQ', 'QQ.QQ'].forEach((l, dy) => [...l].forEach((ch, dx) => { if (ch !== '.') put(3 + dy, 3 + dx, ch); }));
       return makeSprite(r, { ...PAL, ...wearPal(items) });
     })();
+    const PREV = {"down": ["......o..........o......", ".....obo........obo.....", "....obbpo......opcco....", "....obbpboooooobpcco....", ".....obbbccccccbbco.....", "....obbbbccccccbbbbo....", "....obbbbbcwwccbbbbo....", "....obbWebbwwbbWgbbo....", "....obbeebwwwwbggbco....", "....obbbbwwppwwbbcco....", "....obbwwmmwwmmwwcco....", ".....owwwwwwwwwwwco.....", "......owwwwwwwwwwo......", "......ocwwwwwwwwwo......", ".....occcwwwwwwwwwo.....", ".....occcwwwwwwwwwo.....", "....occccwwwwwwwwwwo....", "....occcwwwwwwwwwwwo....", "....occcwwwwwwwwwwwo....", "...occcwwwwwwwwwwwcco...", "...obbbwwwwwwwwwwwcco...", "...obbbwwwwwwwwwwwcco...", "...obbbwwwwwwwwwwwcco...", "..obbbbwwwwwwwwwwwccco..", "..obbbbowwwwwwwwowccco..", "..obbbbowwwwwwwwowccco..", "..obbbbowwwwwwwwowccco..", ".obbbbbowwwwwwwwowcccco.", ".obbbbbowwwwwwwwowcccco.", ".obbbbbowwwowwwwowcccco.", ".obbbbbowwwowwwwowwccco.", ".obbbbwowwwowwwwowwccco.", ".occccwowwwowwwwowwwwwo.", ".occccwowwwowwwwooooooo.", ".occccwowwwowwwwobccbcco", "..occcwwwwwwwwwwbbccbcco", "...oooooooooooooooooooo."], "paw": [".........o..........o......", "........obo........obo.....", ".......obbpo......opcco....", ".......obbpboooooobpcco....", "........obbbccccccbbco.....", ".......obbbbccccccbbbbo....", ".......obbbbbcwwccbbbbo....", ".......obbWebbwwbbWgbbo....", ".......obbeebwwwwbggbco....", "..ooo..obbbbwwppwwbbcco....", ".owwwo.obbwwmmwwmmwwcco....", "owpppwo.owwwwwwwwwwwco.....", "owwwwwo..owwwwwwwwwwo......", ".owwwwwo.ocwwwwwwwwwo......", "..owwwwwocccwwwwwwwwwo.....", "...owwwwwcccwwwwwwwwwo.....", "....owwwwwccwwwwwwwwwwo....", ".....oowwwwwwwwwwwwwwwo....", ".......owwwwwwwwwwwwwwo....", "......occcoowwwwwwwwwcco...", "......obbbwowwwwwwwwwcco...", "......obbbwwwwwwwwwwwcco...", "......obbbwwwwwwwwwwwcco...", ".....obbbbwwwwwwwwwwwccco..", ".....obbbbwwwwwwwwwowccco..", ".....obbbbwwwwwwwwwowccco..", ".....obbbbwwwwwwwwwowccco..", "....obbbbbwwwwwwwwwowcccco.", "....obbbbbwwwwwwwwwowcccco.", "....obbbbbwwwwwwwwwowcccco.", "....obbbbbwwwwwwwwwowwccco.", "....obbbbwwwwwwwwwwowwccco.", "....occccwwwwwwwwwwowwwwwo.", "....occccwwwwwwwwwwooooooo.", "....occccwwwwwwwwwwobccbcco", ".....occcwwwwwwwwwwbbccbcco", "......oooooooooooooooooooo."]}; // さっきの案（わき腹の 柄が 多い・耳が ひし形）
     const side = SPR.catHD.walk.real[1];
     const sets = [
       ['前', makeSprite(OLD.down, PAL), makeSprite(OLD.paw, PAL), oldDressed],
-      ['描き直した後', SPR.catHD.down, SPR.catHD.paw, catTryOn(items)],
+      ['さっきの案（耳が ひし形・わき腹の 柄が 多い）', makeSprite(PREV.down, PAL), makeSprite(PREV.paw, PAL), null],
+      ['直した後（耳は 三角・体は ほとんど 白）', SPR.catHD.down, SPR.catHD.paw, catTryOn(items)],
     ];
     const list = document.getElementById('list');
     const cv = (img, z) => {
@@ -64,7 +66,7 @@
       const sec = document.createElement('section');
       sec.innerHTML = `<h2>${name}</h2>`;
       const row = document.createElement('div'); row.className = 'row';
-      row.append(cv(side, 8), cv(down, 8), cv(paw, 8), cv(worn, 8), cv(down, 2));
+      row.append(...[side, down, paw, worn].filter(Boolean).map((i) => cv(i, 8)), cv(down, 2));
       sec.append(row); list.append(sec);
     }
   </script>
