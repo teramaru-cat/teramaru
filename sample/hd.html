@@ -38,8 +38,8 @@
 
     const STYLES = [
       { name: '小さい絵（いまの ゲームの絵、3倍）', sub: 'タイトル・街は これで 決まり（くらべる用）', style: 1 },
-      { name: 'なでなでの 大きい絵：頭 7×6（前の案）', sub: '頭を小さくした 前の案', style: 'hd', big: 7 },
-      { name: 'なでなでの 大きい絵：写真・動画から（新しい案）', sub: '小顔（頭は体の長さの 4分の1ほど）、体は まるく、足は白くて長め。肩は茶・背中の まん中に大きな黒・おしりは茶に黒のしま、目は黄緑', style: 'hd', big: 'photo' },
+      { name: 'なでなでの 大きい絵：写真・動画から（前の案）', sub: '歩く姿が 微妙だった', style: 'hd', big: 'photo' },
+      { name: 'なでなでの 大きい絵：小さい絵を 2倍の細かさで（新しい案）', sub: '小さい絵の 頭・体・足の くばりのまま 1ドットずつ 描き直し。模様は 写真から（肩は茶・背中の まん中に大きな黒・おしりは茶に黒のしま）、右半分が見えるので 目は茶', style: 'hd', big: 'small2x' },
     ];
     const LOOP = 7;
     const FIX = Number(new URLSearchParams(location.search).get('t')) || 0; // ?t=5 で その時刻に止める（確かめる用）
@@ -79,9 +79,9 @@
       const walk = document.createElement('canvas');
       walk.className = 'big';
       walk.width = 72;
-      walk.height = 56;
+      walk.height = 66;
       walk.style.width = `${72 * 3}px`;
-      walk.style.height = `${56 * 3}px`;
+      walk.style.height = `${66 * 3}px`;
       row.append(cv, walk, big);
       sec.appendChild(row);
       list.appendChild(sec);
@@ -102,13 +102,13 @@
         v.bt = FIX || v.bt + dt;
         if (v.bt >= v.blinkAt) v.blinkAt = v.bt + 2.5 + Math.random() * 2.5;
         v.wctx.imageSmoothingEnabled = false;
-        v.wctx.clearRect(0, 0, 72, 56);
+        v.wctx.clearRect(0, 0, 72, 66);
         {
           const hd = v.style === 'hd';
           const fr = hd ? SPR.catHD.walk[v.big] : SPR.catTitleWalk.K;
           const k = hd ? 2 : 3;
           const img = fr[Math.floor(v.bt * 5) % fr.length];
-          v.wctx.drawImage(img, Math.round(36 - (img.width * k) / 2), 54 - img.height * k, img.width * k, img.height * k);
+          v.wctx.drawImage(img, Math.round(36 - (img.width * k) / 2), 64 - img.height * k, img.width * k, img.height * k);
         }
         v.bctx.imageSmoothingEnabled = false;
         v.bctx.clearRect(0, 0, 64, 80);
