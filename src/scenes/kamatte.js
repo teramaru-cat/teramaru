@@ -132,6 +132,7 @@ function drawWall(ctx, x, y, w, h) {
 export const TOY_STYLE = 3; // おもちゃの場面の形（sample/toy.html の番号）。③「見上げてパンチ」に決定
 export const ARM_STYLE = { gap: 0, k: 0.58, elbow: 'up', tx: 1, ty: 0 }; // サンプルの②「くっついて」に決定
 
+const PUNCH_PAW = { x: 44, y: 7 }; // パンチの 絵（catHD.punch）で 上げた 前足の 先
 const PW = 240; // 枠の大きさ
 const PH = 124;
 const TITLE = (kind) => tr(`kamatte.${kind}`);
@@ -572,8 +573,12 @@ export class KamatteScene {
       img = SPR.catHD.down; // こっちを向いて おすわり
       squish = Math.sin(t * 9) > 0.3 ? 1 : 0; // なでられて頭が下がる
     }
-    if (this.kind === 'toy' && this.punch > 0) cy = -14;
-    const cw = img.width;
+    if (this.kind === 'toy' && this.punch > 0) {
+      img = SPR.catHD.punch; // 前足を 上げて とびつく
+      cy = -14;
+    }
+    const cw = img === SPR.catHD.punch ? SPR.catHD.right.width : img.width; // パンチの 絵は 前足の ぶん 右に 広いので、体の 位置は 立つ 絵に そろえる
+
     const ch = img.height;
     const cx = catX - cw / 2;
     // なでなで（人）は、てらまるがブロック塀の上におすわり（人の手がとどく高さ）
@@ -652,8 +657,10 @@ export class KamatteScene {
       // 動物は口にくわえる
       const hx = animal ? px + 6 : px + (person.hand?.x ?? 6);
       const hy = animal ? py + 16 : py + (person.hand?.y ?? 40);
-      const tipX = Math.round(b.x + 100 + Math.sin(t * 5) * 16);
-      const tipY = Math.round(b.y + 52 + Math.cos(t * 7) * 12);
+      // パンチ中は、上げた 前足の 先で おもちゃを とらえる（手は 体に ついたまま）
+      const hit = this.punch > 0;
+      const tipX = hit ? Math.round(cx) + PUNCH_PAW.x + 10 : Math.round(b.x + 100 + Math.sin(t * 5) * 16);
+      const tipY = hit ? Math.round(cyy) + PUNCH_PAW.y : Math.round(b.y + 52 + Math.cos(t * 7) * 12);
       // ひも：ドットの格子にそって描く（ぼかしなし）
       ctx.fillStyle = '#6a4a2a';
       const qx = (hx + tipX) / 2;
@@ -673,15 +680,6 @@ export class KamatteScene {
       ctx.fillRect(tipX - 4, tipY - 5, 8, 11);
       ctx.fillStyle = '#fff4b0';
       ctx.fillRect(tipX - 3, tipY - 3, 3, 3);
-      // パンチの手
-      if (this.punch > 0) {
-        ctx.fillStyle = UI.ink;
-        ctx.fillRect(tipX - 12, tipY + 2, 9, 7);
-        ctx.fillStyle = '#ffffff';
-        ctx.fillRect(tipX - 11, tipY + 3, 7, 5);
-        ctx.fillStyle = UI.pink;
-        ctx.fillRect(tipX - 9, tipY + 5, 3, 2);
-      }
     }
   }
 
