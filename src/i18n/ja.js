@@ -269,7 +269,7 @@ export default {
   },
   // おとしもの（src/data/finds.js）
   find: {
-    neji: 'ネジ', button: 'ボタン', biidama: 'ビーだま', kagi: 'カギ', donguri: 'どんぐり', hane: 'はとの はね', oukan: 'ビンの ふた',
+    neji: 'ネジ', button: 'ボタン', biidama: 'ビーだま', kagi: 'カギ', donguri: 'どんぐり', hane: 'はとの はね', pin: 'ヘアピン',
   },
   item: {
     bread: '食パン', onigiri: 'おにぎり', candy: 'お菓子', fish: 'おさかな',

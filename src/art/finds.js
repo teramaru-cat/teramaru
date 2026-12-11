@@ -81,17 +81,17 @@ export const FIND_ROWS = {
     ],
     pal: { o: INK, w: '#d8dce8', g: '#8890a8' },
   },
-  // ビンの ふた（王冠。ふちが ギザギザ）
-  oukan: {
+  // ヘアピン（花の かざりつき）
+  pin: {
     rows: [
-      '.o.ooo.o.',
-      'ooYYYYYoo',
-      '.oYyyyYo.',
-      'oYyYYYyYo',
-      '.oYyyyYo.',
-      'ooYYYYYoo',
-      '.o.ooo.o.',
+      '.oo.oo.......',
+      'oPPoPPo......',
+      'oPPyPPooooooo',
+      '.oyyyokkkkkko',
+      'oPPyPPooooooo',
+      'oPPoPPo......',
+      '.oo.oo.......',
     ],
-    pal: { o: INK, Y: '#e8c040', y: '#b08010' },
+    pal: { o: '#2a1d17', P: '#f878b0', y: '#f8d030', k: '#b8bcc4' },
   },
 };

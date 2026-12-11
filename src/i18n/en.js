@@ -262,7 +262,7 @@ export default {
     bench: { name: 'Park Bench' },
   },
   find: {
-    neji: 'Screw', button: 'Button', biidama: 'Marble', kagi: 'Key', donguri: 'Acorn', hane: 'Feather', oukan: 'Bottle Cap',
+    neji: 'Screw', button: 'Button', biidama: 'Marble', kagi: 'Key', donguri: 'Acorn', hane: 'Feather', pin: 'Hair Clip',
   },
   item: {
     bread: 'Bread', onigiri: 'Rice Ball', candy: 'Candy', fish: 'Fish',

@@ -11,7 +11,7 @@ export const FINDS = [
   { id: 'kagi', stages: ['jutaku', 'bossneko'] },
   { id: 'donguri', stages: ['park'] },
   { id: 'hane', stages: ['park', 'bossneko'] },
-  { id: 'oukan', stages: ['shotengai', 'bossneko'] },
+  { id: 'pin', stages: ['shotengai', 'jutaku'] },
 ];
 
 export const FINDS_PER_PLAY = 2;
