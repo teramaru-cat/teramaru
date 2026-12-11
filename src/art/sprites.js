@@ -136,10 +136,10 @@ const LYING = [
 
 // かまって画面の大きい てらまる（等倍・1ドットずつ）。もようは小さい絵と同じ：
 // 向かって左は黒い模様に茶色の目（耳の内側ピンク）、右は目のまわりが黒で黄緑の目、頭のてっぺんは茶、額から鼻へ白い筋。W＝目の光
-const BIG_PAL = { ...CAT, W: '#ffffff' };
+const BIG_PAL = { ...CAT, W: '#ffffff', m: '#ebbd8f' }; // m＝口もとの うす茶（ひげの つけね）
 // おすわり（正面。なでなで用）：本物の写真をもとに。頭は小さめ、体は縦に長い。
 // 顔（写真から）：向かって左は 耳から 目・頬まで 黒、目は 茶、目がしらの上に 茶。向かって右は 耳の外が 茶、目の上（まゆ）は 茶、目のまわりから 耳の つけねは 黒、目は 黄緑、外の頬は 茶。
-// 頭のてっぺんは 茶、額の 白い筋は 鼻へ 広がる。鼻は ピンクの 逆三角（上4・下2 で 顔の まん中に）、口は 描かない。目は 2×2 で 光は 左上。体は白で、右のわき腹に茶、左の腰に黒、しっぽの先は黒
+// 頭のてっぺんは 茶、額の 白い筋は 鼻へ 広がる。鼻は 小さく 2ドット（顔の まん中）、鼻の下の 左右に うす茶（ひげの つけね）、口は 描かない。目は 2×2 で 光は 左上。体は白で、右のわき腹に茶、左の腰に黒、しっぽの先は黒
 const CAT_BIG_FRONT = [
   "......o..........o......",
   ".....obo........obo.....",
@@ -151,8 +151,8 @@ const CAT_BIG_FRONT = [
   "...obbbbbbcwwccbbbbbo...",
   "...obbbWebbwwbbWgbbbo...",
   "...obbbeebwwwwbggbbco...",
-  "...obbbbbwppppwbbbcco...",
-  "...obbwwwwwppwwwwccwo...",
+  "...obbbbbwwppwwbbbcco...",
+  "...obbwwwmmwwmmwwccwo...",
   "....owwwwwwwwwwwwwwo....",
   "....owwwwwwwwwwwwwwo....",
   ".....owwwwwwwwwwwwo.....",
@@ -934,8 +934,8 @@ const CAT_BIG_PAW = [
   "......obbbbbbcwwccbbbbbo...",
   "......obbbWebbwwbbWgbbbo...",
   "......obbbeebwwwwbggbbco...",
-  "......obbbbbwppppwbbbcco...",
-  "......obbwwwwwppwwwwccwo...",
+  "......obbbbbwwppwwbbbcco...",
+  "......obbwwwmmwwmmwwccwo...",
   ".......owwwwwwwwwwwwwwo....",
   "...oo..owwwwwwwwwwwwwwo....",
   "..oppo..owwwwwwwwwwwwo.....",
