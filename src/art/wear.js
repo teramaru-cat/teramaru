@@ -4,6 +4,7 @@
 //   front：正面（16×18） back：うしろ side：横（右向き。左向きは 反転） lying：寝そべり
 //   bigFront：かまっての大きい正面 bigPaw：大きい正面で前足を上げた絵 bigSide：大きい横 bigRear：大きい横で 後ろ足で 立つ（パンチ。頭は bigSide を 左へ5・下へ3） bigBack：大きいうしろ
 // 上がきの文字：K＝首輪の色 Y＝すず（金） y＝すずの かげ Q＝リボンの色 q＝リボンの こい色 o＝ふち
+//               T＝ぼうしの色 U＝ぼうしの 2つめの色（シルクハットの 帯・とんがりぼうしの しま）
 
 // 首輪：ふちの o は そのまま、中だけ K に。[行, 左の列, 右の列]
 const COLLAR = {
@@ -43,11 +44,37 @@ const RIBBON = {
   bigBack: [3, 15, BOW_L],
 };
 
+// ぼうし（耳と 耳の あいだに ちょこんと のる）：いちばん下の行（つば）を 頭の てっぺんの ふちの 行に 合わせる。
+// [つばの 行, まん中の 列（つばの 右半分の 左はし）, 大きさ S／L]
+const HAT = {
+  front: [2, 8, 'S'],
+  back: [2, 8, 'S'],
+  side: [3, 13, 'S'], // 横からは 耳の 先が つばに かくれる
+  lying: [2, 16, 'S'],
+  bigFront: [3, 12, 'L'],
+  bigPaw: [3, 15, 'L'],
+  bigSide: [3, 34, 'L'],
+  bigBack: [3, 12, 'L'],
+};
+// 形（下の行が つば）。'.' は もとの絵の まま
+const HAT_SHAPE = {
+  top: {
+    S: ['.oooo.', '.oTTo.', 'oTTTTo'],
+    L: ['.oooooo.', '.oTTTTo.', '.oUUUUo.', 'oTTTTTTo'],
+  },
+  party: {
+    S: ['..oo..', '.oTTo.', 'oUUUUo'],
+    L: ['...oo...', '..oTTo..', '.oUUUUo.', 'oTTTTTTo'],
+  },
+};
+
 // 後ろ足で 立つ 横向き（パンチ）は、頭を 横向きの 絵から 左へ 5・下へ 3 ずらして 描いているので、位置も ずらす
 const REAR = { dx: -5, dy: 3 };
 COLLAR.bigRear = COLLAR.bigSide.map(([r, a, b]) => [r + REAR.dy, a + REAR.dx, b + REAR.dx]);
 BELL.bigRear = BELL.bigSide.map(([r, c, ch]) => [r + REAR.dy, c + REAR.dx, ch]);
 RIBBON.bigRear = [RIBBON.bigSide[0] + REAR.dy, RIBBON.bigSide[1] + REAR.dx, RIBBON.bigSide[2]];
+// パンチの 頭の 上の方は 上げる 前足の 絵（あとから 重ねる）に 入っているので、ぼうしは 1行 上（つばが 頭の てっぺんの ふちに のる）
+HAT.bigRear = [HAT.bigSide[0] + REAR.dy - 2, HAT.bigSide[1] + REAR.dx, HAT.bigSide[2]];
 
 function put(rows, r, c, ch) {
   if (!rows[r] || c < 0 || c >= rows[r].length) return;
@@ -68,6 +95,12 @@ export function dress(view, rows, items) {
       const [r0, c0, shape] = RIBBON[view];
       shape.forEach((line, dy) => [...line].forEach((ch, dx) => { if (ch !== '.') put(out, r0 + dy, c0 + dx, ch); }));
     }
+    if (it.kind === 'hat' && HAT[view]) {
+      const [brim, mid, size] = HAT[view];
+      const shape = HAT_SHAPE[it.shape][size];
+      const r0 = brim - shape.length + 1;
+      shape.forEach((line, dy) => [...line].forEach((ch, dx) => { if (ch !== '.') put(out, r0 + dy, mid - line.length / 2 + dx, ch); }));
+    }
   }
   return out;
 }
@@ -78,6 +111,7 @@ export function wearPal(items) {
   for (const it of items) {
     if (it.kind === 'collar') pal.K = it.color;
     if (it.kind === 'ribbon') { pal.Q = it.color; pal.q = it.dark; }
+    if (it.kind === 'hat') { pal.T = it.color; pal.U = it.color2; }
   }
   return pal;
 }
@@ -113,9 +147,33 @@ const BOW_ICON = [
   '....oo.oo....',
 ];
 
+const TOP_ICON = [
+  '..oooooooo..',
+  '..oTTTTTTo..',
+  '..oTTTTTTo..',
+  '..oTTTTTTo..',
+  '..oUUUUUUo..',
+  '..oTTTTTTo..',
+  'oooTTTTTTooo',
+  'oTTTTTTTTTTo',
+  '.oooooooooo.',
+];
+const PARTY_ICON = [
+  '....oo....',
+  '...oTTo...',
+  '...oUUo...',
+  '..oTTTTo..',
+  '..oUUUUo..',
+  '.oTTTTTTo.',
+  '.oUUUUUUo.',
+  'oTTTTTTTTo',
+  'oooooooooo',
+];
+
 // 品物の絵の 行
 export function itemRows(item) {
   if (item.kind === 'collar') return item.bell ? [...RING.slice(0, 8), '....ooYYoo....', ...BELL_ICON.slice(1)] : RING;
   if (item.kind === 'ribbon') return BOW_ICON;
+  if (item.kind === 'hat') return item.shape === 'top' ? TOP_ICON : PARTY_ICON;
   return ['o'];
 }

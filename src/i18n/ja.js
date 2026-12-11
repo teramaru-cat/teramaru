@@ -33,7 +33,7 @@ export default {
     wearing: 'つけてる',
   },
 
-  wear: { collarRed: 'あかい くびわ', collarBlue: 'あおい くびわ', collarBell: 'すずの くびわ', ribbon: 'ピンクの リボン' },
+  wear: { collarRed: 'あかい くびわ', collarBlue: 'あおい くびわ', collarBell: 'すずの くびわ', ribbon: 'ピンクの リボン', hatTop: 'ちいさな シルクハット', hatParty: 'とんがりぼうし' },
 
   archive: {
     title: 'アーカイブ',

@@ -34,7 +34,7 @@ export default {
     wearing: 'Wearing',
   },
 
-  wear: { collarRed: 'Red Collar', collarBlue: 'Blue Collar', collarBell: 'Bell Collar', ribbon: 'Pink Ribbon' },
+  wear: { collarRed: 'Red Collar', collarBlue: 'Blue Collar', collarBell: 'Bell Collar', ribbon: 'Pink Ribbon', hatTop: 'Tiny Top Hat', hatParty: 'Party Hat' },
 
   archive: {
     title: 'ARCHIVE',
