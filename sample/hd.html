@@ -38,8 +38,8 @@
 
     const STYLES = [
       { name: '小さい絵（いまの ゲームの絵、3倍）', sub: 'タイトル・街は これで 決まり（くらべる用）', style: 1 },
-      { name: 'なでなでの 大きい絵：写真・動画から（前の案）', sub: '歩く姿が 微妙だった', style: 'hd', big: 'photo' },
-      { name: 'なでなでの 大きい絵：小さい絵を 2倍の細かさで（新しい案）', sub: '小さい絵の 頭・体・足の くばりのまま 1ドットずつ 描き直し。模様は 写真から（肩は茶・背中の まん中に大きな黒・おしりは茶に黒のしま）、右半分が見えるので 目は茶', style: 'hd', big: 'small2x' },
+      { name: 'なでなでの 大きい絵：小さい絵を 2倍の細かさで（前の案）', sub: '小さい絵の かわいさは 大きくすると 出なかった', style: 'hd', big: 'small2x' },
+      { name: 'なでなでの 大きい絵：写真・動画から 細かく（新しい案）', sub: '頭は小さく 胸が前に出る。頭のてっぺんは茶・耳から目のまわりと頬は黒・口もとは白・目は茶。肩の上に大きな茶、背中から おなかへ ななめの黒、おしりは茶に黒のしま。しっぽは茶に黒のしまで先が黒', style: 'hd', big: 'real' },
     ];
     const LOOP = 7;
     const FIX = Number(new URLSearchParams(location.search).get('t')) || 0; // ?t=5 で その時刻に止める（確かめる用）
@@ -78,10 +78,10 @@
       big.style.height = `${80 * 3}px`;
       const walk = document.createElement('canvas');
       walk.className = 'big';
-      walk.width = 72;
-      walk.height = 66;
-      walk.style.width = `${72 * 3}px`;
-      walk.style.height = `${66 * 3}px`;
+      walk.width = 96;
+      walk.height = 72;
+      walk.style.width = `${96 * 3}px`;
+      walk.style.height = `${72 * 3}px`;
       row.append(cv, walk, big);
       sec.appendChild(row);
       list.appendChild(sec);
@@ -102,13 +102,13 @@
         v.bt = FIX || v.bt + dt;
         if (v.bt >= v.blinkAt) v.blinkAt = v.bt + 2.5 + Math.random() * 2.5;
         v.wctx.imageSmoothingEnabled = false;
-        v.wctx.clearRect(0, 0, 72, 66);
+        v.wctx.clearRect(0, 0, 96, 72);
         {
           const hd = v.style === 'hd';
           const fr = hd ? SPR.catHD.walk[v.big] : SPR.catTitleWalk.K;
           const k = hd ? 2 : 3;
           const img = fr[Math.floor(v.bt * 5) % fr.length];
-          v.wctx.drawImage(img, Math.round(36 - (img.width * k) / 2), 64 - img.height * k, img.width * k, img.height * k);
+          v.wctx.drawImage(img, Math.round(48 - (img.width * k) / 2), 70 - img.height * k, img.width * k, img.height * k);
         }
         v.bctx.imageSmoothingEnabled = false;
         v.bctx.clearRect(0, 0, 64, 80);
