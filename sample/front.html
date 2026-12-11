@@ -72,6 +72,13 @@
       row.append(...[side, down, paw, worn].filter(Boolean).map((i) => cv(i, 8)), cv(down, 2));
       sec.append(row); list.append(sec);
     }
+    { // タイトル用：正面を 向いて 立つ こまと まばたき
+      const sec = document.createElement('section');
+      sec.innerHTML = '<h2>タイトル用：歩く → 正面を向いて 立つ（0.25秒）→ おすわり（まばたき つき）</h2>';
+      const row = document.createElement('div'); row.className = 'row';
+      row.append(...[SPR.catHD.walk.real[0], SPR.catHD.stand, SPR.catHD.down, SPR.catHD.downBlink].map((i) => cv(i, 8)));
+      sec.append(row); list.prepend(sec);
+    }
     { // 上げた 前足の 肉球
       const sec = document.createElement('section');
       sec.innerHTML = '<h2>上げた 前足の 肉球（前は 上が ピンク）</h2><p class="note">左から：前、A 肉球なし（ぜんぶ 白）、B 手のひらの 下に 小さく、C 手のひらの 下に 大きく（逆三角）← いまの ゲーム（どれも 12倍）</p>';

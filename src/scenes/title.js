@@ -18,7 +18,7 @@ import { FIRST_STAGE } from '../data/areas.js';
 import { tr, lang, setLang, LANG_IDS } from '../i18n/index.js';
 import { save } from '../core/save.js';
 
-export const SIT_STYLE = 1; // タイトルの おすわりの形（art/sprites.js の SIT_STYLES）
+export const SIT_STYLE = 'hd'; // タイトルの おすわり：'hd'＝なでなでの 大きい絵（数字は 小さい絵の SIT_STYLES。sample/sit.html）
 export const WALK_STYLE = 'K'; // タイトルで 歩く足（art/sprites.js の TITLE_WALK_STYLES）
 
 export class TitleScene {
@@ -136,7 +136,7 @@ export class TitleScene {
     ctx.globalAlpha = 1;
 
     // てらまる（サブタイトルの下〜ボタンの上に収める）
-    // 小さい絵は 3倍。'hd' は かまって画面の 大きい絵を 2倍で（見くらべ中。正面で立つ絵は ないので、着いたら すぐ おすわり）
+    // 'hd'（いまの タイトル）は なでなでの 大きい絵を 2倍で：歩く → 正面を向いて 立つ → おすわり。小さい絵（数字）は 3倍
     const hd = this.sitStyle === 'hd';
     const k = hd ? 2 : 3;
     const ground = hd ? 137 : 130; // 足もと
@@ -148,10 +148,10 @@ export class TitleScene {
       const img = frames[Math.floor(this.t * (this.walkFps ?? TitleScene.FPS)) % frames.length];
       const end = x + 24 - (img.width * k) / 2; // 横向きの絵の まん中を おすわりの まん中に
       put(img, Math.round(-img.width * k + (end + img.width * k) * (this.t / this.walk)));
-    } else if (!hd && this.t < this.walk + TitleScene.TURN) {
-      put(SPR.cat.down[0], x); // 正面を向いて 立つ
+    } else if (this.t < this.walk + TitleScene.TURN) {
+      put(hd ? SPR.catHD.stand : SPR.cat.down[0], x); // 正面を向いて 立つ
     } else if (hd) {
-      put(SPR.catHD.down, x); // かまって画面の 大きい おすわり（しっぽ・まばたきの こまは まだ）
+      put(this.t < this.blinkAt - 0.14 || this.t >= this.blinkAt ? SPR.catHD.down : SPR.catHD.downBlink, x); // 大きい おすわり（まばたき つき）
     } else {
       // おすわり：しっぽ（0.5秒ごと）と まばたき の こまを 切りかえる
       const set = SPR.catTitle[this.sitStyle][Math.floor(this.t / 0.5) % 2];

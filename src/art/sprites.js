@@ -966,6 +966,44 @@ const CAT_BIG_PAW = [
   ".........oooooooooooo......",
 ];
 
+// 正面を 向いて 立つ（タイトルで 歩いてきて おすわりする 前の 1こま）。頭と 首は おすわりと 同じ 行（首輪・リボンは bigFront の 位置）。
+// 前足 2本の 外に、後ろ足が おくの 色（n）で 少し 見える。向かって左の わき腹の はしに 黒
+const CAT_BIG_STAND = [
+  ".....o............o.....",
+  "....obo..........obo....",
+  "....obpo........opco....",
+  "....obpboooooooobpco....",
+  "....obbbbccccccbbbco....",
+  "....obbbbccccccbbbbo....",
+  "....obbbbbcwwccbbbbo....",
+  "....obbWebbwwbbWgbbo....",
+  "....obbeebwwwwbggbco....",
+  "....obbbbwwppwwbbcco....",
+  "....obbwwmmwwmmwwcco....",
+  ".....owwwwwwwwwwwco.....",
+  "......owwwwwwwwwwo......",
+  "......owwwwwwwwwwo......",
+  ".....owwwwwwwwwwwwo.....",
+  "....obwwwwwwwwwwwwwo....",
+  "....obwwwwwwwwwwwwwo....",
+  "....obbwwwwwwwwwwwwo....",
+  "....obbwwwwwwwwwwwwo....",
+  "....obbwwwwwwwwwwwwo....",
+  "....obbwwwwwwwwwwwwo....",
+  "...ooobwwwwwwwwwwwooo...",
+  "...onnwwwwwwwwwwwwnno...",
+  "...onnowwwwoowwwwonno...",
+  "...onnowwwo..owwwonno...",
+  "...onnowwwo..owwwonno...",
+  "...onnowwwo..owwwonno...",
+  "...onnowwwo..owwwonno...",
+  "...onnowwwo..owwwonno...",
+  "...onnowwwo..owwwonno...",
+  "...onnowwwo..owwwonno...",
+  "...onnowwwwoowwwwonno...",
+  "....ooooooo..ooooooo....",
+];
+
 // うしろ姿のおすわり（なでなで用）：頭のうしろは向かって左が茶・右が黒、背中は茶と黒のかたまり。しっぽは床にそって右へ（2コマでゆらす）
 const CAT_BIG_BACK_A = [
   "......o..........o........",
@@ -1332,10 +1370,17 @@ export function dressCat(items = []) {
   SPR.catHD = {
     paw: makeSprite(dress('bigPaw', CAT_BIG_PAW, items), B),
     down: makeSprite(dress('bigFront', CAT_BIG_FRONT, items), B),
+    downBlink: makeSprite(bigBlink(dress('bigFront', CAT_BIG_FRONT, items)), B), // まばたき
+    stand: makeSprite(dress('bigFront', CAT_BIG_STAND, items), { ...B, n: FAR_LEG }), // 正面を 向いて 立つ
     right: makeSprite(dress('bigSide', CAT_BIG_SIDE, items), B),
     walk: Object.fromEntries(Object.entries(CAT_BIG_WALK).map(([id, fr]) => [id, fr.map((rows) => makeSprite(rows, { ...B, W: FAR_LEG }))])), // 歩く（見くらべ中。頭の大きさ 9・8・7）
     back: [makeSprite(dress('bigBack', CAT_BIG_BACK_A, items), B), makeSprite(dress('bigBack', CAT_BIG_BACK_B, items), B)],
   };
+}
+
+// 大きい 正面の 目を とじる（7行目の 目と 光は 毛の色、8行目は ふちの 色の 線）
+function bigBlink(rows) {
+  return rows.map((r, i) => (i === 7 ? r.replace('We', 'bb').replace('Wg', 'bb') : i === 8 ? r.replace('ee', 'oo').replace('gg', 'oo') : r));
 }
 
 // ショップで ためしに つけた 大きい正面の てらまる（つける物の組み合わせごとに 作りおき）
