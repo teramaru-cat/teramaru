@@ -141,10 +141,15 @@ export class TitleScene {
     const put = (img, px) => ctx.drawImage(img, px, 130 - img.height * k, img.width * k, img.height * k);
     if (this.t < this.walk) {
       // 左から歩いてくる：足は こまの切りかえ、位置は なめらかに
-      const img = SPR.catTitleWalk[this.walkStyle][Math.floor(this.t * TitleScene.FPS) % 4];
+      const frames = SPR.catTitleWalk[this.walkStyle];
+      const img = frames[Math.floor(this.t * (this.walkFps ?? TitleScene.FPS)) % frames.length];
       put(img, Math.round(-img.width * k + (x + img.width * k) * (this.t / this.walk)));
     } else if (this.t < this.walk + TitleScene.TURN) {
       put(SPR.cat.down[0], x); // 正面を向いて 立つ
+    } else if (this.sitStyle === 'hd') {
+      // かまって画面の 大きい おすわりの絵（2倍）を そのまま（見くらべ用。しっぽ・まばたきの こまは まだ ない）
+      const img = SPR.catHD.down;
+      ctx.drawImage(img, Math.round(screen.W / 2 - img.width), 130 - img.height * 2, img.width * 2, img.height * 2);
     } else {
       // おすわり：しっぽ（0.5秒ごと）と まばたき の こまを 切りかえる
       const set = SPR.catTitle[this.sitStyle][Math.floor(this.t / 0.5) % 2];

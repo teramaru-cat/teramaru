@@ -467,6 +467,35 @@ const SIT_STYLES = {
       '.oooooooooooooo...',
     ],
   ],
+  // ⑤ なでなでの絵の模様：体の右がわに茶、左のおしりは黒・右のおしりは白、しっぽは黒（かまって画面の 大きい おすわりに 合わせる）
+  5: [
+    [
+      '...owwwwwwwco.....',
+      '...owwwwwwwco.....',
+      '...owwwwwwcco.....',
+      '...owwwwwwcco.....',
+      '...owwwwwwcco.....',
+      '..obbowwwwocco....',
+      '..obbowwwwocco....',
+      '..obbowwwwowwo....',
+      '..obbowwwwowwoooo.',
+      '..obbowwwwowwbbbo.',
+      '..ooooooooooooooo.',
+    ],
+    [
+      '...owwwwwwwco.....',
+      '...owwwwwwwco.....',
+      '...owwwwwwcco.....',
+      '...owwwwwwcco.....',
+      '...owwwwwwcco.....',
+      '..obbowwwwoccoo...',
+      '..obbowwwwoccobo..',
+      '..obbowwwwowwobo..',
+      '..obbowwwwowwobo..',
+      '..obbowwwwowwbbo..',
+      '..oooooooooooooo..',
+    ],
+  ],
 };
 export const SIT_STYLE_IDS = Object.keys(SIT_STYLES).map(Number);
 // タイトルで 3倍に して歩くときの足（4こま：ふみ出す → 足をそろえる → 逆に ふみ出す → そろえる）。
@@ -508,6 +537,21 @@ const TITLE_WALK_STYLES = {
     ['...owoWo.oWowo..', '...owoWo.oWowo..', '...owoWo.oWowo..', '...owoWo.oWowo..', '...ooooo.ooooo..'],
     ['...owoWo.oWowo..', '....owo...owo...', '....owo...owo...', '...oWowo.owoWo..', '...ooooo.ooooo..'],
     ['...owoWo.oWowo..', '...owoWo.oWowo..', '...owoWo.oWowo..', '...owoWo.oWowo..', '...ooooo.ooooo..'],
+  ],
+  // G：2こま（棒立ちで 手前の2本 ／ ひらいて 4本）。奥の足も 白
+  G: [
+    ['...owo.....owo..', '...owo.....owo..', '...owo.....owo..', '...owo.....owo..', '...ooo.....ooo..'],
+    ['...owowo.owowo..', '..owowo...owowo.', '..owowo...owowo.', '.owowo.....owowo', '.ooooo.....ooooo'],
+  ],
+  // H：Gの 奥の足を 少し暗い色に
+  H: [
+    ['...owo.....owo..', '...owo.....owo..', '...owo.....owo..', '...owo.....owo..', '...ooo.....ooo..'],
+    ['...owoWo.oWowo..', '..owoWo...oWowo.', '..owoWo...oWowo.', '.owoWo.....oWowo', '.ooooo.....ooooo'],
+  ],
+  // I：Hの ひらきを 小さく（1ドット）
+  I: [
+    ['...owo.....owo..', '...owo.....owo..', '...owo.....owo..', '...owo.....owo..', '...ooo.....ooo..'],
+    ['...owoWo.oWowo..', '...owoWo.oWowo..', '..owoWo...oWowo.', '..owoWo...oWowo.', '..ooooo...ooooo.'],
   ],
 };
 // おすわりの絵：形ごとに しっぽ2こま × 目あき／まばたき
