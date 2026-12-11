@@ -82,7 +82,7 @@
 
     let last = performance.now();
     function frame(now) {
-      const dt = Math.min(0.05, (now - last) / 1000);
+      const dt = Math.max(0, Math.min(0.05, (now - last) / 1000)); // 最初の1こまは now が last より前のことがある
       last = now;
       for (const v of views) {
         v.sc.pt += dt;
