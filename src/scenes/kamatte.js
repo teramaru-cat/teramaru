@@ -132,7 +132,7 @@ function drawWall(ctx, x, y, w, h) {
 export const TOY_STYLE = 3; // おもちゃの場面の形（sample/toy.html の番号）。③「見上げてパンチ」に決定
 export const ARM_STYLE = { gap: 0, k: 0.58, elbow: 'up', tx: 1, ty: 0 }; // サンプルの②「くっついて」に決定
 
-const PUNCH_PAW = { x: 42, y: 4, dx: -5 }; // パンチの 絵（catHD.punch）で 上げた 前足の 先。dx：後ろ足を 立つ 絵に そろえる ずれ
+const PUNCH_PAW = { x: 39, y: 7, dx: -5 }; // パンチの 絵（catHD.punch）で 上げた 前足の 先。dx：後ろ足を 立つ 絵に そろえる ずれ
 const PW = 240; // 枠の大きさ
 const PH = 124;
 const TITLE = (kind) => tr(`kamatte.${kind}`);
@@ -533,7 +533,7 @@ export class KamatteScene {
     const petBack = this.kind === 'nade' && !animal;
     // 人のなでなで（アップ）は大きいうしろ姿
     // 犬（4こま）は いつも しっぽを ブンブン ふる。なでなでは ベロも 出す
-    const wag = Math.floor(t * 8) % 2;
+    const wag = Math.floor(t * 4) % 2; // 1秒に 4こま
     const person = animal ? (frames.length === 4 ? frames[(this.kind === 'nade' ? 2 : 0) + wag] : frames[this.kind === 'nade' && Math.floor(t * 3) % 2 ? 1 : 0]) : petBack ? SPR.peopleBig[this.target.id] : SPR.peopleHD[this.target.id][this.kind === 'nade' ? 1 : 0];
     const pS = person.hd ? 1 : S;
     // なでなで（人）：てらまるがまん中で、こっちを向いておすわり。人はそのとなりに うしろ姿ですわる。
