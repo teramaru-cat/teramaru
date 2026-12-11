@@ -527,7 +527,7 @@ export class KamatteScene {
     const t = this.pt;
     // なでなでは、しゃがんだ絵（のばす腕は別に描く）。動物はそのままの絵を、てらまるの方へ向けて
     const animal = this.target.def.kind !== 'human';
-    const frames = SPR.people[this.target.id];
+    const frames = SPR.animalsHD?.[this.target.id] ?? SPR.people[this.target.id]; // 動物は 細かいドットの 大きい絵
     // 人は細かいドットの大きい絵（3倍の大きさで描いてあるので、そのまま 1倍で出す）
     const petBack = this.kind === 'nade' && !animal;
     // 人のなでなで（アップ）は大きいうしろ姿

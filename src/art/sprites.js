@@ -6,7 +6,7 @@ import { makeCanvas } from '../core/renderer.js';
 import { makePerson, makeCrouch, FOOD_ROWS, FOOD_ICON } from './people.js';
 import { makePortrait, makeBigBack } from './portrait.js';
 import { TARGETS } from '../data/targets.js';
-import { ANIMAL_ROWS } from './animals.js';
+import { ANIMAL_ROWS, ANIMAL_HD_ROWS } from './animals.js';
 import { bossSprites } from './bosscat.js';
 import { dress, wearPal, itemRows } from './wear.js';
 import { FIND_ROWS } from './finds.js';
@@ -1417,6 +1417,8 @@ export function buildSprites() {
     // 人のなでなで（アップ）の大きいうしろ姿（肩・背中・腕だけ写る。頭と胸から下は画面の外）
     if (t.kind === 'human') SPR.peopleBig = { ...SPR.peopleBig, [id]: makeBigBack(t.look, 'stand', 2.2) };
     else if (ANIMAL_ROWS[id]) SPR.people[id] = ANIMAL_ROWS[id].frames.map((rows) => makeSprite(rows, ANIMAL_ROWS[id].pal));
+    // かまって画面の 大きい絵（細かいドット。そのまま 1倍で 出す）
+    if (ANIMAL_HD_ROWS[id]) SPR.animalsHD = { ...SPR.animalsHD, [id]: ANIMAL_HD_ROWS[id].frames.map((rows) => Object.assign(makeSprite(rows, ANIMAL_HD_ROWS[id].pal), { hd: true })) };
     if (t.owner) SPR.owners = { ...SPR.owners, [id]: [makePerson(t.owner), makePerson(t.owner, true)] };
     if (t.kid) SPR.kids = { ...SPR.kids, [id]: [makePerson(t.kid), makePerson(t.kid, true), makeCrouch(t.kid)] };
     if (t.kid) SPR.kidsHD = { ...SPR.kidsHD, [id]: [makePortrait(t.kid, 'stand'), makePortrait(t.kid, 'backSit')] };
