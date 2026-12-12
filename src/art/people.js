@@ -9,7 +9,7 @@ import { drawAnimalLeg, drawAnimalBody } from './animals.js';
 export const INK = '#2a1d17';
 const WHITE = '#f6f2ea';
 // 半そで（アロハ など）：ひじから先は 肌
-export const shortSleeve = (look) => !!look.aloha || !!look.shortSleeve;
+export const shortSleeve = (look) => !!look.aloha || !!look.shortSleeve || look.garment === 'happi'; // はっぴの そでは ひじの 少し 下まで
 
 function outline(c, ctx) {
   const w = c.width;
@@ -102,8 +102,16 @@ function drawHead(R, look, y0, mood = 'smile') {
   }
 }
 
+const HARAGAKE = '#2a2a30'; // はっぴの 下の はらがけ（こい あい色）
 // 体の上の かざり（学ランのボタン・セーラーのえり・ねこの顔のシャツ・ねこじゃらし）。top〜bot は体の行
 function drawDeco(R, look, top, bot) {
+  if (look.garment === 'happi') {
+    // はっぴ：前を あけて、白い えりが 首から すそまで 2本。あいだに こい 色の はらがけ。首もとは 肌
+    R(4, top, 1, bot - top, look.happi);
+    R(7, top, 1, bot - top, look.happi);
+    R(5, top, 2, 1, look.skin);
+    R(5, top + 1, 2, bot - top - 1, look.inner ?? HARAGAKE);
+  }
   if (look.buttons) for (const y of [top + 1, top + 4]) R(5, y, 2, 1, look.buttons);
   if (look.blouse) {
     // ジャケットの 胸元に ブラウス（V字に のぞく。えりの 先は 外へ）
@@ -479,6 +487,16 @@ export function drawGarment(ctx, look, cx, bx, by = 0, ground = 112) {
       ctx.fillStyle = shade(look.top, -0.25);
       ctx.fillRect(E(x) - 2, 0, 2, 24);
       break;
+    case 'happi': {
+      // はっぴ：まっすぐな すそ。前は あいて 白い えり 2本、あいだに はらがけ（街の 絵を 細かくしただけ）
+      box(ctx, x - 34, -4, 68, 30, look.top);
+      ctx.fillStyle = look.happi;
+      ctx.fillRect(E(x) - 12, 0, 4, 26);
+      ctx.fillRect(E(x) + 8, 0, 4, 26);
+      ctx.fillStyle = look.inner ?? HARAGAKE;
+      ctx.fillRect(E(x) - 8, 0, 16, 26);
+      break;
+    }
     case 'apron':
       box(ctx, x - 32, -4, 64, 22, look.top);
       box(ctx, x - 26, -4, 52, 34, look.apron);

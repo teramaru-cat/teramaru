@@ -306,7 +306,7 @@ export const TARGETS = {
     motion: 'stomp',
     period: 2.4,
     legs: [{ x: -18, y: 0, r: 7 }, { x: 18, y: 0, r: 7 }],
-    look: { skin: '#eccaa8', hair: '#2a2a30', hat: 'band', bandColor: '#f6f2ea', top: '#a83a3a', happi: '#f6f2ea', apron: '#a83a3a', bottom: '#3a3a42', shoes: '#3a2a20', garment: 'apron' },
+    look: { skin: '#eccaa8', hair: '#2a2a30', hat: 'band', bandColor: '#f6f2ea', top: '#a83a3a', happi: '#f6f2ea', bottom: '#3a3a42', shoes: '#3a2a20', garment: 'happi' },
     onedari: { base: 0.35, perTp: 0.010 },
   },
   // だんご屋さん：店の 前に 立って うごかない。だんごを たくさん 落とす

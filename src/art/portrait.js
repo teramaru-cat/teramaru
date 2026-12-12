@@ -25,7 +25,7 @@ export function setPortraitStyle(o) { Object.assign(PORTRAIT_STYLE, o); }
 const ST = PORTRAIT_STYLE;
 const isFemale = (look) => !look.child && (look.garment === 'skirt' || !!look.longHair || !!look.ponytail || !!look.bun || !!look.twinTails);
 // 半そで（アロハ など）：ひじから先は 肌
-export const shortSleeve = (look) => !!look.aloha || !!look.shortSleeve;
+export const shortSleeve = (look) => !!look.aloha || !!look.shortSleeve || look.garment === 'happi'; // はっぴの そでは ひじの 少し 下まで
 
 // すらっと：肩を なで肩に（首から 2ドットずつ 下がる）、腕は 3ドット → 2ドット（腕と体の さかいの線の 位置は かえない）
 const SLIM = {
@@ -386,6 +386,18 @@ function decorate(rows, look, child) {
     const line = child ? 7 : 5;
     for (let y = top + (child ? 4 : 7); y < g.length; y++) for (let x = 0; x < line; x++) if (g[y][x] === 't') g[y][x] = 's';
   }
+  if (look.garment === 'happi' && !look.back) {
+    // はっぴ（街の 絵と 同じ）：前を あけて、白い えり（e）が 首から すそまで 2本。あいだに はらがけ（g）。首もとは 肌
+    const hem = g.findIndex((r) => r.includes('B'));
+    for (let y = top; y < (hem < 0 ? g.length : hem); y++) {
+      set(11, y, 'e'); set(12, y, 'e');
+      set(13, y, y === top ? 's' : 'g'); set(14, y, y === top ? 's' : 'g');
+    }
+  }
+  if (look.garment === 'happi' && look.back && !child) {
+    // はっぴの 背中：白い 丸の しるし（背紋）
+    ['...ee', '.ee..', '.e...', 'e....', 'e....', '.e...', '.ee..', '...ee'].forEach((r, dy) => [...r].forEach((ch, dx) => { if (ch === 'e') set(10 + dx, top + 5 + dy, 'e'); }));
+  }
   if (!child && look.back) {
     // うしろ姿のセーラー服：背中に 四角い えり（ふちの内がわに 白い線）
     if (look.sailor) for (let y = top; y < top + 9; y++) for (let x = 4; x <= 14; x++) set(x, y, (x === 6 && y < top + 7) || (y === top + 6 && x >= 6) ? 'W' : 'q');
@@ -629,7 +641,7 @@ export function makePortrait(look, pose = 'stand') {
 
   const pal = {
     o: INK, h: look.hair, s: look.skin, t: look.top, B: look.bottom ?? look.top, f: look.shoes, n: look.tie, W: WHITE,
-    A: look.apron, K: look.skirt, L: look.legs ?? look.skin, S: look.socks ?? WHITE, C: look.capColor, D: look.bandColor ?? WHITE, Z: look.hairTie ?? '#e07a8a',
+    A: look.apron, K: look.skirt, L: look.legs ?? look.skin, S: look.socks ?? WHITE, C: look.capColor, D: look.bandColor ?? WHITE, Z: look.hairTie ?? '#e07a8a', e: look.happi, g: look.inner ?? '#2a2a30',
     E: '#ffffff', k: CHEEK, m: MOUTH, M: look.mustache, G: look.glasses, X: look.cane,
     Y: look.ribbonColor ?? '#d84040', N: look.catEars, p: '#f0a0b0',
     q: look.sailor, r: look.scarf, z: look.buttons, c: look.catShirt,
@@ -833,6 +845,15 @@ export function makeBigBack(look, pose = 'sit', scale = 1.4) {
     }
   }
   if (look.aloha) alohaPrint(g, 12);
+  if (look.garment === 'happi') {
+    // はっぴの 背中：白い 丸の しるし（背紋。前の 絵の うしろ姿と 同じ）
+    const cy = shY + R(10);
+    const rr = R(4.5);
+    for (let y = Math.floor(cy - rr - 1); y <= cy + rr + 1; y++) for (let x = Math.floor(cx - rr - 1); x <= cx + rr + 1; x++) {
+      const d = Math.hypot(x + 0.5 - cx, y + 0.5 - cy);
+      if (d <= rr && d > rr - 1.6 && g[y]?.[x] === 't') g[y][x] = 'e';
+    }
+  }
 
   // まわりに1ドットのふち
   const add = [];
@@ -848,7 +869,7 @@ export function makeBigBack(look, pose = 'sit', scale = 1.4) {
 
   const pal = {
     o: INK, h: look.hair, s: look.skin, t: look.top, B: look.bottom ?? look.top, f: look.shoes, W: WHITE,
-    K: look.skirt, L: look.legs ?? look.skin, C: look.capColor, D: look.bandColor ?? (look.ponytail ? '#e07a8a' : WHITE), Z: look.hairTie ?? '#e07a8a', X: look.cane,
+    K: look.skirt, L: look.legs ?? look.skin, C: look.capColor, D: look.bandColor ?? (look.ponytail ? '#e07a8a' : WHITE), Z: look.hairTie ?? '#e07a8a', e: look.happi, X: look.cane,
     U: '#8a7868', // くつの裏
     S: look.socks ?? WHITE,
     l: shade(look.top, -0.3), // ジャケットの すそ
