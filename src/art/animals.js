@@ -360,11 +360,15 @@ export function drawAnimalBody(ctx, look, cx, bx, by, GROUND) {
     });
   } else if (look.type === 'bench') {
     // 背もたれと座面（てらまるは座面の下をくぐれる）
-    box(ctx, x - 44, gy - 96, 6, 46, '#3a3a3a');
-    box(ctx, x + 38, gy - 96, 6, 46, '#3a3a3a');
+    box(ctx, x - 44, gy - 92, 6, 42, '#3a3a3a');
+    box(ctx, x + 38, gy - 92, 6, 42, '#3a3a3a');
     box(ctx, x - 64, gy - 94, 128, 10, look.wood);
     box(ctx, x - 64, gy - 78, 128, 10, look.wood);
     box(ctx, x - 66, gy - 58, 132, 10, look.wood);
+    // 板の すき間は こい 木で うめる（街の ベンチと 同じ。地面が すけない）
+    ctx.fillStyle = '#5a3a20';
+    ctx.fillRect(E(x - 62), E(gy - 84), 124, 6);
+    ctx.fillRect(E(x - 62), E(gy - 68), 124, 10);
     ctx.fillStyle = shade(look.wood, 0.25);
     ctx.fillRect(E(x - 64), E(gy - 94), 128, 2);
     ctx.fillRect(E(x - 64), E(gy - 78), 128, 2);

@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <base href="../">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ベンチ 見くらべ</title>
+  <style>
+    :root { --bg: #f6efe2; --ink: #3a2a20; --card: #fffaf0; --line: #e2d4bc; }
+    body { margin: 0; background: var(--bg); color: var(--ink); font-family: system-ui, sans-serif; }
+    main { max-width: 1520px; margin: 0 auto; padding: 16px; }
+    h1 { font-size: 20px; margin: 4px 0 4px; }
+    p.note { margin: 0 0 12px; font-size: 14px; }
+    section { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 12px; margin-bottom: 14px; }
+    h2 { font-size: 16px; margin: 0 0 8px; }
+    .row { display: flex; gap: 18px; flex-wrap: wrap; align-items: flex-end; }
+    figure { margin: 0; font-size: 13px; color: #7a6450; }
+    canvas { image-rendering: pixelated; border-radius: 6px; display: block; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>ベンチの 見くらべ（A に きまり）</h1>
+    <p class="note">いまの 街の ベンチは、背もたれの 板と 板の あいだ（2本）が 横に すけて、地面が 見えている。<br>
+    A：すき間を うめる（こい 木の 線）／B：すき間は のこして、両はしに 縦の 柱（足から 背もたれの 上まで。てらまりんぐの ベンチと 同じ 形）。<br>
+    地面は こうえんの 芝・えきまえの タイル・おてらどおりの 石だたみ っぽい色。6倍。</p>
+    <div id="list"></div>
+  </main>
+  <script type="module">
+    import { makeBench } from './src/art/props.js';
+    import { ANIMAL_ROWS } from './src/art/animals.js';
+    import { makeSprite } from './src/art/sprites.js';
+    import { drawLeg, drawGarment } from './src/art/people.js';
+    import { TARGETS } from './src/data/targets.js';
+
+    const GROUNDS = [['こうえん', '#8cc070'], ['えきまえ', '#d8d0c0'], ['おてらどおり', '#b8b0a0']];
+    const list = document.getElementById('list');
+    const section = (title) => { const s = document.createElement('section'); s.innerHTML = `<h2>${title}</h2>`; const r = document.createElement('div'); r.className = 'row'; s.append(r); list.append(s); return r; };
+    const fig = (el, cap) => { const f = document.createElement('figure'); f.append(el); const p = document.createElement('figcaption'); p.textContent = cap; f.append(p); return f; };
+    const onGround = (img, bg, k = 6) => {
+      const c = document.createElement('canvas');
+      c.width = (img.width + 8) * k; c.height = (img.height + 6) * k;
+      const x = c.getContext('2d');
+      x.imageSmoothingEnabled = false;
+      x.fillStyle = bg; x.fillRect(0, 0, c.width, c.height);
+      x.drawImage(img, 4 * k, 3 * k, img.width * k, img.height * k);
+      return c;
+    };
+
+    for (const [name, style] of [['いま（すき間から 地面が 見える）', 'gap'], ['A すき間を うめる', 'fill'], ['B すき間＋両はしに 縦の 柱', 'posts']]) {
+      const r = section(`街の ベンチ：${name}`);
+      for (const [g, bg] of GROUNDS) r.append(fig(onGround(makeBench(style).img, bg), g));
+    }
+
+    {
+      const r = section('こうえんの「公園のベンチ」（てらまりんぐの 相手）：A に そろえた');
+      const look = TARGETS.bench.look;
+      r.append(fig(onGround(makeSprite(ANIMAL_ROWS.bench.frames[0], ANIMAL_ROWS.bench.pal), '#8cc070'), '街（板の あいだは 黒い 線。すけない）'));
+      const c = document.createElement('canvas');
+      c.width = 220; c.height = 130;
+      const x = c.getContext('2d');
+      x.fillStyle = '#cfe8c0'; x.fillRect(0, 0, c.width, c.height);
+      x.translate(110, 0);
+      const legs = TARGETS.bench.legs;
+      legs.map((L) => ({ y: L.y, d: () => drawLeg(x, look, L, L.x, 112 + L.y, 0, -4) })).sort((a, b) => a.y - b.y).forEach((i) => i.d());
+      drawGarment(x, look, 0, 0, 0, 112);
+      const big = document.createElement('canvas');
+      big.width = 440; big.height = 260;
+      const bx = big.getContext('2d'); bx.imageSmoothingEnabled = false; bx.drawImage(c, 0, 0, 440, 260);
+      r.append(fig(big, 'てらまりんぐ（板の すき間を こい 木で うめた）'));
+    }
+  </script>
+</body>
+</html>

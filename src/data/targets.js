@@ -59,7 +59,7 @@ export const TARGETS = {
     wander: 14,
     onedari: { base: 0.35, perTp: 0.010 },
   },
-  // OL（グレーの スーツ・おだんご髪・メガネ）
+  // OL（グレーの スーツ・おだんご髪）
   olB: {
     kind: 'human',
     durability: 2,
@@ -67,7 +67,7 @@ export const TARGETS = {
     drops: { item: 'candy', count: 2 },
     motion: 'still',
     legs: [{ x: -14, y: 0, r: 6 }, { x: 14, y: 0, r: 6 }],
-    look: { skin: '#f2c9a0', hair: '#5a3a28', bun: true, glasses: '#3a3a40', top: '#6a6a72', skirt: '#6a6a72', legs: '#f0cfae', shoes: '#2a1d17', garment: 'skirt', blouse: '#f6f2ea', tightSkirt: true, pumps: true },
+    look: { skin: '#f2c9a0', hair: '#5a3a28', bun: true, top: '#6a6a72', skirt: '#6a6a72', legs: '#f0cfae', shoes: '#2a1d17', garment: 'skirt', blouse: '#f6f2ea', tightSkirt: true, pumps: true },
     wander: 14,
     onedari: { base: 0.35, perTp: 0.010 },
   },

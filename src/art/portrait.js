@@ -20,10 +20,10 @@ const MOUTH = '#a05a4a';
 //   slim：肩はばを せまく、腕を 細く（すらっと）。false で 前の ゴツい 肩（見くらべ用）
 //   tall：大人の 立ち姿を アップ（大きい うしろ姿）と 同じ 頭身（約4頭身）に。false で 前の 約2.7頭身（見くらべ用）
 //   childTall：子どもの 立ち姿の 頭身。0＝前（約2頭身）| 3＝約3頭身（きまり。大人との 背の 比が アップと 同じ）| 4＝約4頭身
-export const PORTRAIT_STYLE = { eyes: 'dot', lash: false, chibi: false, shine: false, bigHead: false, slim: true, tall: true, childTall: 3 };
+export const PORTRAIT_STYLE = { eyes: 'dot', lash: false, chibi: false, shine: false, bigHead: false, slim: true, tall: true, childTall: 3, longHair: 'smooth' };
 export function setPortraitStyle(o) { Object.assign(PORTRAIT_STYLE, o); }
 const ST = PORTRAIT_STYLE;
-const isFemale = (look) => !look.child && (look.garment === 'skirt' || !!look.longHair || !!look.ponytail || !!look.bun);
+const isFemale = (look) => !look.child && (look.garment === 'skirt' || !!look.longHair || !!look.ponytail || !!look.bun || !!look.twinTails);
 // 半そで（アロハ など）：ひじから先は 肌
 export const shortSleeve = (look) => !!look.aloha || !!look.shortSleeve;
 
@@ -66,6 +66,45 @@ function squash(rows, k = 0.6) {
 }
 
 const mirror = (rows) => rows.map((r) => r + [...r].reverse().join(''));
+
+// 下ろした 髪の 形（look.hairShape。ふつうは ST.longHair）
+//   round   … 頭の 上から 少しずつ ふくらんで、そのまま 下へ（耳の 高さで 急に 横へ 出ない）
+//   straight… 頭の 形に そって 耳の はばで まっすぐ 下へ
+//   smooth  … 頭の 上から なめらかな カーブで 少しずつ 広がって 下へ
+//   ear     … まえの 形（耳の 高さから 横に 出る。二つくくりに 見えた）
+const LONG_EDGE = {
+  round: [7, 5, 4, 3, 2, 1, 0], // 行ごとの 外がわの 列（頭の 左はしから。のこりは -1）
+  straight: [8, 6, 5, 4, 3, 2], // のこりは 1
+  smooth: [8, 6, 5, 4, 3, 3, 2, 2, 2, 1, 1, 1, 1, 0, 0, 0, 0, 0], // 段の 長さを 2・3・4・5 と のばして カーブに。のこりは -1
+  ear: [13, 13, 13, 13, 13, 13, 13, 13, 13], // 9行目から -1
+};
+const LONG_REST = { round: -1, straight: 1, smooth: -1, ear: -1 };
+const longEdge = (shape, r) => LONG_EDGE[shape][r] ?? LONG_REST[shape];
+const hairShape = (look) => look.hairShape ?? ST.longHair;
+// うしろ髪（頭の 左はしを 0 として x=-1 から。左右対称）
+function longBackRows(shape) {
+  const out = [];
+  for (let r = 0; r < 32; r++) {
+    const e = longEdge(shape, r);
+    const right = r <= 22 ? 12 : (r < 31 ? e + 4 : e + 3);
+    let row = '';
+    for (let c = -1; c <= 12; c++) row += c >= e && c <= right ? 'h' : '.';
+    out.push(row);
+  }
+  return mirror(out.map((r) => r.slice(0, 14)));
+}
+// 前に たれる 髪：外がわを うしろ髪の はばに そろえる
+const longFrontRows = (shape) => OVER.longFront.rows.map((r, i) => {
+  const e = longEdge(shape, OVER.longFront.y + i);
+  if (e <= 0) return r;
+  return [...r].map((ch, i) => (i < e || i >= r.length - e ? '.' : ch)).join('');
+});
+// 二つ結び：耳の うしろで 結んで（髪どめ Z）、肩の 前に たれる。頭の 左はしを 0 として x=-2 から
+const TWIN = ['.ZZ.', '.ZZ.', 'hhh.', 'hhh.', 'hhh.', 'hhhh', 'hhhh', 'hhhh', 'hhhh', '.hhh', '.hhh', '.hhh', '.hhh', '..hh', '..hh', '..h.'];
+function putTwin(put, HX, y0) {
+  put(TWIN, HX - 2, y0);
+  put(TWIN.map((r) => [...r].reverse().join('')), HX + HEAD_W - 2, y0);
+}
 
 // ---- 頭（はば26・高さ23）----
 const HEAD = mirror([
@@ -160,9 +199,6 @@ const OVER = {
 
 // 頭のうしろ（体より先に描く）
 const BACK = {
-  // 肩までの髪
-  // 下ろした 髪は 肩の うしろまで（街の 絵と 同じ。肩より 上で 切れると 二つ結びに 見えた）
-  longHair: { x: -1, y: 9, rows: mirror([...Array(14).fill('hhhh..........'), ...Array(8).fill('hhhhh.........'), 'hhhh..........']) },
   // ポニーテール（向かって右うしろ）
   ponytail: {
     x: 22,
@@ -516,7 +552,7 @@ export function makePortrait(look, pose = 'stand') {
     if (ch !== '.' && g[y0 + y] && x0 + x >= 0 && x0 + x < W) g[y0 + y][x0 + x] = ch;
   }));
 
-  if (!back && look.longHair) put(BACK.longHair.rows, HX + BACK.longHair.x, TOP + BACK.longHair.y);
+  if (!back && look.longHair) put(longBackRows(hairShape(look)), HX - 1, TOP);
   if (!back && look.ponytail) put(BACK.ponytail.rows, HX + BACK.ponytail.x, TOP + BACK.ponytail.y);
   put(body, BX, TOP + HEAD_H - 1);
   if (look.aloha) alohaPrint(g);
@@ -536,7 +572,8 @@ export function makePortrait(look, pose = 'stand') {
     // うしろ姿の頭：髪でおおわれ、耳だけ肌（首のうしろは体の首の行）
     put(HEAD.map((r) => r.replace(/s/g, 'h')), HX, TOP);
     for (const ex of [1, HEAD_W - 2]) for (let y = 13; y <= 16; y++) if (!look.longHair) g[TOP + y][HX + ex] = 's';
-    if (look.longHair) put(mirror(Array(12).fill('...hhhhhhhhhh')), HX, TOP + 17); // 肩までの髪
+    if (look.longHair) { put(mirror(Array(12).fill('...hhhhhhhhhh')), HX, TOP + 17); put(longBackRows(hairShape(look)), HX - 1, TOP); } // 肩までの髪
+    if (look.twinTails) putTwin(put, HX, TOP + 12);
     if (look.ponytail) put(mirror(['...........hh', '...........hh', '...........hh', '...........hh', '...........hh', '...........hh', '............h']), HX, TOP + HEAD_H - 1); // 背中にたれる
     if (look.bun) put(OVER.bun.rows, HX, TOP + OVER.bun.y);
     if (look.hat === 'cap') put(OVER.cap.rows.slice(0, 8), HX, TOP);
@@ -544,7 +581,8 @@ export function makePortrait(look, pose = 'stand') {
     if (look.catEars) put(OVER.catEars.rows, HX, TOP + OVER.catEars.y);
   } else {
     put(HEAD, HX, TOP);
-    if (look.longHair) put(OVER.longFront.rows, HX, TOP + OVER.longFront.y);
+    if (look.longHair) put(longFrontRows(hairShape(look)), HX, TOP + OVER.longFront.y);
+    if (look.twinTails) putTwin(put, HX, TOP + 12);
     if (look.bun) put(OVER.bun.rows, HX, TOP + OVER.bun.y);
     if (look.hat) put(OVER[look.hat].rows, HX, TOP + OVER[look.hat].y);
     if (look.catEars) put(OVER.catEars.rows, HX, TOP + OVER.catEars.y);
@@ -591,7 +629,7 @@ export function makePortrait(look, pose = 'stand') {
 
   const pal = {
     o: INK, h: look.hair, s: look.skin, t: look.top, B: look.bottom ?? look.top, f: look.shoes, n: look.tie, W: WHITE,
-    A: look.apron, K: look.skirt, L: look.legs ?? look.skin, S: look.socks ?? WHITE, C: look.capColor, D: look.bandColor ?? WHITE,
+    A: look.apron, K: look.skirt, L: look.legs ?? look.skin, S: look.socks ?? WHITE, C: look.capColor, D: look.bandColor ?? WHITE, Z: look.hairTie ?? '#e07a8a',
     E: '#ffffff', k: CHEEK, m: MOUTH, M: look.mustache, G: look.glasses, X: look.cane,
     Y: look.ribbonColor ?? '#d84040', N: look.catEars, p: '#f0a0b0',
     q: look.sailor, r: look.scarf, z: look.buttons, c: look.catShirt,
@@ -648,7 +686,7 @@ export function makeBigBack(look, pose = 'sit', scale = 1.4) {
   const neckY = headY + headR - 1;
   const shY = neckY + 3; // 肩の上
   // 女の人（スカート・長い髪・ポニーテール・おだんご）は きゃしゃに：肩はばをせまく、腕も細く
-  const female = look.garment === 'skirt' || look.longHair || look.ponytail || look.bun;
+  const female = look.garment === 'skirt' || look.longHair || look.ponytail || look.bun || look.twinTails;
   // すらっと（ST.slim）：肩はばを 頭の 1.15倍くらいに、腕も 細く
   const shW = R(ST.slim ? (female ? 9.5 : 11.5) : (female ? 11 : 14)); // 肩の半はば
   const torsoH = R(look.child ? 22 : 26); // 上の 服は 腰の 下まで（前の 絵と 同じ）
@@ -656,7 +694,12 @@ export function makeBigBack(look, pose = 'sit', scale = 1.4) {
   const armW = R(ST.slim ? (female ? 3.5 : 4) : (female ? 4 : 5)); // 腕のはば
 
   // 髪（うしろ）：肩までの髪・ポニーテールは体より先に
-  if (look.longHair) rows(headY, Array(R(20)).fill(R(11)).map((v, i, a) => (i > a.length - 3 ? v - 1 : v)), 'h');
+  // 下ろした 髪（前の 絵と 同じ 形）：round は 頭の 上から ふくらむ、straight は 頭の はばで まっすぐ
+  const shape = look.longHair ? hairShape(look) : null;
+  if (shape === 'round') ell(cx, headY, headR + 1, headR + 1.5, 'h');
+  // smooth：耳の あたりから なめらかに 広がる（頭の はば → 1まわり 大きく）
+  const hairW = (i) => (shape === 'straight' ? headR + 0.5 : shape === 'smooth' ? headR + 0.5 + Math.min(1, i / R(12)) * (R(11) - headR) : R(11));
+  if (shape) rows(headY, Array(R(20)).fill(0).map((_, i, a) => (i > a.length - 3 ? hairW(i) - 1 : hairW(i))), 'h');
 
   // 体
   const torso = [];
@@ -728,14 +771,27 @@ export function makeBigBack(look, pose = 'sit', scale = 1.4) {
   }
 
   // 頭（うしろは髪。耳だけ肌）
-  ell(cx - headR - 0.5, headY + 1, 2, 3, look.longHair ? 'h' : 's');
-  ell(cx + headR + 0.5, headY + 1, 2, 3, look.longHair ? 'h' : 's');
+  if (shape !== 'straight' && shape !== 'smooth') {
+    ell(cx - headR - 0.5, headY + 1, 2, 3, look.longHair ? 'h' : 's');
+    ell(cx + headR + 0.5, headY + 1, 2, 3, look.longHair ? 'h' : 's');
+  }
   ell(cx, headY, headR, headR + 0.5, 'h');
   if (look.ponytail) {
     ell(cx, headY + headR - 2, R(2.5), R(2), 'D'); // 髪どめ
     rows(headY + headR, Array(R(14)).fill(R(2.5)).map((v, i, a) => (i > a.length - 4 ? v - 1 : v)), 'h');
   }
   if (look.bun) ell(cx, headY - headR, R(4), R(3.5), 'h');
+  if (look.twinTails) {
+    // 二つ結び：耳の うしろで 結んで（髪どめ Z）、肩へ たれる
+    for (const sd of [-1, 1]) {
+      const tx = cx + sd * (headR + 0.5);
+      ell(tx, headY + R(3), R(1.5), R(1.2), 'Z');
+      for (let i = 0; i < R(13); i++) {
+        const hw = R(i < R(9) ? 1.8 : 1.2);
+        for (let x = Math.round(tx + sd * R(0.5) - hw); x < Math.round(tx + sd * R(0.5) + hw); x++) set(x, headY + R(4.5) + i, 'h');
+      }
+    }
+  }
   if (look.hat === 'cap') {
     ell(cx, headY, headR + 0.5, headR + 1, 'C', headY - 2);
     rows(headY - 2, [headR + 0.5], 'o');
@@ -792,7 +848,7 @@ export function makeBigBack(look, pose = 'sit', scale = 1.4) {
 
   const pal = {
     o: INK, h: look.hair, s: look.skin, t: look.top, B: look.bottom ?? look.top, f: look.shoes, W: WHITE,
-    K: look.skirt, L: look.legs ?? look.skin, C: look.capColor, D: look.bandColor ?? (look.ponytail ? '#e07a8a' : WHITE), X: look.cane,
+    K: look.skirt, L: look.legs ?? look.skin, C: look.capColor, D: look.bandColor ?? (look.ponytail ? '#e07a8a' : WHITE), Z: look.hairTie ?? '#e07a8a', X: look.cane,
     U: '#8a7868', // くつの裏
     S: look.socks ?? WHITE,
     l: shade(look.top, -0.3), // ジャケットの すそ

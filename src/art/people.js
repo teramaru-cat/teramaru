@@ -38,10 +38,14 @@ function drawHead(R, look, y0, mood = 'smile') {
   const H = look.hair;
   // うしろ髪（顔より先に描く）
   if (look.longHair) {
-    R(0, y0 + 5, 1, 6, H);
-    R(11, y0 + 5, 1, 6, H);
-    R(1, y0 + 4, 1, 8, H);
-    R(10, y0 + 4, 1, 8, H);
+    // 下ろした 髪（大きい絵と 同じ 形。look.hairShape、ふつうは smooth）
+    //   smooth：なめらかに 少しずつ 広がる／round：頭の 上から ふくらむ／straight：耳の はばで まっすぐ
+    const shape = look.hairShape ?? 'smooth';
+    if (shape === 'round') { R(0, y0 + 3, 1, 8, H); R(11, y0 + 3, 1, 8, H); }
+    if (shape === 'ear') { R(0, y0 + 5, 1, 6, H); R(11, y0 + 5, 1, 6, H); }
+    if (shape === 'smooth') { R(0, y0 + 6, 1, 5, H); R(11, y0 + 6, 1, 5, H); } // 頬の 下から 少し 広がる
+    R(1, y0 + 2, 1, 10, H);
+    R(10, y0 + 2, 1, 10, H);
   }
   if (look.ponytail) {
     R(10, y0 + 1, 2, 3, H);
@@ -63,6 +67,12 @@ function drawHead(R, look, y0, mood = 'smile') {
   R(3, y0 + 8, 6, 1, look.skin); // あご
   R(5, y0 + 9, 2, 1, look.skin); // 首
   if (look.longHair) { R(1, y0 + 6, 1, 1, H); R(10, y0 + 6, 1, 1, H); }
+  if (look.twinTails) {
+    // 二つ結び：耳の うしろで 結んで、肩へ たれる
+    const tie = look.hairTie ?? '#e07a8a';
+    R(0, y0 + 5, 1, 1, tie); R(11, y0 + 5, 1, 1, tie);
+    R(0, y0 + 6, 1, 5, H); R(11, y0 + 6, 1, 5, H);
+  }
   drawFace(R, look, y0, mood);
   if (look.bun) R(5, y0 - 2, 2, 2, H);
   if (look.hat === 'chef') {
@@ -261,7 +271,7 @@ export function makePerson(look, step = false) {
 
 // しゃがんだ姿（なでなで用。14×29、足元が下の真ん中）。向かって左の腕は、のばした腕を別に描くので無し。
 // 返す canvas の shoulderY に、肩の高さ（ドット）を入れておく
-export const isFemale = (look) => !look.child && (look.garment === 'skirt' || !!look.longHair || !!look.ponytail || !!look.bun);
+export const isFemale = (look) => !look.child && (look.garment === 'skirt' || !!look.longHair || !!look.ponytail || !!look.bun || !!look.twinTails);
 
 // style：'wide'（ひざを左右にひらく。男の人・子ども）| 'together'（ひざをそろえて まっすぐ）| 'side'（ひざをそろえて 横へ流す）
 //        なければ 女の人は together、ほかは wide

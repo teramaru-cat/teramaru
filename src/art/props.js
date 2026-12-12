@@ -97,11 +97,22 @@ function litterBox() {
   return { img: c, ox: 9, oy: 9, solid: null };
 }
 
-function bench() {
+// ベンチ。style：fill（板の すき間を こい 木の 線で うめる。きまり）| gap（まえ：すき間から 地面が 見えた）| posts（すき間＋両はしに 縦の 柱）
+export function makeBench(style = 'fill') {
   const [c, x] = makeCanvas(28, 16);
   x.fillStyle = '#3a3a3a';
-  x.fillRect(3, 9, 2, 7);
-  x.fillRect(23, 9, 2, 7);
+  if (style === 'posts') {
+    x.fillRect(3, 0, 2, 16);
+    x.fillRect(23, 0, 2, 16);
+  } else {
+    x.fillRect(3, 9, 2, 7);
+    x.fillRect(23, 9, 2, 7);
+  }
+  if (style === 'fill') {
+    x.fillStyle = '#5a3a20';
+    x.fillRect(1, 3, 26, 1);
+    x.fillRect(1, 7, 26, 1);
+  }
   x.fillStyle = '#8a5a32';
   x.fillRect(1, 0, 26, 3);
   x.fillRect(1, 4, 26, 3);
@@ -771,7 +782,7 @@ export function buildProps() {
     scratch: scratchPole(),
     water: waterBowl(),
     litter: litterBox(),
-    bench: bench(),
+    bench: makeBench(),
     vending: vending(),
     fountain: fountain(),
     flowerpot: flowerpot(),
