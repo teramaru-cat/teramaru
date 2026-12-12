@@ -398,7 +398,7 @@ function decorate(rows, look, child) {
   if (look.garment === 'kimono' && !child) {
     // きもの（街の 絵と 同じ）：おびは 胴の まん中より 少し 上（手の 行までの 4割から 5段）
     const hand = g.findIndex((r, i) => i > 2 && r.join('').includes('sss'));
-    const ot = top + Math.round(((hand < 0 ? 20 : hand) - top) * 0.42);
+    const ot = top + Math.round(((hand < 0 ? 20 : hand) - top) * 0.46);
     for (let y = ot; y < ot + 6; y++) for (let x = 6; x <= 14; x++) if (g[y]?.[x] === 't') g[y][x] = 'x';
     if (look.back) {
       // 背中の お太鼓（おびの むすび目）：おびより 大きい 四角。まん中に むすび目
@@ -641,7 +641,8 @@ export function makePortrait(look, pose = 'stand') {
     for (const ex of [1, HEAD_W - 2]) for (let y = 13; y <= 16; y++) if (!look.longHair) g[TOP + y][HX + ex] = 's';
     if (look.longHair) { put(mirror(Array(12).fill('...hhhhhhhhhh')), HX, TOP + 17); put(longBackRows(hairShape(look)), HX - 1, TOP); } // 肩までの髪
     if (look.twinTails) putTwin(put, HX, TOP + 12);
-    if (look.ponytail) put(mirror(['...........hh', '...........hh', '...........hh', '...........hh', '...........hh', '...........hh', '............h']), HX, TOP + HEAD_H - 1); // 背中にたれる
+    // ポニーテール：前の 絵と 同じ 高さ（頭の 上から 3段め）で 結んで（髪どめ Z）、頭の うしろを 通って 首まで たれる（ふちの 線で 頭の 髪と 分ける）
+    if (look.ponytail) put(mirror(['..........ZZZ', '..........ZZZ', ...Array(16).fill('..........ohh'), '...........oh', '...........oo']), HX, TOP + 2);
     if (look.bun) put(OVER.bun.rows, HX, TOP + OVER.bun.y);
     if (look.bun && look.garment === 'kimono') put(['xx', 'xx'], HX + 16, TOP - 3); // かんざし（街の 絵と 同じ 所）
     if (look.hat === 'cap') put(OVER.cap.rows.slice(0, 8), HX, TOP);
@@ -856,8 +857,18 @@ export function makeBigBack(look, pose = 'sit', scale = 1.4) {
   }
   ell(cx, headY, headR, headR + 0.5, 'h');
   if (look.ponytail) {
-    ell(cx, headY + headR - 2, R(2.5), R(2), 'D'); // 髪どめ
-    rows(headY + headR, Array(R(14)).fill(R(2.5)).map((v, i, a) => (i > a.length - 4 ? v - 1 : v)), 'h');
+    // ポニーテール：前の 絵・街の 絵と 同じ 高さ（頭の てっぺん近く）で 結んで、頭の うしろを 通って 首まで たれる。
+    // 頭の 髪と 同じ 色なので、ふちの 線で 分ける
+    const tieY = headY - headR * 0.68;
+    const tail = R(15);
+    for (let i = 0; i < tail; i++) {
+      const y = Math.round(tieY + R(1.5) + i);
+      const hw = i > tail - 4 ? R(1.6) : R(2.2);
+      const x0 = Math.round(cx - hw), x1 = Math.round(cx + hw);
+      for (let x = x0; x < x1; x++) set(x, y, x === x0 || x === x1 - 1 ? 'o' : 'h');
+      if (i === tail - 1) for (let x = x0; x < x1; x++) set(x, y + 1, 'o');
+    }
+    ell(cx, tieY, R(2.5), R(1.8), 'D'); // 髪どめ
   }
   if (look.bun) ell(cx, headY - headR, R(4), R(3.5), 'h');
   if (look.bun && look.garment === 'kimono') ell(cx - R(4), headY - headR, R(1.3), R(1.3), 'x'); // かんざし（うしろから 見ると 向かって左）
@@ -915,10 +926,10 @@ export function makeBigBack(look, pose = 'sit', scale = 1.4) {
   if (look.aloha) alohaPrint(g, 12);
   if (look.garment === 'kimono') {
     // きもの（うしろ）：おびと お太鼓（前の 絵の うしろ姿と 同じ）・たもと・がら
-    const ot = shY + R(9);
-    for (let y = ot; y < ot + R(5); y++) for (let x = 0; x < W; x++) if (g[y]?.[x] === 't') g[y][x] = 'x';
-    for (let y = ot - R(2); y < ot + R(7); y++) for (let x = Math.round(cx - R(6)); x < Math.round(cx + R(6)); x++) {
-      const corner = (y === ot - R(2) || y === ot + R(7) - 1) && (x === Math.round(cx - R(6)) || x === Math.round(cx + R(6)) - 1);
+    const ot = shY + R(12); // おびは 腰（前の 絵と 同じ 高さ。上すぎると すそが はだける）
+    for (let y = ot; y < ot + R(6); y++) for (let x = 0; x < W; x++) if (g[y]?.[x] === 't') g[y][x] = 'x';
+    for (let y = ot - R(2); y < ot + R(8); y++) for (let x = Math.round(cx - R(6)); x < Math.round(cx + R(6)); x++) {
+      const corner = (y === ot - R(2) || y === ot + R(8) - 1) && (x === Math.round(cx - R(6)) || x === Math.round(cx + R(6)) - 1);
       if (!corner && g[y]) g[y][x] = Math.abs(x + 0.5 - cx) < R(1) ? 'i' : 'x';
     }
     kimonoBody(g, 0, true, 16, 12);
