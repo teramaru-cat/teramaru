@@ -171,7 +171,7 @@ export const TARGETS = {
     onedari: { base: 0.30, perTp: 0.009 },
   },
   // ---- まちなか（エリア2）----
-  // がくせい：学ラン（A）とセーラー服（B 長い髪・C ポニーテール）。A の数 ＝ B と C を あわせた数（areas.js）
+  // がくせい：学ラン（A）とセーラー服（B 二つ結び・C ポニーテール）。A の数 ＝ B と C を あわせた数（areas.js）
   student: {
     kind: 'human',
     durability: 3,
@@ -192,7 +192,7 @@ export const TARGETS = {
     motion: 'stomp',
     period: 1.6,
     legs: [{ x: -16, y: 0, r: 6 }, { x: 16, y: 0, r: 6 }],
-    look: { skin: '#f6d0b0', hair: '#3a2a24', longHair: true, top: '#f6f2ea', sailor: '#2a3a6a', sailorTie: 'scarf', scarf: '#d84040', skirt: '#2a3a6a', legs: '#f6d0b0', socks: '#f6f2ea', shoes: '#3a2a20', garment: 'skirt' },
+    look: { skin: '#f6d0b0', hair: '#3a2a24', twinTails: true, top: '#f6f2ea', sailor: '#2a3a6a', sailorTie: 'scarf', scarf: '#d84040', skirt: '#2a3a6a', legs: '#f6d0b0', socks: '#f6f2ea', shoes: '#3a2a20', garment: 'skirt' },
     wander: 14,
     onedari: { base: 0.30, perTp: 0.009 },
   },

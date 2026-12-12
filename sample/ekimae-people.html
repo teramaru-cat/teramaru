@@ -47,18 +47,17 @@
     const CAT_LEGS = [{ x: -18, y: 0, r: 7 }, { x: 18, y: 0, r: 7 }];
     const CATLOVER = { skin: '#f6d0b0', hair: '#5a3a28', ponytail: true, top: '#f0b0c8', bottom: '#5a5a6a', shoes: '#3a2a20', teaser: '#c8dc78', garment: 'coat' };
     const GROUPS = [
-      { title: '下ろした 髪の 形（耳の 高さで 横に 出ると 二つ結びに 見えた）。学生は 二つ結びの 案も', cands: [
+      { title: '下ろした 髪の 形（耳の 高さで 横に 出ると 二つ結びに 見えた）→ C なめらか に きまり。学生は 下ろした 髪なし（ポニーテールと 二つ結び）', cands: [
         { name: 'いま：耳の 高さから 横に 出る', look: { ...TARGETS.ol.look, hairShape: 'ear' }, legs: OL_LEGS },
         { name: 'A 丸く：頭の 上から 少しずつ ふくらんで 下へ', look: { ...TARGETS.ol.look, hairShape: 'round' }, legs: OL_LEGS },
         { name: 'B まっすぐ：頭の はばで そのまま 下へ', look: { ...TARGETS.ol.look, hairShape: 'straight' }, legs: OL_LEGS },
         { name: 'C なめらか：頭の 上から なめらかな カーブで 少しずつ 広がって 下へ（いまの ゲーム）', look: { ...TARGETS.ol.look, hairShape: 'smooth' }, legs: OL_LEGS },
-        { name: '学生 C なめらか（下ろした 髪）', look: { ...SAILOR, hair: '#3a2a24', longHair: true, sailorTie: 'scarf', hairShape: 'smooth' }, legs: GIRL_LEGS },
         { name: '学生 二つ結び（ピンクの 髪どめ）', look: { ...SAILOR, hair: '#3a2a24', twinTails: true, sailorTie: 'scarf' }, legs: GIRL_LEGS },
       ] },
       { title: 'がくせい（A・B・C ぜんぶ出す。A の数 ＝ B と C を あわせた数）', cands: [
         { name: 'A 学ラン', look: { skin: SKIN, hair: '#1e1e24', top: '#262a3a', bottom: '#262a3a', shoes: '#2a1d17', buttons: '#e8c040', garment: 'coat' },
           legs: [{ x: -18, y: 0, r: 7 }, { x: 18, y: 0, r: 7 }] },
-        { name: 'B セーラー服（長い髪）', look: { ...SAILOR, hair: '#3a2a24', longHair: true, sailorTie: 'scarf' }, legs: GIRL_LEGS },
+        { name: 'B セーラー服（二つ結び）', look: { ...SAILOR, hair: '#3a2a24', twinTails: true, sailorTie: 'scarf' }, legs: GIRL_LEGS },
         { name: 'C セーラー服（ポニーテール）', look: { ...SAILOR, hair: '#5a3a28', ponytail: true, sailorTie: 'scarf' }, legs: GIRL_LEGS },
       ] },
       { title: 'OL（ジャケットの 胸元に ブラウス・タイトスカート・パンプス）', cands: [
@@ -142,7 +141,7 @@
     {
       const c = section('街の 小さい絵を 8倍で（ねこじゃらしの 形・ねこがら・アロハの 半そで）');
       const r = cand(c, '立つ ／ しゃがむ');
-      for (const [name, look] of [['セーラー 長い髪', GROUPS[1].cands[1].look], ['セーラー ポニーテール', GROUPS[1].cands[2].look], ['ねこずき B', GROUPS[4].cands[1].look], ['ねこずき C', GROUPS[4].cands[2].look], ['アロハ', GROUPS[3].cands[0].look]]) {
+      for (const [name, look] of [['セーラー 二つ結び', GROUPS[1].cands[1].look], ['セーラー ポニーテール', GROUPS[1].cands[2].look], ['ねこずき B', GROUPS[4].cands[1].look], ['ねこずき C', GROUPS[4].cands[2].look], ['アロハ', GROUPS[3].cands[0].look]]) {
         r.append(fig(scaled(makePerson(look), 8), name));
         r.append(fig(scaled(makeCrouch(look), 8), name + '（しゃがむ）'));
       }
