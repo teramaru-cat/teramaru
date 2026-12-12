@@ -286,7 +286,7 @@ export default {
     pigeons: { name: 'Pigeon Flock', words: ['coo', 'coo coo'] },
     bench: { name: 'Park Bench' },
     ol: { name: 'Office Worker in Navy' },
-    olB: { name: 'Office Worker in Glasses' },
+    olB: { name: 'Office Worker in Gray' },
     student: { name: 'Schoolboy' },
     studentB: { name: 'Schoolgirl' },
     studentC: { name: 'Ponytail Schoolgirl' },

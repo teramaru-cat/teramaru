@@ -293,7 +293,7 @@ export default {
     pigeons: { name: '鳩の群れ', words: ['クルック', 'ポッポー'] },
     bench: { name: '公園のベンチ' },
     ol: { name: 'こんの スーツの OL' },
-    olB: { name: 'メガネの OL' },
+    olB: { name: 'グレーの スーツの OL' },
     student: { name: '学ランの学生' },
     studentB: { name: 'セーラー服の学生' },
     studentC: { name: 'ポニーテールの学生' },
