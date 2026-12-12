@@ -20,10 +20,8 @@
 </head>
 <body>
   <main>
-    <h1>ベンチの 見くらべ（A に きまり）</h1>
-    <p class="note">いまの 街の ベンチは、背もたれの 板と 板の あいだ（2本）が 横に すけて、地面が 見えている。<br>
-    A：すき間を うめる（こい 木の 線）／B：すき間は のこして、両はしに 縦の 柱（足から 背もたれの 上まで。てらまりんぐの ベンチと 同じ 形）。<br>
-    地面は こうえんの 芝・えきまえの タイル・おてらどおりの 石だたみ っぽい色。6倍。</p>
+    <h1>ベンチ</h1>
+    <p class="note">きまった 絵だけ。板の すき間は こい 木で うめる（地面が すけない）。地面は こうえんの 芝・えきまえの タイル・おてらどおりの 石だたみ っぽい色。6倍。</p>
     <div id="list"></div>
   </main>
   <script type="module">
@@ -47,13 +45,13 @@
       return c;
     };
 
-    for (const [name, style] of [['いま（すき間から 地面が 見える）', 'gap'], ['A すき間を うめる', 'fill'], ['B すき間＋両はしに 縦の 柱', 'posts']]) {
+    for (const [name, style] of [['すき間を こい 木で うめる', 'fill']]) {
       const r = section(`街の ベンチ：${name}`);
       for (const [g, bg] of GROUNDS) r.append(fig(onGround(makeBench(style).img, bg), g));
     }
 
     {
-      const r = section('こうえんの「公園のベンチ」（てらまりんぐの 相手）：A に そろえた');
+      const r = section('こうえんの「公園のベンチ」（てらまりんぐの 相手）');
       const look = TARGETS.bench.look;
       r.append(fig(onGround(makeSprite(ANIMAL_ROWS.bench.frames[0], ANIMAL_ROWS.bench.pal), '#8cc070'), '街（板の あいだは 黒い 線。すけない）'));
       const c = document.createElement('canvas');

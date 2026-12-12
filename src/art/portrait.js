@@ -396,10 +396,10 @@ function decorate(rows, look, child) {
     for (let y = top + (child ? 4 : 7); y < g.length; y++) for (let x = 0; x < line; x++) if (g[y][x] === 't') g[y][x] = 's';
   }
   if (look.garment === 'kimono' && !child) {
-    // きもの（街の 絵と 同じ）：おびは 胴の まん中より 少し 上（手の 行までの 4割から 5段）
-    const hand = g.findIndex((r, i) => i > 2 && r.join('').includes('sss'));
-    const ot = top + Math.round(((hand < 0 ? 20 : hand) - top) * 0.46);
-    for (let y = ot; y < ot + 6; y++) for (let x = 6; x <= 14; x++) if (g[y]?.[x] === 't') g[y][x] = 'x';
+    const hand = g.findIndex((r, i) => i > 2 && /^\.*s+\.?o/.test(r.join('')));
+    // アップ（いちばん 大事。腰に しめる）と 背の 中の 同じ 高さ・同じ 太さに：手の 行までの 半分くらいから 7段
+    const ot = top + Math.round(((hand < 0 ? 20 : hand) - top) * KIMONO_OBI.at);
+    for (let y = ot; y < ot + KIMONO_OBI.rows; y++) for (let x = 6; x <= 14; x++) if (g[y]?.[x] === 't') g[y][x] = 'x';
     if (look.back) {
       // 背中の お太鼓（おびの むすび目）：おびより 大きい 四角。まん中に むすび目
       ['.xxxxxi', 'xxxxxxi', 'xxxxxxi', 'xxxxxxi', 'xxxxxxi', 'xxxxxxi', 'xxxxxxi', 'xxxxxxi', '.xxxxxi'].forEach((r, dy) => [...r].forEach((ch, dx) => {
@@ -470,6 +470,7 @@ function decorate(rows, look, child) {
   return g.map((r) => r.join(''));
 }
 
+export const KIMONO_OBI = { at: 0.48, rows: 7 }; // なでなで（前・うしろ）の おびの 高さ（手の 行までの 割合）と 太さ
 // きもの：がら（花 y）・前の 合わせの 線（向かって左。おびの 下）・たもと（ひじから下の そでを 外へ 1ドット）
 function kimonoBody(g, BX, back, step = 10, per = 8) {
   const H = g.length;
