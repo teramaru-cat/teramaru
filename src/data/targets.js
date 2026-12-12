@@ -191,7 +191,19 @@ export const TARGETS = {
     drops: { item: 'ekiben', count: 4 },
     motion: 'still',
     legs: [{ x: -20, y: 0, r: 7 }, { x: 12, y: 0, r: 7 }, { x: 50, y: 6, r: 14, suitcase: true }],
-    look: { skin: '#e8b890', hair: '#2a2a30', top: '#3a7ac8', aloha: { flower: '#f6f2ea', leaf: '#3a9a5a' }, bottom: '#e8dcc0', shoes: '#3a2a20', suitcase: '#f0c030', garment: 'coat' },
+    look: { skin: '#e8b890', hair: '#2a2a30', top: '#d84040', aloha: { flower: '#f8e070', leaf: '#2a7a4a' }, bottom: '#e8dcc0', shoes: '#3a2a20', suitcase: '#3a8ad0', garment: 'coat' }, // 赤に 黄色い花
+    wander: 10,
+    onedari: { base: 0.30, perTp: 0.009 },
+  },
+  // りょこうの人（むぎわら帽子＋青アロハ）。中身は traveler と同じ
+  travelerC: {
+    kind: 'human',
+    durability: 4,
+    tp: 14,
+    drops: { item: 'ekiben', count: 4 },
+    motion: 'still',
+    legs: [{ x: -20, y: 0, r: 7 }, { x: 12, y: 0, r: 7 }, { x: 50, y: 6, r: 14, suitcase: true }],
+    look: { skin: '#f2c9a0', hair: '#6a4a30', hat: 'straw', capColor: '#e8c878', ribbonColor: '#d84040', top: '#3a7ac8', aloha: { flower: '#f6f2ea', leaf: '#3a9a5a' }, bottom: '#5a6a8a', shoes: '#3a2a20', suitcase: '#f07890', garment: 'coat' },
     wander: 10,
     onedari: { base: 0.30, perTp: 0.009 },
   },
@@ -203,8 +215,22 @@ export const TARGETS = {
     drops: null,
     motion: 'still',
     legs: [{ x: -16, y: 0, r: 6 }, { x: 16, y: 0, r: 6 }],
-    look: { skin: '#f6d0b0', hair: '#5a3a28', ponytail: true, catEars: '#f6f2ea', top: '#f6f2ea', catShirt: '#c8823a', bottom: '#5a5a6a', shoes: '#3a2a20', teaser: '#c8dc78', garment: 'coat' }, // ねこじゃらしは 黄緑（黄色だと とうもろこしに 見える）
+    // B：白シャツに 茶色の ねこ＋おもちゃ（はねの たば）
+    look: { skin: '#f6d0b0', hair: '#5a3a28', ponytail: true, catEars: '#f6f2ea', top: '#f6f2ea', catShirt: '#c8823a', bottom: '#5a5a6a', shoes: '#3a2a20', teaserStyle: 'feather', teaser: '#f07890', garment: 'coat' },
     fixed: true, // 街に ふつうには 出さない
+    canOnedari: false,
+    onedari: { base: 0, perTp: 0 },
+  },
+  // C：ピンクの シャツに 白い ねこ＋草の ねこじゃらし
+  catloverC: {
+    kind: 'human',
+    durability: 1,
+    tp: 0,
+    drops: null,
+    motion: 'still',
+    legs: [{ x: -16, y: 0, r: 6 }, { x: 16, y: 0, r: 6 }],
+    look: { skin: '#f6d0b0', hair: '#5a3a28', ponytail: true, catEars: '#f6f2ea', top: '#f0b0c8', catShirt: '#f6f2ea', bottom: '#5a5a6a', shoes: '#3a2a20', teaser: '#c8dc78', garment: 'coat' },
+    fixed: true,
     canOnedari: false,
     onedari: { base: 0, perTp: 0 },
   },

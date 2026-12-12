@@ -9,8 +9,11 @@ import { SPR } from '../art/sprites.js';
 const FOOT_W = 10;
 const FOOT_H = 4;
 
+const LOOKS = ['catlover', 'catloverC']; // 見た目は 2人（かわりばんこに 出てくる。targets.js）
+
 class Lover {
-  constructor(x, y) {
+  constructor(x, y, id) {
+    this.id = id;
     this.x = x;
     this.y = y;
     this.state = 'come'; // come（追いかける）| pet（なでている）| leave（帰る）| gone
@@ -43,7 +46,8 @@ export class CatLovers {
     const pool = far.length ? far : spots;
     if (!pool.length) return null;
     const s = pool[Math.floor(Math.random() * pool.length)];
-    const l = new Lover(s.x, s.y);
+    this.count = (this.count ?? Math.floor(Math.random() * LOOKS.length)) + 1;
+    const l = new Lover(s.x, s.y, LOOKS[this.count % LOOKS.length]);
     this.list.push(l);
     return l;
   }
@@ -123,7 +127,7 @@ export class CatLovers {
   }
 
   drawOne(ctx, l, cx, cy) {
-    const fr = SPR.people.catlover;
+    const fr = SPR.people[l.id];
     if (!fr) return;
     const img = l.state === 'pet' ? fr[2] : l.moving ? fr[Math.floor(l.t * 7) % 2] : fr[0];
     const x = Math.round(l.x) - cx;

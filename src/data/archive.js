@@ -7,7 +7,7 @@ export const ZUKAN = [
   'salaryman', 'grandma', 'grandpa', 'family', 'child', // じゅうたくち・こうえん
   'pigeons', 'dog',
   'greengrocer', 'fishmonger', 'butcher', 'baker', // しょうてんがい
-  'student', 'studentB', 'studentC', 'traveler', // えきまえ
+  'student', 'studentB', 'studentC', 'traveler', 'travelerC', // えきまえ
 ];
 
 // アーカイブのタブ。ready でないものは「じゅんびちゅう」

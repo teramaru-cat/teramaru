@@ -104,7 +104,7 @@ export const AREAS = [
         // 駅前の ロータリー。学生（学ラン：セーラー服 ＝ 1：1）・りょこうの人（スーツケース）・会社員。
         // ここで初めて ねこずきの人（追いかけてきて なでられる）
         map: EKIMAE,
-        targets: { student: 4, studentB: 2, studentC: 2, traveler: 3, salaryman: 4, grandma: 2 },
+        targets: { student: 4, studentB: 2, studentC: 2, traveler: 2, travelerC: 2, salaryman: 4, grandma: 2 },
         rules: { water: true, food: true, fever: true, strays: 4, catlover: 2 },
         intro: ['machi', 'catlover'],
         unlock: { after: 'bossneko', win: true },

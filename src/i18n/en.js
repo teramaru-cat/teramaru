@@ -286,8 +286,10 @@ export default {
     student: { name: 'Schoolboy' },
     studentB: { name: 'Schoolgirl' },
     studentC: { name: 'Ponytail Schoolgirl' },
-    traveler: { name: 'Traveler' },
+    traveler: { name: 'Aloha Traveler' },
+    travelerC: { name: 'Straw Hat Traveler' },
     catlover: { name: 'Cat Lover' },
+    catloverC: { name: 'Cat Lover' },
   },
   find: {
     neji: 'Screw', button: 'Button', biidama: 'Marble', kagi: 'Key', donguri: 'Acorn', hane: 'Feather', pin: 'Hair Clip', kippu: 'Train Ticket',

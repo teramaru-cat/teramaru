@@ -293,8 +293,10 @@ export default {
     student: { name: '学ランの学生' },
     studentB: { name: 'セーラー服の学生' },
     studentC: { name: 'ポニーテールの学生' },
-    traveler: { name: 'りょこうの人' },
+    traveler: { name: 'アロハの りょこうの人' },
+    travelerC: { name: 'むぎわら帽子の りょこうの人' },
     catlover: { name: 'ねこずきの人' },
+    catloverC: { name: 'ねこずきの人' },
   },
   // おとしもの（src/data/finds.js）
   find: {
