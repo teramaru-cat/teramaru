@@ -720,6 +720,11 @@ export class PlayScene {
     audio.sfx('poke');
   }
 
+  // ねこずきの人に にげきった：はぁ はぁ…と つかれて、そのあと 消える
+  onLoverTired(l) {
+    this.fx.add(new PopText(l.x, l.y - 34, tr('play.loverTired'), UI.pink, 1.6));
+  }
+
   // ねこずきの人に つかまった：なでられている間は 動けない（時間は へる）
   startPetted(lover) {
     this.action = { kind: 'petted', t: 0, lover };

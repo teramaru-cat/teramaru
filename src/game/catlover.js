@@ -3,6 +3,8 @@
 // つかまると その場で なでられて 動けない（時間は へる）。TP が 少し もらえるが、時間を とられるので 正味マイナス。
 // 動けるのは 時間が 進んでいる間だけ（水飲み・爪とぎ・トイレの 動きの間は かたまっていて、てらまるも つかまらない）。
 // トイレフィーバー中は、ほかの人と 同じように さわるだけで メロメロ（play.autoRing）。
+// 追いかけて くるのは 1人ずつ（ほかの人が 追いかけている間は 気づかない）。
+// にげきられたら（遠く はなれる・あきらめの 時間）「はぁ はぁ…」と つかれて 立ち止まり、そのまま 消える。
 // てらまりんぐ・おねだりの 相手には ならない。人数は areas.js の rules.catlover、数値は BAL.catlover。
 
 import { BAL } from '../data/balance.js';
@@ -20,7 +22,7 @@ class Lover {
     this.def = TARGETS[id];
     this.x = x;
     this.y = y;
-    this.state = 'idle'; // idle（うろうろ）| come（追いかける）| pet（なでている）| leave（帰る）| gone
+    this.state = 'idle'; // idle（うろうろ）| come（追いかける）| pet（なでている）| tired（にげられて つかれた）| leave（帰る）| gone
     this.t = Math.random() * 10; // その状態に なってからの秒数
     this.chase = 0; // 追いかけている 秒数
     this.rest = 0; // >0 の間は 気づかない（あきらめた あと）
@@ -33,10 +35,10 @@ class Lover {
   }
 
   // メロメロ・なでて まんぞく → 帰っていく（play.charmAway からも よばれる）
-  leave(fromX, fromY) {
+  leave(fromX, fromY, happy = true) {
     this.state = 'leave';
     this.t = 0;
-    this.happy = true;
+    this.happy = happy;
     const dx = this.x - fromX;
     const dy = this.y - fromY;
     const d = Math.hypot(dx, dy) || 1;
@@ -73,7 +75,8 @@ export class CatLovers {
         if (l.rest > 0) l.rest -= dt;
         // 画面に うつったら 気づく
         const seen = l.x > view.x + 4 && l.x < view.x + view.w - 4 && l.y - 20 > view.y && l.y < view.y + view.h;
-        if (seen && l.rest <= 0) {
+        const other = this.list.some((o) => o !== l && (o.state === 'come' || o.state === 'pet' || o.state === 'tired'));
+        if (seen && l.rest <= 0 && !other) {
           l.state = 'come';
           l.t = 0;
           l.chase = 0;
@@ -83,10 +86,16 @@ export class CatLovers {
         this.wander(l, dt, town);
       } else if (l.state === 'come') {
         l.chase += dt;
-        if (l.chase > C.giveUp) { l.state = 'idle'; l.rest = C.rest; l.t = 0; continue; } // あきらめる
         const dx = cat.x - l.x;
         const dy = cat.y - l.y;
         const d = Math.hypot(dx, dy);
+        // にげきられた：はぁ はぁ…（つかれて 立ち止まり、そのあと 消える）
+        if (l.chase > C.giveUp || d > C.escapeDist) {
+          l.state = 'tired';
+          l.t = 0;
+          this.play.onLoverTired?.(l);
+          continue;
+        }
         if (d < C.catchDist && canCatch) {
           l.state = 'pet';
           l.t = 0;
@@ -99,6 +108,8 @@ export class CatLovers {
           continue;
         }
         if (d > 1) this.walk(l, dx / d, dy / d, C.speed * dt, town);
+      } else if (l.state === 'tired') {
+        if (l.t >= C.tired) l.leave(cat.x, cat.y, false);
       } else if (l.state === 'pet') {
         if (l.t >= C.pet) l.leave(cat.x, cat.y);
       } else if (l.state === 'leave') {
@@ -155,7 +166,7 @@ export class CatLovers {
   drawOne(ctx, l, cx, cy) {
     const fr = SPR.people[l.id];
     if (!fr) return;
-    const img = l.state === 'pet' ? fr[2] : l.moving ? fr[Math.floor(l.t * (l.state === 'come' ? 7 : 5)) % 2] : fr[0];
+    const img = l.state === 'pet' ? fr[2] : l.state === 'tired' ? fr[Math.floor(l.t * 3) % 2] : l.moving ? fr[Math.floor(l.t * (l.state === 'come' ? 7 : 5)) % 2] : fr[0];
     const x = Math.round(l.x) - cx;
     const y = Math.round(l.y) - cy;
     const hw = Math.floor(img.width / 2);

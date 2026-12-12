@@ -82,6 +82,7 @@ export default {
 
   play: {
     loverCome: 'Kitty~!',
+    loverTired: 'Huff, huff... too fast...',
     petted: 'pet pet…',
     pettedDone: 'Petted +{n}',
     found: 'Found: {name}!',

@@ -82,6 +82,7 @@ export default {
 
   play: {
     loverCome: 'ねこちゃ〜ん！',
+    loverTired: 'はぁ はぁ… おいつけない…',
     petted: 'なでなで…',
     pettedDone: 'なでられた +{n}',
     found: '{name}を ひろった！',
