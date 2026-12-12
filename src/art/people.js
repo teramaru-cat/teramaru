@@ -101,14 +101,14 @@ function drawDeco(R, look, top, bot) {
     R(5, top + 2, 2, 2, look.scarf);
   }
   if (look.catShirt) {
-    // ねこがら：小さい ねこの顔（耳 2つ ＋ 顔）を ずらして ならべる
+    // ねこの シャツ：むねの まん中に ねこの顔 1匹（耳 2つ・顔・目は 黒）
     const C = look.catShirt;
-    for (const [x, y] of [[2, 2], [6, 4], [3, 6]]) {
-      if (top + y + 1 >= bot) continue;
-      R(x, top + y, 1, 1, C);
-      R(x + 2, top + y, 1, 1, C);
-      R(x, top + y + 1, 3, 1, C);
-    }
+    R(3, top + 1, 1, 1, C);
+    R(8, top + 1, 1, 1, C);
+    R(3, top + 2, 6, Math.min(3, bot - top - 2), C);
+    if (bot - top > 5) R(4, top + 5, 4, 1, C);
+    R(4, top + 3, 1, 1, INK);
+    R(7, top + 3, 1, 1, INK);
   }
   if (look.aloha) {
     // アロハ：ひらいた えり と、花・葉っぱの がら
@@ -460,18 +460,17 @@ export function drawGarment(ctx, look, cx, bx, by = 0, ground = 112) {
         break;
       }
       if (look.catShirt) {
-        // ねこがら（ねこの顔：耳 2つ・顔・目は 服の色）
-        for (const [fx, fy] of [[-28, 0], [-6, 10], [16, 0], [-20, 16], [20, 16]]) {
-          const X = E(x + fx);
-          ctx.fillStyle = look.catShirt;
-          ctx.fillRect(X, fy, 2, 2);
-          ctx.fillRect(X + 8, fy, 2, 2);
-          ctx.fillRect(X, fy + 2, 10, 6);
-          ctx.fillRect(X + 2, fy + 8, 6, 2);
-          ctx.fillStyle = look.top;
-          ctx.fillRect(X + 2, fy + 4, 2, 2);
-          ctx.fillRect(X + 6, fy + 4, 2, 2);
-        }
+        // ねこの シャツ：まん中に ねこの顔 1匹（耳・顔・目と 鼻は 黒）
+        const X = E(x) - 14;
+        ctx.fillStyle = look.catShirt;
+        ctx.fillRect(X, 0, 4, 4);
+        ctx.fillRect(X + 24, 0, 4, 4);
+        ctx.fillRect(X, 4, 28, 14);
+        ctx.fillRect(X + 4, 18, 20, 4);
+        ctx.fillStyle = INK;
+        ctx.fillRect(X + 6, 8, 2, 4);
+        ctx.fillRect(X + 20, 8, 2, 4);
+        ctx.fillRect(X + 12, 14, 4, 2);
         break;
       }
       ctx.fillStyle = shade(look.top, -0.25);

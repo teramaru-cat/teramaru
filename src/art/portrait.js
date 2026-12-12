@@ -19,7 +19,8 @@ const MOUTH = '#a05a4a';
 //   lash：女の人に まつげ   chibi：体を短く（頭身を下げる）   shine：髪に 光の輪   bigHead：アップの頭を大きく
 //   slim：肩はばを せまく、腕を 細く（すらっと）。false で 前の ゴツい 肩（見くらべ用）
 //   tall：大人の 立ち姿を アップ（大きい うしろ姿）と 同じ 頭身（約4頭身）に。false で 前の 約2.7頭身（見くらべ用）
-export const PORTRAIT_STYLE = { eyes: 'dot', lash: false, chibi: false, shine: false, bigHead: false, slim: true, tall: true };
+//   childTall：子どもの 立ち姿の 頭身。0＝いま（約2頭身）| 3＝約3頭身 | 4＝アップと 同じ 約4頭身（見くらべ中）
+export const PORTRAIT_STYLE = { eyes: 'dot', lash: false, chibi: false, shine: false, bigHead: false, slim: true, tall: true, childTall: 0 };
 export function setPortraitStyle(o) { Object.assign(PORTRAIT_STYLE, o); }
 const ST = PORTRAIT_STYLE;
 const isFemale = (look) => !look.child && (look.garment === 'skirt' || !!look.longHair || !!look.ponytail || !!look.bun);
@@ -232,6 +233,20 @@ const BODY_CHILD = [
   '......fffffff..',
 ];
 
+// 子どもの 立ち姿を 長く（childTall）。腕・半ズボン・足を のばす
+const childTall = (arm, shorts, legs, socks) => [
+  ...BODY_CHILD.slice(0, 4),
+  ...Array(arm).fill(CHILD_ARM),
+  ...BODY_CHILD.slice(11, 13), // 手
+  ...Array(shorts - 2).fill('.......BBBBBBBB'),
+  '.......BBBBBBBo',
+  '.......BBBBBBo.',
+  ...Array(legs).fill('........LLLL...'),
+  ...Array(socks).fill('........SSSS...'),
+  ...BODY_CHILD.slice(-2), // くつ
+];
+const BODY_CHILD_TALL = { 3: childTall(12, 6, 14, 3), 4: childTall(19, 8, 26, 4) };
+
 // ひざをそろえて座る（正座。正面から見ると、ひざが2つならぶ）。
 // 向かって左の腕は、のばした腕を別に描くので消す
 const CROUCH_ADULT = [
@@ -357,17 +372,25 @@ export function alohaPrint(g, step = 9) {
   }
 }
 
-// ねこがら（ねこの顔を ならべる。左右対称にしない）。上の服 t のところに c で描く。'.' は 服の色のまま（目）
-const CAT_FACE = ['c...c', 'cc.cc', 'ccccc', 'c.c.c', 'ccccc', '.ccc.'];
-export function catPrint(g, step = 11) {
-  const H = g.length;
-  for (let y = 0; y < H; y++) for (let x = 0; x < (g[y]?.length ?? 0); x++) {
-    const row = Math.floor(y / 9);
-    if (y % 9 !== 1 || (x + (row % 2) * Math.floor(step / 2)) % step !== 3) continue;
-    // 顔が ぜんぶ 服の上に のるところだけ（はしで 切れた 顔は 描かない）
-    if (!CAT_FACE.every((r, dy) => [...r].every((ch, dx) => g[y + dy]?.[x + dx] === 't'))) continue;
-    CAT_FACE.forEach((r, dy) => [...r].forEach((ch, dx) => { if (ch === 'c') g[y + dy][x + dx] = 'c'; }));
-  }
+// ねこの シャツ：むねの まん中に ねこの顔を 1匹 ドーンと（c：顔  o：目）。はば 12（体の まん中に そろう 偶数）
+const CAT_FACE = [
+  'c..........c',
+  'cc........cc',
+  'ccc......ccc',
+  'cccccccccccc',
+  'cccccccccccc',
+  'cco.cccc.occ',
+  'cco.cccc.occ',
+  'cccccccccccc',
+  'ccccc..ccccc',
+  '.cccccccccc.',
+  '..cccccccc..',
+];
+export function catFace(g, cx, y0) {
+  CAT_FACE.forEach((r, dy) => [...r].forEach((ch, dx) => {
+    const x = cx - 6 + dx;
+    if (ch !== '.' && g[y0 + dy]?.[x] && g[y0 + dy][x] !== '.') g[y0 + dy][x] = ch;
+  }));
 }
 
 function bodyRows(look, pose) {
@@ -380,7 +403,7 @@ function bodyRows(look, pose) {
     if (child) half = CROUCH_CHILD;
     else if (look.garment === 'skirt') half = CROUCH_ADULT.map((r) => r.replace(/B/g, 'K'));
     else half = CROUCH_ADULT;
-  } else if (child) half = BODY_CHILD;
+  } else if (child) half = BODY_CHILD_TALL[ST.childTall] ?? BODY_CHILD;
   else if (ST.tall) half = [...BODY_ADULT_TALL, ...(look.garment === 'skirt' ? SKIRT_TALL : PANTS_TALL)];
   else half = [...BODY_ADULT, ...(look.garment === 'skirt' ? SKIRT : PANTS)];
   if (ST.slim) half = slim(half, child);
@@ -455,7 +478,7 @@ export function makePortrait(look, pose = 'stand') {
   if (!back && look.ponytail) put(BACK.ponytail.rows, HX + BACK.ponytail.x, TOP + BACK.ponytail.y);
   put(body, BX, TOP + HEAD_H - 1);
   if (look.aloha) alohaPrint(g);
-  if (look.catShirt) catPrint(g);
+  if (look.catShirt && !back) catFace(g, BX + 15, TOP + HEAD_H - 1 + (look.child ? 4 : 6));
   const handRow = body.hand + 1; // 手の行（体の上から）
   if (pose !== 'stand') {
     // 向かって左の腕（と手）を消して、体のはしにする
@@ -681,7 +704,6 @@ export function makeBigBack(look, pose = 'sit', scale = 1.4) {
     }
   }
   if (look.aloha) alohaPrint(g, 12);
-  if (look.catShirt) catPrint(g, 13);
 
   // まわりに1ドットのふち
   const add = [];
