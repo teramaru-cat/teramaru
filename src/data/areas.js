@@ -21,6 +21,7 @@ import { HOME } from './maps/home.js';
 import { JUTAKU } from './maps/jutaku.js';
 import { AKICHI } from './maps/akichi.js';
 import { EKIMAE } from './maps/ekimae.js';
+import { OTERA } from './maps/otera.js';
 import { tr } from '../i18n/index.js';
 
 // しくみ（ステージごとに、オン・オフや数を変える）
@@ -111,10 +112,12 @@ export const AREAS = [
       },
       {
         id: 'otera',
-        // おてらどおり（てら巡り）：お寺・神社と おみやげ屋さん。観光客・お坊さん・鳩
-        map: null,
-        targets: {},
-        rules: { water: true, food: true, fever: true, strays: 2, catlover: 2 },
+        // おてらどおり：お寺の けいだいと、参道の なかみせ（おみやげ屋さん）。
+        // きものの 観光客・お坊さん・だんご屋さん・鳩。ねこずきの人は 3人に ふえる
+        map: OTERA,
+        targets: { kimono: 3, kimonoB: 3, monk: 2, dangoya: 2, pigeons: 3, traveler: 1, travelerC: 1, grandma: 2, grandpa: 2 },
+        rules: { water: true, food: true, fever: true, strays: 2, catlover: 3 },
+        intro: ['otera'],
         unlock: { after: 'ekimae', score: 2500 },
       },
       {

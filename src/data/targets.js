@@ -234,6 +234,57 @@ export const TARGETS = {
     canOnedari: false,
     onedari: { base: 0, perTp: 0 },
   },
+  // お坊さん（おてらどおり）：黒い ころもに 金色の けさ。ゆっくり 歩いて、どっしり。ご飯は 持っていない
+  //   （bald：まるい 頭。kesa：けさの 色。絵は ヴィジュアル班）
+  monk: {
+    kind: 'human',
+    durability: 4,
+    tp: 16,
+    drops: null,
+    motion: 'still',
+    legs: [{ x: -16, y: 0, r: 8 }, { x: 16, y: 0, r: 8 }],
+    look: { skin: '#eccaa8', hair: '#d8b490', bald: true, top: '#2e2e36', kesa: '#c89a3a', bottom: '#2e2e36', shoes: '#f6f2ea', garment: 'coat' },
+    wander: 6,
+    onedari: { base: 0.45, perTp: 0.010 },
+  },
+  // きものの 観光客（レンタルの きもの。おだんごの 髪に かんざし）。だんごを 食べ歩き
+  //   （kimono：きものの がらの 色。obi：おびの 色。絵は ヴィジュアル班）
+  kimono: {
+    kind: 'human',
+    durability: 3,
+    tp: 12,
+    drops: { item: 'dango', count: 3 },
+    motion: 'stomp',
+    period: 1.8,
+    legs: [{ x: 0, y: 0, r: 13, pair: [-7, 7] }], // きものは すそが せまくて 足の間を 通れない → 2本まとめて 1本の 柱
+    look: { skin: '#f6d0b0', hair: '#3a2a24', bun: true, top: '#e87a9a', kimono: '#f6f2ea', obi: '#f0c040', skirt: '#e87a9a', legs: '#f6f2ea', shoes: '#c8402a', garment: 'skirt' },
+    wander: 8,
+    onedari: { base: 0.30, perTp: 0.009 },
+  },
+  kimonoB: {
+    kind: 'human',
+    durability: 3,
+    tp: 12,
+    drops: { item: 'dango', count: 3 },
+    motion: 'stomp',
+    period: 1.6,
+    legs: [{ x: 0, y: 0, r: 13, pair: [-7, 7] }],
+    look: { skin: '#f2c9a0', hair: '#5a3a28', bun: true, top: '#4a7ac8', kimono: '#f6f2ea', obi: '#d84040', skirt: '#4a7ac8', legs: '#f6f2ea', shoes: '#3a2a20', garment: 'skirt' },
+    wander: 8,
+    onedari: { base: 0.30, perTp: 0.009 },
+  },
+  // だんご屋さん：店の 前に 立って うごかない。だんごを たくさん 落とす
+  dangoya: {
+    kind: 'human',
+    durability: 3,
+    tp: 9,
+    drops: { item: 'dango', count: 4 },
+    motion: 'stomp',
+    period: 2.2,
+    legs: [{ x: -18, y: 0, r: 7 }, { x: 18, y: 0, r: 7 }],
+    look: { skin: '#e8b890', hair: '#2a2a30', hat: 'band', bandColor: '#f6f2ea', top: '#3a4a6a', apron: '#d86a8a', bottom: '#3a4a6a', shoes: '#3a2a20', garment: 'apron' },
+    onedari: { base: 0.35, perTp: 0.010 },
+  },
   // てらまるの飼い主（チュートリアルの家だけ）。家の中をゆっくり歩く。メロメロにしても去らない
   ownerA: {
     kind: 'human',
@@ -328,6 +379,7 @@ export const ITEMS = {
   jerky: { fp: 2 },
   crumbs: { fp: 2 },
   ekiben: { fp: 3 }, // えきべん（りょこうの人）
+  dango: { fp: 2 }, // おだんご（きもの・だんご屋さん）
 };
 
 // 食べものの名前は i18n の item.<id>

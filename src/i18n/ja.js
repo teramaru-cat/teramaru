@@ -233,6 +233,7 @@ export default {
     boss: ['メロメロに した 人は', 'うしろに どんどん つみあがる', 'じかんぎれで やまが たかい ほうが かち！', 'ボスねこの そばには ちかよれない'],
     machi: ['ボスねこに かった うわさが', 'まちなかまで ひろまったにゃ', 'ここは ひとも ねこも いっぱいにゃ'],
     catlover: ['ねこずきの 人に みつかると おいかけてくるにゃ', 'つかまると なでなでされて うごけない'],
+    otera: ['おてらの まえは いつも にぎやかにゃ', 'でも さいきん くろい スーツの 人が', 'うろうろ してるって うわさにゃ…'],
     nextKey: 'けってい で つぎへ',
     nextTouch: 'タップで つぎへ',
   },
@@ -297,10 +298,14 @@ export default {
     travelerC: { name: 'むぎわら帽子の りょこうの人' },
     catlover: { name: 'ねこずきの人' },
     catloverC: { name: 'ねこずきの人' },
+    monk: { name: 'お坊さん', words: ['なむなむ', 'ほっほっ'] },
+    kimono: { name: 'ピンクの きものの人' },
+    kimonoB: { name: 'あおい きものの人' },
+    dangoya: { name: 'だんご屋さん' },
   },
   // おとしもの（src/data/finds.js）
   find: {
-    neji: 'ネジ', button: 'ボタン', biidama: 'ビーだま', kagi: 'カギ', donguri: 'どんぐり', hane: 'はとの はね', pin: 'ヘアピン', kippu: 'きっぷ',
+    neji: 'ネジ', button: 'ボタン', biidama: 'ビーだま', kagi: 'カギ', donguri: 'どんぐり', hane: 'はとの はね', pin: 'ヘアピン', kippu: 'きっぷ', omamori: 'おまもり',
   },
   // おとしものの ひとこと（ウィルニャ）
   findNote: {
@@ -312,15 +317,17 @@ export default {
     hane: 'はとが おとしていったにゃ',
     pin: 'おはなの かざりが かわいいにゃ',
     kippu: 'どこまで いく きっぷだったのかにゃ',
+    omamori: 'だれかの ねがいごとが つまってるにゃ',
   },
   item: {
     bread: '食パン', onigiri: 'おにぎり', candy: 'お菓子', fish: 'おさかな',
-    meat: 'ほねつき肉', tomato: 'トマト', jerky: 'ジャーキー', crumbs: 'パンくず', ekiben: 'えきべん',
+    meat: 'ほねつき肉', tomato: 'トマト', jerky: 'ジャーキー', crumbs: 'パンくず', ekiben: 'えきべん', dango: 'おだんご',
   },
   // 街の看板
   sign: {
     bakery: 'パン', fish: 'さかな', cafe: 'カフェ', books: 'ほん', flowers: 'はな', market: 'スーパー',
     hospital: 'びょういん', ramen: 'ラーメン', pharmacy: 'くすり', kiosk: 'ばいてん',
     konbini: 'コンビニ', hotel: 'ホテル', station: 'えき',
+    omiyage: 'おみやげ', dango: 'だんご', senbei: 'せんべい', ocha: 'おちゃ',
   },
 };

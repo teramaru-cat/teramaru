@@ -230,6 +230,7 @@ export default {
     boss: ['People you smite', 'pile up behind you', 'Taller pile at time-up wins!', "You can't get close to the Boss Cat"],
     machi: ['Word of your win over the Boss Cat', 'has spread all over downtown, nya.', 'Lots of people and cats here, nya.'],
     catlover: ['If a cat lover sees you, they chase you, nya.', 'Get caught and they pet you. No moving!'],
+    otera: ['Temple Street is always lively, nya.', 'But lately, people in black suits', 'have been seen around here, nya...'],
     nextKey: 'OK: next',
     nextTouch: 'Tap: next',
   },
@@ -289,10 +290,14 @@ export default {
     traveler: { name: 'Aloha Traveler' },
     travelerC: { name: 'Straw Hat Traveler' },
     catlover: { name: 'Cat Lover' },
+    monk: { name: 'Monk', words: ['Namu namu', 'Ho ho'] },
+    kimono: { name: 'Pink Kimono Visitor' },
+    kimonoB: { name: 'Blue Kimono Visitor' },
+    dangoya: { name: 'Dango Seller' },
     catloverC: { name: 'Cat Lover' },
   },
   find: {
-    neji: 'Screw', button: 'Button', biidama: 'Marble', kagi: 'Key', donguri: 'Acorn', hane: 'Feather', pin: 'Hair Clip', kippu: 'Train Ticket',
+    neji: 'Screw', button: 'Button', biidama: 'Marble', kagi: 'Key', donguri: 'Acorn', hane: 'Feather', pin: 'Hair Clip', kippu: 'Train Ticket', omamori: 'Charm',
   },
   findNote: {
     neji: "Fell off someone's bike, nya?",
@@ -303,14 +308,16 @@ export default {
     hane: 'A pigeon left it behind, nya.',
     pin: 'The little flower is so cute, nya.',
     kippu: 'I wonder where this ticket was going, nya.',
+    omamori: "Someone's wish is tucked inside, nya.",
   },
   item: {
     bread: 'Bread', onigiri: 'Rice Ball', candy: 'Candy', fish: 'Fish',
-    meat: 'Meat', tomato: 'Tomato', jerky: 'Jerky', crumbs: 'Crumbs', ekiben: 'Ekiben Lunch',
+    meat: 'Meat', tomato: 'Tomato', jerky: 'Jerky', crumbs: 'Crumbs', ekiben: 'Ekiben Lunch', dango: 'Dango',
   },
   sign: {
     bakery: 'BAKERY', fish: 'FISH', cafe: 'CAFE', books: 'BOOKS', flowers: 'FLOWERS', market: 'MARKET',
     hospital: 'HOSPITAL', ramen: 'RAMEN', pharmacy: 'PHARMACY', kiosk: 'KIOSK',
     konbini: 'MART', hotel: 'HOTEL', station: 'STATION',
+    omiyage: 'GIFTS', dango: 'DANGO', senbei: 'CRACKERS', ocha: 'TEA',
   },
 };

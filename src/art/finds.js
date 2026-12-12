@@ -94,6 +94,22 @@ export const FIND_ROWS = {
     ],
     pal: { o: '#2a1d17', P: '#f878b0', y: '#f8d030', k: '#b8bcc4' },
   },
+  // おまもり（赤い ふくろに 金の もよう、上に ひも）
+  omamori: {
+    rows: [
+      '..o..o..',
+      '...oo...',
+      '.oooooo.',
+      'orrrrrro',
+      'orryyrro',
+      'oryyyyro',
+      'orryyrro',
+      'orrrrrro',
+      'orrrrrro',
+      '.oooooo.',
+    ],
+    pal: { o: INK, r: '#d84040', y: '#f0c040' },
+  },
   // きっぷ（うすい だいだい色に 字の線と、はさみの あと）
   kippu: {
     rows: [

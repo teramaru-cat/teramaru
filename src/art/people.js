@@ -627,6 +627,18 @@ FOOD_ROWS.ekiben = {
   pal: { o: INK, l: '#e8d4a8', r: '#d84040', d: '#8a5a3a' },
 };
 
+// きもの・だんご屋さん：三色だんご（ピンク・白・みどりを くしに さす）
+FOOD_ROWS.dango = {
+  rows: [
+    '..oo.oo.oo..',
+    '.oppowwoggo.',
+    'okpppwwwgggo',
+    '.oppowwoggo.',
+    '..oo.oo.oo..',
+  ],
+  pal: { o: INK, p: '#f4a0b8', w: '#fbf8f0', g: '#9ac870', k: '#c8a060' },
+};
+
 // HUD の「ご飯」アイコン（猫のごはん皿）
 export const FOOD_ICON = {
   rows: ['..c.c.c..', '.ccccccc.', 'ooooooooo', 'orrrrrrro', '.orrrrro.', '..ooooo..'],

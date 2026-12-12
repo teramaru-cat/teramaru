@@ -668,6 +668,101 @@ function clockPole() {
   return { img: c, ox: 8, oy: 39, solid: { w: 8, h: 4 } };
 }
 
+// お寺の 山門（参道を またぐ 門。かわらの 屋根と 朱色の 柱 4本。くぐれる）
+function sanmon() {
+  const W = 96, H = 56;
+  const [c, x] = makeCanvas(W, H);
+  const RED = '#c8402a';
+  // 柱（外に 2本、内に 2本。内の 2本の 間を 通る）
+  for (const cx of [6, 24, 68, 86]) {
+    x.fillStyle = INK;
+    x.fillRect(cx - 1, 18, 6, 38);
+    x.fillStyle = RED;
+    x.fillRect(cx, 18, 4, 38);
+  }
+  // はり
+  x.fillStyle = INK;
+  x.fillRect(2, 17, 92, 6);
+  x.fillStyle = RED;
+  x.fillRect(3, 18, 90, 4);
+  // 屋根（上が せまい）
+  const roof = '#4a4e58';
+  for (let yy = 0; yy < 16; yy++) {
+    const k = Math.floor(14 * (1 - yy / 15));
+    x.fillStyle = yy % 4 === 3 ? '#3a3e46' : roof;
+    x.fillRect(k, yy + 1, W - k * 2, 1);
+  }
+  x.fillStyle = INK;
+  x.fillRect(14, 0, W - 28, 1);
+  x.fillRect(0, 17, W, 1);
+  x.fillStyle = '#6a6e78';
+  x.fillRect(14, 1, W - 28, 2); // むね
+  // まん中の 大きな ちょうちん
+  x.fillStyle = INK;
+  fillEllipse(x, 48, 30, 8, 9);
+  x.fillStyle = '#d84a3a';
+  fillEllipse(x, 48, 30, 7, 8);
+  x.fillStyle = '#b8302a';
+  for (const yy of [25, 30, 35]) x.fillRect(42, yy, 13, 1);
+  x.fillStyle = INK;
+  x.fillRect(44, 21, 9, 2);
+  x.fillRect(44, 38, 9, 2);
+  return { img: c, ox: 48, oy: 55, solid: null };
+}
+
+// 神社の 鳥居（朱色。くぐれる）
+function torii() {
+  const W = 44, H = 40;
+  const [c, x] = makeCanvas(W, H);
+  const RED = '#d8482e';
+  for (const cx of [8, 32]) {
+    x.fillStyle = INK;
+    x.fillRect(cx - 1, 8, 6, 32);
+    x.fillStyle = RED;
+    x.fillRect(cx, 8, 4, 32);
+  }
+  // かさ木（上の 黒い 横木。はしが そり上がる）
+  x.fillStyle = INK;
+  x.fillRect(0, 0, 2, 2);
+  x.fillRect(W - 2, 0, 2, 2);
+  x.fillRect(1, 2, W - 2, 4);
+  x.fillStyle = '#3a3a40';
+  x.fillRect(2, 3, W - 4, 2);
+  x.fillStyle = INK;
+  x.fillRect(3, 6, W - 6, 2);
+  x.fillStyle = RED;
+  x.fillRect(4, 6, W - 8, 1);
+  // ぬき（下の 横木）
+  x.fillStyle = INK;
+  x.fillRect(4, 13, W - 8, 4);
+  x.fillStyle = RED;
+  x.fillRect(5, 14, W - 10, 2);
+  return { img: c, ox: 22, oy: 39, solid: null };
+}
+
+// 石の 灯ろう
+function tourou() {
+  const [c, x] = makeCanvas(14, 26);
+  const S = '#b4b0a8', D = '#8a867e';
+  x.fillStyle = INK;
+  x.fillRect(5, 0, 4, 2);
+  x.fillRect(1, 2, 12, 4);
+  x.fillRect(3, 6, 8, 7);
+  x.fillRect(5, 13, 4, 9);
+  x.fillRect(2, 22, 10, 4);
+  x.fillStyle = S;
+  x.fillRect(6, 1, 2, 1);
+  x.fillRect(2, 3, 10, 2);
+  x.fillRect(4, 7, 6, 5);
+  x.fillRect(6, 14, 2, 8);
+  x.fillRect(3, 23, 8, 2);
+  x.fillStyle = D;
+  x.fillRect(2, 4, 10, 1);
+  x.fillStyle = '#f0d070'; // 火を 入れる まど
+  x.fillRect(5, 8, 4, 3);
+  return { img: c, ox: 7, oy: 25, solid: { w: 10, h: 4 } };
+}
+
 export const PROPS = {};
 
 export function buildProps() {
@@ -699,5 +794,8 @@ export function buildProps() {
     pipes: pipes(),
     busStop: busStop(),
     clockPole: clockPole(),
+    sanmon: sanmon(),
+    torii: torii(),
+    tourou: tourou(),
   });
 }

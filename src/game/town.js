@@ -16,6 +16,8 @@ const GROUND = {
   P: { base: '#c99a76', line: '#b0805c', dot: ['#d4a884'] },
   W: { base: '#5aa8d8', line: null, dot: ['#6ab8e4', '#4e9acb'] }, // 池（入れない）
   D: { base: '#e2cc98', line: null, dot: ['#d4bc84', '#ecd8ac'] }, // 遊び場の砂（歩ける）
+  J: { base: '#dcd6ca', line: null, dot: ['#c8c0b2', '#ece8de', '#bcb4a6'] }, // お寺の 玉砂利
+  I: { base: '#b4b0a8', line: '#94908a', dot: ['#a8a49c', '#c0bcb4'] }, // 石だたみ（参道）
   // 家の中（チュートリアル）
   F: { base: '#c8955a', line: '#a87840', dot: ['#d2a068', '#bb8a50'] }, // 板の床
   K: { base: '#efe6d2', line: '#d6cab0', dot: ['#f4ecdc'] }, // 台所のタイル
@@ -112,6 +114,19 @@ export class Town {
             x.fillRect(px, py + yy + 3, TILE, 1);
             const off = (yy / 4) % 2 ? 4 : 0;
             for (let xx = off; xx < TILE; xx += 8) x.fillRect(px + xx, py + yy, 1, 3);
+          }
+        } else if (this.grid[r][col] === 'I') {
+          // 石だたみ：横長の 石が 段ごとに 半分 ずれて ならぶ
+          x.fillStyle = t.line;
+          x.fillRect(px, py + 7, TILE, 1);
+          x.fillRect(px, py + 15, TILE, 1);
+          x.fillRect(px + 11, py, 1, 7);
+          x.fillRect(px + 3, py + 8, 1, 7);
+        } else if (this.grid[r][col] === 'J') {
+          // 玉砂利：小さい 石の つぶを 多めに
+          for (let i = 0; i < 10; i++) {
+            x.fillStyle = rng.pick(t.dot);
+            x.fillRect(px + rng.int(TILE), py + rng.int(TILE), 1, 1);
           }
         } else if (this.grid[r][col] === 'G' && rng() < 0.35) {
           x.fillStyle = '#5e9a40';
@@ -389,9 +404,74 @@ function drawStation(x, b) {
 }
 const INK_T = '#2a1d17';
 
+// お寺の 本堂（temple）と 小さな 神社（shrine）：かわらの 大きな 屋根（下ほど 広がる）、朱色の 柱、
+// まん中に おさいせん箱と すず。神社は 屋根が 茶色で、しめなわ。
+function drawTemple(x, b) {
+  const px = b.c * TILE;
+  const py = b.r * TILE;
+  const w = b.w * TILE;
+  const h = b.h * TILE;
+  const shrine = b.kind === 'shrine';
+  x.fillStyle = 'rgba(40,30,20,0.22)';
+  x.fillRect(px + 2, py + h, w, 3);
+  // 屋根（上が せまく、下で はしまで 広がる。のき先は 少し そり上がる）
+  const roofH = Math.floor(h * 0.5);
+  const roof = shrine ? '#7a5a3a' : '#4a4e58';
+  const inset = Math.floor(w * 0.18);
+  for (let yy = 0; yy < roofH; yy++) {
+    const k = Math.floor(inset * (1 - yy / (roofH - 1)));
+    x.fillStyle = yy % 4 === 3 ? shade(roof, -0.25) : roof;
+    x.fillRect(px + k, py + yy, w - k * 2, 1);
+  }
+  x.fillStyle = shade(roof, 0.3);
+  x.fillRect(px + inset, py, w - inset * 2, 2); // むね
+  x.fillStyle = shade(roof, -0.4);
+  x.fillRect(px, py + roofH - 2, w, 2);
+  x.fillRect(px, py + roofH - 4, 2, 2); // のき先の そり
+  x.fillRect(px + w - 2, py + roofH - 4, 2, 2);
+  // 壁と 柱
+  const wallY = py + roofH;
+  const wallH = h - roofH;
+  x.fillStyle = shrine ? '#f2ead8' : '#e8dcc4';
+  x.fillRect(px + 4, wallY, w - 8, wallH);
+  x.fillStyle = '#c8402a';
+  const posts = shrine ? 3 : 5;
+  for (let i = 0; i < posts; i++) {
+    const cx = px + 4 + Math.round((w - 12) * i / (posts - 1));
+    x.fillRect(cx, wallY, 4, wallH);
+  }
+  x.fillRect(px + 4, wallY, w - 8, 3); // はり
+  // おくの くらい 入口（まん中）
+  const ew = shrine ? 24 : 48;
+  const ex = px + Math.floor((w - ew) / 2);
+  x.fillStyle = '#3a2a22';
+  x.fillRect(ex, wallY + 6, ew, wallH - 6);
+  // すずと ひも（しめなわ）
+  const cx = px + Math.floor(w / 2);
+  if (shrine) {
+    x.fillStyle = '#e8d8a0';
+    x.fillRect(ex - 2, wallY + 4, ew + 4, 3);
+    x.fillStyle = '#f6f2ea';
+    for (let xx = ex + 2; xx < ex + ew; xx += 6) x.fillRect(xx, wallY + 7, 2, 4);
+  }
+  x.fillStyle = '#e8b830';
+  x.fillRect(cx - 2, wallY + 7, 5, 5);
+  x.fillStyle = '#d84040';
+  x.fillRect(cx, wallY + 12, 1, 8);
+  // おさいせん箱
+  const bw = shrine ? 18 : 30;
+  x.fillStyle = INK_T;
+  x.fillRect(cx - bw / 2 - 1, py + h - 12, bw + 2, 12);
+  x.fillStyle = '#8a5a34';
+  x.fillRect(cx - bw / 2, py + h - 11, bw, 11);
+  x.fillStyle = '#5a3a24';
+  for (let xx = cx - bw / 2 + 2; xx < cx + bw / 2 - 1; xx += 3) x.fillRect(xx, py + h - 11, 1, 4);
+}
+
 function drawBuilding(x, b) {
   if (b.kind === 'home') { drawHome(x, b); return; }
   if (b.kind === 'station') { drawStation(x, b); return; }
+  if (b.kind === 'temple' || b.kind === 'shrine') { drawTemple(x, b); return; }
   const px = b.c * TILE;
   const py = b.r * TILE;
   const w = b.w * TILE;

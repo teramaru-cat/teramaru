@@ -1,0 +1,85 @@
+// 街の地図：おてらどおり（2-2）
+// 上は お寺の けいだい（玉砂利）。まん中に 本堂、左に 小さな 神社と 鳥居、右に 池（ふちで 水が のめる）。
+// 本堂から 下へ 石だたみの 参道。とちゅうに 山門。参道の 両がわに おみやげ屋さんが ならぶ（なかみせ）。
+// いちばん下を 道路が 横切り、その下に 病院と お店。
+// 地面：S=歩道 R=道路 G=芝生 J=玉砂利 I=石だたみ W=池
+
+const T = 16;
+const at = (c, r) => ({ x: c * T + 8, y: r * T + 8 });
+
+export const OTERA = {
+  cols: 60,
+  rows: 34,
+  seed: 22,
+  paint(g) {
+    g.fill(0, 0, 59, 33, 'S');
+    g.fill(4, 0, 55, 11, 'J'); // けいだい
+    g.fill(44, 3, 50, 7, 'W'); // 池
+    g.fill(27, 8, 32, 25, 'I'); // 参道（本堂 → 道路）
+    g.fill(0, 26, 59, 28, 'R'); // 道路
+  },
+  crosswalks: [
+    { c: 28, r: 26, w: 4, h: 3, dir: 'v' },
+    { c: 8, r: 26, w: 2, h: 3, dir: 'v' },
+    { c: 50, r: 26, w: 2, h: 3, dir: 'v' },
+  ],
+  centerLines: [
+    { dir: 'h', r: 27.5, c0: 0, c1: 59, skip: [27, 32] },
+  ],
+  buildings: [
+    { c: 22, r: 0, w: 16, h: 8, kind: 'temple' }, // 本堂
+    { c: 6, r: 1, w: 7, h: 5, kind: 'shrine' }, // 神社
+    // なかみせ（参道の 両がわ。2れつ）
+    { c: 13, r: 13, w: 7, h: 5, kind: 'shop', sign: 'omiyage', wall: '#f2e8d4', roof: '#4a4a52', awning: '#7a4a9a' },
+    { c: 20, r: 13, w: 7, h: 5, kind: 'shop', sign: 'dango', wall: '#f2e8d4', roof: '#4a4a52', awning: '#d86a8a' },
+    { c: 33, r: 13, w: 7, h: 5, kind: 'shop', sign: 'senbei', wall: '#f2e8d4', roof: '#4a4a52', awning: '#c87a3a' },
+    { c: 40, r: 13, w: 7, h: 5, kind: 'shop', sign: 'ocha', wall: '#f2e8d4', roof: '#4a4a52', awning: '#3a8a5a' },
+    { c: 13, r: 19, w: 7, h: 5, kind: 'shop', sign: 'ocha', wall: '#f2e8d4', roof: '#4a4a52', awning: '#3a8a5a' },
+    { c: 20, r: 19, w: 7, h: 5, kind: 'shop', sign: 'omiyage', wall: '#f2e8d4', roof: '#4a4a52', awning: '#3a5a9a' },
+    { c: 33, r: 19, w: 7, h: 5, kind: 'shop', sign: 'dango', wall: '#f2e8d4', roof: '#4a4a52', awning: '#d86a8a' },
+    { c: 40, r: 19, w: 7, h: 5, kind: 'shop', sign: 'omiyage', wall: '#f2e8d4', roof: '#4a4a52', awning: '#7a4a9a' },
+    // 道路の 下
+    { c: 2, r: 29, w: 11, h: 4, kind: 'hospital', sign: 'hospital', wall: '#fafafa', roof: '#8fb8c8' },
+    { c: 16, r: 29, w: 8, h: 4, kind: 'shop', sign: 'konbini', wall: '#f4f4f0', roof: '#5a8a5a', awning: '#3aa060' },
+    { c: 36, r: 29, w: 8, h: 4, kind: 'shop', sign: 'cafe', wall: '#e8d5c4', roof: '#6b4a3a', awning: '#2f8a5a' },
+    { c: 47, r: 29, w: 10, h: 4, kind: 'apart', sign: 'hotel', wall: '#dcd8e8', roof: '#6a6a8a' },
+  ],
+  props: [
+    // 山門（参道を またぐ。くぐれる）と 神社の 鳥居
+    { type: 'sanmon', x: 30 * T, y: 12 * T + 12 },
+    { type: 'torii', x: 9 * T + 8, y: 8 * T + 4 },
+    // 灯ろう（参道の 両がわ）
+    ...[[25, 9], [34, 9], [25, 25], [34, 25]].map(([c, r]) => ({ type: 'tourou', ...at(c, r) })),
+    ...[[7, 7], [11, 7]].map(([c, r]) => ({ type: 'tourou', ...at(c, r) })),
+    // けいだいの 木
+    ...[[5, 1], [15, 2], [18, 6], [41, 1], [53, 2], [53, 9], [16, 10], [42, 10], [5, 10]].map(([c, r]) => ({ type: 'tree', ...at(c, r) })),
+    // 参道の そばの ベンチ（みせの 前）
+    { type: 'bench', ...at(19, 9) },
+    { type: 'bench', ...at(40, 9) },
+    // 爪とぎ（電柱）
+    { type: 'scratch', ...at(11, 12), y: 12 * T + 12 },
+    { type: 'scratch', ...at(48, 12), y: 12 * T + 12 },
+    { type: 'scratch', ...at(12, 25), y: 25 * T + 12 },
+    { type: 'scratch', ...at(47, 25), y: 25 * T + 12 },
+    // 水飲み（池の ふちでも のめる）
+    { type: 'water', ...at(21, 7) }, // 本堂の 横の 手水
+    { type: 'water', ...at(6, 18) },
+    { type: 'water', ...at(53, 18) },
+    { type: 'water', ...at(30, 32) },
+    // 猫砂
+    { type: 'litter', ...at(2, 4) },
+    { type: 'litter', ...at(57, 12) },
+    { type: 'litter', ...at(4, 24) },
+    { type: 'litter', ...at(55, 24) },
+    // なかみせの 外がわ（歩道の 木と 植木ばち）
+    ...[[3, 14], [9, 16], [3, 20], [50, 14], [56, 16], [50, 21]].map(([c, r]) => ({ type: 'tree', ...at(c, r) })),
+    ...[[12, 18], [47, 18]].map(([c, r]) => ({ type: 'flowerpot', ...at(c, r) })),
+    // 自動販売機・自転車
+    { type: 'vending', ...at(8, 24) },
+    { type: 'vending', ...at(51, 24) },
+    { type: 'bicycle', ...at(26, 32) },
+    { type: 'bicycle', ...at(34, 32) },
+  ],
+  start: at(30, 24),
+  hospital: at(7, 33),
+};
