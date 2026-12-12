@@ -113,9 +113,9 @@ export const AREAS = [
       {
         id: 'otera',
         // おてらどおり：お寺の けいだいと、参道の なかみせ（おみやげ屋さん）。
-        // きものの 観光客・お坊さん・だんご屋さん・鳩。ねこずきの人は 3人に ふえる
+        // きものの 観光客（立っているだけ）・お坊さん・だんご屋さん・おみやげ屋さん・鳩。ねこずきの人は 3人に ふえる
         map: OTERA,
-        targets: { kimono: 3, kimonoB: 3, monk: 2, dangoya: 2, pigeons: 3, traveler: 1, travelerC: 1, grandma: 2, grandpa: 2 },
+        targets: { kimono: 3, kimonoB: 3, monk: 2, dangoya: 2, omiyageya: 2, pigeons: 3, traveler: 1, travelerC: 1, grandma: 2, grandpa: 2 },
         rules: { water: true, food: true, fever: true, strays: 2, catlover: 3 },
         intro: ['otera'],
         unlock: { after: 'ekimae', score: 2500 },

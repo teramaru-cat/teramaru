@@ -15,6 +15,7 @@ import { tr, has } from '../i18n/index.js';
 //   look        … 見た目。人は服などの色（glasses: メガネのふちの色、longHair: 長い髪、ponytail: ポニーテール、bun: おだんご）、動物・ベンチは type（dog | pigeons | bench、絵は art/animals.js）
 //   wander      … 街でうろうろする速さ（ドット/秒）。なければ立ち止まったまま
 //   fixed       … true なら地図の決まった場所にずっといる（地図の fixedTargets に置く）
+//   shop        … お店の人：この看板（地図の buildings の sign）の お店の 前に 出る。なければ 街の どこか
 //   owner       … 一緒に歩く飼い主の見た目（犬）
 //   lapsPerLeg  … これがあると、足（柱）1本ごとに、この周回数までしか数えない（家族：1人2つずつ）
 //   kid         … 手をつないで歩く子どもの見た目（家族）。legs に kid: true の足が子の足。bodyX・kidX は親と子の体のまん中
@@ -272,18 +273,16 @@ export const TARGETS = {
     wander: 6,
     onedari: { base: 0.45, perTp: 0.010 },
   },
-  // きものの 観光客（レンタルの きもの。おだんごの 髪に かんざし）。だんごを 食べ歩き
+  // きものの 観光客（レンタルの きもの。おだんごの 髪に かんざし）。足を そろえて 立っているだけ（歩かない・足ぶみしない）
   //   （kimono：きものの がらの 色。obi：おびの 色。絵は ヴィジュアル班）
   kimono: {
     kind: 'human',
     durability: 3,
     tp: 12,
     drops: { item: 'dango', count: 3 },
-    motion: 'stomp',
-    period: 1.8,
+    motion: 'still',
     legs: [{ x: 0, y: 0, r: 13, pair: [-7, 7] }], // きものは すそが せまくて 足の間を 通れない → 2本まとめて 1本の 柱
     look: { skin: '#f6d0b0', hair: '#3a2a24', bun: true, top: '#e87a9a', kimono: '#f6f2ea', obi: '#f0c040', skirt: '#e87a9a', legs: '#f6f2ea', shoes: '#c8402a', garment: 'skirt' },
-    wander: 8,
     onedari: { base: 0.30, perTp: 0.009 },
   },
   kimonoB: {
@@ -291,12 +290,24 @@ export const TARGETS = {
     durability: 3,
     tp: 12,
     drops: { item: 'dango', count: 3 },
-    motion: 'stomp',
-    period: 1.6,
+    motion: 'still',
     legs: [{ x: 0, y: 0, r: 13, pair: [-7, 7] }],
     look: { skin: '#f2c9a0', hair: '#5a3a28', bun: true, top: '#4a7ac8', kimono: '#f6f2ea', obi: '#d84040', skirt: '#4a7ac8', legs: '#f6f2ea', shoes: '#3a2a20', garment: 'skirt' },
-    wander: 8,
     onedari: { base: 0.30, perTp: 0.009 },
+  },
+  // おみやげ屋さん：はっぴ（えんじ色に 白い えり。だんご屋さんの こんと 見分ける）と はちまき。店の 前に 立って うごかない。おまんじゅうを 落とす
+  //   （happi：はっぴの えりの 色。絵は ヴィジュアル班）
+  omiyageya: {
+    kind: 'human',
+    durability: 3,
+    tp: 9,
+    drops: { item: 'manju', count: 4 },
+    shop: 'omiyage', // おみやげ屋さんの 前に 立つ
+    motion: 'stomp',
+    period: 2.4,
+    legs: [{ x: -18, y: 0, r: 7 }, { x: 18, y: 0, r: 7 }],
+    look: { skin: '#eccaa8', hair: '#2a2a30', hat: 'band', bandColor: '#f6f2ea', top: '#a83a3a', happi: '#f6f2ea', apron: '#a83a3a', bottom: '#3a3a42', shoes: '#3a2a20', garment: 'apron' },
+    onedari: { base: 0.35, perTp: 0.010 },
   },
   // だんご屋さん：店の 前に 立って うごかない。だんごを たくさん 落とす
   dangoya: {
@@ -304,6 +315,7 @@ export const TARGETS = {
     durability: 3,
     tp: 9,
     drops: { item: 'dango', count: 4 },
+    shop: 'dango', // だんご屋さんの 前に 立つ
     motion: 'stomp',
     period: 2.2,
     legs: [{ x: -18, y: 0, r: 7 }, { x: 18, y: 0, r: 7 }],
@@ -405,6 +417,7 @@ export const ITEMS = {
   crumbs: { fp: 2 },
   ekiben: { fp: 3 }, // えきべん（りょこうの人）
   dango: { fp: 2 }, // おだんご（きもの・だんご屋さん）
+  manju: { fp: 2 }, // おまんじゅう（おみやげ屋さん）
 };
 
 // 食べものの名前は i18n の item.<id>

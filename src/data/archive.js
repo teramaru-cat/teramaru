@@ -8,7 +8,7 @@ export const ZUKAN = [
   'pigeons', 'dog',
   'greengrocer', 'fishmonger', 'butcher', 'baker', // しょうてんがい
   'ol', 'olB', 'student', 'studentB', 'studentC', 'traveler', 'travelerC', // えきまえ
-  'monk', 'kimono', 'kimonoB', 'dangoya', // おてらどおり
+  'monk', 'kimono', 'kimonoB', 'dangoya', 'omiyageya', // おてらどおり
 ];
 
 // アーカイブのタブ。ready でないものは「じゅんびちゅう」

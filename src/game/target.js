@@ -207,6 +207,14 @@ export class Spawner {
         if (!town.blocked(x, y, FOOT_W + 4, FOOT_H + 4)) this.spots.push({ x, y });
       }
     }
+    // お店の人（targets.js の shop）は、その看板の お店の 前（すぐ下の 1マス）に 出る
+    this.shopSpots = {};
+    for (const b of town.stage.buildings) {
+      if (!b.sign) continue;
+      const y0 = (b.r + b.h) * TILE;
+      const near = this.spots.filter((s) => s.y > y0 && s.y < y0 + TILE && s.x > b.c * TILE && s.x < (b.c + b.w) * TILE);
+      (this.shopSpots[b.sign] ??= []).push(...near);
+    }
   }
 
   fill(cat) {
@@ -221,19 +229,21 @@ export class Spawner {
   roaming() { return this.targets.filter((t) => !t.def.fixed).length; }
 
   spawn(cat, initial = false) {
+    // 決まった人数より少ない種類を優先（足りない割合が大きいものから）
+    const counts = Object.fromEntries(this.ids.map((id) => [id, 0]));
+    for (const t of this.targets) if (t.id in counts) counts[t.id] += 1;
+    const lack = (id) => counts[id] / this.quota[id];
+    const min = Math.min(...this.ids.map(lack));
+    const pool = this.ids.filter((id) => lack(id) === min);
+    const id = pool[Math.floor(Math.random() * pool.length)];
+    const shop = TARGETS[id].shop;
+    const spots = (shop && this.shopSpots[shop]?.length) ? this.shopSpots[shop] : this.spots;
     for (let tries = 0; tries < 40; tries++) {
-      const s = this.spots[Math.floor(Math.random() * this.spots.length)];
+      const s = spots[Math.floor(Math.random() * spots.length)];
       const dc = Math.hypot(s.x - cat.x, s.y - cat.y);
       if (dc < (initial ? 60 : 110)) continue;
       if (this.targets.some((t) => Math.hypot(t.x - s.x, t.y - s.y) < 56)) continue;
-      // 決まった人数より少ない種類を優先（足りない割合が大きいものから）
-      const counts = Object.fromEntries(this.ids.map((id) => [id, 0]));
-      for (const t of this.targets) if (t.id in counts) counts[t.id] += 1;
-      const lack = (id) => counts[id] / this.quota[id];
-      const min = Math.min(...this.ids.map(lack));
-      const pool = this.ids.filter((id) => lack(id) === min);
-      const id = pool[Math.floor(Math.random() * pool.length)];
-      const t = new Target(id, s.x + (Math.random() - 0.5) * 6, s.y);
+      const t = new Target(id, s.x + (shop ? 0 : (Math.random() - 0.5) * 6), s.y);
       this.targets.push(t);
       return t;
     }

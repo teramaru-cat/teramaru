@@ -305,6 +305,7 @@ export default {
     kimono: { name: 'ピンクの きものの人' },
     kimonoB: { name: 'あおい きものの人' },
     dangoya: { name: 'だんご屋さん' },
+    omiyageya: { name: 'おみやげ屋さん' },
   },
   // おとしもの（src/data/finds.js）
   find: {
@@ -324,7 +325,7 @@ export default {
   },
   item: {
     bread: '食パン', onigiri: 'おにぎり', candy: 'お菓子', fish: 'おさかな',
-    meat: 'ほねつき肉', tomato: 'トマト', jerky: 'ジャーキー', crumbs: 'パンくず', ekiben: 'えきべん', dango: 'おだんご',
+    meat: 'ほねつき肉', tomato: 'トマト', jerky: 'ジャーキー', crumbs: 'パンくず', ekiben: 'えきべん', dango: 'おだんご', manju: 'おまんじゅう',
   },
   // 街の看板
   sign: {

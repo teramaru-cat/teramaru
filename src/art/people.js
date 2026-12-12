@@ -672,6 +672,19 @@ FOOD_ROWS.dango = {
   pal: { o: INK, p: '#f4a0b8', w: '#fbf8f0', g: '#9ac870', k: '#c8a060' },
 };
 
+// おみやげ屋さん：おまんじゅう（茶色の まるい おまんじゅうに やきいん）
+FOOD_ROWS.manju = {
+  rows: [
+    '...oooo...',
+    '.oolllloo.',
+    'olllllllbo',
+    'olbllbbbbo',
+    'obbbbbbbbo',
+    '.oooooooo.',
+  ],
+  pal: { o: INK, l: '#e0a868', b: '#c8864a' },
+};
+
 // HUD の「ご飯」アイコン（猫のごはん皿）
 export const FOOD_ICON = {
   rows: ['..c.c.c..', '.ccccccc.', 'ooooooooo', 'orrrrrrro', '.orrrrro.', '..ooooo..'],

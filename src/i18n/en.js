@@ -297,6 +297,7 @@ export default {
     kimono: { name: 'Pink Kimono Visitor' },
     kimonoB: { name: 'Blue Kimono Visitor' },
     dangoya: { name: 'Dango Seller' },
+    omiyageya: { name: 'Souvenir Seller' },
     catloverC: { name: 'Cat Lover' },
   },
   find: {
@@ -315,7 +316,7 @@ export default {
   },
   item: {
     bread: 'Bread', onigiri: 'Rice Ball', candy: 'Candy', fish: 'Fish',
-    meat: 'Meat', tomato: 'Tomato', jerky: 'Jerky', crumbs: 'Crumbs', ekiben: 'Ekiben Lunch', dango: 'Dango',
+    meat: 'Meat', tomato: 'Tomato', jerky: 'Jerky', crumbs: 'Crumbs', ekiben: 'Ekiben Lunch', dango: 'Dango', manju: 'Manju Bun',
   },
   sign: {
     bakery: 'BAKERY', fish: 'FISH', cafe: 'CAFE', books: 'BOOKS', flowers: 'FLOWERS', market: 'MARKET',
