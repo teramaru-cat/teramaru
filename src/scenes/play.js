@@ -1037,23 +1037,8 @@ export class PlayScene {
     ctx.restore();
 
     if (this.bubble > 0) this.drawBubble(ctx, cx, cy);
-    this.drawLoverArrows(ctx, cx, cy);
     if (this.aim) this.drawAim(ctx, cx, cy);
     if (this.full() && this.action?.kind !== 'toilet') this.drawLitterGuide(ctx, cx, cy);
-  }
-
-  // 画面の外から 追いかけてくる ねこずきの人：画面の はしに ハートを 点滅させて 方向を 知らせる
-  drawLoverArrows(ctx, cx, cy) {
-    for (const l of this.lovers.list) {
-      if (l.state !== 'come') continue;
-      const x = l.x - cx;
-      const y = l.y - 14 - cy;
-      if (x >= 0 && x < screen.W && y >= 0 && y < screen.H) continue;
-      if (Math.floor(this.t * 4) % 2) continue;
-      const ex = Math.max(4, Math.min(screen.W - 11, Math.round(x) - 3));
-      const ey = Math.max(30, Math.min(screen.H - 12, Math.round(y) - 3));
-      ctx.drawImage(SPR.heart, ex, ey);
-    }
   }
 
   // ほかの猫

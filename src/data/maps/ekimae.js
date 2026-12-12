@@ -53,19 +53,19 @@ export const EKIMAE = {
     // 広場の ベンチ・花
     { type: 'bench', ...at(14, 9) },
     { type: 'bench', ...at(45, 9) },
-    { type: 'flowerpot', ...at(20, 8), y: 8 * T + 6 },
-    { type: 'flowerpot', ...at(39, 8), y: 8 * T + 6 },
+    { type: 'flowerpot', ...at(20, 8), y: 8 * T + 4 },
+    { type: 'flowerpot', ...at(39, 8), y: 8 * T + 4 },
     // 自動販売機・自転車
     { type: 'vending', ...at(12, 6) },
-    { type: 'vending', ...at(47, 6) },
+    { type: 'vending', ...at(47, 6), x: 48 * T - 7 },
     { type: 'bicycle', ...at(5, 10) },
     { type: 'bicycle', ...at(7, 10) },
     { type: 'bicycle', ...at(52, 10) },
     // 爪とぎ（電柱）
     { type: 'scratch', ...at(11, 21), y: 21 * T + 12 },
     { type: 'scratch', ...at(48, 21), y: 21 * T + 12 },
-    { type: 'scratch', ...at(20, 25), y: 25 * T + 12 },
-    { type: 'scratch', ...at(42, 25), y: 25 * T + 12 },
+    { type: 'scratch', ...at(20, 25), y: 26 * T },
+    { type: 'scratch', ...at(46, 25), y: 26 * T },
     // 水飲み
     { type: 'water', ...at(16, 9) },
     { type: 'water', ...at(43, 9) },
