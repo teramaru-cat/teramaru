@@ -47,10 +47,8 @@
       { title: 'がくせい（A・B・C ぜんぶ出す。A の数 ＝ B と C を あわせた数）', cands: [
         { name: 'A 学ラン', look: { skin: SKIN, hair: '#1e1e24', top: '#262a3a', bottom: '#262a3a', shoes: '#2a1d17', buttons: '#e8c040', garment: 'coat' },
           legs: [{ x: -18, y: 0, r: 7 }, { x: 18, y: 0, r: 7 }] },
-        { name: 'B セーラー服（長い髪・スカーフ）', look: { ...SAILOR, hair: '#3a2a24', longHair: true, sailorTie: 'scarf' }, legs: GIRL_LEGS },
-        { name: 'B セーラー服（長い髪・リボン）', look: { ...SAILOR, hair: '#3a2a24', longHair: true, sailorTie: 'ribbon' }, legs: GIRL_LEGS },
-        { name: 'C セーラー服（ポニーテール・スカーフ）', look: { ...SAILOR, hair: '#5a3a28', ponytail: true, sailorTie: 'scarf' }, legs: GIRL_LEGS },
-        { name: 'C セーラー服（ポニーテール・リボン）', look: { ...SAILOR, hair: '#5a3a28', ponytail: true, sailorTie: 'ribbon' }, legs: GIRL_LEGS },
+        { name: 'B セーラー服（長い髪）', look: { ...SAILOR, hair: '#3a2a24', longHair: true, sailorTie: 'scarf' }, legs: GIRL_LEGS },
+        { name: 'C セーラー服（ポニーテール）', look: { ...SAILOR, hair: '#5a3a28', ponytail: true, sailorTie: 'scarf' }, legs: GIRL_LEGS },
       ] },
       { title: 'りょこうの人：アロハ（ひらいた えり＋花と葉っぱの がら）。B と C に きまり', cands: [
         { name: 'A 青に 白い花', look: { skin: '#e8b890', hair: '#2a2a30', top: '#3a7ac8', aloha: { flower: '#f6f2ea', leaf: '#3a9a5a' }, bottom: '#e8dcc0', shoes: '#3a2a20', suitcase: '#f0c030', garment: 'coat' }, legs: TRAVEL_LEGS },
@@ -85,7 +83,7 @@
         const sc = makeSuitcase(look.suitcase);
         x.drawImage(sc, 3, 34 - sc.height);
         x.fillStyle = '#8a8a92';
-        const [tx, ty, hx, hy] = [8, 34 - sc.height + 1, 13, 34 - 9];
+        const [tx, ty, hx, hy] = [6, 34 - sc.height + 1, 13, 34 - 9];
         const n = Math.max(hx - tx, hy - ty);
         for (let i = 0; i <= n; i++) x.fillRect(Math.round(tx + ((hx - tx) * i) / n), Math.round(ty + ((hy - ty) * i) / n), 1, 1);
       }
@@ -133,7 +131,7 @@
     {
       const c = section('街の 小さい絵を 8倍で（ねこじゃらしの 形・ねこがら・アロハの 半そで）');
       const r = cand(c, '立つ ／ しゃがむ');
-      for (const [name, look] of [['セーラー スカーフ', GROUPS[0].cands[1].look], ['セーラー リボン', GROUPS[0].cands[2].look], ['ねこずき B', GROUPS[2].cands[1].look], ['ねこずき C', GROUPS[2].cands[2].look], ['アロハ', GROUPS[1].cands[0].look]]) {
+      for (const [name, look] of [['セーラー 長い髪', GROUPS[0].cands[1].look], ['セーラー ポニーテール', GROUPS[0].cands[2].look], ['ねこずき B', GROUPS[2].cands[1].look], ['ねこずき C', GROUPS[2].cands[2].look], ['アロハ', GROUPS[1].cands[0].look]]) {
         r.append(fig(scaled(makePerson(look), 8), name));
         r.append(fig(scaled(makeCrouch(look), 8), name + '（しゃがむ）'));
       }

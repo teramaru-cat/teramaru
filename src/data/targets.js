@@ -179,7 +179,7 @@ export const TARGETS = {
     motion: 'stomp',
     period: 1.5,
     legs: [{ x: -16, y: 0, r: 6 }, { x: 16, y: 0, r: 6 }],
-    look: { skin: '#f6d0b0', hair: '#5a3a28', ponytail: true, top: '#f6f2ea', sailor: '#2a3a6a', sailorTie: 'ribbon', scarf: '#d84040', skirt: '#2a3a6a', legs: '#f6d0b0', socks: '#f6f2ea', shoes: '#3a2a20', garment: 'skirt' },
+    look: { skin: '#f6d0b0', hair: '#5a3a28', ponytail: true, top: '#f6f2ea', sailor: '#2a3a6a', sailorTie: 'scarf', scarf: '#d84040', skirt: '#2a3a6a', legs: '#f6d0b0', socks: '#f6f2ea', shoes: '#3a2a20', garment: 'skirt' },
     wander: 14,
     onedari: { base: 0.30, perTp: 0.009 },
   },

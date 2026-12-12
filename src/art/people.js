@@ -479,21 +479,20 @@ export function drawGarment(ctx, look, cx, bx, by = 0, ground = 112) {
   }
 }
 
-// 街で 人が引いている スーツケース。大きさは 現実に あわせる（人 160cm が 約29ドット → 1ドット 約5.5cm）：
-// 本体 高さ 65cm・はば 40cm → 12×7ドット。上に 取っ手（3ドット）、下に 車輪。下の真ん中が 足元
+// 街で 人が引いている スーツケース。てらまりんぐ（近く）と 同じ 縮尺：服の すそ（約80cm）を ものさしに する。
+// 街の 人は すそが 地面から 約7ドット → 本体 高さ 65cm・はば 40cm は 6×5ドット。取っ手は 手の 高さまで のばす。下の真ん中が 足元
 export function makeSuitcase(col) {
-  const [c, ctx] = makeCanvas(9, 18);
+  const [c, ctx] = makeCanvas(7, 12);
   const R = (x, y, w, h, k) => { ctx.fillStyle = k; ctx.fillRect(x + 1, y + 1, w, h); };
-  R(2, 0, 1, 3, '#8a8a92'); // 取っ手
-  R(4, 0, 1, 3, '#8a8a92');
-  R(2, 0, 3, 1, '#8a8a92');
-  R(0, 3, 7, 12, col);
-  R(2, 4, 1, 10, shade(col, -0.22));
-  R(4, 4, 1, 10, shade(col, -0.22));
+  R(1, 0, 1, 3, '#8a8a92'); // 取っ手
+  R(3, 0, 1, 3, '#8a8a92');
+  R(1, 0, 3, 1, '#8a8a92');
+  R(0, 3, 5, 6, col);
+  R(2, 4, 1, 4, shade(col, -0.22));
   outline(c, ctx);
   ctx.fillStyle = INK;
-  ctx.fillRect(1, 17, 1, 1); // 車輪
-  ctx.fillRect(7, 17, 1, 1);
+  ctx.fillRect(1, 11, 1, 1); // 車輪
+  ctx.fillRect(5, 11, 1, 1);
   return c;
 }
 

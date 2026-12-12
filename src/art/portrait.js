@@ -155,7 +155,8 @@ const OVER = {
 // 頭のうしろ（体より先に描く）
 const BACK = {
   // 肩までの髪
-  longHair: { x: -1, y: 9, rows: mirror(['hhhh..........', 'hhhh..........', 'hhhh..........', 'hhhh..........', 'hhhh..........', 'hhhh..........', 'hhhh..........', 'hhhh..........', 'hhhh..........', 'hhhh..........', 'hhhh..........', 'hhhh..........', 'hhhh..........', 'hhhh..........', 'hhhh..........', 'hhhh..........', 'hhh...........', '.hh...........']) },
+  // 下ろした 髪は 肩の うしろまで（街の 絵と 同じ。肩より 上で 切れると 二つ結びに 見えた）
+  longHair: { x: -1, y: 9, rows: mirror([...Array(14).fill('hhhh..........'), ...Array(10).fill('hhhhhhhh......'), 'hhhhhhh.......', '.hhhhh........']) },
   // ポニーテール（向かって右うしろ）
   ponytail: {
     x: 22,
@@ -199,7 +200,8 @@ const SKIRT = [
 // 大人の 立ち姿（tall）：アップと 同じ 比率に。頭（高さ23）に 対して、胴は 1.1倍・腰から足もとは 1.8倍
 // （アップは 頭 20・胴 22・腰から下 36）。腕も 胴に あわせて 長く
 const BODY_ADULT_TALL = [...BODY_ADULT.slice(0, 5), ...Array(18).fill(ARM), ...BODY_ADULT.slice(-3)];
-const PANTS_TALL = [...Array(4).fill('.....BBBBBBBBBB'), ...Array(37).fill('.....BBBBBBBBBo'), '....fffffffff..', '...ffffffffff..'];
+// 股（2本に 分かれる 所）は スカートの すその 少し上（腰から 14段）。前は 腰の すぐ下で、脚が 長すぎた
+const PANTS_TALL = [...Array(14).fill('.....BBBBBBBBBB'), ...Array(27).fill('.....BBBBBBBBBo'), '....fffffffff..', '...ffffffffff..'];
 // スカートは ひざ下まで（アップは スカート 22・足 14）
 const SKIRT_TALL = [
   ...Array(4).fill('.....KKKKKKKKKK'),
@@ -668,14 +670,16 @@ export function makeBigBack(look, pose = 'sit', scale = 1.4) {
         ell(lx + R(2), ly + R(14) + 1, R(3.5), R(2), 'f');
       }
     } else {
-      rows(baseY - 1, Array(R(6)).fill(waistW), 'B'); // こし
+      rows(baseY - 1, Array(R(look.child ? 6 : 14)).fill(waistW), 'B'); // こし（股まで）
       const legW = Math.round(waistW - R(0.5));
       for (const [lx, side] of [[cx - waistW, -1], [cx + waistW - legW, 1]]) {
         for (let y = baseY - 1 + R(6); y < ly + R(14); y++) for (let x = Math.round(lx); x < Math.round(lx + legW); x++) set(x, y, 'B');
         ell(lx + legW / 2 + side * R(0.5), ly + R(14) + 1, legW / 2 + R(1), R(2), 'f');
       }
-      for (let y = baseY - 1 + R(6); y < ly + R(14); y++) set(Math.round(cx) - 1, y, '.'); // 足のあいだ
-      for (let y = baseY - 1 + R(6); y < ly + R(14); y++) set(Math.round(cx), y, '.');
+      // 足のあいだ：股は スカートの すその 少し上（腰から 約14。前の 絵と 同じ）
+      const crotch = baseY - 1 + R(look.child ? 6 : 14);
+      for (let y = crotch; y < ly + R(14); y++) set(Math.round(cx) - 1, y, '.');
+      for (let y = crotch; y < ly + R(14); y++) set(Math.round(cx), y, '.');
       if (look.child) {
         // 子どもは 前の 絵と 同じ 半ズボン：ひざの 上から 下は 肌の 足（細め）と くつした
         const knee = baseY - 1 + R(9.5);
