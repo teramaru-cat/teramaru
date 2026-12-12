@@ -143,7 +143,7 @@ function vending() {
   x.fillRect(3, 19, 10, 4);
   x.fillStyle = '#f0f0f0';
   x.fillRect(11, 14, 2, 3);
-  return { img: c, ox: 8, oy: 25, solid: { w: 14, h: 6 } };
+  return { img: c, ox: 8, oy: 25, solid: { w: 14, h: 6 }, light: { dy: -14, r: 18 } }; // light：夜の ステージで 光る
 }
 
 function fountain() {
@@ -774,6 +774,90 @@ function tourou() {
   return { img: c, ox: 7, oy: 25, solid: { w: 10, h: 4 } };
 }
 
+// よるの はんかがい：ちょうちん（ぼうの 上に 赤い ちょうちん 2つ。light：夜に 光る まるの 大きさ）
+function chochin() {
+  const [c, x] = makeCanvas(22, 40);
+  x.fillStyle = INK;
+  x.fillRect(10, 6, 3, 34);
+  x.fillStyle = '#6a4a30';
+  x.fillRect(11, 7, 1, 33);
+  x.fillStyle = INK;
+  x.fillRect(1, 5, 20, 2); // うで
+  for (const cx of [4, 17]) {
+    x.fillStyle = INK;
+    x.fillRect(cx - 4, 8, 9, 13);
+    x.fillStyle = '#e84a3a';
+    x.fillRect(cx - 3, 9, 7, 11);
+    x.fillStyle = '#b8302a';
+    for (const yy of [11, 14, 17]) x.fillRect(cx - 3, yy, 7, 1);
+    x.fillStyle = INK;
+    x.fillRect(cx - 2, 7, 5, 1);
+    x.fillRect(cx - 2, 21, 5, 1);
+  }
+  x.fillRect(6, 38, 11, 2);
+  return { img: c, ox: 11, oy: 39, solid: { w: 6, h: 4 }, light: { dy: -25, r: 26 } };
+}
+
+// 屋台（のれんと 赤い ちょうちん、木の 台。まわりに 人が 立つ）
+function yatai() {
+  const W = 44, H = 40;
+  const [c, x] = makeCanvas(W, H);
+  // 屋根
+  x.fillStyle = INK;
+  x.fillRect(0, 0, W, 8);
+  x.fillStyle = '#8a5a34';
+  x.fillRect(1, 1, W - 2, 6);
+  x.fillStyle = '#a8703e';
+  x.fillRect(1, 1, W - 2, 2);
+  // はしら
+  x.fillStyle = INK;
+  x.fillRect(3, 8, 3, 32);
+  x.fillRect(W - 6, 8, 3, 32);
+  // のれん（白地に 赤い しるし）
+  for (let i = 0; i < 4; i++) {
+    const nx = 7 + i * 8;
+    x.fillStyle = INK;
+    x.fillRect(nx, 8, 8, 11);
+    x.fillStyle = '#f6f2ea';
+    x.fillRect(nx + 1, 8, 6, 10);
+  }
+  x.fillStyle = '#d84040';
+  x.fillRect(17, 11, 10, 4);
+  // ちょうちん
+  x.fillStyle = INK;
+  x.fillRect(W - 10, 8, 8, 10);
+  x.fillStyle = '#e84a3a';
+  x.fillRect(W - 9, 9, 6, 8);
+  // 台
+  x.fillStyle = INK;
+  x.fillRect(1, 24, W - 2, 16);
+  x.fillStyle = '#9a6a3c';
+  x.fillRect(2, 25, W - 4, 14);
+  x.fillStyle = '#c08a58';
+  x.fillRect(2, 25, W - 4, 2);
+  x.fillStyle = '#7a5030';
+  for (let xx = 8; xx < W - 4; xx += 8) x.fillRect(xx, 28, 1, 11);
+  return { img: c, ox: 22, oy: 39, solid: { w: 40, h: 10 }, light: { dy: -20, r: 34 } };
+}
+
+// 街灯
+function streetLamp() {
+  const [c, x] = makeCanvas(14, 44);
+  x.fillStyle = INK;
+  x.fillRect(6, 8, 3, 36);
+  x.fillStyle = '#5a6a7a';
+  x.fillRect(7, 9, 1, 35);
+  x.fillStyle = INK;
+  x.fillRect(1, 2, 12, 7);
+  x.fillStyle = '#f8e8a0';
+  x.fillRect(2, 4, 10, 4);
+  x.fillStyle = '#4a5a6a';
+  x.fillRect(2, 2, 10, 2);
+  x.fillStyle = INK;
+  x.fillRect(3, 42, 9, 2);
+  return { img: c, ox: 7, oy: 43, solid: { w: 6, h: 4 }, light: { dy: -38, r: 40 } };
+}
+
 export const PROPS = {};
 
 export function buildProps() {
@@ -808,5 +892,8 @@ export function buildProps() {
     sanmon: sanmon(),
     torii: torii(),
     tourou: tourou(),
+    chochin: chochin(),
+    yatai: yatai(),
+    streetLamp: streetLamp(),
   });
 }

@@ -570,10 +570,19 @@ function drawBuilding(x, b) {
     const sw = tw + 8;
     const sx = px + Math.floor((w - sw) / 2);
     const sy = b.kind === 'shop' ? storeY - 12 : wallY + 3;
-    x.fillStyle = '#3a2a20';
-    x.fillRect(sx, sy, sw, 11);
-    x.fillStyle = '#fff6e0';
-    x.fillRect(sx + 1, sy + 1, sw - 2, 9);
-    drawText(x, sign, sx + 4, sy + 2, { font: 'small', color: '#3a2a20' });
+    if (b.neon) {
+      // ネオンの 看板（よるの はんかがい）：こい 地に 光る 色の ふちと 字
+      x.fillStyle = b.neon;
+      x.fillRect(sx - 1, sy - 1, sw + 2, 13);
+      x.fillStyle = '#2a1a3a';
+      x.fillRect(sx + 1, sy + 1, sw - 2, 9);
+      drawText(x, sign, sx + 4, sy + 2, { font: 'small', color: b.neon });
+    } else {
+      x.fillStyle = '#3a2a20';
+      x.fillRect(sx, sy, sw, 11);
+      x.fillStyle = '#fff6e0';
+      x.fillRect(sx + 1, sy + 1, sw - 2, 9);
+      drawText(x, sign, sx + 4, sy + 2, { font: 'small', color: '#3a2a20' });
+    }
   }
 }

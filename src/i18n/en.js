@@ -83,6 +83,10 @@ export default {
   play: {
     loverCome: 'Kitty~!',
     loverTired: 'Huff, huff... too fast...',
+    ownerHuh: 'Hm?',
+    ownerFound: 'Teramaru! Found you!',
+    ownerEnd: 'Taken back home...',
+    kuro: '...',
     petted: 'pet pet…',
     pettedDone: 'Petted +{n}',
     found: 'Found: {name}!',
@@ -172,6 +176,7 @@ export default {
       ok: [['So-so,', 'nya'], ['You can rub', 'way more, nya']],
       low: [['Still a long', 'way to go…'], ['Needs more', 'charm, nya…']],
       faint: [['Drink water', 'often, nya'], ["Don't faint", 'on us, nya…']],
+      caught: [['Your owners', 'found you, nya…'], ['Watch out for', 'the flashlights, nya']],
       kamatte: [['So nice to be', 'petted, nya'], ['A master of', 'begging, nya']],
       bossWin: [['You beat the Boss Cat!', 'Teramaru is number one', 'around here, nya'], ['Beating THAT', 'Boss Cat...', "You're the real deal!"]],
       bossLose: [['The Boss Cat is tough…', 'Make good use of', 'Toilet Fever, nya'], ['Full tummy, litter box,', 'then Fever to', 'catch up fast, nya']],
@@ -231,6 +236,8 @@ export default {
     boss: ['People you smite', 'pile up behind you', 'Taller pile at time-up wins!', "You can't get close to the Boss Cat"],
     machi: ['Word of your win over the Boss Cat', 'has spread all over downtown, nya.', 'Lots of people and cats here, nya.'],
     catlover: ['If a cat lover sees you, they chase you, nya.', 'Get caught and they pet you. No moving!'],
+    yoru: ['Night Town, nya.', 'The lanterns are so pretty...', 'Better stay away from the men in black suits, nya.'],
+    owner: ['Your owners are searching with flashlights, nya!', 'Step into the light and they find you.', 'Get found and it is back home. Game over, nya.'],
     otera: ['Temple Street is always lively, nya.', 'But lately, people in black suits', 'have been seen around here, nya...'],
     nextKey: 'OK: next',
     nextTouch: 'Tap: next',
@@ -298,6 +305,9 @@ export default {
     kimonoB: { name: 'Blue Kimono Visitor' },
     dangoya: { name: 'Dango Seller' },
     omiyageya: { name: 'Souvenir Seller' },
+    yopparai: { name: 'Tipsy Salaryman', words: ['Hic!', 'Kitty~'] },
+    yopparaiB: { name: 'Tipsy Guy in Glasses', words: ['Hic!', 'One more round...'] },
+    yakitoriya: { name: 'Yakitori Cook' },
     catloverC: { name: 'Cat Lover' },
   },
   find: {
@@ -316,12 +326,13 @@ export default {
   },
   item: {
     bread: 'Bread', onigiri: 'Rice Ball', candy: 'Candy', fish: 'Fish',
-    meat: 'Meat', tomato: 'Tomato', jerky: 'Jerky', crumbs: 'Crumbs', ekiben: 'Ekiben Lunch', dango: 'Dango', manju: 'Manju Bun',
+    meat: 'Meat', tomato: 'Tomato', jerky: 'Jerky', crumbs: 'Crumbs', ekiben: 'Ekiben Lunch', dango: 'Dango', manju: 'Manju Bun', yakitori: 'Yakitori',
   },
   sign: {
     bakery: 'BAKERY', fish: 'FISH', cafe: 'CAFE', books: 'BOOKS', flowers: 'FLOWERS', market: 'MARKET',
     hospital: 'HOSPITAL', ramen: 'RAMEN', pharmacy: 'PHARMACY', kiosk: 'KIOSK',
     konbini: 'MART', hotel: 'HOTEL', station: 'STATION',
     omiyage: 'GIFTS', dango: 'DANGO', senbei: 'CRACKERS', ocha: 'TEA',
+    bar: 'BAR', karaoke: 'KARAOKE', izakaya: 'PUB', snack: 'SNACK', yakitori: 'YAKITORI', oden: 'ODEN', game: 'GAMES',
   },
 };

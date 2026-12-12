@@ -26,6 +26,9 @@ import { Tutorial, drawHowTo } from '../game/tutorial.js';
 import { BossBattle } from '../game/boss.js';
 import { Finds } from '../game/finds.js';
 import { CatLovers } from '../game/catlover.js';
+import { Owners } from '../game/owners.js';
+import { Kuro } from '../game/kuro.js';
+import { Night } from '../game/night.js';
 import { save } from '../core/save.js';
 import { tr } from '../i18n/index.js';
 
@@ -76,6 +79,10 @@ export class PlayScene {
     // おとしもの（ネジなど）。チュートリアルには 落ちていない
     this.finds = new Finds(this.stage.tutorial ? [] : this.spawner.spots, stageId, game.save.archive?.items ?? {}, this.cat);
     this.lovers = new CatLovers(this, this.spawner.spots, s); // ねこずきの人（まちなか〜。rules.catlover。はじめから 街に いる）
+    this.owners = new Owners(this, this.spawner.spots, s); // ライトで さがしている かいぬしさん（rules.owners。みつかったら おしまい）
+    this.kuro = new Kuro(this); // くろい スーツの 2人組（rules.kuro）
+    this.night = this.town.stage.night ? new Night(this.town) : null; // 夜の ステージ
+    this.endText = 'play.end'; // おしまいの 字（かいぬしさんに みつかったときは かわる）
     this.hiss = 0; // シャー！の残り秒
     this.fx = new Effects(); // 街の中の演出（座標は街）
     this.flash = 0; // 白いフェード
@@ -253,7 +260,13 @@ export class PlayScene {
       this.spawner.update(dt, this.cat);
       this.strays.update(dt, this.town, this.spawner.targets, this.cat);
       // ねこずきの人は 時間が 進んでいる間だけ 動く（水飲み・爪とぎ・トイレの 動きの間は かたまる）
-      if (!['drink', 'scratch', 'toilet'].includes(this.action?.kind)) this.lovers.update(dt, this.cat, this.town, this.view(), false);
+      if (!['drink', 'scratch', 'toilet', 'found'].includes(this.action?.kind)) {
+        this.lovers.update(dt, this.cat, this.town, this.view(), false);
+        this.kuro.update(dt, this.cat, this.town, this.view());
+        // なでられている間も かいぬしさんは さがしている
+        const o = this.owners.update(dt, this.cat, this.town);
+        if (o) this.startFound(o);
+      }
       return;
     }
     if (this.thirsty()) { this.startFaint(); return; }
@@ -286,6 +299,10 @@ export class PlayScene {
     }
     const lover = this.lovers.update(dt, this.cat, this.town, this.view(), this.state.toilet <= 0);
     if (lover) { this.startPetted(lover); return; }
+    // かいぬしさん：ライトに てらされたら みつかって おしまい
+    this.kuro.update(dt, this.cat, this.town, this.view());
+    const owner = this.owners.update(dt, this.cat, this.town);
+    if (owner) { this.startFound(owner); return; }
 
     // ターゲットに触れたら、てらまりんぐへ（トイレのあとのダッシュ中は自動で成功）
     const t = this.spawner.touching(this.cat, (x) => this.guarded(x));
@@ -725,6 +742,30 @@ export class PlayScene {
     this.fx.add(new PopText(l.x, l.y - 34, tr('play.loverTired'), UI.pink, 1.6));
   }
 
+  // かいぬしさんが「ん？」と 立ち止まる（ライトの そばに てらまるが いる）
+  onOwnerHuh(o) {
+    this.fx.add(new PopText(o.x, o.y - 34, tr('play.ownerHuh'), UI.orangeD, 1.0));
+    audio.sfx('warn');
+  }
+
+  // くろい スーツの 人が ちらっと 見る
+  onKuroGlance(k) {
+    this.fx.add(new PopText(k.x, k.y - 34, tr('play.kuro'), '#8a8a9a', 1.2));
+  }
+
+  // かいぬしさんに みつかった：少し 見せてから おしまい（おうちに つれて かえられる）
+  startFound(owner) {
+    this.state.toilet = 0;
+    this.state.scratch = 0;
+    this.state.caughtHome = true;
+    this.action = { kind: 'found', t: 0, owner };
+    this.cat.stop();
+    this.cat.dir = owner.x < this.cat.x ? 'left' : 'right';
+    this.fx.add(new PopText(owner.x, owner.y - 34, tr('play.ownerFound'), UI.red, 1.6));
+    audio.sfx('hiss');
+    audio.buzz([80, 60, 80]);
+  }
+
   // ねこずきの人に つかまった：なでられている間は 動けない（時間は へる）
   startPetted(lover) {
     this.action = { kind: 'petted', t: 0, lover };
@@ -788,6 +829,9 @@ export class PlayScene {
         audio.sfx('recover');
       }
       this.action = null;
+    } else if (a.kind === 'found') {
+      // かいぬしさんに みつかった → おしまい
+      if (a.t >= BAL.owners.found) { this.action = null; this.startEnding('play.ownerEnd'); }
     } else if (a.kind === 'petted') {
       if (a.t >= BAL.catlover.pet) {
         const n = BAL.catlover.tp;
@@ -863,7 +907,8 @@ export class PlayScene {
     });
   }
 
-  startEnding() {
+  startEnding(text = 'play.end') {
+    this.endText = text;
     this.ending = 1.8;
     audio.sfx('end');
     this.action = null;
@@ -953,7 +998,7 @@ export class PlayScene {
       ctx.fillStyle = `rgba(20,12,8,${0.45 * a})`;
       ctx.fillRect(0, 0, screen.W, screen.H);
       const pop = Math.round(Math.max(0, 1 - (1.8 - this.ending) * 5) * -20);
-      drawText(ctx, tr('play.end'), screen.W / 2, 70 + pop, { scale: 2, color: UI.orange, outline: UI.ink, align: 'center' });
+      drawText(ctx, tr(this.endText), screen.W / 2, 70 + pop, { scale: 2, color: UI.orange, outline: UI.ink, align: 'center' });
     }
   }
 
@@ -1020,6 +1065,8 @@ export class PlayScene {
     things.push(...this.finds.things(ctx, cx, cy));
     for (const s of this.strays.list) things.push({ y: s.y, draw: () => this.drawStray(ctx, s, cx, cy) });
     things.push(...this.lovers.things(ctx, cx, cy));
+    things.push(...this.owners.things(ctx, cx, cy));
+    things.push(...this.kuro.things(ctx, cx, cy));
     things.push({ y: this.cat.y, draw: () => this.drawCat(ctx, cx, cy) });
     this.drawZones(ctx, cx, cy);
     this.boss?.drawZone(ctx, cx, cy);
@@ -1035,6 +1082,9 @@ export class PlayScene {
         ctx.fillRect(hx + dx + (dx < 0 ? -1 : dx > 0 ? 1 : 0), hy + dy - 1, 1, 1);
       }
     }
+
+    // 夜の ステージ：やみを かぶせて、あかりと かいぬしさんの ライトの ところだけ 明るく
+    if (this.night) this.night.draw(ctx, cx, cy, screen.W, screen.H, this.owners.lights());
 
     ctx.save();
     ctx.translate(-cx, -cy);

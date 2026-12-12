@@ -22,6 +22,7 @@ import { JUTAKU } from './maps/jutaku.js';
 import { AKICHI } from './maps/akichi.js';
 import { EKIMAE } from './maps/ekimae.js';
 import { OTERA } from './maps/otera.js';
+import { HANKAGAI } from './maps/hankagai.js';
 import { tr } from '../i18n/index.js';
 
 // しくみ（ステージごとに、オン・オフや数を変える）
@@ -32,7 +33,9 @@ export const RULES = {
   scratch: true, // 爪とぎで TP 2倍
   onedari: true, // おねだり（構ってもらう）
   strays: 0, // ほかの猫の数（ニガテゾーン）
-  catlover: 0, // ねこずきの人が やってくる回数（まちなか〜。game/catlover.js）
+  catlover: 0, // ねこずきの人の 数（まちなか〜。game/catlover.js）
+  owners: 0, // ライトで さがしている かいぬしさんの 数（よるの はんかがい〜。みつかったら おしまい。game/owners.js）
+  kuro: false, // くろい スーツの 人が ときどき よこぎる（だんなの 前ぶれ。game/kuro.js）
   timer: true, // 制限時間（90秒）。false なら時間なし・スコアなし（チュートリアル）
 };
 
@@ -122,10 +125,13 @@ export const AREAS = [
       },
       {
         id: 'hankagai',
-        // よるの はんかがい：ちょうちん・屋台・ネオン。ふらふら歩く人。黒いスーツの人が ときどき通る（だんなの 前ぶれ）
-        map: null,
-        targets: {},
-        rules: { water: true, food: true, fever: true, strays: 3, catlover: 3 },
+        // よるの はんかがい（夜）：ちょうちん・屋台・ネオン。ふらふら歩く よっぱらい・やきとり屋さん。
+        // ここで初めて かいぬしさん（ライトで さがしている。てらされたら つれて かえられて おしまい）。
+        // くろい スーツの 2人組が ときどき よこぎる（だんなの 前ぶれ）
+        map: HANKAGAI,
+        targets: { salaryman: 5, ol: 2, olB: 2, yopparai: 3, yopparaiB: 3, yakitoriya: 2, traveler: 1, travelerC: 1 },
+        rules: { water: true, food: true, fever: true, strays: 3, catlover: 2, owners: 2, kuro: true },
+        intro: ['yoru', 'owner'],
         unlock: { after: 'otera', score: 2500 },
       },
       {

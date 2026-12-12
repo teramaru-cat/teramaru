@@ -30,6 +30,8 @@ function pickComment(sc, st, newBest) {
   const total = sc.total;
   // ボスねこ戦は、勝ち負けで決まる
   if (st.boss) return st.boss.won ? { ...pick('bossWin'), mood: 'great' } : { ...pick('bossLose'), mood: 'low' };
+  // かいぬしさんに みつかって つれて かえられた
+  if (st.caughtHome) return { ...pick('caught'), mood: 'low' };
   if (newBest && total >= 1000) return { ...pick('best'), mood: 'great' };
   if (total >= 2000) return pick('great');
   if ((st.faints ?? 0) > 0) return { ...pick('faint'), mood: 'low' };
