@@ -154,9 +154,11 @@ const TEASER = {
 function drawTeaser(ctx, look, top, bot, x0) {
   const style = look.teaserStyle === 'feather' || look.teaserStyle === 'toy' ? 'feather' : 'grass';
   const T = TEASER[style];
+  // teaser は 色（文字）か true（既定の色）
+  const tc = typeof look.teaser === 'string' ? look.teaser : null;
   const col = style === 'grass'
-    ? { y: look.teaser ?? '#c8dc78', Y: shade(look.teaser ?? '#c8dc78', -0.25), g: '#5a8a3a' }
-    : { a: look.teaser ?? '#f07890', b: look.teaser2 ?? '#f6f2ea', g: '#b07a48' };
+    ? { y: tc ?? '#c8dc78', Y: shade(tc ?? '#c8dc78', -0.25), g: '#5a8a3a' }
+    : { a: tc ?? '#f07890', b: look.teaser2 ?? '#f6f2ea', g: '#b07a48' };
   const ox = x0 + 1 + T.dx;
   const oy = top + DY + 1 + T.dy;
   const fill = (x, y) => { const ch = T.rows[y]?.[x]; return ch && ch !== '.' && ch !== 'g'; };
