@@ -106,7 +106,7 @@ export const AREAS = [
         // ここで初めて ねこずきの人（追いかけてきて なでられる）
         map: EKIMAE,
         targets: { salaryman: 6, ol: 3, olB: 3, student: 4, studentB: 2, studentC: 2, traveler: 2, travelerC: 2, grandma: 2 },
-        rules: { water: true, food: true, fever: true, strays: 2, catlover: 2 },
+        rules: { water: true, food: true, fever: true, strays: 3, catlover: 2 },
         intro: ['machi', 'catlover'],
         unlock: { after: 'bossneko', win: true },
       },
