@@ -8,6 +8,7 @@ import { audio } from '../core/audio.js';
 import { drawText, textWidth } from '../core/text.js';
 import { panel } from '../core/ui.js';
 import { UI } from '../art/palette.js';
+import { shortSleeve } from '../art/people.js';
 import { SPR } from '../art/sprites.js';
 import { drawDigits, digitsWidth } from '../art/digits.js';
 import { BAL } from '../data/balance.js';
@@ -34,6 +35,16 @@ function capsule(ctx, x0, y0, x1, y1, r, col) {
     const dx = px - u * vx;
     const dy = py - u * vy;
     if (dx * dx + dy * dy <= (r + 0.35) * (r + 0.35)) ctx.fillRect(x, y, 1, 1);
+  }
+}
+
+// のばした腕（ふち → そで）。半そでの人は 肩から 少し先で 肌に かわる
+function armCapsule(ctx, x0, y0, x1, y1, r, look) {
+  capsule(ctx, x0, y0, x1, y1, r + 1, UI.ink);
+  capsule(ctx, x0, y0, x1, y1, r, look.top ?? '#3c4a6a');
+  if (shortSleeve(look)) {
+    const k = 0.35;
+    capsule(ctx, x0 + (x1 - x0) * k, y0 + (y1 - y0) * k, x1, y1, r, look.skin ?? '#f2c9a0');
   }
 }
 
@@ -392,8 +403,7 @@ export class KamatteScene {
       P.ex = wx;
       P.ey = Math.abs(wy - P.sy) < 1 ? P.sy : P.sy + Math.sign(wy - P.sy) * Math.round(Math.abs(wx - P.sx) / n);
       P.drawArm = () => {
-        capsule(o, P.sx, P.sy, P.ex, P.ey, P.img.armR + 1, UI.ink);
-        capsule(o, P.sx, P.sy, P.ex, P.ey, P.img.armR, P.look.top ?? '#3c4a6a');
+        armCapsule(o, P.sx, P.sy, P.ex, P.ey, P.img.armR, P.look);
       };
     }
 
@@ -449,15 +459,13 @@ export class KamatteScene {
     const style = this.toyStyle ?? TOY_STYLE;
     const hit = this.punch > 0; // パンチ中
     const skin = look.skin ?? '#f2c9a0';
-    const sleeve = look.top ?? '#3c4a6a';
     const armR = SPR.peopleBig[this.target.id].armR;
     const lerp = (a, c, k) => a + (c - a) * k;
     const k = hit ? 1 : 0;
 
     // 上の画面の外から腕だけ（2・3）
     const armFromTop = (sx, sy, hx, hy) => {
-      capsule(o, sx, sy, hx + 3, hy - 1, armR + 1, UI.ink);
-      capsule(o, sx, sy, hx + 3, hy - 1, armR, sleeve);
+      armCapsule(o, sx, sy, hx + 3, hy - 1, armR, look);
     };
 
     if (style === 1) {
@@ -474,7 +482,7 @@ export class KamatteScene {
       const a = 2.25 + 0.35 * Math.sin(t * 5);
       const tip = { x: lerp(hx + Math.cos(a) * 26, catX - 10, k), y: lerp(hy + Math.sin(a) * 26, catTop + 12, k) };
       drawWall(o, catX - 18, catTop + 37, 36, h);
-      const arm = () => { capsule(o, sx, sy, hx + 3, hy, person.armR + 1, UI.ink); capsule(o, sx, sy, hx + 3, hy, person.armR, sleeve); };
+      const arm = () => armCapsule(o, sx, sy, hx + 3, hy, person.armR, look);
       arm();
       o.drawImage(person, px, py);
       this.drawToyCat(o, catX, catTop, hit);
@@ -636,9 +644,15 @@ export class KamatteScene {
       };
       // ふち → 服の色（ドットの格子にそって。ぼかしなし）
       const thick = person.big ? 1 : 0; // 大きい人は腕も太く
+      // 半そでの人：前腕は 肌（上腕は 肩の 近くだけ そで）
+      const bare = shortSleeve(look) ? (look.skin ?? '#f2c9a0') : null;
       for (const [r, col] of [[2 + thick, UI.ink], [1 + thick, look.top ?? '#3c4a6a']]) {
         ctx.fillStyle = col;
         if (!person.big) seg(sx, sy, el.x, el.y, r);
+        if (bare && r === 1 + thick) {
+          ctx.fillStyle = bare;
+          if (!person.big) seg(sx + (el.x - sx) * 0.5, sy + (el.y - sy) * 0.5, el.x, el.y, r);
+        }
         seg(el.x, el.y, wx, wy, r);
       }
     }

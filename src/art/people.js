@@ -8,6 +8,8 @@ import { drawAnimalLeg, drawAnimalBody } from './animals.js';
 
 export const INK = '#2a1d17';
 const WHITE = '#f6f2ea';
+// 半そで（アロハ など）：ひじから先は 肌
+export const shortSleeve = (look) => !!look.aloha || !!look.shortSleeve;
 
 function outline(c, ctx) {
   const w = c.width;
@@ -99,10 +101,14 @@ function drawDeco(R, look, top, bot) {
     R(5, top + 2, 2, 2, look.scarf);
   }
   if (look.catShirt) {
+    // ねこがら：小さい ねこの顔（耳 2つ ＋ 顔）を ずらして ならべる
     const C = look.catShirt;
-    R(4, top + 2, 1, 1, C);
-    R(7, top + 2, 1, 1, C);
-    R(4, top + 3, 4, 2, C);
+    for (const [x, y] of [[2, 2], [6, 4], [3, 6]]) {
+      if (top + y + 1 >= bot) continue;
+      R(x, top + y, 1, 1, C);
+      R(x + 2, top + y, 1, 1, C);
+      R(x, top + y + 1, 3, 1, C);
+    }
   }
   if (look.aloha) {
     // アロハ：ひらいた えり と、花・葉っぱの がら
@@ -115,28 +121,56 @@ function drawDeco(R, look, top, bot) {
   }
 }
 
-// ねこじゃらし（ふちを付けたあとに描く。細い くき なので ふちは付けない）。x0 は絵の左の すき間（PAD）
+// ねこじゃらし（ふちを付けたあとに描く）。x0 は絵の左の すき間（PAD）。手は 向かって右（x=11）
+// teaserStyle：'grass'（草の ねこじゃらし：ふさふさの 細長い 穂が 先で ななめに かたむく）| 'feather'（おもちゃ：棒の先に はねの たば）
+// 穂・はねは 小さい表で 描いて、まわりに ふちを つける。くきは ほそい 1ドットで ふちなし
+const TEASER = {
+  // y：穂（うす黄緑）  Y：穂の すじ（こい めの 黄緑）  g：くき。穂は 先も ねもとも まるい 細長い 形で、つぶつぶ（葉っぱに 見えないように すじは 入れない）
+  grass: { dx: 11, dy: -12, rows: [
+    '..yy.',
+    '.yYyy',
+    '.yyyY',
+    'yYyy.',
+    'yyyY.',
+    'yYyy.',
+    '.yy..',
+    '.g...',
+    'g....',
+    'g....',
+    'g....',
+  ] },
+  // a・b：はね（2色）  g：棒
+  feather: { dx: 11, dy: -11, rows: [
+    'a.b.a',
+    'aabaa',
+    '.aba.',
+    '..a..',
+    '.g...',
+    '.g...',
+    'g....',
+    'g....',
+  ] },
+};
 function drawTeaser(ctx, look, top, bot, x0) {
-  const P = (x, y, w, h, col) => { ctx.fillStyle = col; ctx.fillRect(x0 + x + 1, y + DY + 1, w, h); };
-  const STEM = '#4a7a30';
-  if (look.teaserStyle === 'toy') {
-    // おもちゃ：手に みじかい棒、先から ひもで ポンポンが ぶらさがる
-    const STICK = '#b07a48';
-    P(11, top - 1, 1, bot - top, STICK);
-    P(12, top - 2, 1, 1, STICK);
-    P(13, top - 3, 1, 1, STICK);
-    P(14, top - 3, 1, 3, '#8a8a92'); // ひも
-    P(13, top, 4, 4, INK);
-    P(14, top + 1, 2, 2, look.teaser);
-    return;
+  const style = look.teaserStyle === 'feather' || look.teaserStyle === 'toy' ? 'feather' : 'grass';
+  const T = TEASER[style];
+  const col = style === 'grass'
+    ? { y: look.teaser ?? '#c8dc78', Y: shade(look.teaser ?? '#c8dc78', -0.25), g: '#5a8a3a' }
+    : { a: look.teaser ?? '#f07890', b: look.teaser2 ?? '#f6f2ea', g: '#b07a48' };
+  const ox = x0 + 1 + T.dx;
+  const oy = top + DY + 1 + T.dy;
+  const fill = (x, y) => { const ch = T.rows[y]?.[x]; return ch && ch !== '.' && ch !== 'g'; };
+  // 穂・はねの ふち（くき・棒には つけない）
+  ctx.fillStyle = INK;
+  for (let y = -1; y <= T.rows.length; y++) for (let x = -1; x <= 8; x++) {
+    if (fill(x, y) || T.rows[y]?.[x] === 'g') continue;
+    if ([[1, 0], [-1, 0], [0, 1], [0, -1]].some(([dx, dy]) => fill(x + dx, y + dy))) ctx.fillRect(ox + x, oy + y, 1, 1);
   }
-  // 草のねこじゃらし：くきは ほそく、先の 穂は 外へ たれる（ふさふさ）
-  P(11, top - 4, 1, bot - top + 3, STEM);
-  P(12, top - 6, 1, 2, STEM);
-  P(12, top - 8, 1, 2, look.teaser);
-  P(13, top - 8, 1, 4, look.teaser);
-  P(14, top - 6, 1, 3, look.teaser);
-  P(13, top - 9, 1, 1, look.teaser);
+  T.rows.forEach((r, y) => [...r].forEach((ch, x) => { if (col[ch]) { ctx.fillStyle = col[ch]; ctx.fillRect(ox + x, oy + y, 1, 1); } }));
+  // くき・棒は 手まで のばす
+  ctx.fillStyle = col.g;
+  const sx = ox + [...T.rows[T.rows.length - 1]].indexOf('g');
+  for (let y = oy + T.rows.length; y < top + DY + 1 + (bot - top) - 1; y++) ctx.fillRect(sx, y, 1, 1);
 }
 
 // 小さい姿の顔（目・ほっぺ・口・口ひげ・メガネ）
@@ -177,8 +211,8 @@ export const PERSON_H = 29;
 const DY = 3; // 頭を大きくした分、体と足を下げる
 
 // 街の姿（14×29、足元が下の真ん中）。step=true で片足を上げたコマ
-// ねこじゃらしを持つ人は、絵のはばを 左右に 2ドットずつ ひろげる（まん中は かわらない）
-const PAD = (look) => (look.teaser ? 2 : 0);
+// ねこじゃらしを持つ人は、絵のはばを 左右に 4ドットずつ ひろげる（まん中は かわらない）
+const PAD = (look) => (look.teaser ? 4 : 0);
 
 export function makePerson(look, step = false) {
   const [c, ctx] = makeCanvas(PERSON_W + PAD(look) * 2, PERSON_H);
@@ -221,6 +255,7 @@ export function makePerson(look, step = false) {
   R(10, top + 1, 1, bot - top - 2, look.top);
   R(1, bot - 1, 1, 1, look.skin);
   R(10, bot - 1, 1, 1, look.skin);
+  if (shortSleeve(look)) { R(1, top + 3, 1, bot - top - 4, look.skin); R(10, top + 3, 1, bot - top - 4, look.skin); } // 半そで
   if (look.tie) {
     R(4, top, 1, 1, WHITE);
     R(7, top, 1, 1, WHITE);
@@ -314,6 +349,7 @@ export function makeCrouch(look, style) {
   R(2, top, 8, bot - top, look.top);
   R(10, top + 1, 1, bot - top - 1, look.top); // 右腕はひざの上
   R(10, bot, 1, 1, look.skin);
+  if (shortSleeve(look)) R(10, top + 3, 1, bot - top - 3, look.skin); // 半そで
   if (look.tie) {
     R(4, top, 1, 1, WHITE);
     R(7, top, 1, 1, WHITE);
@@ -342,6 +378,10 @@ export function box(ctx, x, y, w, h, col) {
   ctx.fillStyle = col;
   ctx.fillRect(E(x), E(y), E(w), E(h));
 }
+
+// 足の太さ（2ドット単位）。skin：肌・タイツの足（スカート・子ども）  pants：ズボン。くつは 16
+// 前は skin 8・pants 12 で、細すぎた（見くらべ sample/ekimae-people.html）
+export const LEG_W = { skin: 12, pants: 14 };
 
 // 1本の足（x, y は地面に着いている点。lift は持ち上がっている高さ）
 export function drawLeg(ctx, look, leg, x, y, lift, topY) {
@@ -376,7 +416,7 @@ export function drawLeg(ctx, look, leg, x, y, lift, topY) {
     return;
   }
   const legCol = look.garment === 'skirt' || look.child ? look.legs : look.bottom;
-  const legW = look.garment === 'skirt' || look.child ? 8 : 12;
+  const legW = look.garment === 'skirt' || look.child ? LEG_W.skin : LEG_W.pants;
   box(ctx, x - legW / 2, topY, legW, fy - topY - 6, legCol);
   ctx.fillStyle = shade(legCol, -0.18);
   ctx.fillRect(E(x - legW / 2) + legW - 2, E(topY), 2, E(fy - topY - 6));
@@ -415,6 +455,21 @@ export function drawGarment(ctx, look, cx, bx, by = 0, ground = 112) {
           ctx.fillRect(X + 4, fy + 4, 2, 2);
         };
         for (const [fx, fy] of [[-26, 2], [-8, 14], [10, 2], [24, 16], [-30, 18]]) fl(fx, fy);
+        break;
+      }
+      if (look.catShirt) {
+        // ねこがら（ねこの顔：耳 2つ・顔・目は 服の色）
+        for (const [fx, fy] of [[-28, 0], [-6, 10], [16, 0], [-20, 16], [20, 16]]) {
+          const X = E(x + fx);
+          ctx.fillStyle = look.catShirt;
+          ctx.fillRect(X, fy, 2, 2);
+          ctx.fillRect(X + 8, fy, 2, 2);
+          ctx.fillRect(X, fy + 2, 10, 6);
+          ctx.fillRect(X + 2, fy + 8, 6, 2);
+          ctx.fillStyle = look.top;
+          ctx.fillRect(X + 2, fy + 4, 2, 2);
+          ctx.fillRect(X + 6, fy + 4, 2, 2);
+        }
         break;
       }
       ctx.fillStyle = shade(look.top, -0.25);

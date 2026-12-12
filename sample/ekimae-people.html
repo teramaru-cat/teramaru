@@ -28,19 +28,21 @@
   <div id="rotate"><canvas id="rotate-cat" width="22" height="11"></canvas></div>
   <main>
     <h1>2-1 えきまえ に出る 人の 見くらべ</h1>
-    <p class="note">「街」は ゲームと同じ絵を 4倍。「てらまりんぐ」は 足のまわりを回る画面（足元）を 2倍。「なでなで」は かまっての大きい絵。</p>
+    <p class="note">「街」は ゲームと同じ絵を 4倍。「てらまりんぐ」は 足のまわりを回る画面（足元）を 2倍。「なでなで」は かまっての大きい絵。<br>
+    直したところ：アロハは 半そで（ひじから先は 肌。のばす 腕も）／ねこずきの人は 白い みみ・ねこがら・ねこじゃらしの 形／大きい絵の 肩を すらっと（いちばん下に 前と ならべた）／てらまりんぐの 足を 太く（いちばん下）。女の人の しゃがみは「A ひざを そろえて まっすぐ」に きまり。</p>
     <div id="list"></div>
   </main>
   <script type="module" src="src/main.js"></script>
   <script type="module">
-    import { makePerson, makeCrouch, makeSuitcase, drawLeg, drawGarment } from './src/art/people.js';
-    import { makePortrait, makeBigBack } from './src/art/portrait.js';
+    import { makePerson, makeCrouch, makeSuitcase, drawLeg, drawGarment, LEG_W } from './src/art/people.js';
+    import { makePortrait, makeBigBack, PORTRAIT_STYLE as ST } from './src/art/portrait.js';
 
     const SKIN = '#f2c9a0';
     const SAILOR = { skin: '#f6d0b0', top: '#f6f2ea', sailor: '#2a3a6a', scarf: '#d84040', skirt: '#2a3a6a', legs: '#f6d0b0', socks: '#f6f2ea', shoes: '#3a2a20', garment: 'skirt' };
     const GIRL_LEGS = [{ x: -16, y: 0, r: 6 }, { x: 16, y: 0, r: 6 }];
     const TRAVEL_LEGS = [{ x: -20, y: 0, r: 7 }, { x: 12, y: 0, r: 7 }, { x: 50, y: 6, r: 14, suitcase: true }];
-    const CATLOVER = { skin: '#f6d0b0', hair: '#5a3a28', ponytail: true, top: '#f0b0c8', bottom: '#5a5a6a', shoes: '#3a2a20', teaser: '#e8d890', garment: 'coat' };
+    const CAT_LEGS = [{ x: -18, y: 0, r: 7 }, { x: 18, y: 0, r: 7 }];
+    const CATLOVER = { skin: '#f6d0b0', hair: '#5a3a28', ponytail: true, top: '#f0b0c8', bottom: '#5a5a6a', shoes: '#3a2a20', teaser: '#c8dc78', garment: 'coat' };
     const GROUPS = [
       { title: 'がくせい（A・B・C ぜんぶ出す。A の数 ＝ B と C を あわせた数）', cands: [
         { name: 'A 学ラン', look: { skin: SKIN, hair: '#1e1e24', top: '#262a3a', bottom: '#262a3a', shoes: '#2a1d17', buttons: '#e8c040', garment: 'coat' },
@@ -53,21 +55,12 @@
         { name: 'B 赤に 黄色い花', look: { skin: '#e8b890', hair: '#2a2a30', top: '#d84040', aloha: { flower: '#f8e070', leaf: '#2a7a4a' }, bottom: '#e8dcc0', shoes: '#3a2a20', suitcase: '#3a8ad0', garment: 'coat' }, legs: TRAVEL_LEGS },
         { name: 'C むぎわら帽子＋青アロハ', look: { skin: SKIN, hair: '#6a4a30', hat: 'straw', capColor: '#e8c878', ribbonColor: '#d84040', top: '#3a7ac8', aloha: { flower: '#f6f2ea', leaf: '#3a9a5a' }, bottom: '#5a6a8a', shoes: '#3a2a20', suitcase: '#f07890', garment: 'coat' }, legs: TRAVEL_LEGS },
       ] },
-      { title: 'ねこずきの人：みみ（ねもとの広い 三角・内がわ ピンク）と ねこじゃらし', cands: [
-        { name: 'A 白いみみ＋草の ねこじゃらし', look: { ...CATLOVER, catEars: '#f6f2ea' } },
-        { name: 'B 茶色のみみ＋草の ねこじゃらし', look: { ...CATLOVER, catEars: '#c8823a' } },
-        { name: 'C 白いみみ＋おもちゃ（ひもに ポンポン）', look: { ...CATLOVER, catEars: '#f6f2ea', teaserStyle: 'toy', teaser: '#f07890' } },
-        { name: 'D ねこシャツ＋茶色のみみ＋おもちゃ', look: { ...CATLOVER, top: '#f6f2ea', catShirt: '#c8823a', catEars: '#c8823a', teaserStyle: 'toy', teaser: '#f07890' } },
+      { title: 'ねこずきの人：白い ねこみみ＋ねこがらの シャツ（ねこの顔を ならべる）＋ねこじゃらし', cands: [
+        { name: 'A 白シャツに 茶色の ねこ＋草の ねこじゃらし（穂を 大きく ふさふさに）', look: { ...CATLOVER, catEars: '#f6f2ea', top: '#f6f2ea', catShirt: '#c8823a' }, legs: CAT_LEGS },
+        { name: 'B 白シャツに 茶色の ねこ＋おもちゃ（棒の先に はねの たば）', look: { ...CATLOVER, catEars: '#f6f2ea', top: '#f6f2ea', catShirt: '#c8823a', teaserStyle: 'feather', teaser: '#f07890' }, legs: CAT_LEGS },
+        { name: 'C ピンクの シャツに 白い ねこ＋草の ねこじゃらし', look: { ...CATLOVER, catEars: '#f6f2ea', catShirt: '#f6f2ea' }, legs: CAT_LEGS },
       ] },
     ];
-    // しゃがみかた（女の人）
-    const CROUCH = [
-      { name: 'セーラー服', look: { ...SAILOR, hair: '#3a2a24', longHair: true } },
-      { name: 'かいぬし（ピンクの服・スカート）', look: { skin: '#f6d0b0', hair: '#5a3a28', longHair: true, top: '#f0a8a0', skirt: '#8a7a5a', legs: '#f6d0b0', shoes: '#f6f2ea', garment: 'skirt' } },
-      { name: '家族のお母さん（ズボン）', look: { skin: '#f2c9a0', hair: '#4a3020', ponytail: true, top: '#e8a040', bottom: '#4a5a7a', shoes: '#3a2a20', garment: 'coat' } },
-      { name: 'ねこずきの人（ズボン）', look: { ...CATLOVER, catEars: '#f6f2ea' } },
-    ];
-    const STYLES = [['wide', 'いま（ひざを ひらく）'], ['together', 'A ひざを そろえて まっすぐ'], ['side', 'B ひざを そろえて 横へ 流す']];
     const scaled = (img, k, bg) => {
       const c = document.createElement('canvas');
       c.width = img.width * k; c.height = img.height * k;
@@ -124,23 +117,46 @@
       s.append(cands);
       list.append(s);
     }
+    const section = (title) => { const s = document.createElement('section'); s.innerHTML = `<h2>${title}</h2>`; const c = document.createElement('div'); c.className = 'cands'; s.append(c); list.append(s); return c; };
+    const cand = (parent, name) => { const b = document.createElement('div'); b.className = 'cand'; b.innerHTML = `<h3>${name}</h3>`; const r = document.createElement('div'); r.className = 'row'; b.append(r); parent.append(b); return r; };
+    // 街の 小さい絵を 大きく（ねこじゃらし・ねこがら・半そで）
     {
-      const s = document.createElement('section');
-      s.innerHTML = '<h2>しゃがみかたの 研究（女の人。男の人と 子どもは いまの まま）</h2>';
-      const cands = document.createElement('div');
-      cands.className = 'cands';
-      for (const [st, label] of STYLES) {
-        const box = document.createElement('div');
-        box.className = 'cand';
-        box.innerHTML = `<h3>${label}</h3>`;
-        const row = document.createElement('div');
-        row.className = 'row';
-        for (const cd of CROUCH) row.append(fig(scaled(makeCrouch(cd.look, st), 5), cd.name));
-        box.append(row);
-        cands.append(box);
+      const c = section('街の 小さい絵を 8倍で（ねこじゃらしの 形・ねこがら・アロハの 半そで）');
+      const r = cand(c, '立つ ／ しゃがむ');
+      for (const [name, look] of [['ねこずき A 草', GROUPS[2].cands[0].look], ['ねこずき B おもちゃ', GROUPS[2].cands[1].look], ['アロハ', GROUPS[1].cands[0].look]]) {
+        r.append(fig(scaled(makePerson(look), 8), name));
+        r.append(fig(scaled(makeCrouch(look), 8), name + '（しゃがむ）'));
       }
-      s.append(cands);
-      list.append(s);
+    }
+    // 肩：前（ゴツい）と いま（すらっと）
+    {
+      const PEOPLE = [
+        ['学ラン', GROUPS[0].cands[0].look], ['セーラー', GROUPS[0].cands[1].look], ['アロハ', GROUPS[1].cands[0].look], ['ねこずき', GROUPS[2].cands[0].look],
+        ['スーツ', { skin: SKIN, hair: '#2a2a30', top: '#3a4a6a', bottom: '#3a4a6a', shoes: '#2a1d17', tie: '#c04040', garment: 'coat' }],
+        ['子ども', { skin: SKIN, hair: '#3a2a20', child: true, top: '#e8a040', bottom: '#4a5a7a', legs: SKIN, socks: '#f6f2ea', shoes: '#3a2a20' }],
+      ];
+      const c = section('大きい絵の 肩：前（ゴツい）→ いま（すらっと）。肩の 角を まるく 内へ、腕を 3ドット → 2ドット。アップは 肩はばを 頭の 1.15倍くらいに');
+      for (const slim of [false, true]) {
+        ST.slim = slim;
+        const r = cand(c, slim ? 'いま（すらっと）' : '前（ゴツい）');
+        for (const [name, look] of PEOPLE) r.append(fig(scaled(makePortrait(look, 'stand'), 3), name));
+        for (const [name, look] of PEOPLE.slice(0, 3)) r.append(fig(scaled(makeBigBack(look, 'stand', 2.2), 1), name + '（アップ）'));
+      }
+      ST.slim = true;
+    }
+    // てらまりんぐの 足の太さ
+    {
+      const c = section('てらまりんぐの 足の 太さ（肌の足 ／ ズボン。くつは 16）');
+      const SUIT = { skin: SKIN, hair: '#2a2a30', top: '#3a4a6a', bottom: '#3a4a6a', shoes: '#2a1d17', garment: 'coat' };
+      const save = { ...LEG_W };
+      for (const [label, w] of [['前 8 ／ 12（細すぎ）', { skin: 8, pants: 12 }], ['いま 12 ／ 14', { skin: 12, pants: 14 }], ['もっと 14 ／ 16', { skin: 14, pants: 16 }]]) {
+        Object.assign(LEG_W, w);
+        const r = cand(c, label);
+        for (const [look, legs] of [[GROUPS[0].cands[1].look, GIRL_LEGS], [GROUPS[0].cands[0].look, GROUPS[0].cands[0].legs], [SUIT, GROUPS[0].cands[0].legs]]) {
+          const g = ring(look, legs); g.className = 'ring'; r.append(fig(g, ''));
+        }
+      }
+      Object.assign(LEG_W, save);
     }
   </script>
 </body>
