@@ -50,12 +50,12 @@
         { name: 'B セーラー服（長い髪）', look: { ...SAILOR, hair: '#3a2a24', longHair: true }, legs: GIRL_LEGS },
         { name: 'C セーラー服（ポニーテール）', look: { ...SAILOR, hair: '#5a3a28', ponytail: true }, legs: GIRL_LEGS },
       ] },
-      { title: 'りょこうの人：アロハ（ひらいた えり＋花と葉っぱの がら）', cands: [
+      { title: 'りょこうの人：アロハ（ひらいた えり＋花と葉っぱの がら）。B と C に きまり', cands: [
         { name: 'A 青に 白い花', look: { skin: '#e8b890', hair: '#2a2a30', top: '#3a7ac8', aloha: { flower: '#f6f2ea', leaf: '#3a9a5a' }, bottom: '#e8dcc0', shoes: '#3a2a20', suitcase: '#f0c030', garment: 'coat' }, legs: TRAVEL_LEGS },
         { name: 'B 赤に 黄色い花', look: { skin: '#e8b890', hair: '#2a2a30', top: '#d84040', aloha: { flower: '#f8e070', leaf: '#2a7a4a' }, bottom: '#e8dcc0', shoes: '#3a2a20', suitcase: '#3a8ad0', garment: 'coat' }, legs: TRAVEL_LEGS },
         { name: 'C むぎわら帽子＋青アロハ', look: { skin: SKIN, hair: '#6a4a30', hat: 'straw', capColor: '#e8c878', ribbonColor: '#d84040', top: '#3a7ac8', aloha: { flower: '#f6f2ea', leaf: '#3a9a5a' }, bottom: '#5a6a8a', shoes: '#3a2a20', suitcase: '#f07890', garment: 'coat' }, legs: TRAVEL_LEGS },
       ] },
-      { title: 'ねこずきの人：白い ねこみみ＋ねこがらの シャツ（ねこの顔を ならべる）＋ねこじゃらし', cands: [
+      { title: 'ねこずきの人：白い ねこみみ＋ねこがらの シャツ（ねこの顔を ならべる）＋ねこじゃらし。B と C に きまり', cands: [
         { name: 'A 白シャツに 茶色の ねこ＋草の ねこじゃらし（穂を 大きく ふさふさに）', look: { ...CATLOVER, catEars: '#f6f2ea', top: '#f6f2ea', catShirt: '#c8823a' }, legs: CAT_LEGS },
         { name: 'B 白シャツに 茶色の ねこ＋おもちゃ（棒の先に はねの たば）', look: { ...CATLOVER, catEars: '#f6f2ea', top: '#f6f2ea', catShirt: '#c8823a', teaserStyle: 'feather', teaser: '#f07890' }, legs: CAT_LEGS },
         { name: 'C ピンクの シャツに 白い ねこ＋草の ねこじゃらし', look: { ...CATLOVER, catEars: '#f6f2ea', catShirt: '#f6f2ea' }, legs: CAT_LEGS },
@@ -128,6 +128,20 @@
         r.append(fig(scaled(makeCrouch(look), 8), name + '（しゃがむ）'));
       }
     }
+    // 頭身：なでなで（前）を アップに あわせる
+    {
+      const PEOPLE = [['学ラン', GROUPS[0].cands[0].look], ['セーラー B', GROUPS[0].cands[1].look], ['アロハ B', GROUPS[1].cands[1].look], ['ねこずき C', GROUPS[2].cands[2].look]];
+      const c = section('頭身：なでなで（前）を アップと 同じ 約4頭身に（大人の 立ち姿。胴と 腕を 少し、腰から下を 長く）');
+      for (const tall of [false, true]) {
+        ST.tall = tall;
+        const r = cand(c, tall ? 'いま（約4頭身）' : '前（約2.7頭身）');
+        for (const [name, look] of PEOPLE) {
+          r.append(fig(scaled(makePortrait(look, 'stand'), 2), name + '（前）'));
+          r.append(fig(scaled(makeBigBack(look, 'stand', 2.2), 1), name + '（アップ）'));
+        }
+      }
+      ST.tall = true;
+    }
     // 肩：前（ゴツい）と いま（すらっと）
     {
       const PEOPLE = [
@@ -149,7 +163,7 @@
       const c = section('てらまりんぐの 足の 太さ（肌の足 ／ ズボン。くつは 16）');
       const SUIT = { skin: SKIN, hair: '#2a2a30', top: '#3a4a6a', bottom: '#3a4a6a', shoes: '#2a1d17', garment: 'coat' };
       const save = { ...LEG_W };
-      for (const [label, w] of [['前 8 ／ 12（細すぎ）', { skin: 8, pants: 12 }], ['いま 12 ／ 14', { skin: 12, pants: 14 }], ['もっと 14 ／ 16', { skin: 14, pants: 16 }]]) {
+      for (const [label, w] of [['前 8 ／ 12（細すぎ）', { skin: 8, pants: 12 }], ['さっきの 案 12 ／ 14', { skin: 12, pants: 14 }], ['もっと 14 ／ 16（ゲーム）', { skin: 14, pants: 16 }]]) {
         Object.assign(LEG_W, w);
         const r = cand(c, label);
         for (const [look, legs] of [[GROUPS[0].cands[1].look, GIRL_LEGS], [GROUPS[0].cands[0].look, GROUPS[0].cands[0].legs], [SUIT, GROUPS[0].cands[0].legs]]) {

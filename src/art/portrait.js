@@ -18,7 +18,8 @@ const MOUTH = '#a05a4a';
 //   eyes：'dot'（2×3の黒目）| 'moe'（4×5の大きい目。色の ひとみ・光）
 //   lash：女の人に まつげ   chibi：体を短く（頭身を下げる）   shine：髪に 光の輪   bigHead：アップの頭を大きく
 //   slim：肩はばを せまく、腕を 細く（すらっと）。false で 前の ゴツい 肩（見くらべ用）
-export const PORTRAIT_STYLE = { eyes: 'dot', lash: false, chibi: false, shine: false, bigHead: false, slim: true };
+//   tall：大人の 立ち姿を アップ（大きい うしろ姿）と 同じ 頭身（約4頭身）に。false で 前の 約2.7頭身（見くらべ用）
+export const PORTRAIT_STYLE = { eyes: 'dot', lash: false, chibi: false, shine: false, bigHead: false, slim: true, tall: true };
 export function setPortraitStyle(o) { Object.assign(PORTRAIT_STYLE, o); }
 const ST = PORTRAIT_STYLE;
 const isFemale = (look) => !look.child && (look.garment === 'skirt' || !!look.longHair || !!look.ponytail || !!look.bun);
@@ -194,6 +195,21 @@ const SKIRT = [
   '......fffffff..',
 ];
 
+// 大人の 立ち姿（tall）：アップと 同じ 比率に。頭（高さ23）に 対して、胴は 1.1倍・腰から足もとは 1.8倍
+// （アップは 頭 20・胴 22・腰から下 36）。腕も 胴に あわせて 長く
+const BODY_ADULT_TALL = [...BODY_ADULT.slice(0, 5), ...Array(18).fill(ARM), ...BODY_ADULT.slice(-3)];
+const PANTS_TALL = [...Array(4).fill('.....BBBBBBBBBB'), ...Array(37).fill('.....BBBBBBBBBo'), '....fffffffff..', '...ffffffffff..'];
+// スカートは ひざ下まで（アップは スカート 22・足 14）
+const SKIRT_TALL = [
+  ...Array(4).fill('.....KKKKKKKKKK'),
+  ...Array(6).fill('....KKKKKKKKKKK'),
+  ...Array(7).fill('...KKKKKKKKKKKK'),
+  ...Array(8).fill('..KKKKKKKKKKKKK'),
+  ...Array(16).fill('........LLL....'),
+  '.......ffffff..',
+  '......fffffff..',
+];
+
 const CHILD_ARM = '....tttottttttt';
 const BODY_CHILD = [
   '............sss',
@@ -365,10 +381,13 @@ function bodyRows(look, pose) {
     else if (look.garment === 'skirt') half = CROUCH_ADULT.map((r) => r.replace(/B/g, 'K'));
     else half = CROUCH_ADULT;
   } else if (child) half = BODY_CHILD;
+  else if (ST.tall) half = [...BODY_ADULT_TALL, ...(look.garment === 'skirt' ? SKIRT_TALL : PANTS_TALL)];
   else half = [...BODY_ADULT, ...(look.garment === 'skirt' ? SKIRT : PANTS)];
   if (ST.slim) half = slim(half, child);
   if (ST.chibi) half = squash(half);
-  return mirror(decorate(half, look, child));
+  // 手の行（腕の先の 肌。半そでで 腕が 肌に なる 前に さがす）
+  const hand = half.findIndex((r, i) => i > 2 && /^\.*s+\.?o/.test(r));
+  return Object.assign(mirror(decorate(half, look, child)), { hand });
 }
 
 // 顔（目・ほっぺ・口・メガネ・口ひげ）。x, y は頭の左上
@@ -437,7 +456,7 @@ export function makePortrait(look, pose = 'stand') {
   put(body, BX, TOP + HEAD_H - 1);
   if (look.aloha) alohaPrint(g);
   if (look.catShirt) catPrint(g);
-  const handRow = body.findIndex((r, i) => i > 2 && r.includes('sss')) + 1; // 手の行（体の上から）
+  const handRow = body.hand + 1; // 手の行（体の上から）
   if (pose !== 'stand') {
     // 向かって左の腕（と手）を消して、体のはしにする
     const y0 = TOP + HEAD_H - 1;
