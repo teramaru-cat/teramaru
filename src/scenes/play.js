@@ -25,6 +25,7 @@ import { PauseScene } from './pause.js';
 import { Tutorial, drawHowTo } from '../game/tutorial.js';
 import { BossBattle } from '../game/boss.js';
 import { Finds } from '../game/finds.js';
+import { CatLovers } from '../game/catlover.js';
 import { save } from '../core/save.js';
 import { tr } from '../i18n/index.js';
 
@@ -74,6 +75,7 @@ export class PlayScene {
     this.strays = new Strays(this.town, stageId, this.cat); // ほかの猫（ステージ2〜）
     // おとしもの（ネジなど）。チュートリアルには 落ちていない
     this.finds = new Finds(this.stage.tutorial ? [] : this.spawner.spots, stageId, game.save.archive?.items ?? {}, this.cat);
+    this.lovers = new CatLovers(this); // ねこずきの人（まちなか〜。rules.catlover）
     this.hiss = 0; // シャー！の残り秒
     this.fx = new Effects(); // 街の中の演出（座標は街）
     this.flash = 0; // 白いフェード
@@ -250,6 +252,7 @@ export class PlayScene {
       this.updateAction(dt);
       this.spawner.update(dt, this.cat);
       this.strays.update(dt, this.town, this.spawner.targets, this.cat);
+      this.lovers.update(dt, this.cat, this.town, this.state.timeLeft, this.spawner.spots, false);
       return;
     }
     if (this.thirsty()) { this.startFaint(); return; }
@@ -274,6 +277,10 @@ export class PlayScene {
     this.checkLitter();
     this.checkFlavor();
     this.checkFinds(dt);
+
+    // ねこずきの人に つかまったら、なでられて しばらく 動けない（フィーバー中は にげきれる）
+    const lover = this.lovers.update(dt, this.cat, this.town, this.state.timeLeft, this.spawner.spots, this.state.toilet <= 0);
+    if (lover) { this.startPetted(lover); return; }
 
     // ターゲットに触れたら、てらまりんぐへ（トイレのあとのダッシュ中は自動で成功）
     const t = this.spawner.touching(this.cat, (x) => this.guarded(x));
@@ -699,6 +706,20 @@ export class PlayScene {
     });
   }
 
+  // ねこずきの人が やってきた
+  onLoverAppear() {
+    this.fx.add(new PopText(this.cat.x, this.cat.y - 30, tr('play.loverCome'), UI.pink, 1.4));
+    audio.sfx('poke');
+  }
+
+  // ねこずきの人に つかまった：なでられている間は 動けない（時間は へる）
+  startPetted(lover) {
+    this.action = { kind: 'petted', t: 0, lover };
+    this.cat.dir = 'down';
+    this.fx.add(new PopText(this.cat.x, this.cat.y - 30, tr('play.petted'), UI.pink, 1.2));
+    audio.sfx('catch');
+  }
+
   startFaint() {
     const st = this.state;
     st.faints++;
@@ -754,6 +775,13 @@ export class PlayScene {
         audio.sfx('recover');
       }
       this.action = null;
+    } else if (a.kind === 'petted') {
+      if (a.t >= BAL.catlover.pet) {
+        const n = BAL.catlover.tp;
+        this.addTp(n);
+        this.fx.add(new PopText(this.cat.x, this.cat.y - 30, tr('play.pettedDone', { n }), UI.orangeD));
+        this.action = null;
+      }
     } else if (a.kind === 'faint') {
       // 倒れる → 白くなって病院へ → 休んで復帰
       const F = BAL.faint;
@@ -978,6 +1006,7 @@ export class PlayScene {
     if (this.boss) things.push(...this.boss.things(ctx, cx, cy));
     things.push(...this.finds.things(ctx, cx, cy));
     for (const s of this.strays.list) things.push({ y: s.y, draw: () => this.drawStray(ctx, s, cx, cy) });
+    things.push(...this.lovers.things(ctx, cx, cy));
     things.push({ y: this.cat.y, draw: () => this.drawCat(ctx, cx, cy) });
     this.drawZones(ctx, cx, cy);
     this.boss?.drawZone(ctx, cx, cy);
@@ -1000,8 +1029,23 @@ export class PlayScene {
     ctx.restore();
 
     if (this.bubble > 0) this.drawBubble(ctx, cx, cy);
+    this.drawLoverArrows(ctx, cx, cy);
     if (this.aim) this.drawAim(ctx, cx, cy);
     if (this.full() && this.action?.kind !== 'toilet') this.drawLitterGuide(ctx, cx, cy);
+  }
+
+  // 画面の外から 追いかけてくる ねこずきの人：画面の はしに ハートを 点滅させて 方向を 知らせる
+  drawLoverArrows(ctx, cx, cy) {
+    for (const l of this.lovers.list) {
+      if (l.state !== 'come') continue;
+      const x = l.x - cx;
+      const y = l.y - 14 - cy;
+      if (x >= 0 && x < screen.W && y >= 0 && y < screen.H) continue;
+      if (Math.floor(this.t * 4) % 2) continue;
+      const ex = Math.max(4, Math.min(screen.W - 11, Math.round(x) - 3));
+      const ey = Math.max(30, Math.min(screen.H - 12, Math.round(y) - 3));
+      ctx.drawImage(SPR.heart, ex, ey);
+    }
   }
 
   // ほかの猫

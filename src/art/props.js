@@ -626,6 +626,48 @@ function pipes() {
   return { img: c, ox: 23, oy: 35, solid: { w: 42, h: 8 } };
 }
 
+// バス停：ポールの上に まるい 標識、まん中に 時刻表
+function busStop() {
+  const [c, x] = makeCanvas(14, 32);
+  x.fillStyle = INK;
+  x.fillRect(5, 9, 4, 22); // ポール（ふち）
+  x.fillStyle = '#b8bcc4';
+  x.fillRect(6, 10, 2, 21);
+  x.fillStyle = INK;
+  fillCircle(x, 7, 6, 6);
+  x.fillStyle = '#f6f2ea';
+  fillCircle(x, 7, 6, 5);
+  x.fillStyle = '#3a8ad0';
+  fillCircle(x, 7, 6, 3);
+  x.fillStyle = INK;
+  x.fillRect(3, 15, 8, 8); // 時刻表
+  x.fillStyle = '#f6f2ea';
+  x.fillRect(4, 16, 6, 6);
+  x.fillStyle = '#8a8a92';
+  for (const yy of [17, 19, 21]) x.fillRect(5, yy, 4, 1);
+  x.fillStyle = INK;
+  x.fillRect(3, 30, 8, 2); // 台
+  return { img: c, ox: 7, oy: 31, solid: { w: 6, h: 3 } };
+}
+
+// 駅前の 時計（ポールの上に まるい 時計）
+function clockPole() {
+  const [c, x] = makeCanvas(16, 40);
+  x.fillStyle = INK;
+  x.fillRect(6, 13, 4, 26);
+  x.fillStyle = '#5a6a7a';
+  x.fillRect(7, 14, 2, 25);
+  x.fillStyle = INK;
+  fillCircle(x, 8, 7, 7);
+  x.fillStyle = '#f6f2ea';
+  fillCircle(x, 8, 7, 6);
+  x.fillStyle = INK;
+  x.fillRect(8, 3, 1, 5); // 長い針
+  x.fillRect(8, 7, 3, 1); // 短い針
+  x.fillRect(4, 38, 8, 2);
+  return { img: c, ox: 8, oy: 39, solid: { w: 8, h: 4 } };
+}
+
 export const PROPS = {};
 
 export function buildProps() {
@@ -655,5 +697,7 @@ export function buildProps() {
     sandbox: sandbox(),
     jungleGym: jungleGym(),
     pipes: pipes(),
+    busStop: busStop(),
+    clockPole: clockPole(),
   });
 }

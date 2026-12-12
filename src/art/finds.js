@@ -94,4 +94,17 @@ export const FIND_ROWS = {
     ],
     pal: { o: '#2a1d17', P: '#f878b0', y: '#f8d030', k: '#b8bcc4' },
   },
+  // きっぷ（うすい だいだい色に 字の線と、はさみの あと）
+  kippu: {
+    rows: [
+      'oooooooooo',
+      'ollllllllo',
+      'olddddlllo',
+      'ollllllll.',
+      'oldddlllo.',
+      'ollllllllo',
+      'oooooooooo',
+    ],
+    pal: { o: INK, l: '#f4d8a8', d: '#8a6a4a' },
+  },
 };

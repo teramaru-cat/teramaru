@@ -310,8 +310,88 @@ function drawHome(x, b) {
   x.fillRect(dx + 15, py + h - 14, 4, 3); // 表札
 }
 
+// 駅：平らな屋根、上に 横長の窓、まん中に 大きい看板と時計、下に 改札（入口の中に 改札機が ならぶ）
+function drawStation(x, b) {
+  const px = b.c * TILE;
+  const py = b.r * TILE;
+  const w = b.w * TILE;
+  const h = b.h * TILE;
+  x.fillStyle = 'rgba(40,30,20,0.22)';
+  x.fillRect(px + 2, py + h, w, 3);
+  // 屋根
+  x.fillStyle = '#7a7e88';
+  x.fillRect(px, py, w, 12);
+  x.fillStyle = '#9a9ea8';
+  x.fillRect(px, py, w, 2);
+  x.fillStyle = '#5a5e68';
+  x.fillRect(px, py + 10, w, 2);
+  // 壁
+  const wallY = py + 12;
+  x.fillStyle = '#ece6da';
+  x.fillRect(px, wallY, w, h - 12);
+  x.fillStyle = '#d4ccbc';
+  x.fillRect(px, wallY, 1, h - 12);
+  x.fillRect(px + w - 1, wallY, 1, h - 12);
+  // 横長の窓（ガラスの帯）
+  x.fillStyle = '#5a6a7a';
+  x.fillRect(px + 6, wallY + 6, w - 12, 14);
+  x.fillStyle = '#a8d4e8';
+  x.fillRect(px + 7, wallY + 7, w - 14, 12);
+  x.fillStyle = '#5a6a7a';
+  for (let xx = px + 7 + 15; xx < px + w - 8; xx += 16) x.fillRect(xx, wallY + 7, 1, 12);
+  x.fillStyle = '#d8f0fa';
+  for (let xx = px + 9; xx < px + w - 10; xx += 16) x.fillRect(xx, wallY + 8, 4, 1);
+  // 看板（こい青に 白い字）
+  const sign = tr('sign.station');
+  const tw = textWidth(sign, 'small');
+  const sw = tw + 12;
+  const sx = px + Math.floor((w - sw) / 2);
+  const sy = wallY + 26;
+  x.fillStyle = '#2a3a6a';
+  x.fillRect(sx, sy, sw, 13);
+  x.fillStyle = '#3a5a9a';
+  x.fillRect(sx + 1, sy + 1, sw - 2, 11);
+  drawText(x, sign, sx + 6, sy + 3, { font: 'small', color: '#ffffff' });
+  // 時計（看板の 左と右）
+  for (const cxk of [sx - 14, sx + sw + 14]) {
+    x.fillStyle = INK_T;
+    x.fillRect(cxk - 6, sy - 1, 13, 13);
+    x.fillStyle = '#f6f2ea';
+    x.fillRect(cxk - 5, sy, 11, 11);
+    x.fillStyle = INK_T;
+    x.fillRect(cxk, sy + 1, 1, 5);
+    x.fillRect(cxk, sy + 5, 4, 1);
+  }
+  // 改札の 入口
+  const ew = Math.min(112, w - 48);
+  const ex = px + Math.floor((w - ew) / 2);
+  const eh = 34;
+  const ey = py + h - eh;
+  x.fillStyle = '#4a4e58';
+  x.fillRect(ex - 2, ey - 2, ew + 4, eh + 2);
+  x.fillStyle = '#2e323a';
+  x.fillRect(ex, ey, ew, eh);
+  x.fillStyle = '#3e4450';
+  x.fillRect(ex, ey, ew, 10); // 奥の かべ
+  // 改札機（ならんだ 箱。上に 青い 光）
+  for (let gx = ex + 4; gx + 6 <= ex + ew - 2; gx += 14) {
+    x.fillStyle = '#b8bcc4';
+    x.fillRect(gx, ey + 16, 6, 18);
+    x.fillStyle = '#8a8e98';
+    x.fillRect(gx, ey + 16, 6, 2);
+    x.fillStyle = '#5ab0f0';
+    x.fillRect(gx + 2, ey + 19, 2, 2);
+  }
+  // 入口の 横の はしら
+  x.fillStyle = '#c8c0b0';
+  x.fillRect(ex - 8, ey, 4, eh);
+  x.fillRect(ex + ew + 4, ey, 4, eh);
+}
+const INK_T = '#2a1d17';
+
 function drawBuilding(x, b) {
   if (b.kind === 'home') { drawHome(x, b); return; }
+  if (b.kind === 'station') { drawStation(x, b); return; }
   const px = b.c * TILE;
   const py = b.r * TILE;
   const w = b.w * TILE;

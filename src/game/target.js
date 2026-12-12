@@ -5,6 +5,10 @@ import { STAGES } from '../data/areas.js';
 import { BAL } from '../data/balance.js';
 import { SPR } from '../art/sprites.js';
 import { TILE } from './town.js';
+import { makeSuitcase } from '../art/people.js';
+
+const suitcases = new Map(); // スーツケースの絵（色ごとに1回だけ作る）
+const suitcaseImg = (col) => { if (!suitcases.has(col)) suitcases.set(col, makeSuitcase(col)); return suitcases.get(col); };
 
 const FOOT_W = 10;
 const FOOT_H = 4;
@@ -94,6 +98,7 @@ export class Target {
     const bob = !this.moving && this.def.motion !== 'still' && Math.floor(this.t * 3) % 2 ? 1 : 0;
     if (this.def.owner) this.drawOwner(ctx, x, y, hw, img);
     if (this.def.kid) this.drawKid(ctx, x, y, hw);
+    if (this.def.look.suitcase) this.drawSuitcase(ctx, x, y, hw);
     if (this.flip) {
       ctx.save();
       ctx.translate(x, 0);
@@ -109,6 +114,21 @@ export class Target {
       const hb = Math.floor(this.t * 3) % 2;
       ctx.drawImage(SPR.heart, x - 3, y - img.height - 8 - hb);
     }
+  }
+
+  // りょこうの人：うしろに スーツケースを 引いて歩く（向いている方の 反対がわ）
+  drawSuitcase(ctx, x, y, hw) {
+    const img = suitcaseImg(this.def.look.suitcase);
+    const dir = this.flip ? -1 : 1;
+    const sx = x - dir * (hw + 2);
+    const bump = this.moving && Math.floor(this.t * 8) % 2 ? 1 : 0; // ころころ
+    ctx.fillStyle = 'rgba(40,30,20,0.25)';
+    ctx.fillRect(sx - 4, y - 1, 8, 2);
+    ctx.drawImage(img, sx - Math.floor(img.width / 2), y - img.height + 1 - bump);
+    // 取っ手と手を つなぐ
+    ctx.fillStyle = '#8a8a92';
+    const hx = x - dir * (hw - 2);
+    ctx.fillRect(Math.min(hx, sx + dir * 2), y - 13, Math.abs(hx - (sx + dir * 2)) + 1, 1);
   }
 
   // 家族の子ども：親のとなり（向いている方）で、手をつないで歩く

@@ -5,13 +5,14 @@
 //   stages … 落ちている ステージ
 
 export const FINDS = [
-  { id: 'neji', stages: ['jutaku', 'shotengai', 'bossneko'] },
-  { id: 'button', stages: ['jutaku', 'park', 'shotengai'] },
+  { id: 'neji', stages: ['jutaku', 'shotengai', 'bossneko', 'ekimae'] },
+  { id: 'button', stages: ['jutaku', 'park', 'shotengai', 'ekimae'] },
   { id: 'biidama', stages: ['jutaku', 'park'] },
-  { id: 'kagi', stages: ['jutaku', 'bossneko'] },
+  { id: 'kagi', stages: ['jutaku', 'bossneko', 'ekimae'] },
   { id: 'donguri', stages: ['park'] },
   { id: 'hane', stages: ['park', 'bossneko'] },
-  { id: 'pin', stages: ['shotengai', 'jutaku'] },
+  { id: 'pin', stages: ['shotengai', 'jutaku', 'ekimae'] },
+  { id: 'kippu', stages: ['ekimae'] }, // きっぷ（えきまえ だけ）
 ];
 
 export const FINDS_PER_PLAY = 2;

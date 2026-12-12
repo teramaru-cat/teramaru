@@ -150,7 +150,7 @@ export class RingingScene {
     this.legs.forEach((L, i) => {
       let lift = 0;
       let dx = 0;
-      if (!L.base.cane && (def.motion === 'stomp' || def.motion === 'lively')) {
+      if (!L.base.cane && !L.base.suitcase && (def.motion === 'stomp' || def.motion === 'lively')) {
         const P = def.motion === 'lively' ? 0.7 : def.period;
         const ph = (t / P + i * 0.5) % 1;
         if (ph < 0.3) lift = Math.sin((ph / 0.3) * Math.PI) * (def.motion === 'lively' ? 6 : 8);

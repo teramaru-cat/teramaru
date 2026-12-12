@@ -12,6 +12,7 @@
 //   targets … 出てくるターゲットと人数 { id: 人数 }（id は src/data/targets.js）
 //   rules   … 使えるしくみ（下の RULES を土台に、ちがうところだけ書く）
 //   unlock  … 開く条件 { after: 前のステージの id, score: その点数以上 }。なければ最初から開いている。
+//             win: true なら、前のステージ（ボス戦）に かったら 開く
 //             前のステージがまだ「じゅんびちゅう」なら、その条件は飛ばして開いている扱いにする
 
 import { SHOTENGAI } from './maps/shotengai.js';
@@ -19,6 +20,7 @@ import { PARK } from './maps/park.js';
 import { HOME } from './maps/home.js';
 import { JUTAKU } from './maps/jutaku.js';
 import { AKICHI } from './maps/akichi.js';
+import { EKIMAE } from './maps/ekimae.js';
 import { tr } from '../i18n/index.js';
 
 // しくみ（ステージごとに、オン・オフや数を変える）
@@ -29,6 +31,7 @@ export const RULES = {
   scratch: true, // 爪とぎで TP 2倍
   onedari: true, // おねだり（構ってもらう）
   strays: 0, // ほかの猫の数（ニガテゾーン）
+  catlover: 0, // ねこずきの人が やってくる回数（まちなか〜。game/catlover.js）
   timer: true, // 制限時間（90秒）。false なら時間なし・スコアなし（チュートリアル）
 };
 
@@ -92,6 +95,47 @@ export const AREAS = [
       },
     ],
   },
+  {
+    // まちなか：きんじょより 人も 猫も 多くて はやい。さいごの ボスは こわもての「だんな」（ゆるふわ だけど 不穏）
+    id: 'machinaka',
+    stages: [
+      {
+        id: 'ekimae',
+        // 駅前の ロータリー。学生（学ラン：セーラー服 ＝ 1：1）・りょこうの人（スーツケース）・会社員。
+        // ここで初めて ねこずきの人（追いかけてきて なでられる）
+        map: EKIMAE,
+        targets: { student: 4, studentB: 2, studentC: 2, traveler: 3, salaryman: 4, grandma: 2 },
+        rules: { water: true, food: true, fever: true, strays: 4, catlover: 2 },
+        intro: ['machi', 'catlover'],
+        unlock: { after: 'bossneko', win: true },
+      },
+      {
+        id: 'otera',
+        // おてらどおり（てら巡り）：お寺・神社と おみやげ屋さん。観光客・お坊さん・鳩
+        map: null,
+        targets: {},
+        rules: { water: true, food: true, fever: true, strays: 4, catlover: 2 },
+        unlock: { after: 'ekimae', score: 2500 },
+      },
+      {
+        id: 'hankagai',
+        // よるの はんかがい：ちょうちん・屋台・ネオン。ふらふら歩く人。黒いスーツの人が ときどき通る（だんなの 前ぶれ）
+        map: null,
+        targets: {},
+        rules: { water: true, food: true, fever: true, strays: 5, catlover: 3 },
+        unlock: { after: 'otera', score: 2500 },
+      },
+      {
+        id: 'danna',
+        boss: true,
+        // まちなかの ボス：白いスーツに サングラスの 大きな「だんな」と、黒いスーツの 子分たち
+        map: null,
+        targets: {},
+        rules: { water: true, food: true, fever: true },
+        unlock: { after: 'hankagai', score: 3000 },
+      },
+    ],
+  },
 ];
 
 // ---- ここから下は、上の表を使いやすくするための道具 ----
@@ -121,11 +165,13 @@ export function isOpen(id, save) {
   if (!st || !isReady(id)) return false;
   const u = st.unlock;
   // 一度遊んだステージも開いたまま（あとから前にステージが増えても、閉じないように）
-  return save.unlocked.includes(id) || save.bestScore[id] != null || !u || !isReady(u.after);
+  if (save.unlocked.includes(id) || save.bestScore[id] != null || !u || !isReady(u.after)) return true;
+  // ボス戦に かったら 開く：前に かったことが にっきに のこっていれば 開いている（この しくみより 前の 保存データ）
+  return !!u.win && (save.archive?.diary ?? []).some((p) => p.stage === u.after && p.boss === 'win');
 }
 
-// この点数で新しく開くステージ
-export function newlyOpened(id, score, save) {
+// この点数で新しく開くステージ（won：ボス戦に かったか）
+export function newlyOpened(id, score, save, won = false) {
   return Object.values(STAGES).filter((st) => st.unlock?.after === id && score >= (st.unlock.score ?? 0)
-    && isReady(st.id) && !save.unlocked.includes(st.id));
+    && (!st.unlock.win || won) && isReady(st.id) && !save.unlocked.includes(st.id));
 }

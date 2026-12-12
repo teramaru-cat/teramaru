@@ -81,6 +81,9 @@ export default {
   },
 
   play: {
+    loverCome: 'A cat lover!',
+    petted: 'pet pet…',
+    pettedDone: 'Petted +{n}',
     found: 'Found: {name}!',
     foundNew: 'NEW!',
     confirm: 'OK',
@@ -225,6 +228,8 @@ export default {
     food: ['Teramaring gets you food', 'Eating fills your tummy and slows you down'],
     toilet: ['When your tummy is full,', 'use the litter box to empty it'],
     boss: ['People you smite', 'pile up behind you', 'Taller pile at time-up wins!', "You can't get close to the Boss Cat"],
+    machi: ['Word of your win over the Boss Cat', 'has spread all over downtown, nya.', 'Lots of people and cats here, nya.'],
+    catlover: ['Cat lovers will chase you, nya.', 'Get caught and they pet you. No moving!', 'It eats your time, so run, nya!'],
     nextKey: 'OK: next',
     nextTouch: 'Tap: next',
   },
@@ -252,11 +257,11 @@ export default {
     resultLose: 'Boss Cat wins...',
     resultDraw: "It's a draw...",
     win: [["Hmph. Round here, I'm", 'still number one.'], ['Come back when you\'re ready.']],
-    lose: [['Your pile is', 'taller than MINE...!?'], ['W-what IS this cat!?']],
+    lose: [['Your pile is', 'taller than MINE...!?'], ['W-what IS this cat!?'], ['...Go check out downtown.', "Someone there is scarier than me:", '"Mr. Big."']],
   },
 
-  area: { tutorial: 'Tutorial', kinjo: 'Neighborhood' },
-  stage: { home: "Teramaru's House", jutaku: 'Homes', park: 'Park', shotengai: 'Shops', bossneko: 'Boss Cat' },
+  area: { tutorial: 'Tutorial', kinjo: 'Neighborhood', machinaka: 'Downtown' },
+  stage: { home: "Teramaru's House", jutaku: 'Homes', park: 'Park', shotengai: 'Shops', bossneko: 'Boss Cat', ekimae: 'Station', otera: 'Temple Street', hankagai: 'Night Town', danna: '???' },
 
   kind: {
     human: { winText: 'Smitten!', words: ['purr', 'pet pet'] },
@@ -278,9 +283,14 @@ export default {
     dog: { name: 'Dog on a Walk', words: ['lick lick', 'woof!'] },
     pigeons: { name: 'Pigeon Flock', words: ['coo', 'coo coo'] },
     bench: { name: 'Park Bench' },
+    student: { name: 'Schoolboy' },
+    studentB: { name: 'Schoolgirl' },
+    studentC: { name: 'Ponytail Schoolgirl' },
+    traveler: { name: 'Traveler' },
+    catlover: { name: 'Cat Lover' },
   },
   find: {
-    neji: 'Screw', button: 'Button', biidama: 'Marble', kagi: 'Key', donguri: 'Acorn', hane: 'Feather', pin: 'Hair Clip',
+    neji: 'Screw', button: 'Button', biidama: 'Marble', kagi: 'Key', donguri: 'Acorn', hane: 'Feather', pin: 'Hair Clip', kippu: 'Train Ticket',
   },
   findNote: {
     neji: "Fell off someone's bike, nya?",
@@ -290,13 +300,15 @@ export default {
     donguri: 'Fun to roll around, nya!',
     hane: 'A pigeon left it behind, nya.',
     pin: 'The little flower is so cute, nya.',
+    kippu: 'I wonder where this ticket was going, nya.',
   },
   item: {
     bread: 'Bread', onigiri: 'Rice Ball', candy: 'Candy', fish: 'Fish',
-    meat: 'Meat', tomato: 'Tomato', jerky: 'Jerky', crumbs: 'Crumbs',
+    meat: 'Meat', tomato: 'Tomato', jerky: 'Jerky', crumbs: 'Crumbs', ekiben: 'Ekiben Lunch',
   },
   sign: {
     bakery: 'BAKERY', fish: 'FISH', cafe: 'CAFE', books: 'BOOKS', flowers: 'FLOWERS', market: 'MARKET',
     hospital: 'HOSPITAL', ramen: 'RAMEN', pharmacy: 'PHARMACY', kiosk: 'KIOSK',
+    konbini: 'MART', hotel: 'HOTEL', station: 'STATION',
   },
 };

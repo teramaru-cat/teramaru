@@ -633,6 +633,20 @@ FOOD_ROWS.crumbs = {
   pal: { o: INK, c: '#d8a868', l: '#f4dca8' },
 };
 
+// りょこうの人：えきべん（ふたに ひもを かけた 四角い おべんとう）
+FOOD_ROWS.ekiben = {
+  rows: [
+    '.oooooooooo.',
+    'ollllrlllllo',
+    'ollllrlllllo',
+    'orrrrrrrrrro',
+    'ollllrlllllo',
+    'oddddrdddddo',
+    '.oooooooooo.',
+  ],
+  pal: { o: INK, l: '#e8d4a8', r: '#d84040', d: '#8a5a3a' },
+};
+
 // HUD の「ご飯」アイコン（猫のごはん皿）
 export const FOOD_ICON = {
   rows: ['..c.c.c..', '.ccccccc.', 'ooooooooo', 'orrrrrrro', '.orrrrro.', '..ooooo..'],

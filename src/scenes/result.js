@@ -67,7 +67,7 @@ export class ResultScene {
     if (this.newBest) sv.bestScore[stageId] = this.sc.total;
     // この点数で開くステージ（areas.js の unlock）
     this.unlocked = null;
-    for (const st of newlyOpened(stageId, this.sc.total, sv)) {
+    for (const st of newlyOpened(stageId, this.sc.total, sv, !!state.boss?.won)) {
       sv.unlocked.push(st.id);
       this.unlocked = st;
     }

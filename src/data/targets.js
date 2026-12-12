@@ -145,6 +145,69 @@ export const TARGETS = {
     wander: 8,
     onedari: { base: 0.30, perTp: 0.009 },
   },
+  // ---- まちなか（エリア2）----
+  // がくせい：学ラン（A）とセーラー服（B 長い髪・C ポニーテール）。A の数 ＝ B と C を あわせた数（areas.js）
+  student: {
+    kind: 'human',
+    durability: 3,
+    tp: 10,
+    drops: { item: 'onigiri', count: 3 }, // コンビニの おにぎり
+    motion: 'stomp',
+    period: 1.3,
+    legs: [{ x: -18, y: 0, r: 7 }, { x: 18, y: 0, r: 7 }],
+    look: { skin: '#f2c9a0', hair: '#1e1e24', top: '#262a3a', bottom: '#262a3a', shoes: '#2a1d17', buttons: '#e8c040', garment: 'coat' },
+    wander: 16, // 早足
+    onedari: { base: 0.30, perTp: 0.009 },
+  },
+  studentB: {
+    kind: 'human',
+    durability: 3,
+    tp: 10,
+    drops: { item: 'candy', count: 3 },
+    motion: 'stomp',
+    period: 1.6,
+    legs: [{ x: -16, y: 0, r: 6 }, { x: 16, y: 0, r: 6 }],
+    look: { skin: '#f6d0b0', hair: '#3a2a24', longHair: true, top: '#f6f2ea', sailor: '#2a3a6a', scarf: '#d84040', skirt: '#2a3a6a', legs: '#f6d0b0', socks: '#f6f2ea', shoes: '#3a2a20', garment: 'skirt' },
+    wander: 14,
+    onedari: { base: 0.30, perTp: 0.009 },
+  },
+  studentC: {
+    kind: 'human',
+    durability: 3,
+    tp: 10,
+    drops: { item: 'candy', count: 3 },
+    motion: 'stomp',
+    period: 1.5,
+    legs: [{ x: -16, y: 0, r: 6 }, { x: 16, y: 0, r: 6 }],
+    look: { skin: '#f6d0b0', hair: '#5a3a28', ponytail: true, top: '#f6f2ea', sailor: '#2a3a6a', scarf: '#d84040', skirt: '#2a3a6a', legs: '#f6d0b0', socks: '#f6f2ea', shoes: '#3a2a20', garment: 'skirt' },
+    wander: 14,
+    onedari: { base: 0.30, perTp: 0.009 },
+  },
+  // りょこうの人：スーツケースを 引いて 歩く。てらまりんぐでは スーツケースも 柱になる（3本）
+  traveler: {
+    kind: 'human',
+    durability: 4,
+    tp: 14,
+    drops: { item: 'ekiben', count: 4 },
+    motion: 'still',
+    legs: [{ x: -20, y: 0, r: 7 }, { x: 12, y: 0, r: 7 }, { x: 50, y: 6, r: 14, suitcase: true }],
+    look: { skin: '#e8b890', hair: '#2a2a30', top: '#3a7ac8', aloha: { flower: '#f6f2ea', leaf: '#3a9a5a' }, bottom: '#e8dcc0', shoes: '#3a2a20', suitcase: '#f0c030', garment: 'coat' },
+    wander: 10,
+    onedari: { base: 0.30, perTp: 0.009 },
+  },
+  // ねこずきの人：てらまりんぐの 相手ではない。とちゅうで やってきて てらまるを 追いかけ、つかまると なでられる（game/catlover.js）
+  catlover: {
+    kind: 'human',
+    durability: 1,
+    tp: 0,
+    drops: null,
+    motion: 'still',
+    legs: [{ x: -16, y: 0, r: 6 }, { x: 16, y: 0, r: 6 }],
+    look: { skin: '#f6d0b0', hair: '#5a3a28', ponytail: true, catEars: '#f6f2ea', top: '#f6f2ea', catShirt: '#c8823a', bottom: '#5a5a6a', shoes: '#3a2a20', teaser: '#c8dc78', garment: 'coat' }, // ねこじゃらしは 黄緑（黄色だと とうもろこしに 見える）
+    fixed: true, // 街に ふつうには 出さない
+    canOnedari: false,
+    onedari: { base: 0, perTp: 0 },
+  },
   // てらまるの飼い主（チュートリアルの家だけ）。家の中をゆっくり歩く。メロメロにしても去らない
   ownerA: {
     kind: 'human',
@@ -238,6 +301,7 @@ export const ITEMS = {
   tomato: { fp: 2 },
   jerky: { fp: 2 },
   crumbs: { fp: 2 },
+  ekiben: { fp: 3 }, // えきべん（りょこうの人）
 };
 
 // 食べものの名前は i18n の item.<id>
