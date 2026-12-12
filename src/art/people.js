@@ -75,6 +75,7 @@ function drawHead(R, look, y0, mood = 'smile') {
   }
   drawFace(R, look, y0, mood);
   if (look.bun) R(5, y0 - 2, 2, 2, H);
+  if (look.bun && look.garment === 'kimono') R(7, y0 - 2, 1, 1, look.kanzashi ?? look.obi); // かんざし（おだんごの 横に 花）
   if (look.hat === 'chef') {
     R(2, y0 - 2, 8, 2, WHITE);
     R(3, y0, 6, 2, WHITE);
@@ -105,6 +106,15 @@ function drawHead(R, look, y0, mood = 'smile') {
 const HARAGAKE = '#2a2a30'; // はっぴの 下の はらがけ（こい あい色）
 // 体の上の かざり（学ランのボタン・セーラーのえり・ねこの顔のシャツ・ねこじゃらし）。top〜bot は体の行
 function drawDeco(R, look, top, bot) {
+  if (look.obi) {
+    // きもの：白い えりの V（首もとは 肌）・がら（花）・おび
+    R(4, top, 1, 1, WHITE); R(7, top, 1, 1, WHITE);
+    R(5, top, 2, 1, look.skin);
+    R(5, top + 1, 2, 1, WHITE);
+    R(8, top + 2, 1, 1, look.kimono); R(3, top + 2, 1, 1, look.kimono);
+    R(2, top + 4, 8, 2, look.obi);
+    if (bot - top > 6) R(7, top + 7, 1, 1, look.kimono);
+  }
   if (look.garment === 'happi') {
     // はっぴ：前を あけて、白い えりが 首から すそまで 2本。あいだに こい 色の はらがけ。首もとは 肌
     R(4, top, 1, bot - top, look.happi);
@@ -230,6 +240,15 @@ export function makePerson(look, step = false) {
     R(7, 22, 2, 1, look.socks);
     R(2, 23 - lift, 4, 1, look.shoes);
     R(6, 23, 4, 1, look.shoes);
+  } else if (look.garment === 'kimono') {
+    // きもの：足首までの まっすぐな すそ（すぼまる）。前の 合わせの 線は 向かって左に。下は 白い たびと ぞうり
+    R(3, 17, 6, 5, look.top);
+    R(5, 17, 1, 5, shade(look.top, -0.25));
+    R(7, 18, 1, 1, look.kimono); R(4, 20, 1, 1, look.kimono); // がら（花）
+    R(4, 22 - lift, 2, 1, look.legs);
+    R(6, 22, 2, 1, look.legs);
+    R(3, 23 - lift, 3, 1, look.shoes);
+    R(6, 23, 3, 1, look.shoes);
   } else if (look.garment === 'skirt') {
     if (look.tightSkirt) R(3, 15, 6, 5, look.skirt); // タイトスカート（すそが ひろがらない）
     else R(2, 15, 8, 5, look.skirt);
@@ -259,6 +278,7 @@ export function makePerson(look, step = false) {
   R(1, bot - 1, 1, 1, look.skin);
   R(10, bot - 1, 1, 1, look.skin);
   if (shortSleeve(look)) { R(1, top + 3, 1, bot - top - 4, look.skin); R(10, top + 3, 1, bot - top - 4, look.skin); } // 半そで
+  if (look.garment === 'kimono') { R(0, top + 3, 1, 4, look.top); R(11, top + 3, 1, 4, look.top); } // たもと（そでが 下に たれる）
   if (look.tie) {
     R(4, top, 1, 1, WHITE);
     R(7, top, 1, 1, WHITE);
@@ -279,7 +299,7 @@ export function makePerson(look, step = false) {
 
 // しゃがんだ姿（なでなで用。14×29、足元が下の真ん中）。向かって左の腕は、のばした腕を別に描くので無し。
 // 返す canvas の shoulderY に、肩の高さ（ドット）を入れておく
-export const isFemale = (look) => !look.child && (look.garment === 'skirt' || !!look.longHair || !!look.ponytail || !!look.bun || !!look.twinTails);
+export const isFemale = (look) => !look.child && (look.garment === 'skirt' || look.garment === 'kimono' || !!look.longHair || !!look.ponytail || !!look.bun || !!look.twinTails);
 
 // style：'wide'（ひざを左右にひらく。男の人・子ども）| 'together'（ひざをそろえて まっすぐ）| 'side'（ひざをそろえて 横へ流す）
 //        なければ 女の人は together、ほかは wide
@@ -290,6 +310,7 @@ export function makeCrouch(look, style) {
   const child = !!look.child;
   const top = child ? 15 : 12;
   const bot = child ? 19 : 17;
+  if (look.garment === 'kimono') look = { ...look, garment: 'skirt', skirt: look.top, legs: look.top, socks: look.legs }; // きもの：すそが 足首まで おおう（すねも きもの）。足首は たび
   style = style ?? (isFemale(look) ? 'together' : 'wide');
   const skirt = look.garment === 'skirt';
   const legCol = skirt ? look.legs : look.bottom;
@@ -420,6 +441,14 @@ export function drawLeg(ctx, look, leg, x, y, lift, topY) {
     box(ctx, x - 2, fy - 4, 4, 4, INK);
     return;
   }
+  if (look.garment === 'kimono') {
+    // きもの：白い たびと ぞうり（平らな 底＋はなお）。足首から 上は きものの すそに かくれる
+    box(ctx, x - 6, topY, 12, fy - topY - 4, look.legs);
+    box(ctx, x - 8, fy - 4, 16, 4, look.shoes);
+    ctx.fillStyle = look.shoes;
+    ctx.fillRect(E(x) - 2, E(fy) - 10, 2, 6); // はなお
+    return;
+  }
   const legCol = look.garment === 'skirt' || look.child ? look.legs : look.bottom;
   const legW = look.garment === 'skirt' || look.child ? LEG_W.skin : LEG_W.pants;
   box(ctx, x - legW / 2, topY, legW, fy - topY - 6, legCol);
@@ -487,6 +516,22 @@ export function drawGarment(ctx, look, cx, bx, by = 0, ground = 112) {
       ctx.fillStyle = shade(look.top, -0.25);
       ctx.fillRect(E(x) - 2, 0, 2, 24);
       break;
+    case 'kimono': {
+      // きもの：足首までの まっすぐな すそ。前の 合わせの 線（向かって左）と 花の がら（街の 絵を 細かく したもの）
+      const hem = ground - 18;
+      box(ctx, x - 24, -4, 48, hem + 4, look.top);
+      ctx.fillStyle = shade(look.top, -0.25);
+      ctx.fillRect(E(x) - 6, 0, 2, hem - 2);
+      const fl = (fx, fy) => {
+        const X = E(x + fx);
+        ctx.fillStyle = look.kimono;
+        for (const [dx, dy] of [[-2, 0], [2, 0], [0, -2], [0, 2]]) ctx.fillRect(X + dx, fy + dy, 2, 2);
+        ctx.fillStyle = look.obi;
+        ctx.fillRect(X, fy, 2, 2);
+      };
+      for (const [fx, fy] of [[-16, 8], [12, 22], [-12, 44], [14, 62], [-16, 78]]) if (fy < hem - 6) fl(fx, fy);
+      break;
+    }
     case 'happi': {
       // はっぴ：まっすぐな すそ。前は あいて 白い えり 2本、あいだに はらがけ（街の 絵を 細かくしただけ）
       box(ctx, x - 34, -4, 68, 30, look.top);
@@ -701,6 +746,18 @@ FOOD_ROWS.manju = {
     '.oooooooo.',
   ],
   pal: { o: INK, l: '#e0a868', b: '#c8864a' },
+};
+
+// やきとり屋さん：やきとり（くしに 3つ）
+FOOD_ROWS.yakitori = {
+  rows: [
+    '.oo.oo.oo...',
+    'obbobbobbo..',
+    'obboddobbokk',
+    'obbobbobbo..',
+    '.oo.oo.oo...',
+  ],
+  pal: { o: INK, b: '#b8703a', d: '#8a4a2a', k: '#d8b880' },
 };
 
 // HUD の「ご飯」アイコン（猫のごはん皿）

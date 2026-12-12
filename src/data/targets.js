@@ -282,7 +282,7 @@ export const TARGETS = {
     drops: { item: 'dango', count: 3 },
     motion: 'still',
     legs: [{ x: 0, y: 0, r: 13, pair: [-7, 7] }], // きものは すそが せまくて 足の間を 通れない → 2本まとめて 1本の 柱
-    look: { skin: '#f6d0b0', hair: '#3a2a24', bun: true, top: '#e87a9a', kimono: '#f6f2ea', obi: '#f0c040', skirt: '#e87a9a', legs: '#f6f2ea', shoes: '#c8402a', garment: 'skirt' },
+    look: { skin: '#f6d0b0', hair: '#3a2a24', bun: true, top: '#e87a9a', kimono: '#f6f2ea', obi: '#f0c040', legs: '#f6f2ea', shoes: '#c8402a', garment: 'kimono' },
     onedari: { base: 0.30, perTp: 0.009 },
   },
   kimonoB: {
@@ -292,8 +292,73 @@ export const TARGETS = {
     drops: { item: 'dango', count: 3 },
     motion: 'still',
     legs: [{ x: 0, y: 0, r: 13, pair: [-7, 7] }],
-    look: { skin: '#f2c9a0', hair: '#5a3a28', bun: true, top: '#4a7ac8', kimono: '#f6f2ea', obi: '#d84040', skirt: '#4a7ac8', legs: '#f6f2ea', shoes: '#3a2a20', garment: 'skirt' },
+    look: { skin: '#f2c9a0', hair: '#5a3a28', bun: true, top: '#4a7ac8', kimono: '#f6f2ea', obi: '#d84040', legs: '#f6f2ea', shoes: '#3a2a20', garment: 'kimono' },
     onedari: { base: 0.30, perTp: 0.009 },
+  },
+  // よっぱらい（よるの はんかがい）：ネクタイを 頭に まいた 会社員。顔が 赤くて ふらふら ゆれる（つかみどころが ない）
+  yopparai: {
+    kind: 'human',
+    durability: 3,
+    tp: 10,
+    drops: { item: 'yakitori', count: 2 }, // おみやげの やきとり
+    motion: 'lively',
+    sway: { x: 14, y: 3, speed: 0.7 },
+    legs: [{ x: -16, y: 0, r: 7 }, { x: 16, y: 0, r: 7 }],
+    look: { skin: '#f4b49a', hair: '#2a2a30', hat: 'band', bandColor: '#c84040', top: '#4a4e5e', bottom: '#4a4e5e', shoes: '#2a1d17', garment: 'coat' },
+    wander: 6,
+    onedari: { base: 0.45, perTp: 0.010 },
+  },
+  // よっぱらい（メガネ・ネクタイを ゆるめた 白シャツ）
+  yopparaiB: {
+    kind: 'human',
+    durability: 3,
+    tp: 10,
+    drops: { item: 'yakitori', count: 2 },
+    motion: 'lively',
+    sway: { x: 12, y: 3, speed: 0.8 },
+    legs: [{ x: -16, y: 0, r: 7 }, { x: 16, y: 0, r: 7 }],
+    look: { skin: '#f4b49a', hair: '#4a3a30', glasses: '#3a3a40', top: '#f6f2ea', tie: '#3a6ab0', bottom: '#5a5a6a', shoes: '#2a1d17', garment: 'coat' },
+    wander: 6,
+    onedari: { base: 0.45, perTp: 0.010 },
+  },
+  // やきとり屋さん：白い はちまきと 黒い 前かけ。やきとり屋の 前に 立つ
+  yakitoriya: {
+    kind: 'human',
+    durability: 3,
+    tp: 9,
+    drops: { item: 'yakitori', count: 4 },
+    shop: 'yakitori',
+    motion: 'stomp',
+    period: 2.0,
+    legs: [{ x: -18, y: 0, r: 7 }, { x: 18, y: 0, r: 7 }],
+    look: { skin: '#e8b890', hair: '#2a2a30', hat: 'band', bandColor: '#f6f2ea', top: '#f6f2ea', apron: '#2a2a30', bottom: '#3a3a42', shoes: '#3a2a20', garment: 'apron' },
+    onedari: { base: 0.35, perTp: 0.010 },
+  },
+  // くろい スーツの 人（だんなの 子分。はんかがいでは 2人で よこぎる だけ。game/kuro.js）。てらまりんぐの 相手では ない
+  //   （sunglasses：黒い めがね。絵は ヴィジュアル班）
+  kurofuku: {
+    kind: 'human',
+    durability: 9,
+    tp: 0,
+    drops: null,
+    motion: 'still',
+    legs: [{ x: -18, y: 0, r: 8 }, { x: 18, y: 0, r: 8 }],
+    look: { skin: '#e8c0a0', hair: '#1a1a20', sunglasses: true, glasses: '#101014', top: '#1e1e26', tie: '#1e1e26', bottom: '#1e1e26', shoes: '#101014', garment: 'coat' },
+    fixed: true,
+    canOnedari: false,
+    onedari: { base: 0, perTp: 0 },
+  },
+  kurofukuB: {
+    kind: 'human',
+    durability: 9,
+    tp: 0,
+    drops: null,
+    motion: 'still',
+    legs: [{ x: -18, y: 0, r: 8 }, { x: 18, y: 0, r: 8 }],
+    look: { skin: '#dcb490', hair: '#d8b490', bald: true, sunglasses: true, glasses: '#101014', top: '#1e1e26', tie: '#a02a2a', bottom: '#1e1e26', shoes: '#101014', garment: 'coat' },
+    fixed: true,
+    canOnedari: false,
+    onedari: { base: 0, perTp: 0 },
   },
   // おみやげ屋さん：はっぴ（えんじ色に 白い えり。だんご屋さんの こんと 見分ける）と はちまき。店の 前に 立って うごかない。おまんじゅうを 落とす
   //   （happi：はっぴの えりの 色。絵は ヴィジュアル班）
@@ -418,6 +483,7 @@ export const ITEMS = {
   ekiben: { fp: 3 }, // えきべん（りょこうの人）
   dango: { fp: 2 }, // おだんご（きもの・だんご屋さん）
   manju: { fp: 2 }, // おまんじゅう（おみやげ屋さん）
+  yakitori: { fp: 2 }, // やきとり（やきとり屋さん・よっぱらい）
 };
 
 // 食べものの名前は i18n の item.<id>
