@@ -105,7 +105,7 @@ export const AREAS = [
         // ここで初めて ねこずきの人（追いかけてきて なでられる）
         map: EKIMAE,
         targets: { student: 4, studentB: 2, studentC: 2, traveler: 2, travelerC: 2, salaryman: 4, grandma: 2 },
-        rules: { water: true, food: true, fever: true, strays: 4, catlover: 2 },
+        rules: { water: true, food: true, fever: true, strays: 2, catlover: 2 },
         intro: ['machi', 'catlover'],
         unlock: { after: 'bossneko', win: true },
       },
@@ -114,7 +114,7 @@ export const AREAS = [
         // おてらどおり（てら巡り）：お寺・神社と おみやげ屋さん。観光客・お坊さん・鳩
         map: null,
         targets: {},
-        rules: { water: true, food: true, fever: true, strays: 4, catlover: 2 },
+        rules: { water: true, food: true, fever: true, strays: 2, catlover: 2 },
         unlock: { after: 'ekimae', score: 2500 },
       },
       {
@@ -122,7 +122,7 @@ export const AREAS = [
         // よるの はんかがい：ちょうちん・屋台・ネオン。ふらふら歩く人。黒いスーツの人が ときどき通る（だんなの 前ぶれ）
         map: null,
         targets: {},
-        rules: { water: true, food: true, fever: true, strays: 5, catlover: 3 },
+        rules: { water: true, food: true, fever: true, strays: 3, catlover: 3 },
         unlock: { after: 'otera', score: 2500 },
       },
       {
