@@ -46,6 +46,31 @@ export const TARGETS = {
     look: { skin: '#f2c9a0', hair: '#2a2a30', top: '#3c4a6a', bottom: '#34405e', shoes: '#2a1d17', tie: '#c84040', garment: 'coat' },
     onedari: { base: 0.40, perTp: 0.010 },
   },
+  // OL（会社員の 女の人）：スカートの スーツ。早足で 歩く。会社員と 同じく ご飯は 持っていないが、おかしを 少し
+  ol: {
+    kind: 'human',
+    durability: 2,
+    tp: 5,
+    drops: { item: 'candy', count: 2 },
+    motion: 'still',
+    legs: [{ x: -14, y: 0, r: 6 }, { x: 14, y: 0, r: 6 }],
+    // こんの スーツ・長い髪
+    look: { skin: '#f6d0b0', hair: '#3a2a24', longHair: true, top: '#34405e', skirt: '#34405e', legs: '#f0cfae', shoes: '#2a1d17', garment: 'skirt' },
+    wander: 14,
+    onedari: { base: 0.35, perTp: 0.010 },
+  },
+  // OL（グレーの スーツ・おだんご髪・メガネ）
+  olB: {
+    kind: 'human',
+    durability: 2,
+    tp: 5,
+    drops: { item: 'candy', count: 2 },
+    motion: 'still',
+    legs: [{ x: -14, y: 0, r: 6 }, { x: 14, y: 0, r: 6 }],
+    look: { skin: '#f2c9a0', hair: '#5a3a28', bun: true, glasses: '#3a3a40', top: '#6a6a72', skirt: '#6a6a72', legs: '#f0cfae', shoes: '#2a1d17', garment: 'skirt' },
+    wander: 14,
+    onedari: { base: 0.35, perTp: 0.010 },
+  },
   baker: {
     kind: 'human',
     durability: 3,
@@ -190,7 +215,7 @@ export const TARGETS = {
     tp: 14,
     drops: { item: 'ekiben', count: 4 },
     motion: 'still',
-    legs: [{ x: -16, y: 0, r: 7 }, { x: 16, y: 0, r: 7 }, { x: 56, y: 6, r: 22, suitcase: true }],
+    legs: [{ x: -16, y: 0, r: 7 }, { x: 16, y: 0, r: 7 }, { x: 58, y: 6, r: 22, suitcase: true }],
     look: { skin: '#e8b890', hair: '#2a2a30', top: '#d84040', aloha: { flower: '#f8e070', leaf: '#2a7a4a' }, bottom: '#e8dcc0', shoes: '#3a2a20', suitcase: '#3a8ad0', garment: 'coat' }, // 赤に 黄色い花
     wander: 10,
     onedari: { base: 0.30, perTp: 0.009 },
@@ -202,7 +227,7 @@ export const TARGETS = {
     tp: 14,
     drops: { item: 'ekiben', count: 4 },
     motion: 'still',
-    legs: [{ x: -16, y: 0, r: 7 }, { x: 16, y: 0, r: 7 }, { x: 56, y: 6, r: 22, suitcase: true }],
+    legs: [{ x: -16, y: 0, r: 7 }, { x: 16, y: 0, r: 7 }, { x: 58, y: 6, r: 22, suitcase: true }],
     look: { skin: '#f2c9a0', hair: '#6a4a30', hat: 'straw', capColor: '#e8c878', ribbonColor: '#d84040', top: '#3a7ac8', aloha: { flower: '#f6f2ea', leaf: '#3a9a5a' }, bottom: '#5a6a8a', shoes: '#3a2a20', suitcase: '#f07890', garment: 'coat' },
     wander: 10,
     onedari: { base: 0.30, perTp: 0.009 },

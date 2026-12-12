@@ -291,6 +291,8 @@ export default {
     dog: { name: '散歩中の犬', words: ['ペロペロ', 'わんっ'] },
     pigeons: { name: '鳩の群れ', words: ['クルック', 'ポッポー'] },
     bench: { name: '公園のベンチ' },
+    ol: { name: 'こんの スーツの OL' },
+    olB: { name: 'メガネの OL' },
     student: { name: '学ランの学生' },
     studentB: { name: 'セーラー服の学生' },
     studentC: { name: 'ポニーテールの学生' },

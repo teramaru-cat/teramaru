@@ -284,6 +284,8 @@ export default {
     dog: { name: 'Dog on a Walk', words: ['lick lick', 'woof!'] },
     pigeons: { name: 'Pigeon Flock', words: ['coo', 'coo coo'] },
     bench: { name: 'Park Bench' },
+    ol: { name: 'Office Worker in Navy' },
+    olB: { name: 'Office Worker in Glasses' },
     student: { name: 'Schoolboy' },
     studentB: { name: 'Schoolgirl' },
     studentC: { name: 'Ponytail Schoolgirl' },

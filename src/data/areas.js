@@ -102,10 +102,10 @@ export const AREAS = [
     stages: [
       {
         id: 'ekimae',
-        // 駅前の ロータリー。学生（学ラン：セーラー服 ＝ 1：1）・りょこうの人（スーツケース）・会社員。
+        // 駅前の ロータリー。人が 多い。学生（学ラン：セーラー服 ＝ 1：1）・りょこうの人（スーツケース）・会社員と OL（はたらく 大人が いちばん 多い）。
         // ここで初めて ねこずきの人（追いかけてきて なでられる）
         map: EKIMAE,
-        targets: { student: 4, studentB: 2, studentC: 2, traveler: 2, travelerC: 2, salaryman: 4, grandma: 2 },
+        targets: { salaryman: 6, ol: 3, olB: 3, student: 4, studentB: 2, studentC: 2, traveler: 2, travelerC: 2, grandma: 2 },
         rules: { water: true, food: true, fever: true, strays: 2, catlover: 2 },
         intro: ['machi', 'catlover'],
         unlock: { after: 'bossneko', win: true },
