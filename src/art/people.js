@@ -72,6 +72,71 @@ function drawHead(R, look, y0, mood = 'smile') {
     R(1, y0 + 2, 10, 1, look.capColor);
   }
   if (look.hat === 'band') R(1, y0 + 2, 10, 1, look.bandColor ?? WHITE);
+  if (look.hat === 'straw') {
+    // むぎわら帽子：つばが広い
+    R(2, y0 - 2, 8, 3, look.capColor);
+    R(0, y0 + 1, 12, 1, look.capColor);
+    R(2, y0, 8, 1, look.ribbonColor ?? '#d84040');
+  }
+  if (look.catEars) {
+    // ねこみみのカチューシャ：ねもとの広い 三角、内がわは ピンク
+    const P = '#f0a0b0';
+    R(3, y0 - 2, 1, 1, look.catEars);
+    R(2, y0 - 1, 3, 1, look.catEars);
+    R(3, y0 - 1, 1, 1, P);
+    R(8, y0 - 2, 1, 1, look.catEars);
+    R(7, y0 - 1, 3, 1, look.catEars);
+    R(8, y0 - 1, 1, 1, P);
+  }
+}
+
+// 体の上の かざり（学ランのボタン・セーラーのえり・ねこの顔のシャツ・ねこじゃらし）。top〜bot は体の行
+function drawDeco(R, look, top, bot) {
+  if (look.buttons) for (const y of [top + 1, top + 4]) R(5, y, 2, 1, look.buttons);
+  if (look.sailor) {
+    R(2, top, 3, 2, look.sailor);
+    R(7, top, 3, 2, look.sailor);
+    R(5, top + 2, 2, 2, look.scarf);
+  }
+  if (look.catShirt) {
+    const C = look.catShirt;
+    R(4, top + 2, 1, 1, C);
+    R(7, top + 2, 1, 1, C);
+    R(4, top + 3, 4, 2, C);
+  }
+  if (look.aloha) {
+    // アロハ：ひらいた えり と、花・葉っぱの がら
+    const A = look.aloha;
+    R(5, top, 2, 2, look.skin);
+    R(4, top, 1, 1, A.collar ?? WHITE);
+    R(7, top, 1, 1, A.collar ?? WHITE);
+    for (const [x, y] of [[2, 2], [8, 1], [5, 4], [3, 6], [9, 5], [7, 7]]) if (top + y < bot) R(x, top + y, 1, 1, A.flower);
+    for (const [x, y] of [[3, 2], [8, 2], [6, 4], [2, 6], [9, 4], [8, 7]]) if (top + y < bot) R(x, top + y, 1, 1, A.leaf);
+  }
+}
+
+// ねこじゃらし（ふちを付けたあとに描く。細い くき なので ふちは付けない）。x0 は絵の左の すき間（PAD）
+function drawTeaser(ctx, look, top, bot, x0) {
+  const P = (x, y, w, h, col) => { ctx.fillStyle = col; ctx.fillRect(x0 + x + 1, y + DY + 1, w, h); };
+  const STEM = '#4a7a30';
+  if (look.teaserStyle === 'toy') {
+    // おもちゃ：手に みじかい棒、先から ひもで ポンポンが ぶらさがる
+    const STICK = '#b07a48';
+    P(11, top - 1, 1, bot - top, STICK);
+    P(12, top - 2, 1, 1, STICK);
+    P(13, top - 3, 1, 1, STICK);
+    P(14, top - 3, 1, 3, '#8a8a92'); // ひも
+    P(13, top, 4, 4, INK);
+    P(14, top + 1, 2, 2, look.teaser);
+    return;
+  }
+  // 草のねこじゃらし：くきは ほそく、先の 穂は 外へ たれる（ふさふさ）
+  P(11, top - 4, 1, bot - top + 3, STEM);
+  P(12, top - 6, 1, 2, STEM);
+  P(12, top - 8, 1, 2, look.teaser);
+  P(13, top - 8, 1, 4, look.teaser);
+  P(14, top - 6, 1, 3, look.teaser);
+  P(13, top - 9, 1, 1, look.teaser);
 }
 
 // 小さい姿の顔（目・ほっぺ・口・口ひげ・メガネ）
@@ -112,9 +177,12 @@ export const PERSON_H = 29;
 const DY = 3; // 頭を大きくした分、体と足を下げる
 
 // 街の姿（14×29、足元が下の真ん中）。step=true で片足を上げたコマ
+// ねこじゃらしを持つ人は、絵のはばを 左右に 2ドットずつ ひろげる（まん中は かわらない）
+const PAD = (look) => (look.teaser ? 2 : 0);
+
 export function makePerson(look, step = false) {
-  const [c, ctx] = makeCanvas(PERSON_W, PERSON_H);
-  const R0 = (x, y, w, h, col) => { ctx.fillStyle = col; ctx.fillRect(x + 1, y + 1, w, h); };
+  const [c, ctx] = makeCanvas(PERSON_W + PAD(look) * 2, PERSON_H);
+  const R0 = (x, y, w, h, col) => { ctx.fillStyle = col; ctx.fillRect(x + 1 + PAD(look), y + 1, w, h); };
   const R = (x, y, w, h, col) => R0(x, y + DY, w, h, col); // 体と足
   const lift = step ? 1 : 0;
 
@@ -131,6 +199,7 @@ export function makePerson(look, step = false) {
     R(2, 15, 8, 5, look.skirt);
     R(3, 20, 2, 3 - lift, look.legs);
     R(7, 20, 2, 3, look.legs);
+    if (look.socks) { R(3, 22 - lift, 2, 1, look.socks); R(7, 22, 2, 1, look.socks); }
     R(2, 23 - lift, 4, 1, look.shoes);
     R(6, 23, 4, 1, look.shoes);
   } else {
@@ -160,43 +229,86 @@ export function makePerson(look, step = false) {
   if (look.garment === 'apron') R(3, top + 2, 6, bot - top - 1, look.apron);
   if (look.garment === 'longApron') R(3, top + 2, 6, 12, look.apron);
   if (look.cane) R(11, 15, 1, 9, look.cane);
+  drawDeco(R, look, top, bot);
 
   // 頭（首が体のいちばん上に付く）
   drawHead(R0, look, top + DY - 10);
 
   outline(c, ctx);
+  if (look.teaser) drawTeaser(ctx, look, top, bot, PAD(look));
   return c;
 }
 
 // しゃがんだ姿（なでなで用。14×29、足元が下の真ん中）。向かって左の腕は、のばした腕を別に描くので無し。
 // 返す canvas の shoulderY に、肩の高さ（ドット）を入れておく
-export function makeCrouch(look) {
-  const [c, ctx] = makeCanvas(PERSON_W, PERSON_H);
-  const R0 = (x, y, w, h, col) => { ctx.fillStyle = col; ctx.fillRect(x + 1, y + 1, w, h); };
+export const isFemale = (look) => !look.child && (look.garment === 'skirt' || !!look.longHair || !!look.ponytail || !!look.bun);
+
+// style：'wide'（ひざを左右にひらく。男の人・子ども）| 'together'（ひざをそろえて まっすぐ）| 'side'（ひざをそろえて 横へ流す）
+//        なければ 女の人は together、ほかは wide
+export function makeCrouch(look, style) {
+  const [c, ctx] = makeCanvas(PERSON_W + PAD(look) * 2, PERSON_H);
+  const R0 = (x, y, w, h, col) => { ctx.fillStyle = col; ctx.fillRect(x + 1 + PAD(look), y + 1, w, h); };
   const R = (x, y, w, h, col) => R0(x, y + DY, w, h, col);
   const child = !!look.child;
   const top = child ? 15 : 12;
   const bot = child ? 19 : 17;
+  style = style ?? (isFemale(look) ? 'together' : 'wide');
+  const skirt = look.garment === 'skirt';
+  const legCol = skirt ? look.legs : look.bottom;
+  const legDark = skirt ? look.legs : shade(look.bottom, -0.15);
 
-  // 足：ひざを左右に開いてしゃがむ
-  if (look.garment === 'skirt') {
-    R(1, bot - 1, 10, 4, look.skirt);
-    R(2, bot + 3, 2, 3, look.legs);
-    R(8, bot + 3, 2, 3, look.legs);
-  } else {
-    const thigh = child ? look.legs : look.bottom;
-    if (child) {
-      R(2, bot - 1, 8, 2, look.bottom); // 半ズボン
+  if (style === 'together') {
+    // ひざをそろえて まっすぐ しゃがむ（ひざ・すねが まん中で くっつく）
+    // 肌の足は 1ドット あけて、ふちの線で 2本に 見せる（くっつけると 1本に 見える）
+    const gap = skirt ? 1 : 0;
+    if (skirt) {
+      R(2, bot - 1, 8, 4, look.skirt);
+    } else {
+      R(3, bot, 3, 3, legCol);
+      R(6, bot, 3, 3, legDark);
     }
-    R(1, bot, 4, 2, child ? look.bottom : thigh);
-    R(7, bot, 4, 2, child ? look.bottom : shade(thigh, -0.15));
-    R(1, bot + 2, 3, 4, thigh);
-    R(8, bot + 2, 3, 4, child ? thigh : shade(thigh, -0.15));
-    if (look.socks) { R(1, 22, 3, 1, look.socks); R(8, 22, 3, 1, look.socks); }
-    if (look.boots) { R(1, 20, 3, 3, look.shoes); R(8, 20, 3, 3, look.shoes); }
+    R(4 - gap, bot + 3, 2, 3, legCol);
+    R(6 + gap, bot + 3, 2, 3, legDark);
+    if (look.socks) { R(4 - gap, 22, 2, 1, look.socks); R(6 + gap, 22, 2, 1, look.socks); }
+    R(3 - gap, 23, 3, 1, look.shoes);
+    R(6 + gap, 23, 3, 1, look.shoes);
+  } else if (style === 'side') {
+    // ひざをそろえて 横（向かって右）へ流す。足先は 左にそろえる
+    if (skirt) {
+      R(2, bot - 1, 8, 3, look.skirt);
+      R(5, bot + 2, 6, 1, look.skirt);
+      R(7, bot + 3, 4, 1, legCol);
+      R(5, bot + 4, 4, 1, legCol);
+      R(4, bot + 5, 4, 1, legCol);
+    } else {
+      R(3, bot, 7, 2, legCol);
+      R(6, bot + 2, 4, 2, legDark);
+      R(5, bot + 4, 4, 1, legCol);
+      R(4, bot + 5, 4, 1, legCol);
+    }
+    if (look.socks) R(4, 22, 4, 1, look.socks);
+    R(2, 23, 7, 1, look.shoes);
+  } else {
+    // 足：ひざを左右に開いてしゃがむ
+    if (skirt) {
+      R(1, bot - 1, 10, 4, look.skirt);
+      R(2, bot + 3, 2, 3, look.legs);
+      R(8, bot + 3, 2, 3, look.legs);
+    } else {
+      const thigh = child ? look.legs : look.bottom;
+      if (child) {
+        R(2, bot - 1, 8, 2, look.bottom); // 半ズボン
+      }
+      R(1, bot, 4, 2, child ? look.bottom : thigh);
+      R(7, bot, 4, 2, child ? look.bottom : shade(thigh, -0.15));
+      R(1, bot + 2, 3, 4, thigh);
+      R(8, bot + 2, 3, 4, child ? thigh : shade(thigh, -0.15));
+      if (look.socks) { R(1, 22, 3, 1, look.socks); R(8, 22, 3, 1, look.socks); }
+      if (look.boots) { R(1, 20, 3, 3, look.shoes); R(8, 20, 3, 3, look.shoes); }
+    }
+    R(0, 23, 4, 1, look.shoes);
+    R(8, 23, 4, 1, look.shoes);
   }
-  R(0, 23, 4, 1, look.shoes);
-  R(8, 23, 4, 1, look.shoes);
 
   // 体（少し前かがみで短く）
   R(2, top, 8, bot - top, look.top);
@@ -209,11 +321,13 @@ export function makeCrouch(look) {
   }
   if (look.garment === 'apron' || look.garment === 'longApron') R(3, top + 2, 6, bot - top, look.apron);
   if (look.cane) R(12, 14, 1, 10, look.cane);
+  drawDeco(R, look, top, bot);
 
   // 頭（にっこり口をあけて笑う）
   drawHead(R0, look, top + DY - 10, 'happy');
 
   outline(c, ctx);
+  if (look.teaser) drawTeaser(ctx, look, top, bot, PAD(look));
   c.shoulderY = top + DY + 2;
   return c;
 }
@@ -242,6 +356,19 @@ export function drawLeg(ctx, look, leg, x, y, lift, topY) {
   if (lift > 0.5) {
     ctx.fillStyle = 'rgba(40,30,20,0.25)';
     ctx.fillRect(E(x) - 8, E(y) - 2, 16, 4);
+  }
+  if (leg.suitcase) {
+    // スーツケース（立てて置く）：上に のばした取っ手、下に車輪
+    const sc = look.suitcase;
+    const top = fy - 46;
+    box(ctx, x - 9, topY, 2, top - topY, '#8a8a92');
+    box(ctx, x + 7, topY, 2, top - topY, '#8a8a92');
+    box(ctx, x - 14, top, 28, 40, sc);
+    ctx.fillStyle = shade(sc, -0.22);
+    for (const lx of [-6, 4]) ctx.fillRect(E(x + lx), E(top) + 4, 2, 32);
+    box(ctx, x - 12, fy - 4, 4, 4, INK);
+    box(ctx, x + 8, fy - 4, 4, 4, INK);
+    return;
   }
   if (leg.cane) {
     box(ctx, x - 2, topY, 4, fy - topY - 4, look.cane);
@@ -275,6 +402,21 @@ export function drawGarment(ctx, look, cx, bx, by = 0, ground = 112) {
   switch (look.garment) {
     case 'coat':
       box(ctx, x - 34, -4, 68, 30, look.top);
+      if (look.aloha) {
+        // アロハの がら（2ドットで 花と葉っぱ）
+        const fl = (fx, fy) => {
+          const X = E(x + fx);
+          ctx.fillStyle = look.aloha.flower;
+          for (const [dx, dy] of [[-2, 0], [2, 0], [0, -2], [0, 2]]) ctx.fillRect(X + dx, fy + dy, 2, 2);
+          ctx.fillStyle = '#f0d040';
+          ctx.fillRect(X, fy, 2, 2);
+          ctx.fillStyle = look.aloha.leaf;
+          ctx.fillRect(X + 4, fy + 2, 4, 2);
+          ctx.fillRect(X + 4, fy + 4, 2, 2);
+        };
+        for (const [fx, fy] of [[-26, 2], [-8, 14], [10, 2], [24, 16], [-30, 18]]) fl(fx, fy);
+        break;
+      }
       ctx.fillStyle = shade(look.top, -0.25);
       ctx.fillRect(E(x) - 2, 0, 2, 24);
       break;
@@ -301,6 +443,23 @@ export function drawGarment(ctx, look, cx, bx, by = 0, ground = 112) {
     default:
       break;
   }
+}
+
+// 街で 人が引いている スーツケース（7×12、下の真ん中が足元）
+export function makeSuitcase(col) {
+  const [c, ctx] = makeCanvas(9, 15);
+  const R = (x, y, w, h, k) => { ctx.fillStyle = k; ctx.fillRect(x + 1, y + 1, w, h); };
+  R(2, 0, 1, 4, '#8a8a92'); // 取っ手
+  R(4, 0, 1, 4, '#8a8a92');
+  R(2, 0, 3, 1, '#8a8a92');
+  R(0, 4, 7, 8, col);
+  R(2, 5, 1, 6, shade(col, -0.22));
+  R(4, 5, 1, 6, shade(col, -0.22));
+  outline(c, ctx);
+  ctx.fillStyle = INK;
+  ctx.fillRect(1, 13, 1, 1); // 車輪
+  ctx.fillRect(7, 13, 1, 1);
+  return c;
 }
 
 // 落とし物（ご飯）の小さい絵

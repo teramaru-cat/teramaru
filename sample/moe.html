@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <base href="../">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>大きい絵の人 萌え 見くらべ</title>
+  <style>
+    :root { --bg: #f6efe2; --ink: #3a2a20; --card: #fffaf0; --line: #e2d4bc; }
+    body { margin: 0; background: var(--bg); color: var(--ink); font-family: system-ui, sans-serif; }
+    main { max-width: 1600px; margin: 0 auto; padding: 16px; }
+    h1 { font-size: 20px; margin: 4px 0 4px; }
+    p.note { margin: 0 0 12px; font-size: 14px; }
+    section { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 12px; margin-bottom: 14px; }
+    h2 { font-size: 16px; margin: 0 0 8px; }
+    .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: flex-end; }
+    figure { margin: 0; font-size: 11px; color: #7a6450; text-align: center; }
+    canvas { image-rendering: pixelated; border-radius: 6px; display: block; background: #e8dcc4; }
+    #screen, #rotate { display: none !important; }
+  </style>
+</head>
+<body>
+  <canvas id="screen" width="320" height="180"></canvas>
+  <div id="rotate"><canvas id="rotate-cat" width="22" height="11"></canvas></div>
+  <main>
+    <h1>大きい絵（おもちゃあそびの 前向き・なでなでの うしろ姿）を 萌えの かわいい感じに</h1>
+    <p class="note">どれも ドットの大きさは 同じ（3倍で表示）。上から いま → A → B → C と 少しずつ 足していきます。いちばん下は なでなでの アップ（うしろ姿）。</p>
+    <div id="list"></div>
+  </main>
+  <script type="module" src="src/main.js"></script>
+  <script type="module">
+    import { makePortrait, makeBigBack, setPortraitStyle } from './src/art/portrait.js';
+    import { TARGETS } from './src/data/targets.js';
+
+    const NEW = {
+      '学ラン': { skin: '#f2c9a0', hair: '#1e1e24', top: '#262a3a', bottom: '#262a3a', shoes: '#2a1d17', buttons: '#e8c040', garment: 'coat' },
+      'セーラー': { skin: '#f6d0b0', hair: '#3a2a24', longHair: true, top: '#f6f2ea', sailor: '#2a3a6a', scarf: '#d84040', skirt: '#2a3a6a', legs: '#f6d0b0', socks: '#f6f2ea', shoes: '#3a2a20', garment: 'skirt' },
+      'アロハ': { skin: '#e8b890', hair: '#2a2a30', top: '#3a7ac8', aloha: { flower: '#f6f2ea', leaf: '#3a9a5a' }, bottom: '#e8dcc0', shoes: '#3a2a20', garment: 'coat' },
+      'ねこずき': { skin: '#f6d0b0', hair: '#5a3a28', ponytail: true, catEars: '#f6f2ea', top: '#f0b0c8', bottom: '#5a5a6a', shoes: '#3a2a20', garment: 'coat' },
+    };
+    const PEOPLE = [
+      ...Object.entries(TARGETS).filter(([, t]) => t.kind === 'human').map(([id, t]) => [t.name ?? id, t.look]),
+      ['家族の子', TARGETS.family.kid],
+      ...Object.entries(NEW),
+    ];
+    const STYLES = [
+      ['いま', { eyes: 'dot', lash: false, chibi: false, shine: false }],
+      ['A 大きい目（色の ひとみ・光2つ）＋女の人に まつげ・ほっぺ よこ長・小さい口', { eyes: 'moe', lash: true, chibi: false, shine: false }],
+      ['B A ＋ 頭身を さげる（体を みじかく）', { eyes: 'moe', lash: true, chibi: true, shine: false }],
+      ['C B ＋ 髪に 光の輪', { eyes: 'moe', lash: true, chibi: true, shine: true }],
+    ];
+
+    const scaled = (img, k) => {
+      const c = document.createElement('canvas');
+      c.width = img.width * k; c.height = img.height * k;
+      const x = c.getContext('2d');
+      x.imageSmoothingEnabled = false;
+      x.drawImage(img, 0, 0, c.width, c.height);
+      return c;
+    };
+    const fig = (el, cap) => { const f = document.createElement('figure'); f.append(el); const p = document.createElement('figcaption'); p.textContent = cap; f.append(p); return f; };
+    const list = document.getElementById('list');
+    for (const [label, st] of STYLES) {
+      setPortraitStyle(st);
+      const s = document.createElement('section');
+      s.innerHTML = `<h2>${label}</h2>`;
+      const row = document.createElement('div');
+      row.className = 'row';
+      for (const [name, look] of PEOPLE) row.append(fig(scaled(makePortrait(look, 'stand'), 3), name));
+      s.append(row);
+      const row2 = document.createElement('div');
+      row2.className = 'row';
+      row2.style.marginTop = '8px';
+      for (const [name, look] of PEOPLE.slice(0, 6)) row2.append(fig(scaled(makePortrait(look, 'backSit'), 3), name + '（うしろ）'));
+      s.append(row2);
+      list.append(s);
+    }
+    for (const [label, big] of [['なでなでの アップ：いま', false], ['なでなでの アップ：頭を 大きく', true]]) {
+      setPortraitStyle({ bigHead: big });
+      const s = document.createElement('section');
+      s.innerHTML = `<h2>${label}</h2>`;
+      const row = document.createElement('div');
+      row.className = 'row';
+      for (const [name, look] of PEOPLE) row.append(fig(scaled(makeBigBack(look, 'stand', 2.2), 1), name));
+      s.append(row);
+      list.append(s);
+    }
+  </script>
+</body>
+</html>
