@@ -98,7 +98,15 @@ function drawDeco(R, look, top, bot) {
   if (look.sailor) {
     R(2, top, 3, 2, look.sailor);
     R(7, top, 3, 2, look.sailor);
-    R(5, top + 2, 2, 2, look.scarf);
+    // sailorTie：'scarf'（赤い スカーフ：むすび目から 長く たれる）| 'ribbon'（リボン：よこに ひろがる ちょうむすび）
+    const row = (x, y, w) => { if (y < bot) R(x, y, w, 1, look.scarf); };
+    if (look.sailorTie === 'ribbon') {
+      row(3, top + 2, 6);
+      row(3, top + 3, 1); row(5, top + 3, 2); row(8, top + 3, 1);
+    } else {
+      row(4, top + 2, 4);
+      for (let y = top + 3; y < top + 6; y++) row(5, y, 2);
+    }
   }
   if (look.catShirt) {
     // ねこの シャツ：むねの まん中に ねこの顔 1匹（耳 2つ・顔・目は 黒）
@@ -436,9 +444,9 @@ export function drawGarment(ctx, look, cx, bx, by = 0, ground = 112) {
         ctx.fillRect(X + 24, 0, 4, 4);
         ctx.fillRect(X, 4, 28, 14);
         ctx.fillRect(X + 4, 18, 20, 4);
-        // 目は にっこり（ への字を さかさまに した 形）、鼻は ピンク
+        // 目は 街の 小さい 絵と 同じ 黒い 点、鼻は ピンク
         ctx.fillStyle = INK;
-        for (const ex of [X + 4, X + 18]) { ctx.fillRect(ex, 10, 2, 2); ctx.fillRect(ex + 2, 8, 2, 2); ctx.fillRect(ex + 4, 10, 2, 2); }
+        for (const ex of [X + 4, X + 20]) ctx.fillRect(ex, 8, 4, 4);
         ctx.fillStyle = '#f0a0b0';
         ctx.fillRect(X + 12, 14, 4, 2);
         break;

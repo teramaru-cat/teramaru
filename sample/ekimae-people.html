@@ -47,8 +47,10 @@
       { title: 'がくせい（A・B・C ぜんぶ出す。A の数 ＝ B と C を あわせた数）', cands: [
         { name: 'A 学ラン', look: { skin: SKIN, hair: '#1e1e24', top: '#262a3a', bottom: '#262a3a', shoes: '#2a1d17', buttons: '#e8c040', garment: 'coat' },
           legs: [{ x: -18, y: 0, r: 7 }, { x: 18, y: 0, r: 7 }] },
-        { name: 'B セーラー服（長い髪）', look: { ...SAILOR, hair: '#3a2a24', longHair: true }, legs: GIRL_LEGS },
-        { name: 'C セーラー服（ポニーテール）', look: { ...SAILOR, hair: '#5a3a28', ponytail: true }, legs: GIRL_LEGS },
+        { name: 'B セーラー服（長い髪・スカーフ）', look: { ...SAILOR, hair: '#3a2a24', longHair: true, sailorTie: 'scarf' }, legs: GIRL_LEGS },
+        { name: 'B セーラー服（長い髪・リボン）', look: { ...SAILOR, hair: '#3a2a24', longHair: true, sailorTie: 'ribbon' }, legs: GIRL_LEGS },
+        { name: 'C セーラー服（ポニーテール・スカーフ）', look: { ...SAILOR, hair: '#5a3a28', ponytail: true, sailorTie: 'scarf' }, legs: GIRL_LEGS },
+        { name: 'C セーラー服（ポニーテール・リボン）', look: { ...SAILOR, hair: '#5a3a28', ponytail: true, sailorTie: 'ribbon' }, legs: GIRL_LEGS },
       ] },
       { title: 'りょこうの人：アロハ（ひらいた えり＋花と葉っぱの がら）。B と C に きまり', cands: [
         { name: 'A 青に 白い花', look: { skin: '#e8b890', hair: '#2a2a30', top: '#3a7ac8', aloha: { flower: '#f6f2ea', leaf: '#3a9a5a' }, bottom: '#e8dcc0', shoes: '#3a2a20', suitcase: '#f0c030', garment: 'coat' }, legs: TRAVEL_LEGS },
@@ -131,7 +133,7 @@
     {
       const c = section('街の 小さい絵を 8倍で（ねこじゃらしの 形・ねこがら・アロハの 半そで）');
       const r = cand(c, '立つ ／ しゃがむ');
-      for (const [name, look] of [['ねこずき A 草', GROUPS[2].cands[0].look], ['ねこずき B おもちゃ', GROUPS[2].cands[1].look], ['アロハ', GROUPS[1].cands[0].look]]) {
+      for (const [name, look] of [['セーラー スカーフ', GROUPS[0].cands[1].look], ['セーラー リボン', GROUPS[0].cands[2].look], ['ねこずき B', GROUPS[2].cands[1].look], ['ねこずき C', GROUPS[2].cands[2].look], ['アロハ', GROUPS[1].cands[0].look]]) {
         r.append(fig(scaled(makePerson(look), 8), name));
         r.append(fig(scaled(makeCrouch(look), 8), name + '（しゃがむ）'));
       }
@@ -143,15 +145,15 @@
         ['女の子', { skin: '#f6d0b0', hair: '#5a3a28', ponytail: true, child: true, top: '#f0a8a0', bottom: '#d86080', legs: '#f6d0b0', socks: '#f6f2ea', shoes: '#d84040' }],
       ];
       const MOM = { skin: '#f2c9a0', hair: '#4a3020', ponytail: true, top: '#e8a040', bottom: '#4a5a7a', shoes: '#3a2a20', garment: 'coat' };
-      const c = section('子どもの 大きさ：なでなで（前）の 頭身の 案（となりは 大人。いちばん 右は アップ。アップの 子どもは 大人の 0.78倍で 約4頭身）');
-      for (const [ct, label] of [[0, 'いま（約2頭身）'], [3, '案 約3頭身'], [4, '案 約4頭身（アップと 同じ）']]) {
+      const c = section('子どもの 大きさ：なでなで（前）は 約3頭身（大人との 背の 比が アップと 同じ）');
+      for (const [ct, label] of [[0, '前（約2頭身）'], [3, 'いま 約3頭身（きまり）。アップの 子どもも 前の 絵と 同じ 半ズボン・くつした']]) {
         ST.childTall = ct;
         const r = cand(c, label);
         r.append(fig(scaled(makePortrait(MOM, 'stand'), 2), '大人'));
         for (const [name, look] of KIDS) r.append(fig(scaled(makePortrait(look, 'stand'), 2), name));
-        if (ct === 4) for (const [name, look] of [['大人', MOM], ...KIDS]) r.append(fig(scaled(makeBigBack(look, 'stand', 2.2), 1), name + '（アップ）'));
+        if (ct === 3) for (const [name, look] of [['大人', MOM], ...KIDS]) r.append(fig(scaled(makeBigBack(look, 'stand', 2.2), 1), name + '（アップ）'));
       }
-      ST.childTall = 0;
+      ST.childTall = 3;
     }
     // 頭身：なでなで（前）を アップに あわせる
     {
