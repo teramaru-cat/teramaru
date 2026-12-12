@@ -116,23 +116,17 @@ export class Target {
     }
   }
 
-  // りょこうの人：うしろに スーツケースを 引いて歩く（向いている方の 反対がわ）
+  // りょこうの人：うしろに スーツケースを 引いて歩く（向いている方の 反対がわ）。持ち手を 手で 持つ
+  // 人の 絵の 手は 向かって左が 列2（反転すると 右が 列11）、足元から 8ドット上 → 持ち手の 上の 行と そろう
   drawSuitcase(ctx, x, y, hw) {
     const img = suitcaseImg(this.def.look.suitcase);
     const dir = this.flip ? -1 : 1;
-    const sx = x - dir * (hw + 2);
+    const hand = dir > 0 ? x - hw + 2 : x - hw + 11;
+    const left = dir > 0 ? hand - 1 - img.grip.right : hand + 1 - img.grip.left;
     const bump = this.moving && Math.floor(this.t * 8) % 2 ? 1 : 0; // ころころ
     ctx.fillStyle = 'rgba(40,30,20,0.25)';
-    ctx.fillRect(sx - 4, y - 1, 8, 2);
-    ctx.drawImage(img, sx - Math.floor(img.width / 2), y - img.height + 1 - bump);
-    // 取っ手の 上から 手（足元から 8ドット上）へ ななめに つなぐ
-    ctx.fillStyle = '#8a8a92';
-    const hx = x - dir * (hw - 2);
-    const hy = y - 8;
-    const tx = sx + dir * 1;
-    const ty = y - img.height + 2 - bump;
-    const n = Math.max(Math.abs(hx - tx), Math.abs(hy - ty), 1);
-    for (let i = 0; i <= n; i++) ctx.fillRect(Math.round(tx + ((hx - tx) * i) / n), Math.round(ty + ((hy - ty) * i) / n), 1, 1);
+    ctx.fillRect(left + 1, y - 1, img.width - 2, 2);
+    ctx.drawImage(img, left, y - img.height + 1 - bump);
   }
 
   // 家族の子ども：親のとなり（向いている方）で、手をつないで歩く

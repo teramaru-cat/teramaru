@@ -199,14 +199,15 @@ const SKIRT = [
 
 // 大人の 立ち姿（tall）：アップと 同じ 比率に。頭（高さ23）に 対して、胴は 1.1倍・腰から足もとは 1.8倍
 // （アップは 頭 20・胴 22・腰から下 36）。腕も 胴に あわせて 長く
-const BODY_ADULT_TALL = [...BODY_ADULT.slice(0, 5), ...Array(18).fill(ARM), ...BODY_ADULT.slice(-3)];
-// 股（2本に 分かれる 所）は スカートの すその 少し上（腰から 14段）。前は 腰の すぐ下で、脚が 長すぎた
-const PANTS_TALL = [...Array(14).fill('.....BBBBBBBBBB'), ...Array(27).fill('.....BBBBBBBBBo'), '....fffffffff..', '...ffffffffff..'];
+// 上の 服は 腰の 下まで（前は 短くて ズボンが 長く 見えた）。腕も そのぶん 長い
+const BODY_ADULT_TALL = [...BODY_ADULT.slice(0, 5), ...Array(24).fill(ARM), ...BODY_ADULT.slice(-3)];
+// 股（2本に 分かれる 所）は スカートの すその 少し上（腰から 8段）。前は 腰の すぐ下で、脚が 長すぎた
+const PANTS_TALL = [...Array(8).fill('.....BBBBBBBBBB'), ...Array(27).fill('.....BBBBBBBBBo'), '....fffffffff..', '...ffffffffff..'];
 // スカートは ひざ下まで（アップは スカート 22・足 14）
 const SKIRT_TALL = [
-  ...Array(4).fill('.....KKKKKKKKKK'),
-  ...Array(6).fill('....KKKKKKKKKKK'),
-  ...Array(7).fill('...KKKKKKKKKKKK'),
+  ...Array(2).fill('.....KKKKKKKKKK'),
+  ...Array(4).fill('....KKKKKKKKKKK'),
+  ...Array(5).fill('...KKKKKKKKKKKK'),
   ...Array(8).fill('..KKKKKKKKKKKKK'),
   ...Array(16).fill('........LLL....'),
   '.......ffffff..',
@@ -623,7 +624,7 @@ export function makeBigBack(look, pose = 'sit', scale = 1.4) {
   const female = look.garment === 'skirt' || look.longHair || look.ponytail || look.bun;
   // すらっと（ST.slim）：肩はばを 頭の 1.15倍くらいに、腕も 細く
   const shW = R(ST.slim ? (female ? 9.5 : 11.5) : (female ? 11 : 14)); // 肩の半はば
-  const torsoH = R(22);
+  const torsoH = R(look.child ? 22 : 26); // 上の 服は 腰の 下まで（前の 絵と 同じ）
   const waistW = R(ST.slim ? (female ? 8.5 : 10) : (female ? 9.5 : 12));
   const armW = R(ST.slim ? (female ? 3.5 : 4) : (female ? 4 : 5)); // 腕のはば
 
@@ -659,7 +660,7 @@ export function makeBigBack(look, pose = 'sit', scale = 1.4) {
     rows(baseY - 2, [waistW, waistW + 1, lowW, lowW, lowW, lowW, lowW - 1, lowW - 2, lowW - 4], look.garment === 'skirt' ? 'K' : 'B');
   } else {
     // 立つ：スカート（すそが広がる）と足。ズボンの人は 2本の足
-    const skirtH = R(22);
+    const skirtH = R(look.child ? 22 : 18);
     const ly = baseY - 1 + skirtH;
     if (look.garment === 'skirt') {
       const sk = [];
@@ -670,14 +671,14 @@ export function makeBigBack(look, pose = 'sit', scale = 1.4) {
         ell(lx + R(2), ly + R(14) + 1, R(3.5), R(2), 'f');
       }
     } else {
-      rows(baseY - 1, Array(R(look.child ? 6 : 14)).fill(waistW), 'B'); // こし（股まで）
+      rows(baseY - 1, Array(R(look.child ? 6 : 10)).fill(waistW), 'B'); // こし（股まで）
       const legW = Math.round(waistW - R(0.5));
       for (const [lx, side] of [[cx - waistW, -1], [cx + waistW - legW, 1]]) {
         for (let y = baseY - 1 + R(6); y < ly + R(14); y++) for (let x = Math.round(lx); x < Math.round(lx + legW); x++) set(x, y, 'B');
         ell(lx + legW / 2 + side * R(0.5), ly + R(14) + 1, legW / 2 + R(1), R(2), 'f');
       }
-      // 足のあいだ：股は スカートの すその 少し上（腰から 約14。前の 絵と 同じ）
-      const crotch = baseY - 1 + R(look.child ? 6 : 14);
+      // 足のあいだ：股は スカートの すその 少し上（前の 絵と 同じ）
+      const crotch = baseY - 1 + R(look.child ? 6 : 10);
       for (let y = crotch; y < ly + R(14); y++) set(Math.round(cx) - 1, y, '.');
       for (let y = crotch; y < ly + R(14); y++) set(Math.round(cx), y, '.');
       if (look.child) {
