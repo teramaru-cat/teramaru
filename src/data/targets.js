@@ -55,7 +55,7 @@ export const TARGETS = {
     motion: 'still',
     legs: [{ x: -14, y: 0, r: 6 }, { x: 14, y: 0, r: 6 }],
     // こんの スーツ・長い髪
-    look: { skin: '#f6d0b0', hair: '#3a2a24', longHair: true, top: '#34405e', skirt: '#34405e', legs: '#f0cfae', shoes: '#2a1d17', garment: 'skirt' },
+    look: { skin: '#f6d0b0', hair: '#3a2a24', longHair: true, top: '#34405e', skirt: '#34405e', legs: '#f0cfae', shoes: '#2a1d17', garment: 'skirt', blouse: '#f6f2ea', tightSkirt: true, pumps: true },
     wander: 14,
     onedari: { base: 0.35, perTp: 0.010 },
   },
@@ -67,7 +67,7 @@ export const TARGETS = {
     drops: { item: 'candy', count: 2 },
     motion: 'still',
     legs: [{ x: -14, y: 0, r: 6 }, { x: 14, y: 0, r: 6 }],
-    look: { skin: '#f2c9a0', hair: '#5a3a28', bun: true, glasses: '#3a3a40', top: '#6a6a72', skirt: '#6a6a72', legs: '#f0cfae', shoes: '#2a1d17', garment: 'skirt' },
+    look: { skin: '#f2c9a0', hair: '#5a3a28', bun: true, glasses: '#3a3a40', top: '#6a6a72', skirt: '#6a6a72', legs: '#f0cfae', shoes: '#2a1d17', garment: 'skirt', blouse: '#f6f2ea', tightSkirt: true, pumps: true },
     wander: 14,
     onedari: { base: 0.35, perTp: 0.010 },
   },

@@ -95,6 +95,12 @@ function drawHead(R, look, y0, mood = 'smile') {
 // 体の上の かざり（学ランのボタン・セーラーのえり・ねこの顔のシャツ・ねこじゃらし）。top〜bot は体の行
 function drawDeco(R, look, top, bot) {
   if (look.buttons) for (const y of [top + 1, top + 4]) R(5, y, 2, 1, look.buttons);
+  if (look.blouse) {
+    // ジャケットの 胸元に ブラウス（V字に のぞく。えりの 先は 外へ）
+    R(4, top, 4, 1, look.blouse);
+    R(5, top + 1, 2, 2, look.blouse);
+    R(2, bot - 1, 8, 1, shade(look.top, -0.3)); // ジャケットの すそ（スカートとの さかい）
+  }
   if (look.sailor) {
     R(2, top, 3, 2, look.sailor);
     R(7, top, 3, 2, look.sailor);
@@ -207,12 +213,14 @@ export function makePerson(look, step = false) {
     R(2, 23 - lift, 4, 1, look.shoes);
     R(6, 23, 4, 1, look.shoes);
   } else if (look.garment === 'skirt') {
-    R(2, 15, 8, 5, look.skirt);
+    if (look.tightSkirt) R(3, 15, 6, 5, look.skirt); // タイトスカート（すそが ひろがらない）
+    else R(2, 15, 8, 5, look.skirt);
     R(3, 20, 2, 3 - lift, look.legs);
     R(7, 20, 2, 3, look.legs);
     if (look.socks) { R(3, 22 - lift, 2, 1, look.socks); R(7, 22, 2, 1, look.socks); }
-    R(2, 23 - lift, 4, 1, look.shoes);
-    R(6, 23, 4, 1, look.shoes);
+    // パンプス（つま先の 細い くつ）は 3ドット
+    R(look.pumps ? 3 : 2, 23 - lift, look.pumps ? 3 : 4, 1, look.shoes);
+    R(6, 23, look.pumps ? 3 : 4, 1, look.shoes);
   } else {
     R(3, 17, 3, 6 - lift, look.bottom);
     R(6, 17, 3, 6, shade(look.bottom, -0.15));
@@ -408,6 +416,13 @@ export function drawLeg(ctx, look, leg, x, y, lift, topY) {
     ctx.fillStyle = shade(look.shoes, 0.25);
     ctx.fillRect(E(x - 7) + 2, E(fy - 30) + 2, 2, 20);
   }
+  if (look.pumps) {
+    // パンプス：足の 甲が 見える 浅い くつ（はばも 細い）
+    box(ctx, x - 6, fy - 6, 12, 6, look.shoes);
+    ctx.fillStyle = shade(look.shoes, 0.3);
+    ctx.fillRect(E(x - 6) + 2, E(fy - 6), 4, 2);
+    return;
+  }
   // 靴（つま先が手前）
   box(ctx, x - 8, fy - 8, 16, 8, look.shoes);
   ctx.fillStyle = shade(look.shoes, 0.3);
@@ -465,6 +480,13 @@ export function drawGarment(ctx, look, cx, bx, by = 0, ground = 112) {
       ctx.fillRect(E(x - 28) + 4, 0, 2, 40);
       break;
     case 'skirt':
+      if (look.tightSkirt) {
+        // タイトスカート：はばは 腰と 同じで、ひだは ない。うしろに 切れこみ（スリット）
+        box(ctx, x - 26, -4, 52, 42, look.skirt);
+        ctx.fillStyle = shade(look.skirt, -0.2);
+        ctx.fillRect(E(x) - 1, 26, 2, 12);
+        break;
+      }
       box(ctx, x - 34, -4, 68, 42, look.skirt); // まん中（x）に そろえる
       ctx.fillStyle = shade(look.skirt, -0.2);
       for (let i = -2; i <= 2; i++) ctx.fillRect(E(x + i * 12) - 1, 6, 2, 30);
@@ -481,17 +503,19 @@ export function drawGarment(ctx, look, cx, bx, by = 0, ground = 112) {
 
 // 街で 人が引いている スーツケース。てらまりんぐ（近く）と 同じ 縮尺：服の すそ（約80cm）を ものさしに する。
 // 街の 人は すそが 地面から 約7ドット → 本体 高さ 65cm・はば 40cm は 6×5ドット。
-// 上の 持ち手（灰色）は 手の 高さ（足元から 8ドット上）。下の真ん中が 足元。canvas の suitcase.grip に 持ち手の 右はしの 列
+// 持ち手（灰色）は 本体の 上に 2ドット のばして、手（足元から 8ドット上）が 持ち手の 棒に とどく。下の真ん中が 足元。canvas.grip に 持ち手の 左右の 列
 export function makeSuitcase(col) {
-  const [c, ctx] = makeCanvas(7, 10);
+  const [c, ctx] = makeCanvas(7, 12);
   const R = (x, y, w, h, k) => { ctx.fillStyle = k; ctx.fillRect(x + 1, y + 1, w, h); };
-  R(1, 0, 3, 1, '#8a8a92'); // 持ち手
-  R(0, 1, 5, 6, col);
-  R(2, 2, 1, 4, shade(col, -0.22));
+  R(1, 0, 3, 1, '#8a8a92'); // 持ち手（2ドット のばす）
+  R(1, 1, 1, 2, '#8a8a92');
+  R(3, 1, 1, 2, '#8a8a92');
+  R(0, 3, 5, 6, col);
+  R(2, 4, 1, 4, shade(col, -0.22));
   outline(c, ctx);
   ctx.fillStyle = INK;
-  ctx.fillRect(1, 9, 1, 1); // 車輪
-  ctx.fillRect(5, 9, 1, 1);
+  ctx.fillRect(1, 11, 1, 1); // 車輪
+  ctx.fillRect(5, 11, 1, 1);
   c.grip = { left: 2, right: 4 };
   return c;
 }

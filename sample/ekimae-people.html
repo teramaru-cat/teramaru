@@ -36,11 +36,14 @@
   <script type="module">
     import { makePerson, makeCrouch, makeSuitcase, drawLeg, drawGarment, LEG_W } from './src/art/people.js';
     import { makePortrait, makeBigBack, PORTRAIT_STYLE as ST } from './src/art/portrait.js';
+    import { TARGETS } from './src/data/targets.js';
 
     const SKIN = '#f2c9a0';
     const SAILOR = { skin: '#f6d0b0', top: '#f6f2ea', sailor: '#2a3a6a', scarf: '#d84040', skirt: '#2a3a6a', legs: '#f6d0b0', socks: '#f6f2ea', shoes: '#3a2a20', garment: 'skirt' };
     const GIRL_LEGS = [{ x: -16, y: 0, r: 6 }, { x: 16, y: 0, r: 6 }];
     const TRAVEL_LEGS = [{ x: -16, y: 0, r: 7 }, { x: 16, y: 0, r: 7 }, { x: 56, y: 6, r: 22, suitcase: true }];
+    const OL_LEGS = [{ x: -14, y: 0, r: 6 }, { x: 14, y: 0, r: 6 }];
+    const OL_LOOKS = { ol: TARGETS.ol.look, olB: TARGETS.olB.look };
     const CAT_LEGS = [{ x: -18, y: 0, r: 7 }, { x: 18, y: 0, r: 7 }];
     const CATLOVER = { skin: '#f6d0b0', hair: '#5a3a28', ponytail: true, top: '#f0b0c8', bottom: '#5a5a6a', shoes: '#3a2a20', teaser: '#c8dc78', garment: 'coat' };
     const GROUPS = [
@@ -49,6 +52,10 @@
           legs: [{ x: -18, y: 0, r: 7 }, { x: 18, y: 0, r: 7 }] },
         { name: 'B セーラー服（長い髪）', look: { ...SAILOR, hair: '#3a2a24', longHair: true, sailorTie: 'scarf' }, legs: GIRL_LEGS },
         { name: 'C セーラー服（ポニーテール）', look: { ...SAILOR, hair: '#5a3a28', ponytail: true, sailorTie: 'scarf' }, legs: GIRL_LEGS },
+      ] },
+      { title: 'OL（ジャケットの 胸元に ブラウス・タイトスカート・パンプス）', cands: [
+        { name: 'ol こんの スーツ・長い髪', look: OL_LOOKS.ol, legs: OL_LEGS },
+        { name: 'olB グレーの スーツ・おだんご・メガネ', look: OL_LOOKS.olB, legs: OL_LEGS },
       ] },
       { title: 'りょこうの人：アロハ（ひらいた えり＋花と葉っぱの がら）。B と C に きまり', cands: [
         { name: 'A 青に 白い花', look: { skin: '#e8b890', hair: '#2a2a30', top: '#3a7ac8', aloha: { flower: '#f6f2ea', leaf: '#3a9a5a' }, bottom: '#e8dcc0', shoes: '#3a2a20', suitcase: '#f0c030', garment: 'coat' }, legs: TRAVEL_LEGS },
