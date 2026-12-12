@@ -40,7 +40,7 @@
     const SKIN = '#f2c9a0';
     const SAILOR = { skin: '#f6d0b0', top: '#f6f2ea', sailor: '#2a3a6a', scarf: '#d84040', skirt: '#2a3a6a', legs: '#f6d0b0', socks: '#f6f2ea', shoes: '#3a2a20', garment: 'skirt' };
     const GIRL_LEGS = [{ x: -16, y: 0, r: 6 }, { x: 16, y: 0, r: 6 }];
-    const TRAVEL_LEGS = [{ x: -20, y: 0, r: 7 }, { x: 12, y: 0, r: 7 }, { x: 50, y: 6, r: 14, suitcase: true }];
+    const TRAVEL_LEGS = [{ x: -20, y: 0, r: 7 }, { x: 12, y: 0, r: 7 }, { x: 56, y: 6, r: 22, suitcase: true }];
     const CAT_LEGS = [{ x: -18, y: 0, r: 7 }, { x: 18, y: 0, r: 7 }];
     const CATLOVER = { skin: '#f6d0b0', hair: '#5a3a28', ponytail: true, top: '#f0b0c8', bottom: '#5a5a6a', shoes: '#3a2a20', teaser: '#c8dc78', garment: 'coat' };
     const GROUPS = [
@@ -77,13 +77,21 @@
       c.width = 40; c.height = 34;
       const x = c.getContext('2d');
       const p = makePerson(look);
-      if (look.suitcase) x.drawImage(makeSuitcase(look.suitcase), 3, 34 - 15);
       x.drawImage(p, 12, 34 - p.height);
+      if (look.suitcase) {
+        // ゲームと 同じ：うしろに 引く（取っ手の 上から 手へ ななめの 線）
+        const sc = makeSuitcase(look.suitcase);
+        x.drawImage(sc, 3, 34 - sc.height);
+        x.fillStyle = '#8a8a92';
+        const [tx, ty, hx, hy] = [8, 34 - sc.height + 1, 13, 34 - 9];
+        const n = Math.max(hx - tx, hy - ty);
+        for (let i = 0; i <= n; i++) x.fillRect(Math.round(tx + ((hx - tx) * i) / n), Math.round(ty + ((hy - ty) * i) / n), 1, 1);
+      }
       return c;
     }
     function ring(look, legs) {
       const c = document.createElement('canvas');
-      c.width = 200; c.height = 130;
+      c.width = 220; c.height = 130;
       const x = c.getContext('2d');
       x.translate(90, 0);
       const items = legs.map((L) => ({ y: L.y, d: () => drawLeg(x, look, L, L.x, 112 + L.y, 0, -4) })).sort((a, b) => a.y - b.y);

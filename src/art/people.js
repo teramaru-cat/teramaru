@@ -121,58 +121,25 @@ function drawDeco(R, look, top, bot) {
   }
 }
 
-// ねこじゃらし（ふちを付けたあとに描く）。x0 は絵の左の すき間（PAD）。手は 向かって右（x=11）
-// teaserStyle：'grass'（草の ねこじゃらし：ふさふさの 細長い 穂が 先で ななめに かたむく）| 'feather'（おもちゃ：棒の先に はねの たば）
-// 穂・はねは 小さい表で 描いて、まわりに ふちを つける。くきは ほそい 1ドットで ふちなし
+// ねこじゃらし（ふちを付けたあとに描く）。x0 は絵の左の すき間（PAD）。手は 向かって右（x=10、行は bot-1）
+// 大きさは 現実に あわせる（人 160cm が 約29ドット → 1ドット 約5.5cm）：くき 約40cm（7ドット）、穂 約6cm
+// teaserStyle：'grass'（草の ねこじゃらし：穂が 先で 少し かたむく）| 'feather'（おもちゃ：棒の先に はね）
+// 小さいので ふちは つけない
 const TEASER = {
-  // y：穂（うす黄緑）  Y：穂の すじ（こい めの 黄緑）  g：くき。穂は 先も ねもとも まるい 細長い 形で、つぶつぶ（葉っぱに 見えないように すじは 入れない）
-  grass: { dx: 11, dy: -12, rows: [
-    '..yy.',
-    '.yYyy',
-    '.yyyY',
-    'yYyy.',
-    'yyyY.',
-    'yYyy.',
-    '.yy..',
-    '.g...',
-    'g....',
-    'g....',
-    'g....',
-  ] },
+  // y：穂  g：くき（下の はしが 手の 上）
+  grass: ['.y', 'yy', 'g.', 'g.', 'g.', 'g.', 'g.'],
   // a・b：はね（2色）  g：棒
-  feather: { dx: 11, dy: -11, rows: [
-    'a.b.a',
-    'aabaa',
-    '.aba.',
-    '..a..',
-    '.g...',
-    '.g...',
-    'g....',
-    'g....',
-  ] },
+  feather: ['ab', 'a.', 'g.', 'g.', 'g.', 'g.', 'g.'],
 };
 function drawTeaser(ctx, look, top, bot, x0) {
   const style = look.teaserStyle === 'feather' || look.teaserStyle === 'toy' ? 'feather' : 'grass';
-  const T = TEASER[style];
+  const rows = TEASER[style];
   // teaser は 色（文字）か true（既定の色）
   const tc = typeof look.teaser === 'string' ? look.teaser : null;
-  const col = style === 'grass'
-    ? { y: tc ?? '#c8dc78', Y: shade(tc ?? '#c8dc78', -0.25), g: '#5a8a3a' }
-    : { a: tc ?? '#f07890', b: look.teaser2 ?? '#f6f2ea', g: '#b07a48' };
-  const ox = x0 + 1 + T.dx;
-  const oy = top + DY + 1 + T.dy;
-  const fill = (x, y) => { const ch = T.rows[y]?.[x]; return ch && ch !== '.' && ch !== 'g'; };
-  // 穂・はねの ふち（くき・棒には つけない）
-  ctx.fillStyle = INK;
-  for (let y = -1; y <= T.rows.length; y++) for (let x = -1; x <= 8; x++) {
-    if (fill(x, y) || T.rows[y]?.[x] === 'g') continue;
-    if ([[1, 0], [-1, 0], [0, 1], [0, -1]].some(([dx, dy]) => fill(x + dx, y + dy))) ctx.fillRect(ox + x, oy + y, 1, 1);
-  }
-  T.rows.forEach((r, y) => [...r].forEach((ch, x) => { if (col[ch]) { ctx.fillStyle = col[ch]; ctx.fillRect(ox + x, oy + y, 1, 1); } }));
-  // くき・棒は 手まで のばす
-  ctx.fillStyle = col.g;
-  const sx = ox + [...T.rows[T.rows.length - 1]].indexOf('g');
-  for (let y = oy + T.rows.length; y < top + DY + 1 + (bot - top) - 1; y++) ctx.fillRect(sx, y, 1, 1);
+  const col = style === 'grass' ? { y: tc ?? '#a8c060', g: '#5a8a3a' } : { a: tc ?? '#f07890', b: look.teaser2 ?? '#f6f2ea', g: '#b07a48' };
+  const ox = x0 + 1 + 11;
+  const oy = (bot - 1) + DY + 1 - rows.length; // いちばん下の 行が 手の すぐ上
+  rows.forEach((r, y) => [...r].forEach((ch, x) => { if (col[ch]) { ctx.fillStyle = col[ch]; ctx.fillRect(ox + x, oy + y, 1, 1); } }));
 }
 
 // 小さい姿の顔（目・ほっぺ・口・口ひげ・メガネ）
@@ -213,8 +180,8 @@ export const PERSON_H = 29;
 const DY = 3; // 頭を大きくした分、体と足を下げる
 
 // 街の姿（14×29、足元が下の真ん中）。step=true で片足を上げたコマ
-// ねこじゃらしを持つ人は、絵のはばを 左右に 4ドットずつ ひろげる（まん中は かわらない）
-const PAD = (look) => (look.teaser ? 4 : 0);
+// ねこじゃらしを持つ人は、絵のはばを 左右に 2ドットずつ ひろげる（まん中は かわらない）
+const PAD = (look) => (look.teaser ? 2 : 0);
 
 export function makePerson(look, step = false) {
   const [c, ctx] = makeCanvas(PERSON_W + PAD(look) * 2, PERSON_H);
@@ -401,15 +368,17 @@ export function drawLeg(ctx, look, leg, x, y, lift, topY) {
   }
   if (leg.suitcase) {
     // スーツケース（立てて置く）：上に のばした取っ手、下に車輪
+    // 大きさは 現実に あわせる（足の 長さで はかる：地面から 服の すそ（約80cm）まで 約86 → 1cm 約1.1）：
+    // 高さ 65cm・はば 40cm → 70×44。取っ手は 上へ のばして 手まで
     const sc = look.suitcase;
-    const top = fy - 46;
-    box(ctx, x - 9, topY, 2, top - topY, '#8a8a92');
-    box(ctx, x + 7, topY, 2, top - topY, '#8a8a92');
-    box(ctx, x - 14, top, 28, 40, sc);
+    const top = fy - 74;
+    box(ctx, x - 10, topY, 2, top - topY, '#8a8a92');
+    box(ctx, x + 8, topY, 2, top - topY, '#8a8a92');
+    box(ctx, x - 22, top, 44, 70, sc);
     ctx.fillStyle = shade(sc, -0.22);
-    for (const lx of [-6, 4]) ctx.fillRect(E(x + lx), E(top) + 4, 2, 32);
-    box(ctx, x - 12, fy - 4, 4, 4, INK);
-    box(ctx, x + 8, fy - 4, 4, 4, INK);
+    for (const lx of [-10, 8]) ctx.fillRect(E(x + lx), E(top) + 6, 2, 58);
+    box(ctx, x - 18, fy - 4, 6, 4, INK);
+    box(ctx, x + 12, fy - 4, 6, 4, INK);
     return;
   }
   if (leg.cane) {
@@ -467,9 +436,10 @@ export function drawGarment(ctx, look, cx, bx, by = 0, ground = 112) {
         ctx.fillRect(X + 24, 0, 4, 4);
         ctx.fillRect(X, 4, 28, 14);
         ctx.fillRect(X + 4, 18, 20, 4);
+        // 目は にっこり（ への字を さかさまに した 形）、鼻は ピンク
         ctx.fillStyle = INK;
-        ctx.fillRect(X + 6, 8, 2, 4);
-        ctx.fillRect(X + 20, 8, 2, 4);
+        for (const ex of [X + 4, X + 18]) { ctx.fillRect(ex, 10, 2, 2); ctx.fillRect(ex + 2, 8, 2, 2); ctx.fillRect(ex + 4, 10, 2, 2); }
+        ctx.fillStyle = '#f0a0b0';
         ctx.fillRect(X + 12, 14, 4, 2);
         break;
       }
@@ -487,9 +457,9 @@ export function drawGarment(ctx, look, cx, bx, by = 0, ground = 112) {
       ctx.fillRect(E(x - 28) + 4, 0, 2, 40);
       break;
     case 'skirt':
-      box(ctx, x - 36, -4, 66, 42, look.skirt);
+      box(ctx, x - 34, -4, 68, 42, look.skirt); // まん中（x）に そろえる
       ctx.fillStyle = shade(look.skirt, -0.2);
-      for (let i = 0; i < 5; i++) ctx.fillRect(E(x - 30 + i * 12), 6, 2, 30);
+      for (let i = -2; i <= 2; i++) ctx.fillRect(E(x + i * 12) - 1, 6, 2, 30);
       break;
     case 'shorts':
       box(ctx, x - 22, -4, 44, 26, look.bottom);
@@ -501,20 +471,21 @@ export function drawGarment(ctx, look, cx, bx, by = 0, ground = 112) {
   }
 }
 
-// 街で 人が引いている スーツケース（7×12、下の真ん中が足元）
+// 街で 人が引いている スーツケース。大きさは 現実に あわせる（人 160cm が 約29ドット → 1ドット 約5.5cm）：
+// 本体 高さ 65cm・はば 40cm → 12×7ドット。上に 取っ手（3ドット）、下に 車輪。下の真ん中が 足元
 export function makeSuitcase(col) {
-  const [c, ctx] = makeCanvas(9, 15);
+  const [c, ctx] = makeCanvas(9, 18);
   const R = (x, y, w, h, k) => { ctx.fillStyle = k; ctx.fillRect(x + 1, y + 1, w, h); };
-  R(2, 0, 1, 4, '#8a8a92'); // 取っ手
-  R(4, 0, 1, 4, '#8a8a92');
+  R(2, 0, 1, 3, '#8a8a92'); // 取っ手
+  R(4, 0, 1, 3, '#8a8a92');
   R(2, 0, 3, 1, '#8a8a92');
-  R(0, 4, 7, 8, col);
-  R(2, 5, 1, 6, shade(col, -0.22));
-  R(4, 5, 1, 6, shade(col, -0.22));
+  R(0, 3, 7, 12, col);
+  R(2, 4, 1, 10, shade(col, -0.22));
+  R(4, 4, 1, 10, shade(col, -0.22));
   outline(c, ctx);
   ctx.fillStyle = INK;
-  ctx.fillRect(1, 13, 1, 1); // 車輪
-  ctx.fillRect(7, 13, 1, 1);
+  ctx.fillRect(1, 17, 1, 1); // 車輪
+  ctx.fillRect(7, 17, 1, 1);
   return c;
 }
 

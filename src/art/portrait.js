@@ -19,8 +19,8 @@ const MOUTH = '#a05a4a';
 //   lash：女の人に まつげ   chibi：体を短く（頭身を下げる）   shine：髪に 光の輪   bigHead：アップの頭を大きく
 //   slim：肩はばを せまく、腕を 細く（すらっと）。false で 前の ゴツい 肩（見くらべ用）
 //   tall：大人の 立ち姿を アップ（大きい うしろ姿）と 同じ 頭身（約4頭身）に。false で 前の 約2.7頭身（見くらべ用）
-//   childTall：子どもの 立ち姿の 頭身。0＝いま（約2頭身）| 3＝約3頭身 | 4＝アップと 同じ 約4頭身（見くらべ中）
-export const PORTRAIT_STYLE = { eyes: 'dot', lash: false, chibi: false, shine: false, bigHead: false, slim: true, tall: true, childTall: 0 };
+//   childTall：子どもの 立ち姿の 頭身。0＝前（約2頭身）| 3＝約3頭身（きまり。大人との 背の 比が アップと 同じ）| 4＝約4頭身
+export const PORTRAIT_STYLE = { eyes: 'dot', lash: false, chibi: false, shine: false, bigHead: false, slim: true, tall: true, childTall: 3 };
 export function setPortraitStyle(o) { Object.assign(PORTRAIT_STYLE, o); }
 const ST = PORTRAIT_STYLE;
 const isFemale = (look) => !look.child && (look.garment === 'skirt' || !!look.longHair || !!look.ponytail || !!look.bun);
@@ -372,17 +372,18 @@ export function alohaPrint(g, step = 9) {
   }
 }
 
-// ねこの シャツ：むねの まん中に ねこの顔を 1匹 ドーンと（c：顔  o：目）。はば 12（体の まん中に そろう 偶数）
+// ねこの シャツ：むねの まん中に ねこの顔を 1匹 ドーンと（c：顔  o：目  p：鼻）。はば 12（体の まん中に そろう 偶数）
+// 目は にっこり（たての 黒目は こわく 見えた）
 const CAT_FACE = [
   'c..........c',
   'cc........cc',
   'ccc......ccc',
   'cccccccccccc',
   'cccccccccccc',
-  'cco.cccc.occ',
-  'cco.cccc.occ',
+  'cccoccccoccc',
+  'ccococcococc',
   'cccccccccccc',
-  'ccccc..ccccc',
+  'cccccppccccc',
   '.cccccccccc.',
   '..cccccccc..',
 ];

@@ -125,10 +125,14 @@ export class Target {
     ctx.fillStyle = 'rgba(40,30,20,0.25)';
     ctx.fillRect(sx - 4, y - 1, 8, 2);
     ctx.drawImage(img, sx - Math.floor(img.width / 2), y - img.height + 1 - bump);
-    // 取っ手と手を つなぐ
+    // 取っ手の 上から 手（足元から 8ドット上）へ ななめに つなぐ
     ctx.fillStyle = '#8a8a92';
     const hx = x - dir * (hw - 2);
-    ctx.fillRect(Math.min(hx, sx + dir * 2), y - 13, Math.abs(hx - (sx + dir * 2)) + 1, 1);
+    const hy = y - 8;
+    const tx = sx + dir * 1;
+    const ty = y - img.height + 2 - bump;
+    const n = Math.max(Math.abs(hx - tx), Math.abs(hy - ty), 1);
+    for (let i = 0; i <= n; i++) ctx.fillRect(Math.round(tx + ((hx - tx) * i) / n), Math.round(ty + ((hy - ty) * i) / n), 1, 1);
   }
 
   // 家族の子ども：親のとなり（向いている方）で、手をつないで歩く
