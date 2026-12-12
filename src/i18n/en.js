@@ -229,7 +229,7 @@ export default {
     toilet: ['When your tummy is full,', 'use the litter box to empty it'],
     boss: ['People you smite', 'pile up behind you', 'Taller pile at time-up wins!', "You can't get close to the Boss Cat"],
     machi: ['Word of your win over the Boss Cat', 'has spread all over downtown, nya.', 'Lots of people and cats here, nya.'],
-    catlover: ['If a cat lover sees you, they chase you, nya.', 'Get caught and they pet you. No moving!', 'With Toilet Fever you can charm them, nya!'],
+    catlover: ['If a cat lover sees you, they chase you, nya.', 'Get caught and they pet you. No moving!'],
     nextKey: 'OK: next',
     nextTouch: 'Tap: next',
   },
