@@ -207,11 +207,11 @@ export const TARGETS = {
     wander: 10,
     onedari: { base: 0.30, perTp: 0.009 },
   },
-  // ねこずきの人：てらまりんぐの 相手ではない。とちゅうで やってきて てらまるを 追いかけ、つかまると なでられる（game/catlover.js）
+  // ねこずきの人：てらまりんぐの 相手ではない。はじめから 街に いて、画面に うつると 追いかけてくる。つかまると なでられる（game/catlover.js）
   catlover: {
     kind: 'human',
     durability: 1,
-    tp: 0,
+    tp: 8, // トイレフィーバー中に さわって メロメロに したとき
     drops: null,
     motion: 'still',
     legs: [{ x: -16, y: 0, r: 6 }, { x: 16, y: 0, r: 6 }],
@@ -225,7 +225,7 @@ export const TARGETS = {
   catloverC: {
     kind: 'human',
     durability: 1,
-    tp: 0,
+    tp: 8, // トイレフィーバー中に さわって メロメロに したとき
     drops: null,
     motion: 'still',
     legs: [{ x: -16, y: 0, r: 6 }, { x: 16, y: 0, r: 6 }],

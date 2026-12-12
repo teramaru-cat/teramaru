@@ -75,7 +75,7 @@ export class PlayScene {
     this.strays = new Strays(this.town, stageId, this.cat); // ほかの猫（ステージ2〜）
     // おとしもの（ネジなど）。チュートリアルには 落ちていない
     this.finds = new Finds(this.stage.tutorial ? [] : this.spawner.spots, stageId, game.save.archive?.items ?? {}, this.cat);
-    this.lovers = new CatLovers(this); // ねこずきの人（まちなか〜。rules.catlover）
+    this.lovers = new CatLovers(this, this.spawner.spots, s); // ねこずきの人（まちなか〜。rules.catlover。はじめから 街に いる）
     this.hiss = 0; // シャー！の残り秒
     this.fx = new Effects(); // 街の中の演出（座標は街）
     this.flash = 0; // 白いフェード
@@ -252,7 +252,8 @@ export class PlayScene {
       this.updateAction(dt);
       this.spawner.update(dt, this.cat);
       this.strays.update(dt, this.town, this.spawner.targets, this.cat);
-      this.lovers.update(dt, this.cat, this.town, this.state.timeLeft, this.spawner.spots, false);
+      // ねこずきの人は 時間が 進んでいる間だけ 動く（水飲み・爪とぎ・トイレの 動きの間は かたまる）
+      if (!['drink', 'scratch', 'toilet'].includes(this.action?.kind)) this.lovers.update(dt, this.cat, this.town, this.view(), false);
       return;
     }
     if (this.thirsty()) { this.startFaint(); return; }
@@ -278,8 +279,12 @@ export class PlayScene {
     this.checkFlavor();
     this.checkFinds(dt);
 
-    // ねこずきの人に つかまったら、なでられて しばらく 動けない（フィーバー中は にげきれる）
-    const lover = this.lovers.update(dt, this.cat, this.town, this.state.timeLeft, this.spawner.spots, this.state.toilet <= 0);
+    // ねこずきの人：トイレフィーバー中は さわるだけで メロメロ。ふだんは つかまると なでられて しばらく 動けない
+    if (this.state.toilet > 0) {
+      const l = this.lovers.touching(this.cat);
+      if (l) this.autoRing(l, 1);
+    }
+    const lover = this.lovers.update(dt, this.cat, this.town, this.view(), this.state.toilet <= 0);
     if (lover) { this.startPetted(lover); return; }
 
     // ターゲットに触れたら、てらまりんぐへ（トイレのあとのダッシュ中は自動で成功）
@@ -706,9 +711,12 @@ export class PlayScene {
     });
   }
 
-  // ねこずきの人が やってきた
-  onLoverAppear() {
-    this.fx.add(new PopText(this.cat.x, this.cat.y - 30, tr('play.loverCome'), UI.pink, 1.4));
+  // いまの画面（街の座標）
+  view() { return { x: this.cam.x, y: this.cam.y, w: screen.W, h: screen.H }; }
+
+  // ねこずきの人が てらまるに 気づいた
+  onLoverNotice(l) {
+    this.fx.add(new PopText(l.x, l.y - 34, tr('play.loverCome'), UI.pink, 1.2));
     audio.sfx('poke');
   }
 
