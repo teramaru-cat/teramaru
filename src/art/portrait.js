@@ -844,7 +844,19 @@ export function makeBigBack(look, pose = 'sit', scale = 1.4, opts = {}) {
     for (let x = armX; x < armX + armW; x++) set(x, y, bare ? 's' : 't');
     if (y >= shY + R(ARM_LINE.armpit)) set(armX - 1, y, 'o'); // さかいの 線は わきの 下から（肩は 体と つながる）
   }
-  ell(armX + armW / 2, shY + torsoH + 3, Math.max(armW * 0.6, R(1.3)), R(2), 's'); // 手
+  // 手：腕は ほとんど 体の 前に あるので、うしろから 見えるのは 体から はみ出た 外がわだけ。
+  // 手も 半分より 多くは 体に かくれる（腕の 外がわの 1ドットより 外だけ 描く）
+  const hand = () => {
+    const hx = armX + armW / 2, hy = shY + torsoH + 3, rx = R(1.6), ry = R(2);
+    const vis = armX + armW - 1;
+    for (let y = Math.floor(hy - ry); y <= Math.ceil(hy + ry); y++) for (let x = vis; x <= Math.ceil(hx + rx); x++) {
+      const dx = (x + 0.5 - hx) / rx, dy = (y + 0.5 - hy) / ry;
+      if (dx * dx + dy * dy > 1) continue;
+      set(x, y, 's');
+      if (opts.bothArms) set(W - 1 - x, y, 's');
+    }
+  };
+  hand();
   if (opts.bothArms) {
     // 向かって左の 腕も 同じ 形で（左右 対称。ゲームでは この 腕は なでる ために のばすので 描かない）
     const mx = (x) => W - 1 - x;
@@ -853,7 +865,6 @@ export function makeBigBack(look, pose = 'sit', scale = 1.4, opts = {}) {
       for (let x = armX; x < armX + armW; x++) set(mx(x), y, bare ? 's' : 't');
       if (y >= shY + R(ARM_LINE.armpit)) set(mx(armX - 1), y, 'o');
     }
-    ell(W - (armX + armW / 2), shY + torsoH + 3, Math.max(armW * 0.6, R(1.3)), R(2), 's');
   }
   const lArmX = Math.round(cx - shW);
   const baseY = shY + torsoH;
@@ -916,9 +927,7 @@ export function makeBigBack(look, pose = 'sit', scale = 1.4, opts = {}) {
         }
       }
     }
-    // 手は スカートの 上に（スカートに かくれない。なでなで（うしろ）の 小さい 絵と 同じ）
-    ell(armX + armW / 2, shY + torsoH + 3, Math.max(armW * 0.6, R(1.3)), R(2), 's');
-    if (opts.bothArms) ell(W - (armX + armW / 2), shY + torsoH + 3, Math.max(armW * 0.6, R(1.3)), R(2), 's');
+    hand(); // 手は スカートの 外がわに はみ出た ところだけ 見える
     if (look.cane) {
       const x = armX + R(7);
       for (let y = shY + torsoH + 2; y < ly + LEG + R(1); y++) set(x, y, 'X');
