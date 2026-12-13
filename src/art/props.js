@@ -4,6 +4,7 @@
 import { makeCanvas, fillCircle, fillEllipse } from '../core/renderer.js';
 import { makePerson } from './people.js';
 import { TARGETS } from '../data/targets.js';
+import { drawText } from '../core/text.js';
 
 function tree() {
   const [c, x] = makeCanvas(24, 32);
@@ -801,11 +802,17 @@ function chochin() {
 }
 
 // 屋台（のれんと 赤い ちょうちん、木の 台。まわりに 人が 立つ）
-// 屋台。style：yakitori（白い のれんに 赤い しるし）| ramen（赤い のれんに 白い しるし）| oden（紺の のれんに 白い しるし）
-const YATAI = { yakitori: { noren: '#f6f2ea', mark: '#d84040' }, ramen: { noren: '#c8302a', mark: '#f6f2ea' }, oden: { noren: '#2a3a6a', mark: '#f6f2ea' } };
+// のれんには お店の 名前を 1まいに 1字ずつ 書く（絵の しるしでは 何の 屋台か わからないため）
+// style：yakitori（白い のれんに 赤い 字）| ramen（赤い のれんに 白い 字）| oden（紺の のれんに 白い 字）| amazake（白い のれんに 紺の 字）
+const YATAI = {
+  yakitori: { noren: '#f6f2ea', mark: '#d84040', word: 'やきとり' },
+  ramen: { noren: '#c8302a', mark: '#f6f2ea', word: 'ラーメン' },
+  oden: { noren: '#2a3a6a', mark: '#f6f2ea', word: 'おでん' },
+  amazake: { noren: '#f6f2ea', mark: '#2a3a6a', word: 'あまざけ' },
+};
 function yatai(style = 'yakitori') {
   const Y = YATAI[style];
-  const W = 44, H = 40;
+  const W = 54, H = 40, PW = 9; // PW：のれん 1まいの はば（字が 入る）
   const [c, x] = makeCanvas(W, H);
   // 屋根
   x.fillStyle = INK;
@@ -818,16 +825,16 @@ function yatai(style = 'yakitori') {
   x.fillStyle = INK;
   x.fillRect(3, 8, 3, 32);
   x.fillRect(W - 6, 8, 3, 32);
-  // のれん（白地に 赤い しるし）
-  for (let i = 0; i < 4; i++) {
-    const nx = 7 + i * 8;
+  // のれん（字の 数だけ）と 字
+  const chars = [...Y.word];
+  chars.forEach((ch, i) => {
+    const nx = 6 + i * PW;
     x.fillStyle = INK;
-    x.fillRect(nx, 8, 8, 11);
+    x.fillRect(nx, 8, PW, 12);
     x.fillStyle = Y.noren;
-    x.fillRect(nx + 1, 8, 6, 10);
-  }
-  x.fillStyle = Y.mark;
-  x.fillRect(17, 11, 10, 4);
+    x.fillRect(nx + 1, 8, PW - 2, 11);
+    drawText(x, ch, nx + 1, 10, { font: 'small', color: Y.mark });
+  });
   // ちょうちん
   x.fillStyle = INK;
   x.fillRect(W - 10, 8, 8, 10);
@@ -842,7 +849,7 @@ function yatai(style = 'yakitori') {
   x.fillRect(2, 25, W - 4, 2);
   x.fillStyle = '#7a5030';
   for (let xx = 8; xx < W - 4; xx += 8) x.fillRect(xx, 28, 1, 11);
-  return { img: c, ox: 22, oy: 39, solid: { w: 40, h: 10 }, light: { dy: -20, r: 34 } };
+  return { img: c, ox: W / 2, oy: 39, solid: { w: W - 4, h: 10 }, light: { dy: -20, r: 38 } };
 }
 
 // ベンチで ねている よっぱらい（よるの はんかがい）：ベンチの 上に あおむけ（頭は 向かって 左）。目を とじている
@@ -1011,6 +1018,7 @@ export function buildProps() {
     snowTreeBare: snowTreeBare(),
     yataiRamen: yatai('ramen'),
     yataiOden: yatai('oden'),
+    yataiAmazake: yatai('amazake'),
     benchSleeper: benchSleeper(TARGETS.yopparai.look),
     benchSleeperB: benchSleeper(TARGETS.yopparaiB.look),
     standSign: standSign('#f070c0'),

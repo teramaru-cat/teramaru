@@ -50,15 +50,15 @@ function outline(c, ctx) {
 //   headTie：はちまきの かわりに ネクタイを 頭に まく（よこで むすんで、ネクタイの 形の はしを たらす）
 export const GLASSES = { lens: '#eef4f6', eye: 'none' };
 // look のオプション：glasses（メガネのふちの色。目のまわりに丸いふち）・longHair（肩までの髪）・
-//   ponytail（ポニーテール）・bun（おだんご）・mustache（口ひげの色）・hat（chef | cap | band）
+//   ponytail（ポニーテール）・bun（おだんご）・male（着物でも 男の人。まつげ なし）・mustache（口ひげの色）・hat（chef | cap | band）
 // 目の 形（look.eyes。街の 絵：2×2 の 中・なでなで：2×3 の 中。どちらも 向かって 左の 目。[dx, dy]）。hi：左上に 光
 //   dot：ふつう（黒目に 光）| ito：糸目（よっぱらい）
 export const EYE_SHAPES = {
   dot: { hi: true, town: [[0, 0], [1, 0], [0, 1], [1, 1]], big: [[0, 0], [1, 0], [0, 1], [1, 1], [0, 2], [1, 2]] },
   ito: { hi: false, town: [[0, 1], [1, 1]], big: [[-1, 1], [0, 1], [1, 1]] },
 };
-// なでなでの 顔（アップ）だけ：女の人は 目じりに まつげ（向かって 左の 目。街の 絵には 描かない）
-export const LASH = [[-1, 0], [-2, -1]];
+// なでなでの 顔（アップ）だけ：女の人は 目の 上に まぶたの 線と 目じりに 1つ（はねると つり目に 見える）（向かって 左の 目。街の 絵には 描かない）
+export const LASH = [[0, -1], [1, -1], [-1, 0]];
 const CHEEK = '#f4a8a0';
 const MOUTH = '#a05a4a'; // 口（赤すぎると血に見えるので、茶色がかった色）
 function drawHead(R, look, y0, mood = 'smile') {
@@ -389,6 +389,7 @@ export function makePerson(look, step = false) {
   if (look.longCoat) R(2, bot, 8, 3, look.top); // 冬の 長い コート（ひざの 上まで）
   if (look.muffler) { R(2, top, 8, 1, look.muffler); R(7, top + 1, 2, 4, look.muffler); } // マフラー（首に まいて、片方の はしを 1本 前に たらす）
   drawDeco(R, look, top, bot);
+  drawWinter(R, look, top, bot);
 
   // 頭（首が体のいちばん上に付く）
   drawHead(R0, look, top + DY - 10);
@@ -396,6 +397,23 @@ export function makePerson(look, step = false) {
   outline(c, ctx);
   if (look.teaser) drawTeaser(ctx, look, top, bot, PAD(look));
   return c;
+}
+
+// 冬の したく（街の 立ち姿）
+//   quilt：もこもこの スキーウェア（よこに ぬい目の 線）  gloves：手ぶくろの 色
+//   tanzen：ゆかたの 上に はおる たんぜん（わた入れ）の 色。tanzenCollar：その えり  towel：向かって 右の 手に さげる タオルの 色
+export const TANZEN_COLLAR = '#2a2a30';
+function drawWinter(R, look, top, bot) {
+  if (look.quilt) for (let y = top + 2; y < bot - 1; y += 3) { const Q = shade(look.top, -0.12); R(2, y, 8, 1, Q); R(1, y, 1, 1, Q); R(10, y, 1, 1, Q); }
+  if (look.tanzen) {
+    const T = look.tanzen, C = look.tanzenCollar ?? TANZEN_COLLAR;
+    R(1, top + 1, 1, bot - top - 2, T); R(10, top + 1, 1, bot - top - 2, T); // そで
+    R(0, top + 3, 1, 4, T); R(11, top + 3, 1, 4, T); // たもと
+    R(2, top, 2, bot - top + 2, T); R(8, top, 2, bot - top + 2, T);
+    R(4, top, 1, bot - top + 2, C); R(7, top, 1, bot - top + 2, C); // 前を あけて えり 2本（あいだに ゆかたと おび）
+  }
+  if (look.gloves) { R(1, bot - 1, 1, 1, look.gloves); R(10, bot - 1, 1, 1, look.gloves); }
+  if (look.towel) R(10, bot, 1, 3, look.towel);
 }
 
 // 大きい人（おやおやおやぶん）：ドットの 大きさは ほかの 人と 同じ。頭は 同じ 形で、体（はば・高さ）と 足を 大きく。
@@ -487,7 +505,7 @@ export function makeBigCrouch(look, size = BIG_PERSON) {
 
 // しゃがんだ姿（なでなで用。14×29、足元が下の真ん中）。向かって左の腕は、のばした腕を別に描くので無し。
 // 返す canvas の shoulderY に、肩の高さ（ドット）を入れておく
-export const isFemale = (look) => !look.child && (look.garment === 'skirt' || look.garment === 'kimono' || !!look.longHair || !!look.ponytail || !!look.bun || !!look.twinTails);
+export const isFemale = (look) => !look.child && !look.male && (look.garment === 'skirt' || look.garment === 'kimono' || !!look.longHair || !!look.ponytail || !!look.bun || !!look.twinTails);
 
 // style：'wide'（ひざを左右にひらく。男の人・子ども）| 'together'（ひざをそろえて まっすぐ）| 'side'（ひざをそろえて 横へ流す）
 //        なければ 女の人は together、ほかは wide
@@ -731,6 +749,12 @@ export function drawGarment(ctx, look, cx, bx, by = 0, ground = 112) {
         ctx.fillRect(X, fy, 2, 2);
       };
       for (const [fx, fy] of [[-16, 8], [12, 22], [-12, 44], [14, 62], [-16, 78]]) if (fy < hem - 6) fl(fx, fy);
+      if (look.tanzen) {
+        // たんぜん（こしの 下まで）。前の あわせに えり
+        box(ctx, x - 28, -4, 56, 34, look.tanzen);
+        ctx.fillStyle = look.tanzenCollar ?? TANZEN_COLLAR;
+        ctx.fillRect(E(x) - 4, 0, 2, 30); ctx.fillRect(E(x) + 2, 0, 2, 30);
+      }
       break;
     }
     case 'happi': {
@@ -968,6 +992,9 @@ FOOD_ROWS.yakitori = {
   pal: { o: INK, b: '#b8703a', d: '#8a4a2a', k: '#d8b880' },
 };
 
+// あまざけの ゆげ：雪の 白に とけないよう、うすい 青ねずみ色
+export const STEAM = '#b8c4d4';
+
 // 焼きいも（ゆきの きたぐに。ゆきかきの おじさんが 落とす）：紫の 皮だけ（中の 黄色は 見せない）。こい 紫の すじ
 FOOD_ROWS.yakiimo = {
   rows: [
@@ -1007,6 +1034,36 @@ FOOD_ROWS.oden = {
     '..ooo...ooooooo',
   ],
   pal: { o: INK, d: '#e0b878', c: '#9a9aa2', C: '#4a4a52' },
+};
+
+// あまざけ屋さん：あまざけ（湯のみに 白い あまざけ。ゆげ）
+FOOD_ROWS.amazake = {
+  rows: [
+    '....v..v..',
+    '...v..v...',
+    '....v..v..',
+    '.oooooooo.',
+    'owwwwwwwwo',
+    'orrrrrrrro',
+    'orrRrrRrro',
+    '.orrrrrro.',
+    '..oooooo..',
+  ],
+  pal: { o: INK, v: STEAM, w: '#fbf8f0', r: '#b8583a', R: '#e0a080' },
+};
+
+// おんせん帰りの人：おんせんたまご（からを むいて 小さい うつわに。白みは とろり、黄みが すける）
+FOOD_ROWS.onsentamago = {
+  rows: [
+    '...oooo...',
+    '..owwwwo..',
+    '.owwyywwo.',
+    'oowyyyywoo',
+    'obbbbbbbbo',
+    '.obbbbbbo.',
+    '..oooooo..',
+  ],
+  pal: { o: INK, w: '#f4f0e4', y: '#f0b030', b: '#3a5a8a' },
 };
 
 // HUD の「ご飯」アイコン（猫のごはん皿）

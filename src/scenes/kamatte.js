@@ -41,7 +41,7 @@ function capsule(ctx, x0, y0, x1, y1, r, col) {
 // のばした腕（ふち → そで）。半そでの人は 肩から 少し先で 肌に かわる
 function armCapsule(ctx, x0, y0, x1, y1, r, look, dot = 1) {
   capsule(ctx, x0, y0, x1, y1, r + 1, UI.ink);
-  capsule(ctx, x0, y0, x1, y1, r, look.top ?? '#3c4a6a');
+  capsule(ctx, x0, y0, x1, y1, r, look.tanzen ?? look.top ?? '#3c4a6a');
   if (look.hanten) {
     // はんてんの そで：背中と 同じ がら（同じ 大きさの 点を 同じ 間かくで、ななめに 互いちがい）
     const L = Math.hypot(x1 - x0, y1 - y0) || 1, p = dot * 4;
@@ -449,7 +449,7 @@ export class KamatteScene {
       P.drawArm();
       o.restore();
       // 手のひら（指は てらまるのほうへ、少し下へ丸める）
-      const skin = P.look.skin ?? '#f2c9a0';
+      const skin = P.look.gloves ?? P.look.skin ?? '#f2c9a0'; // 手ぶくろの 人は 手ぶくろの 色
       if (P.flip) drawRows(o, PALM_R, P.hand.x - PALM_R[0].length + 10, P.hand.y - 4, { o: UI.ink, s: skin });
       else drawRows(o, PALM, P.hand.x - 9, P.hand.y - 4, { o: UI.ink, s: skin });
     }
@@ -476,7 +476,7 @@ export class KamatteScene {
     const look = this.target.def.look ?? {};
     const style = this.toyStyle ?? TOY_STYLE;
     const hit = this.punch > 0; // パンチ中
-    const skin = look.skin ?? '#f2c9a0';
+    const skin = look.gloves ?? look.skin ?? '#f2c9a0';
     const armR = SPR.peopleBig[this.target.id].armR;
     const lerp = (a, c, k) => a + (c - a) * k;
     const k = hit ? 1 : 0;
@@ -664,7 +664,7 @@ export class KamatteScene {
       const thick = person.big ? 1 : 0; // 大きい人は腕も太く
       // 半そでの人：前腕は 肌（上腕は 肩の 近くだけ そで）
       const bare = shortSleeve(look) ? (look.skin ?? '#f2c9a0') : null;
-      for (const [r, col] of [[2 + thick, UI.ink], [1 + thick, look.top ?? '#3c4a6a']]) {
+      for (const [r, col] of [[2 + thick, UI.ink], [1 + thick, look.tanzen ?? look.top ?? '#3c4a6a']]) {
         ctx.fillStyle = col;
         if (!person.big) seg(sx, sy, el.x, el.y, r);
         if (bare && r === 1 + thick) {
