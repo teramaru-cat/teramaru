@@ -4,7 +4,7 @@ import { initScreen, screen } from './core/renderer.js';
 import { input } from './core/input.js';
 import { loadFonts, useLatinFont } from './core/text.js';
 import { SceneStack } from './core/scenes.js';
-import { load } from './core/save.js';
+import { load, save } from './core/save.js';
 import { audio } from './core/audio.js';
 import { buildSprites, dressCat, SPR } from './art/sprites.js';
 import { wornItems } from './data/wear.js';
@@ -33,6 +33,16 @@ const game = {
   toArchive() { this.scenes.replace(new ArchiveScene(this)); },
 };
 window.teramaru = game; // ブラウザのコンソールから確認できるように
+
+// ?fresh=danna など：その ステージを はじめての ように もう一度 あそぶ（ためし用）。
+// はじめの 説明を まだ 見て いない ことにして、その ボス戦で おそわる 技も わすれる（かてば また おそわる）。ほかの きろくは そのまま
+const FRESH_SKILL = { bossneko: 'fever', danna: 'voice' };
+for (const id of new URLSearchParams(location.search).getAll('fresh')) {
+  const sv = game.save;
+  sv.seenIntro = (sv.seenIntro ?? []).filter((x) => x !== id);
+  if (FRESH_SKILL[id] && sv.learned) delete sv.learned[FRESH_SKILL[id]];
+  save(sv);
+}
 game.SPR = SPR;
 
 async function boot() {
