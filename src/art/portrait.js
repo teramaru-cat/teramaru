@@ -815,9 +815,9 @@ export function makeBigBack(look, pose = 'sit', scale = 1.4, opts = {}) {
   const TS = short ? 0.88 : 1, LS = short ? 0.78 : 1;
   const torsoH = R(look.child ? 22 : 26 * TS); // 上の 服は 腰の 下まで（前の 絵と 同じ）
   const waistW = R(ST.slim ? (female ? 8.5 : 10) : (female ? 9.5 : 12));
-  // 腕のはば：なでなで（うしろ）の 小さい 絵と 同じ 比（腕 1ドットは 肩の 半はば 11ドットの 11分の1）。
-  // 太いと 腕を うしろに 回されて いるように 見えた（2026-12-13）。ST.slim が false の ときは 前の 太い 腕
-  const armW = ST.slim ? Math.max(2, Math.round(shW / 11)) : R(female ? 4 : 5);
+  // 腕のはば：なでなで（うしろ）の 小さい 絵と 同じ 比（腕 2ドット：肩の 半はば 12ドット＝6分の1）。
+  // 腕は ほとんど 体の 前に あり、うしろから 見えるのは はみ出た 外がわだけ（2026-12-13）。ST.slim が false の ときは 前の 太い 腕
+  const armW = ST.slim ? Math.max(2, Math.round(shW / 6)) : R(female ? 4 : 5);
 
   // 髪（うしろ）：肩までの髪・ポニーテールは体より先に
   // 下ろした 髪（前の 絵と 同じ 形）：round は 頭の 上から ふくらむ、straight は 頭の はばで まっすぐ
