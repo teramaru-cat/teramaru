@@ -77,7 +77,7 @@ export class PlayScene {
     this.state = {
       timeLeft: BAL.playSeconds,
       log: { met: {}, firstMet: [], found: [], firstFound: [] }, // にっきに 書くこと（メロメロにした相手・ひろった物・はじめての物）
-      tp: 0, // 今持っているTP（おねだりで使う）
+      tp: game.tryKamatte ? 50 : 0, // 今持っているTP（おねだりで使う。?try=chase の ときは 50 から）
       fp: 0, // おなか（ご飯ポイントでたまる。BAL.tummy.full でいっぱい）
       tpTotal: 0, // スコア用：もらった合計
       fpTotal: 0,
@@ -654,8 +654,8 @@ export class PlayScene {
     const st = this.state;
     const chance = this.chance(t);
     const spent = st.tp;
-    st.tp = 0;
-    const win = Math.random() < chance;
+    st.tp = this.game.tryKamatte ? 50 : 0; // ?try=chase：何度でも ためせる
+    const win = this.game.tryKamatte ? true : Math.random() < chance;
     this.leap = { t: 0, target: t, fx: this.cat.x, fy: this.cat.y, win, spent, base: t.def.onedari.base };
     const dx = t.x - this.cat.x;
     const dy = t.y - this.cat.y;
@@ -717,6 +717,7 @@ export class PlayScene {
 
   // 使ったTPで内容を選ぶ（確率の低い相手は、ときどき一段よい内容に）
   pickKamatte(spent, base) {
+    if (['nade', 'toy', 'chase'].includes(this.game.tryKamatte)) return this.game.tryKamatte; // ?try=chase
     const K = BAL.kamatte;
     const kinds = ['nade', 'toy', 'chase'];
     const w = K.weights.find((r) => spent >= r.tp).w;

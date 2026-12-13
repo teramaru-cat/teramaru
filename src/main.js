@@ -24,6 +24,8 @@ const game = {
   scenes: new SceneStack(),
   save: load(),
   debug: new URLSearchParams(location.search).has('debug'),
+  // ?try=chase（nade・toy も）：ためし用。おねだりすると かならず これに なり、TP が 足りなくても 50 として あつかう
+  tryKamatte: new URLSearchParams(location.search).get('try'),
   fps: 0,
   alpha: 0, // 前回の更新から次の更新までの割合（描画の補間用）
   startPlay(stageId) { this.scenes.replace(new PlayScene(this, stageId)); },
