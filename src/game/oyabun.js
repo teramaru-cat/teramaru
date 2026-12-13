@@ -23,6 +23,7 @@ import { save } from '../core/save.js';
 import { tr } from '../i18n/index.js';
 
 const TAG = ['#f4f0e6', '#4a4852', '#3e3c46']; // おやぶんの 名札の 色（白い スーツ）
+const TAG_KOBUN = ['#2a2a32', '#1a1a20', '#f4f0e6']; // こぶんの 名札の 色（黒い スーツ）
 const KOBUN = ['kurofuku', 'kurofukuB', 'kurofuku', 'kurofukuB'];
 const SLOT = (Math.PI * 2) / KOBUN.length; // こぶんどうしの 間（輪の 上で 等間隔）
 
@@ -142,8 +143,8 @@ export class OyabunBattle {
         k.callT -= dt;
         k.fleeing = false;
         if (d > 4) { ux = dx / d; uy = dy / d; sp = BAL.voice.speed; }
-      } else if (d < B.fleeDist || (k.fleeing && d < B.fleeDist + B.calm)) {
-        // にげる：てらまるから はなれる 向きに、おやぶんから 外がわへ 向かう 向きを まぜる
+      } else if (this.sat > 0 && !this.dialog && d < B.fleeDist || (k.fleeing && d < B.fleeDist + B.calm)) {
+        // にげる（1人めが メロメロに されてから。それまでは 持ち場で 立っている）：てらまるから はなれる 向きに、おやぶんから 外がわへ 向かう 向きを まぜる
         if (!k.fleeing) P.fx.add(new PopText(k.x, k.y - 44, tr('oyabun.flee'), '#8a8a9a', 0.8));
         k.fleeing = true;
         const ox = k.x - this.cx;
@@ -205,7 +206,10 @@ export class OyabunBattle {
       t.charmed = true; // 頭の上で ハート
       t.walking = false;
       this.sat++;
-      if (!this.voiceLearned && this.sat === BAL.voice.learnAt) this.teachVoice();
+      if (this.sat === 1) {
+        // 1人めが やられた → こぶんたちが あわてて にげだす。ウィルニャが ボイスを おしえる
+        this.say(tr('oyabun.panic'), () => { if (!this.voiceLearned && this.sat === BAL.voice.learnAt) this.teachVoice(); }, 'kobun');
+      } else if (!this.voiceLearned && this.sat === BAL.voice.learnAt) this.teachVoice();
       if (this.sat >= this.kobun.length) {
         this.say(tr('oyabun.awake'), () => {
           this.awake = true;
@@ -309,7 +313,7 @@ export class OyabunBattle {
     const page = d.pages[d.i];
     drawVoiceBox(ctx, page.lines, {
       x: Math.round(W / 2 - w / 2), y: H - h - 8, w, t: d.t, now: this.now, align: 'left', more: true,
-      ...(page.who === 'voice' ? {} : { label: tr('oyabun.name'), tag: TAG, sparkle: false }),
+      ...(page.who === 'voice' ? {} : page.who === 'kobun' ? { label: tr('target.kurofuku.name'), tag: TAG_KOBUN, sparkle: false } : { label: tr('oyabun.name'), tag: TAG, sparkle: false }),
     });
   }
 }
