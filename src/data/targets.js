@@ -348,7 +348,7 @@ export const TARGETS = {
     look: { skin: '#e8b890', hair: '#2a2a30', hat: 'band', bandColor: '#f6f2ea', top: '#2a2a30', apron: '#8a2a24', bottom: '#3a3a42', shoes: '#3a2a20', garment: 'apron', apronLen: 'thigh' },
     onedari: { base: 0.35, perTp: 0.010 },
   },
-  // おでん屋台の おかみさん：おでんの 屋台の 前に 立っている。（おでんの 絵が できたら drops を oden に）
+  // おでん屋台の おやじ：おでんの 屋台の 前に 立っている。（おでんの 絵が できたら drops を oden に）
   odenya: {
     kind: 'human',
     durability: 3,

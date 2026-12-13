@@ -348,7 +348,7 @@ export default {
     yukikaki: { name: 'Snow Shoveler', words: ['heave-ho', 'so much snow'] },
     tabibito: { name: 'Winter Traveler', words: ['brrr~', 'so warm~'] },
     ramenya: { name: 'Ramen Cook', words: ['welcome!', 'one bowl?'] },
-    odenya: { name: 'Oden Stall Lady', words: ['warm up, dear', 'the radish is good'] },
+    odenya: { name: 'Oden Stall Guy', words: ['warm up, pal', 'the radish is good'] },
     yobikomi: { name: 'Izakaya Barker', words: ['come on in!', 'one drink?'] },
     mama: { name: 'Snack Bar Mama', words: ['oh, welcome', 'what a cute guest'] },
     kurofuku: { name: 'Kobukobu Kobun', winText: 'Kobu~n...', words: ['kobu kobu', 'kobu~n'] },

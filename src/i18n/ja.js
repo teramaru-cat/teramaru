@@ -357,7 +357,7 @@ export default {
     yukikaki: { name: 'ゆきかきの おじさん', words: ['よいしょ', 'つもったなぁ'] },
     tabibito: { name: 'ふゆの りょこうの人', words: ['しばれるね〜', 'あったか〜'] },
     ramenya: { name: 'ラーメン屋の おじさん', words: ['へい らっしゃい', 'あっさり いっぱい'] },
-    odenya: { name: 'おでん屋台の おかみさん', words: ['あったまって いきな', 'だいこん しみてるよ'] },
+    odenya: { name: 'おでん屋台の おやじ', words: ['あったまって いきな', 'だいこん しみてるぜ'] },
     yobikomi: { name: 'いざかやの よびこみ', words: ['いらっしゃい！', 'いっぱい どう？'] },
     mama: { name: 'スナックの ママ', words: ['あら いらっしゃい', 'かわいい おきゃくさん'] },
     kurofuku: { name: 'こぶこぶこぶん', winText: 'こぶ〜ん…', words: ['こぶこぶ', 'こぶ〜ん'] },
