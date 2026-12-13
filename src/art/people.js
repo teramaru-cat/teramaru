@@ -7,12 +7,14 @@ import { UI } from './palette.js';
 import { drawAnimalLeg, drawAnimalBody } from './animals.js';
 
 export const INK = '#2a1d17';
-// エプロンの 長さ（look.apronLen）：hip＝こしまで | knee＝ひざの 少し 下 | shin＝長ぐつの 上まで | feet＝足もとまで。
+// エプロンの 長さ（look.apronLen）：hip＝こしまで | thigh＝ももの まん中 | knee＝ひざの 少し 下 | shin＝長ぐつの 上まで | feet＝足もとまで。
 // なければ apron は hip、longApron は feet。town は 街の 絵の すその 行（この 行の 前まで）、ring は てらまりんぐの すその y
-export const APRON_LEN = { hip: { town: null, ring: 30 }, knee: { town: 20, ring: 60 }, shin: { town: 21, ring: 74 }, feet: { town: 23, ring: 46 } };
+export const APRON_LEN = { hip: { town: null, ring: 30 }, thigh: { town: 19, ring: 46 }, knee: { town: 20, ring: 60 }, shin: { town: 21, ring: 74 }, feet: { town: 23, ring: 46 } };
 // セーラー服：上の 服を 短く（腰で おわる）、スカートを 長く（ひざの 下まで）。long が false なら 前の 形（2026-12-13 long に きまり）
 export const SAILOR = { long: true };
-const sailorLong = (look) => !!look.sailor && !look.child && look.garment === 'skirt' && SAILOR.long;
+// shortTop：セーラー服と 同じく 上の 服を 腰までに して スカートを 長く 見せる（かいぬしさん B など）
+export const shortTop = (look) => (!!look.sailor || !!look.shortTop) && !look.child && look.garment === 'skirt' && SAILOR.long;
+const sailorLong = (look) => (!!look.sailor || !!look.shortTop) && !look.child && look.garment === 'skirt' && SAILOR.long;
 export const apronLen = (look) => look.apronLen ?? (look.garment === 'longApron' ? 'feet' : 'hip');
 // きものの 上前の はし（褄）の 線：おびの 下の 体の 横の 近くを まっすぐ（まん中では ない）。
 // shade は きものの 色から どれだけ こく するか（目立たせない）。collar 'v'：白い 半えりの 外に きものの えりの 2重の V。open は 首もとの あき（半はば）
@@ -43,6 +45,10 @@ function outline(c, ctx) {
 
 // ---- 頭（顔がわかる大きさ：はば10・高さ10。目は2×2で光が入る、口・ほっぺ） ----
 // y0 は髪のいちばん上。mood：'smile'（ふつう、にこっ）| 'happy'（口をあけて笑う。なでなで）
+// メガネ：街の 絵は ふちを 黒く、レンズを 白い ガラスに する（eye：'none' 目は 描かない〈きまり〉| 'dot' 1ドット | 'tall' たて 2ドット）。
+//   sunglasses の 人は 黒い 目（光 1つ）を ふちで かこむ（なでなでの 大きい 絵は レンズを 黒く ぬる）。
+//   headTie：はちまきの かわりに ネクタイを 頭に まく（よこで むすんで、ネクタイの 形の はしを たらす）
+export const GLASSES = { lens: '#eef4f6', eye: 'none' };
 // look のオプション：glasses（メガネのふちの色。目のまわりに丸いふち）・longHair（肩までの髪）・
 //   ponytail（ポニーテール）・bun（おだんご）・mustache（口ひげの色）・hat（chef | cap | band）
 const CHEEK = '#f4a8a0';
@@ -98,6 +104,16 @@ function drawHead(R, look, y0, mood = 'smile') {
     R(1, y0 + 2, 10, 1, look.capColor);
   }
   if (look.hat === 'band') R(1, y0 + 2, 10, 1, look.bandColor ?? WHITE);
+  if (look.headTie) {
+    // ネクタイの はちまき：むすび目は 頭の よこ（向かって 右）、太い はしを たらす（しまの 線で ネクタイと わかる）
+    const T = look.bandColor, T2 = shade(T, -0.3);
+    R(1, y0 + 2, 10, 1, T);
+    for (const x of [2, 5, 8]) R(x, y0 + 2, 1, 1, T2);
+    R(10, y0 + 1, 2, 2, T); // むすび目
+    R(11, y0 + 3, 1, 2, T); // ねもとは 細く
+    R(11, y0 + 5, 2, 3, T); R(12, y0 + 5, 1, 1, T2); R(11, y0 + 7, 1, 1, T2); // 下へ 広がる（ななめの しま）
+    R(11, y0 + 8, 1, 1, T); // 先は とがる
+  }
   if (look.hat === 'straw') {
     // むぎわら帽子：つばが広い
     R(2, y0 - 2, 8, 3, look.capColor);
@@ -221,8 +237,14 @@ function drawFace(R, look, y0, mood) {
     }
   } else {
     for (const ex of [3, 7]) {
-      R(ex, y0 + 5, 2, 2, INK);
-      R(ex, y0 + 5, 1, 1, '#ffffff');
+      if (look.glasses && !look.sunglasses && GLASSES.lens) {
+        // メガネ：白い ガラスの 中に 目
+        R(ex, y0 + 5, 2, 2, GLASSES.lens);
+        if (GLASSES.eye !== 'none') R(ex + (ex === 3 ? 1 : 0), GLASSES.eye === 'tall' ? y0 + 5 : y0 + 6, 1, GLASSES.eye === 'tall' ? 2 : 1, INK);
+      } else {
+        R(ex, y0 + 5, 2, 2, INK);
+        R(ex, y0 + 5, 1, 1, '#ffffff');
+      }
     }
   }
   R(2, y0 + 7, 1, 1, CHEEK);
@@ -231,7 +253,7 @@ function drawFace(R, look, y0, mood) {
   if (look.mustache) R(4, y0 + 7, 4, 1, look.mustache); // 口ひげ
   // メガネ：目のまわりに丸いふち（左右の四角の角を落とす）
   if (look.glasses) {
-    const G = look.glasses;
+    const G = INK; // 街の 絵の メガネの ふちは 黒（白い ガラスが うく）
     for (const gx of [2, 6]) {
       R(gx + 1, y0 + 4, 2, 1, G);
       R(gx + 1, y0 + 7, 2, 1, G);

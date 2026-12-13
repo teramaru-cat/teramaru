@@ -8,7 +8,7 @@
 // 最後にまわりへ1ドットのふち（INK）を付ける。
 
 import { makeCanvas, shade } from '../core/renderer.js';
-import { KIMONO_SEAM, KIMONO_OBI, apronLen, SAILOR } from './people.js';
+import { KIMONO_SEAM, KIMONO_OBI, apronLen, SAILOR, shortTop } from './people.js';
 export { KIMONO_OBI };
 
 const INK = '#2a1d17';
@@ -392,7 +392,7 @@ function decorate(rows, look, child) {
   if (look.garment === 'apron' || look.garment === 'longApron') {
     // 長さ（apronLen）：こし・ひざの 少し 下（こしから 15段）・長ぐつの 上・足もと
     const low = g.findIndex((r) => r.includes('B') || r.includes('K'));
-    const end = { hip: top + 22, knee: low + 15, shin: g.length - 10, feet: g.length - 3 }[apronLen(look)];
+    const end = { hip: top + 22, thigh: low + 7, knee: low + 15, shin: g.length - 10, feet: g.length - 3 }[apronLen(look)];
     for (let y = top; y < top + 5; y++) set(10, y, 'A');
     for (let y = top + 5; y <= end; y++) for (let x = 8; x <= 14; x++) set(x, y, 'A');
   }
@@ -478,7 +478,7 @@ function decorate(rows, look, child) {
       for (let y = top; y < top + 4; y++) set(14 - (4 - (y - top)), y, 'W');
     }
   }
-  if (look.sailor && !child && look.garment === 'skirt' && SAILOR.long) {
+  if (shortTop(look)) {
     // セーラー服：上の 服は 腰まで（スカートを 5段 上から）、スカートは ひざの 下まで（足の 上 3段も スカート）
     const sk = g.findIndex((r) => r.includes('K'));
     for (let y = sk - 5; y < sk; y++) for (let x = 6; x <= 14; x++) if (g[y][x] === 't') g[y][x] = 'K';
@@ -635,6 +635,13 @@ function drawFace(g, x0, y0, look, happy) {
       for (let x = fx + 1; x <= fx + 4; x++) { P(x, moe ? 12 : 13, 'G'); P(x, moe ? 18 : 17, 'G'); }
       for (let y = moe ? 13 : 14; y <= (moe ? 17 : 16); y++) { P(fx, y, 'G'); P(fx + 5, y, 'G'); }
     }
+    if (look.sunglasses) {
+      // サングラス：レンズを 黒く ぬる（左上に 小さい 光）
+      for (const fx of [6, 14]) {
+        for (let y = moe ? 13 : 14; y <= (moe ? 17 : 16); y++) for (let x = fx + 1; x <= fx + 4; x++) P(x, y, 'G');
+        P(fx + 1, moe ? 13 : 14, 'E');
+      }
+    }
     P(12, 14, 'G'); P(13, 14, 'G');
     for (const x of [3, 4, 5, 20, 21, 22]) P(x, 14, 'G');
   }
@@ -642,6 +649,31 @@ function drawFace(g, x0, y0, look, happy) {
 
 // 人を描く。pose：'stand' | 'crouch'
 // opts.petArm：うしろ姿で 向かって左の 腕を 描かない（ゲームで なでる ために のばす 腕は 画面の ほうで 描く）。ふだんは 両うでを 体の 横に たらす
+// ネクタイの はちまき（よっぱらい）：むすび目は 頭の よこ。たらす はしは ねもとが 細く、下へ 広がって 先が とがる（ネクタイの 形）。
+// T は ななめの しま。前は 向かって 右・うしろは 左
+const HEAD_TIE_ROWS = [
+  '.ooo.....',
+  'oDDDo....',
+  'oDTDo....',
+  'oDDDDo...',
+  '.ooDDo...',
+  '...oDo...',
+  '...oDo...',
+  '...oDDo..',
+  '...oTDo..',
+  '...oDTDo.',
+  '...oDDTo.',
+  '...oDDDo.',
+  '...oTDDo.',
+  '....oDo..',
+  '.....o...',
+];
+function headTie(g, put, HX, TOP, back) {
+  for (let y = TOP + 7; y <= TOP + 8; y++) g[y].forEach((ch, x) => { if (ch === 'D' && (x + y) % 4 === 0) g[y][x] = 'T'; });
+  if (back) put(HEAD_TIE_ROWS.map((r) => [...r].reverse().join('')), HX - 4, TOP + 5);
+  else put(HEAD_TIE_ROWS, HX + 21, TOP + 5);
+}
+
 export function makePortrait(look, pose = 'stand', opts = {}) {
   // pose：'stand'（立ち）| 'crouch'（正座でなでる）| 'standPet'（立ったまま なでる。腰の悪いおばあちゃん）
   //       'backSit'（うしろ姿で正座してなでる）| 'backStand'（うしろ姿で立ってなでる）
@@ -697,6 +729,7 @@ export function makePortrait(look, pose = 'stand', opts = {}) {
     if (look.hat === 'cap') put(OVER.cap.rows.slice(0, 8), HX, TOP);
     else if (look.hat) put(OVER[look.hat].rows, HX, TOP + OVER[look.hat].y);
     if (look.catEars) put(OVER.catEars.rows, HX, TOP + OVER.catEars.y);
+    if (look.headTie) headTie(g, put, HX, TOP, true);
   } else {
     put(HEAD, HX, TOP);
     if (look.longHair) put(longFrontRows(hairShape(look)), HX, TOP + OVER.longFront.y);
@@ -705,6 +738,7 @@ export function makePortrait(look, pose = 'stand', opts = {}) {
     if (look.bun && look.garment === 'kimono') put(['xx', 'xx'], HX + 16, TOP - 3); // かんざし（街の 絵と 同じ 所）
     if (look.hat) put(OVER[look.hat].rows, HX, TOP + OVER[look.hat].y);
     if (look.catEars) put(OVER.catEars.rows, HX, TOP + OVER.catEars.y);
+    if (look.headTie) headTie(g, put, HX, TOP, false);
     drawFace(g, HX, TOP, look, happy);
   }
   if (ST.shine && !look.hat) {
@@ -748,7 +782,7 @@ export function makePortrait(look, pose = 'stand', opts = {}) {
 
   const pal = {
     o: INK, h: look.hair, s: look.skin, t: look.top, B: look.bottom ?? look.top, f: look.shoes, n: look.tie, W: WHITE,
-    A: look.apron, K: look.skirt, L: look.legs ?? look.skin, S: look.socks ?? WHITE, C: look.capColor, D: look.bandColor ?? WHITE, Z: look.hairTie ?? '#e07a8a', e: look.happi, g: look.inner ?? '#2a2a30', x: look.obi, i: look.obi && shade(look.obi, -0.25), y: look.kimono,
+    A: look.apron, T: look.bandColor && shade(look.bandColor, -0.3), K: look.skirt, L: look.legs ?? look.skin, S: look.socks ?? WHITE, C: look.capColor, D: look.bandColor ?? WHITE, Z: look.hairTie ?? '#e07a8a', e: look.happi, g: look.inner ?? '#2a2a30', x: look.obi, i: look.obi && shade(look.obi, -0.25), y: look.kimono,
     E: '#ffffff', k: CHEEK, m: MOUTH, M: look.mustache, G: look.glasses, X: look.cane,
     Y: look.ribbonColor ?? '#d84040', N: look.catEars, p: '#f0a0b0',
     q: look.sailor, r: look.scarf, z: look.buttons, c: look.catShirt,
@@ -904,7 +938,7 @@ export function makeBigBack(look, pose = 'sit', scale = 1.4, opts = {}) {
         ell(lx + R(1.75), ly + LEG + 1, R(2.5), R(1.2), 'f');
       }
     } else if (look.garment === 'skirt') {
-      const sail = !!look.sailor && !look.child && SAILOR.long;
+      const sail = (!!look.sailor || !!look.shortTop) && !look.child && SAILOR.long;
       const ext = sail ? R(3) : 0; // セーラー服：スカートを ひざの 下まで のばす
       if (sail) {
         // 上の 服は 腰まで：胴の 下 R(5) を スカートに（腕と さかいの 線は そのまま）
@@ -991,6 +1025,14 @@ export function makeBigBack(look, pose = 'sit', scale = 1.4, opts = {}) {
     rows(headY - headR + 1, [headR - 0.5], 'o');
   }
   if (look.hat === 'band') rows(headY - R(3), [headR, headR], 'D');
+  if (look.headTie) {
+    // ネクタイの はちまき：うしろ姿なので むすび目は 向かって 左。太い はしを たらす
+    const kx = cx - headR + R(1), ky = headY - R(2.5);
+    ell(kx, ky, R(2), R(1.8), 'D');
+    // たらす はし：ねもとは 細く、下へ 広がって、先は とがる
+    const n = R(11);
+    for (let i = 0; i < n; i++) { const w = i < n - R(2) ? R(0.6) + (R(1.2) * i) / n : R(1.4) * (n - i) / R(2); for (let x = Math.round(kx - R(2) - w); x < Math.round(kx - R(2) + w); x++) set(x, ky + R(1.5) + i, 'D'); }
+  }
   if (look.hat === 'straw') {
     ell(cx, headY - R(2), headR + R(5), R(2.5), 'C');
     ell(cx, headY - R(5), headR - R(1), R(5), 'C', headY - R(3));
