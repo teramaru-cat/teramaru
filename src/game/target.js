@@ -236,13 +236,14 @@ export class Spawner {
         if (!town.blocked(x, y, FOOT_W + 4, FOOT_H + 4) && !inCrowdOut(town, x, y)) this.spots.push({ x, y });
       }
     }
-    // お店の人（targets.js の shop）は、その看板の お店の 前（すぐ下の 1マス）に 出る
+    // お店の人（targets.js の shop）は、その看板の お店の 前（すぐ下の 1マス）に 出る。
+    // 建物に shop が あれば 看板より そちらで えらぶ（海の家：看板は どれも うみのいえ、shop は yakisoba など）
     this.shopSpots = {};
     for (const b of town.stage.buildings) {
-      if (!b.sign) continue;
+      if (!b.sign && !b.shop) continue;
       const y0 = (b.r + b.h) * TILE;
       const near = this.spots.filter((s) => s.y > y0 && s.y < y0 + TILE && s.x > b.c * TILE && s.x < (b.c + b.w) * TILE);
-      (this.shopSpots[b.sign] ??= []).push(...near);
+      (this.shopSpots[b.shop ?? b.sign] ??= []).push(...near);
     }
     // 屋台（小物の yataiRamen・yataiOden など）も その 名前の お店に なる（yataiOden → oden）。屋台の 前（下）の 近く
     for (const p of town.props) {
