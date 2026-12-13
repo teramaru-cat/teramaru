@@ -815,7 +815,9 @@ export function makeBigBack(look, pose = 'sit', scale = 1.4, opts = {}) {
   const TS = short ? 0.88 : 1, LS = short ? 0.78 : 1;
   const torsoH = R(look.child ? 22 : 26 * TS); // 上の 服は 腰の 下まで（前の 絵と 同じ）
   const waistW = R(ST.slim ? (female ? 8.5 : 10) : (female ? 9.5 : 12));
-  const armW = R(ST.slim ? (female ? 3.5 : 4) : (female ? 4 : 5)); // 腕のはば
+  // 腕のはば：なでなで（うしろ）の 小さい 絵と 同じ 比（腕 1ドットは 肩の 半はば 11ドットの 11分の1）。
+  // 太いと 腕を うしろに 回されて いるように 見えた（2026-12-13）。ST.slim が false の ときは 前の 太い 腕
+  const armW = ST.slim ? Math.max(2, Math.round(shW / 11)) : R(female ? 4 : 5);
 
   // 髪（うしろ）：肩までの髪・ポニーテールは体より先に
   // 下ろした 髪（前の 絵と 同じ 形）：round は 頭の 上から ふくらむ、straight は 頭の はばで まっすぐ
@@ -842,7 +844,7 @@ export function makeBigBack(look, pose = 'sit', scale = 1.4, opts = {}) {
     for (let x = armX; x < armX + armW; x++) set(x, y, bare ? 's' : 't');
     if (y >= shY + R(ARM_LINE.armpit)) set(armX - 1, y, 'o'); // さかいの 線は わきの 下から（肩は 体と つながる）
   }
-  ell(armX + armW / 2, shY + torsoH + 3, armW * 0.6, R(2.5), 's'); // 手
+  ell(armX + armW / 2, shY + torsoH + 3, Math.max(armW * 0.6, R(1.3)), R(2), 's'); // 手
   if (opts.bothArms) {
     // 向かって左の 腕も 同じ 形で（左右 対称。ゲームでは この 腕は なでる ために のばすので 描かない）
     const mx = (x) => W - 1 - x;
@@ -851,7 +853,7 @@ export function makeBigBack(look, pose = 'sit', scale = 1.4, opts = {}) {
       for (let x = armX; x < armX + armW; x++) set(mx(x), y, bare ? 's' : 't');
       if (y >= shY + R(ARM_LINE.armpit)) set(mx(armX - 1), y, 'o');
     }
-    ell(W - (armX + armW / 2), shY + torsoH + 3, armW * 0.6, R(2.5), 's');
+    ell(W - (armX + armW / 2), shY + torsoH + 3, Math.max(armW * 0.6, R(1.3)), R(2), 's');
   }
   const lArmX = Math.round(cx - shW);
   const baseY = shY + torsoH;
@@ -914,6 +916,9 @@ export function makeBigBack(look, pose = 'sit', scale = 1.4, opts = {}) {
         }
       }
     }
+    // 手は スカートの 上に（スカートに かくれない。なでなで（うしろ）の 小さい 絵と 同じ）
+    ell(armX + armW / 2, shY + torsoH + 3, Math.max(armW * 0.6, R(1.3)), R(2), 's');
+    if (opts.bothArms) ell(W - (armX + armW / 2), shY + torsoH + 3, Math.max(armW * 0.6, R(1.3)), R(2), 's');
     if (look.cane) {
       const x = armX + R(7);
       for (let y = shY + torsoH + 2; y < ly + LEG + R(1); y++) set(x, y, 'X');
@@ -1053,7 +1058,7 @@ export function makeBigBack(look, pose = 'sit', scale = 1.4, opts = {}) {
   c.standing = pose === 'stand';
   // のばす腕のつけね（向かって左の肩。体の内がわ：腕は体のうしろから出てくる）
   c.shoulder = { x: lArmX + armW, y: shY - top + R(4) };
-  c.armR = Math.max(2, Math.round(armW / 2)); // 腕の太さ（半分）
+  c.armR = Math.max(1, Math.round(armW / 2)); // 腕の太さ（半分）
   c.sideX = lArmX; // 体の左はし（腕はここから出てくる）
   return c;
 }

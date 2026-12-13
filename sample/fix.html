@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <base href="../">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>うしろ姿の 腕・アップの 頭身</title>
+  <title>止まった 絵の 腕・アップの 頭身</title>
   <style>
     :root { --bg: #f6efe2; --ink: #3a2a20; --card: #fffaf0; --line: #e2d4bc; }
     body { margin: 0; background: var(--bg); color: var(--ink); font-family: system-ui, sans-serif; }
@@ -22,7 +22,7 @@
 </head>
 <body>
   <main>
-    <h1>うしろ姿の 腕・アップの 頭身</h1>
+    <h1>止まった 絵の 腕・アップの 頭身</h1>
     <div id="list"></div>
   </main>
   <script type="module">
@@ -61,11 +61,11 @@
       r.append(fig(scaled(makePortrait(look, 'stand'), 2), 'なでなで（前）'));
     };
 
-    // うしろ姿の 腕（と アップの 頭身）
+    // まだ きまって いない こと：止まった 絵の 腕・アップの 頭身（腕は 細く した あと）
     {
-      const add = section('うしろ姿の 腕', 'ゲームでは 向かって左の 腕は てらまるを なでる ために のばして いるので、絵には 右の 腕しか ない（線も 右だけ）。止まった 絵で 見ると 左が ないので、左も 同じ 形で たらした もの。');
       const IDS = ['salaryman', 'ol', 'studentC', 'kimono', 'fishmonger', 'grandma'];
-      for (const [label, both, heads] of [['いま（右の 腕だけ）', false, 4], ['両うでを たらす', true, 4], ['両うでを たらす ＋ アップを 3.5頭身', true, 3.5]]) {
+      const add = section('止まった 絵の 腕・アップの 頭身', '腕は なでなで（うしろ）の 小さい 絵と 同じ 細さ、線は わきの 下から（ゲームに 入れた）。');
+      for (const [label, both, heads] of [['右の 腕だけ（ゲームでは 左の 腕で なでる）', false, 4], ['両うでを たらす', true, 4], ['両うでを たらす ＋ アップを 3.5頭身', true, 3.5]]) {
         ST.bigHeads = heads;
         const r = add(label);
         for (const id of IDS) {
