@@ -237,13 +237,17 @@ export class Spawner {
       }
     }
     // お店の人（targets.js の shop）は、その看板の お店の 前（すぐ下の 1マス）に 出る。
-    // 建物に shop が あれば 看板より そちらで えらぶ（海の家：看板は どれも うみのいえ、shop は yakisoba など）
+    // 建物に stalls が あれば、はばを その数で 等分して、左から じゅんに それぞれの shop の 前（海の家：看板は うみのいえ、左と 右で 別の お店）
     this.shopSpots = {};
     for (const b of town.stage.buildings) {
-      if (!b.sign && !b.shop) continue;
       const y0 = (b.r + b.h) * TILE;
-      const near = this.spots.filter((s) => s.y > y0 && s.y < y0 + TILE && s.x > b.c * TILE && s.x < (b.c + b.w) * TILE);
-      (this.shopSpots[b.shop ?? b.sign] ??= []).push(...near);
+      const parts = b.stalls ?? (b.sign ? [{ shop: b.sign }] : []);
+      parts.forEach((p, i) => {
+        const x0 = (b.c + (b.w * i) / parts.length) * TILE;
+        const x1 = (b.c + (b.w * (i + 1)) / parts.length) * TILE;
+        const near = this.spots.filter((s) => s.y > y0 && s.y < y0 + TILE && s.x > x0 && s.x < x1);
+        (this.shopSpots[p.shop] ??= []).push(...near);
+      });
     }
     // 屋台（小物の yataiRamen・yataiOden など）も その 名前の お店に なる（yataiOden → oden）。屋台の 前（下）の 近く
     for (const p of town.props) {
@@ -305,7 +309,7 @@ export class Spawner {
     this.timers = this.timers.map((x) => x - dt);
     while (this.timers.length && this.timers[0] <= 0) {
       this.timers.shift();
-      this.spawn(cat);
+      if (!this.spawn(cat)) this.timers.push(1); // 置き場所が なければ 1秒後に もう一度
     }
   }
 

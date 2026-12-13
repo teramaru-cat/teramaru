@@ -379,7 +379,8 @@ export default {
     kaisuiyokuD: { name: 'うきわの 女の人', words: ['ぷかぷか〜', 'つめた〜い'] },
     sanshin: { name: '三線を ひく人', words: ['てぃんさぐぬ〜', 'なんくるないさ〜'] },
     yakisobaya: { name: 'やきそば屋さん', words: ['ソース じゅわ〜', 'おおもり いっちょう'] },
-    karaageya: { name: 'からあげ屋さん', words: ['あげたて だよ〜', 'ラムネも ひえてるよ'] },
+    karaageya: { name: 'からあげ屋さん', words: ['あげたて だよ〜', 'フランクも どう？'] },
+    nomimonoya: { name: 'のみもの屋さん', words: ['ひえひえ だよ〜', 'ラムネ いっぽん！'] },
     sandalya: { name: '海の家の お姉さん', words: ['うきわ ビーサン なんでも あるよ', 'ぼうしも どうぞ'] },
     kakigoriya: { name: 'かき氷屋さん', words: ['ひんやり どうぞ', 'シロップ たっぷり'] },
     ramenya: { name: 'ラーメン屋の おじさん', words: ['へい らっしゃい', 'あっさり いっぱい'] },
@@ -417,6 +418,6 @@ export default {
     konbini: 'コンビニ', hotel: 'ホテル', station: 'えき',
     omiyage: 'おみやげ', dango: 'だんご', senbei: 'せんべい', ocha: 'おちゃ',
     bar: 'バー', karaoke: 'カラオケ', izakaya: 'いざかや', snack: 'スナック', yakitori: 'やきとり', oden: 'おでん', game: 'ゲーム',
-    takoyaki: 'たこやき', okonomiyaki: 'おこのみやき', kushikatsu: 'くしかつ', udon: 'うどん', kakigori: 'かきごおり', soba: 'そば', uminoie: 'うみのいえ', yakisoba: 'やきそば', karaage: 'からあげ', frank: 'フランクフルト', ramune: 'ラムネ', ukiwa: 'うきわ', bisan: 'ビーサン',
+    takoyaki: 'たこやき', okonomiyaki: 'おこのみやき', kushikatsu: 'くしかつ', udon: 'うどん', kakigori: 'かきごおり', soba: 'そば', uminoie: 'うみのいえ', yakisoba: 'やきそば', karaage: 'からあげ', frank: 'フランクフルト', ramune: 'ラムネ', ukiwa: 'うきわ', bisan: 'ビーサン', beer: 'ビール',
   },
 };

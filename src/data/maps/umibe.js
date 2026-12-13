@@ -33,11 +33,11 @@ export const UMIBE = {
     { c: 34, r: 0, w: 7, h: 4, kind: 'shop', sign: 'soba', wall: '#f6f2ea', roof: '#e07a5a', awning: '#2a5a8a' },
     { c: 42, r: 0, w: 8, h: 4, kind: 'shop', sign: 'kakigori', wall: '#f6f2ea', roof: '#e07a5a', awning: '#f070a0' },
     { c: 51, r: 0, w: 8, h: 4, kind: 'shop', sign: 'konbini', wall: '#f4f4f0', roof: '#3a6aa0', awning: '#3a8ad0' },
-    // 海の家（すなはまの 上の ほうに 3けん。2026-12-14 ユーザー：もっと ほしい・看板は「うみのいえ」、のれんに 売っている もの）
-    // shop：前に 立つ お店の 人（targets.js の shop）。noren：のれんに 書く もの（i18n の sign.<id>。絵は ヴィジュアル班）
-    { c: 3, r: 12, w: 7, h: 4, kind: 'shop', sign: 'uminoie', shop: 'yakisoba', noren: ['yakisoba', 'kakigori'], wall: '#d8b888', roof: '#3a8ad0', awning: '#f6f2ea' },
-    { c: 26, r: 16, w: 8, h: 4, kind: 'shop', sign: 'uminoie', shop: 'karaage', noren: ['karaage', 'frank', 'ramune'], wall: '#d8b888', roof: '#e04040', awning: '#f6f2ea' },
-    { c: 49, r: 12, w: 7, h: 4, kind: 'shop', sign: 'uminoie', shop: 'sandal', noren: ['ukiwa', 'bisan'], wall: '#d8b888', roof: '#40a860', awning: '#f6f2ea' },
+    // 海の家（すなはまに 3けん。2026-12-14 ユーザー：看板は「うみのいえ」。大きいので 左と 右で 別の ものを 売る）
+    // stalls：左から じゅんに 売り場。shop＝前に 立つ お店の 人（targets.js の shop）、noren＝のれんに 書く もの（i18n の sign.<id>。絵は ヴィジュアル班）
+    { c: 2, r: 12, w: 10, h: 4, kind: 'shop', sign: 'uminoie', stalls: [{ shop: 'yakisoba', noren: ['yakisoba'] }, { shop: 'kakigori', noren: ['kakigori'] }], wall: '#d8b888', roof: '#3a8ad0', awning: '#f6f2ea' },
+    { c: 24, r: 16, w: 12, h: 4, kind: 'shop', sign: 'uminoie', stalls: [{ shop: 'karaage', noren: ['karaage', 'frank'] }, { shop: 'nomimono', noren: ['ramune', 'beer'] }], wall: '#d8b888', roof: '#e04040', awning: '#f6f2ea' },
+    { c: 48, r: 12, w: 10, h: 4, kind: 'shop', sign: 'uminoie', stalls: [{ shop: 'sandal', noren: ['ukiwa', 'bisan'] }, { shop: 'ramen', noren: ['ramen'] }], wall: '#d8b888', roof: '#40a860', awning: '#f6f2ea' },
   ],
   props: [
     // 街灯（海がわの 歩道）
@@ -53,7 +53,7 @@ export const UMIBE = {
     { type: 'water', ...at(41, 4) },
     { type: 'water', ...at(12, 15) },
     { type: 'water', ...at(35, 14) },
-    { type: 'water', ...at(57, 13) },
+    { type: 'water', ...at(58, 17) },
     // 猫砂
     { type: 'litter', ...at(0, 4) },
     { type: 'litter', ...at(58, 10) },

@@ -185,7 +185,7 @@ export const AREAS = [
         // みなみの うみべ：上に 道路と お店、その下は ひろい すなはま、いちばん 下が 海。
         // 海水浴の人・三線を ひく人・かき氷屋さん。ここで初めて なみうちぎわ（波が 満ちたり 引いたり。水の ところは おそくなる。game/wave.js）
         map: UMIBE,
-        targets: { kaisuiyoku: 2, kaisuiyokuB: 2, kaisuiyokuC: 2, kaisuiyokuD: 2, sanshin: 2, kakigoriya: 2, yakisobaya: 1, karaageya: 1, sandalya: 1, traveler: 2, travelerC: 2, child: 3, family: 2, grandpa: 2, grandma: 2 },
+        targets: { kaisuiyoku: 2, kaisuiyokuB: 2, kaisuiyokuC: 2, kaisuiyokuD: 2, sanshin: 2, kakigoriya: 2, yakisobaya: 1, karaageya: 1, nomimonoya: 1, sandalya: 1, ramenya: 1, traveler: 2, travelerC: 2, child: 3, family: 2, grandpa: 2, grandma: 2 },
         rules: { water: true, food: true, fever: true, voice: true, strays: 2, catlover: 2 },
         intro: ['umibe'],
         unlock: { after: 'kuidaore', score: 3000 },
