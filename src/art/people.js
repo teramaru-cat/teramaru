@@ -959,6 +959,19 @@ FOOD_ROWS.jagabata = {
   pal: { o: INK, j: '#d8b060', d: '#a87a3a', b: '#f8e8a0', y: '#fff8d0' },
 };
 
+// 焼きいも（ゆきの きたぐに。ゆきかきの おじさんが 落とす）：紫の 皮だけ（中の 黄色は 見せない）。こい 紫の すじ
+FOOD_ROWS.yakiimo = {
+  rows: [
+    '...oooooo...',
+    '.oorrrrrroo.',
+    'orrRrrrrrRro',
+    'orrrrrRrrrro',
+    '.oorRrrrroo.',
+    '...oooooo...',
+  ],
+  pal: { o: INK, r: '#9a3a6a', R: '#6e2450' },
+};
+
 // HUD の「ご飯」アイコン（猫のごはん皿）
 export const FOOD_ICON = {
   rows: ['..c.c.c..', '.ccccccc.', 'ooooooooo', 'orrrrrrro', '.orrrrro.', '..ooooo..'],
