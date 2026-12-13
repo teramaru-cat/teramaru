@@ -1,6 +1,6 @@
 // おやおやおやぶん戦（2-ボス。地図は maps/hiroba.js「まよなかの ひろば」）
 //
-// まん中に おやおやおやぶん（口ぐせ「おやおや」）。そのまわりに こぶこぶこぶん 4人。てらまるが 近づくと にげる（追いかけるのが たいへん → てらまるボイスで よべば かんたん）。てらまりんぐ 中は みんな 止まる。この ボス戦には ほかの 人は いない。
+// まん中に おやおやおやぶん（口ぐせ「おやおや」）。そのまわりに こぶこぶこぶん 4人。てらまるが 近づくと 外がわへ にげて、はなれると もどる（追いかけるのが たいへん → てらまるボイスで よべば かんたん）。てらまりんぐ 中は みんな 止まる。ふつうの 人は ひろばの 外がわを 歩く（地図の crowdOut）。
 // 1. こぶんを てらまりんぐで メロメロに する（「こぶ〜ん…」と すわりこむ）。トイレフィーバーなら さわるだけで メロメロ
 // 2. 4人とも メロメロに すると、おやぶんが あいてに なる（それまでは さわっても「おやおや まずは こぶんから」）
 // 3. おやぶんを メロメロに したら 勝ち（じつは ねこが だいすき）。トイレフィーバーは きかない（自分で まわる）
@@ -56,12 +56,13 @@ export class OyabunBattle {
       k.a = this.ang + k.slot; // いまの 位置（輪の 上の 角度）
       return k;
     });
-    // はじめは おやぶんの まわりに 等間隔
-    for (const k of this.kobun) { k.x = o.x + Math.cos(k.a) * 100; k.y = o.y + Math.sin(k.a) * 52; }
+    // はじめは おやぶんの まわりの 持ち場（等間隔）
+    for (const k of this.kobun) { k.x = o.x + Math.cos(k.a) * BAL.oyabun.home[0]; k.y = o.y + Math.sin(k.a) * BAL.oyabun.home[1]; }
     play.spawner.targets.push(this.boss, ...this.kobun);
     const sv = play.game.save;
     const first = !(sv.seenIntro ?? []).includes(play.stage.id);
-    this.say(tr(first ? 'oyabun.open' : 'oyabun.openShort'));
+    this.say(tr(first ? 'oyabun.open' : 'oyabun.openShort'), () => { this.opening = false; });
+    this.opening = true; // はじめの セリフの 間は、カメラを おやぶんと てらまるの あいだへ（camFocus）
   }
 
   // pages：おやぶんの セリフ（行の 配列の 配列）。who: 'voice' なら ウィルニャ
@@ -117,8 +118,9 @@ export class OyabunBattle {
     }
   }
 
-  // こぶんの うごき：てらまるが 近いと にげる（てらまるより 少し おそい。すみに おいつめると つかまえられる）。
-  // 遠いときは のんびり うろうろ。てらまるボイスで よばれると、にげずに てらまるの ところへ 歩いてくる。ひろば（地図の arena）から 出ない
+  // こぶんの うごき：ふだんは おやぶんの まわりの 持ち場（等間隔）に いる。
+  // てらまるが 近づくと、それぞれ 外がわへ にげる（てらまるより 少し おそい。すみに おいつめると つかまる）。てらまるが はなれたら 持ち場へ もどる。
+  // てらまるボイスで よばれると、にげずに てらまるの ところへ 歩いてくる。ひろば（地図の arena）から 出ない
   place(dt) {
     const B = BAL.oyabun;
     const P = this.play;
@@ -126,6 +128,7 @@ export class OyabunBattle {
     const A = P.town.stage.arena;
     const inside = (x, y) => x > A.c0 * 16 + 6 && x < (A.c1 + 1) * 16 - 6 && y > A.r0 * 16 + 6 && y < (A.r1 + 1) * 16 - 2
       && !P.town.blocked(x, y, 10, 4) && Math.hypot(x - this.cx, y - this.cy) > 18; // おやぶんの 足もとには 入らない
+    const [hx, hy] = B.home;
     for (const k of this.kobun) {
       if (k.state !== 'idle') { k.walking = false; continue; }
       const dx = cat.x - k.x;
@@ -139,18 +142,25 @@ export class OyabunBattle {
         k.callT -= dt;
         k.fleeing = false;
         if (d > 4) { ux = dx / d; uy = dy / d; sp = BAL.voice.speed; }
-      } else if (d < B.fleeDist) {
-        // にげる
+      } else if (d < B.fleeDist || (k.fleeing && d < B.fleeDist + B.calm)) {
+        // にげる：てらまるから はなれる 向きに、おやぶんから 外がわへ 向かう 向きを まぜる
         if (!k.fleeing) P.fx.add(new PopText(k.x, k.y - 44, tr('oyabun.flee'), '#8a8a9a', 0.8));
         k.fleeing = true;
-        ux = -dx / d; uy = -dy / d; sp = B.fleeSpeed;
+        const ox = k.x - this.cx;
+        const oy = k.y - this.cy;
+        const od = Math.hypot(ox, oy) || 0.01;
+        ux = -dx / d + (ox / od) * B.outward;
+        uy = -dy / d + (oy / od) * B.outward;
+        const u = Math.hypot(ux, uy) || 0.01;
+        ux /= u; uy /= u;
+        sp = B.fleeSpeed;
       } else {
-        // うろうろ
+        // 持ち場へ もどる（ついたら 立って いる）
         k.fleeing = false;
-        k.wt = (k.wt ?? 0) - dt;
-        if (k.wt <= 0) { const a = Math.random() * Math.PI * 2; k.wd = Math.random() < 0.7 ? [Math.cos(a), Math.sin(a)] : [0, 0]; k.wt = 1 + Math.random() * 1.5; }
-        [ux, uy] = k.wd;
-        sp = B.wander;
+        const gx = this.cx + Math.cos(k.a) * hx;
+        const gy = this.cy + Math.sin(k.a) * hy;
+        const g = Math.hypot(gx - k.x, gy - k.y);
+        if (g > 2) { ux = (gx - k.x) / g; uy = (gy - k.y) / g; sp = Math.min(B.back, g / dt); }
       }
       k.walking = false;
       if (!sp || !(ux || uy)) continue;
@@ -170,7 +180,6 @@ export class OyabunBattle {
         k.walking = true;
         break;
       }
-      if (!k.walking && !k.fleeing) k.wt = 0; // うろうろで かべに あたったら 向きを かえる
     }
   }
 
@@ -178,6 +187,9 @@ export class OyabunBattle {
   guards(t) { return t === this.boss && !this.awake; }
 
   repel() { return false; }
+
+  // play.drawWorld の カメラ：はじめの セリフの 間は おやぶんも 画面に 入るように
+  camFocus() { return this.opening ? { x: this.cx, y: (this.cy + this.play.cat.y) / 2 - 16 } : null; }
 
   // メロメロに した 相手（play.charmAway から）
   toPile(t) {

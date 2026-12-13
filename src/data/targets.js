@@ -341,7 +341,7 @@ export const TARGETS = {
     kind: 'human',
     durability: 3,
     tp: 10,
-    drops: { item: 'yakitori', count: 4 }, // ほかの 人が いない ボス戦の ご飯
+    drops: null,
     motion: 'still',
     legs: [{ x: -18, y: 0, r: 8 }, { x: 18, y: 0, r: 8 }],
     look: { skin: '#e8c0a0', hair: '#1a1a20', sunglasses: true, glasses: '#101014', top: '#1e1e26', tie: '#1e1e26', bottom: '#1e1e26', shoes: '#101014', garment: 'coat' },
@@ -354,7 +354,7 @@ export const TARGETS = {
     kind: 'human',
     durability: 3,
     tp: 10,
-    drops: { item: 'yakitori', count: 4 }, // ほかの 人が いない ボス戦の ご飯
+    drops: null,
     motion: 'still',
     legs: [{ x: -18, y: 0, r: 8 }, { x: 18, y: 0, r: 8 }],
     look: { skin: '#dcb490', hair: '#d8b490', bald: true, sunglasses: true, glasses: '#101014', top: '#1e1e26', tie: '#a02a2a', bottom: '#1e1e26', shoes: '#101014', garment: 'coat' },

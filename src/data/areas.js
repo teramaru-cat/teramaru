@@ -141,10 +141,10 @@ export const AREAS = [
         id: 'danna',
         boss: 'oyabun',
         // まちなかの ボス（game/oyabun.js）：まよなかの ひろばで、白いスーツに サングラスの 大きな「おやおやおやぶん」と。
-        // まず にげまわる こぶこぶこぶん 4人を メロメロに → おやぶんが あいてに なる → おやぶんを メロメロに したら 勝ち。
+        // まず おやぶんの まわりから にげる こぶこぶこぶん 4人を メロメロに → おやぶんが あいてに なる → おやぶんを メロメロに したら 勝ち。
         // おやぶんの 足ぶみ（「おやおや！」の あと）に ふまれたら 一発で まけ。時間切れも まけ。ほかの猫・ねこずきの人は 出ない
         map: HIROBA,
-        targets: {}, // この ボス戦には ほかの 人は いない（こぶんと おやぶんだけ）
+        targets: { salaryman: 3, ol: 2, olB: 2, yopparai: 3, yopparaiB: 3, yakitoriya: 2 }, // ふつうの 人は ひろばの 外がわを 歩く（地図の crowdOut）
         rules: { water: true, food: true, fever: true, voice: true },
         intro: ['oyabun'],
         unlock: { after: 'hankagai', score: 3000 },

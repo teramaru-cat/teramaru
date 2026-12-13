@@ -1108,7 +1108,8 @@ export class PlayScene {
   drawWorld(ctx) {
     // 描画は更新の合間を補間した位置で。カメラは端末の1ピクセル単位で動かす
     const cp = this.cat.drawPos(this.game.alpha);
-    const cam = this.camAt(cp.x, cp.y);
+    const focus = this.boss?.camFocus?.(); // ボス戦の はじめの セリフの 間は ボスを 見せる
+    const cam = focus ? this.camAt(focus.x, focus.y) : this.camAt(cp.x, cp.y);
     const cx = snapPx(cam.x);
     const cy = snapPx(cam.y);
     this.drawPosCat = cp;

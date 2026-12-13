@@ -13,6 +13,14 @@ const suitcaseImg = (col) => { if (!suitcases.has(col)) suitcases.set(col, makeS
 const FOOT_W = 10;
 const FOOT_H = 4;
 
+// おやぶん戦：ふつうの 人は おやぶんの まわり（地図の crowdOut の だ円）には 入らない
+function inCrowdOut(town, x, y) {
+  const z = town.stage.crowdOut;
+  if (!z) return false;
+  const o = town.stage.oyabun;
+  return ((x - o.x) / z.rx) ** 2 + ((y - o.y) / z.ry) ** 2 < 1;
+}
+
 export class Target {
   constructor(id, x, y) {
     this.id = id;
@@ -76,7 +84,7 @@ export class Target {
       if (this.wdir.x || this.wdir.y) {
         const nx = this.x + this.wdir.x * sp * dt;
         const ny = this.y + this.wdir.y * sp * dt;
-        if (!town.blocked(nx, ny, FOOT_W, FOOT_H)) {
+        if (!town.blocked(nx, ny, FOOT_W, FOOT_H) && !inCrowdOut(town, nx, ny)) {
           this.x = nx;
           this.y = ny;
           this.moving = true;
@@ -225,7 +233,7 @@ export class Spawner {
         if (g !== 'S' && g !== 'P' && g !== 'G' && g !== 'Y') continue; // Y：雪
         const x = c * TILE + TILE / 2;
         const y = r * TILE + TILE - 2;
-        if (!town.blocked(x, y, FOOT_W + 4, FOOT_H + 4)) this.spots.push({ x, y });
+        if (!town.blocked(x, y, FOOT_W + 4, FOOT_H + 4) && !inCrowdOut(town, x, y)) this.spots.push({ x, y });
       }
     }
     // お店の人（targets.js の shop）は、その看板の お店の 前（すぐ下の 1マス）に 出る
