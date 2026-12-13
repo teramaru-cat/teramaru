@@ -677,6 +677,13 @@ export function makePortrait(look, pose = 'stand', opts = {}) {
       g[y][x] = x === BX + armEnd && g[y][x + 1] !== '.' && g[y][x + 1] !== 'o' ? g[y][x + 1] : '.';
     }
   }
+  if (back && !look.child) {
+    // うしろ姿：腕と 体の さかいの 線は わきの 下から（肩から 線が あると 腕が ちぎれそうに 見える）
+    for (const col of [BX + 5, BX + 24]) {
+      const y1 = g.findIndex((r, y) => y > TOP + HEAD_H && r[col] === 'o');
+      for (let y = y1; y1 >= 0 && y < y1 + ARM_LINE.rows; y++) if (g[y][col] === 'o') g[y][col] = g[y][col === BX + 5 ? col + 1 : col - 1];
+    }
+  }
   if (back) {
     // うしろ姿の頭：髪でおおわれ、耳だけ肌（首のうしろは体の首の行）
     put(HEAD.map((r) => r.replace(/s/g, 'h')), HX, TOP);
@@ -773,6 +780,8 @@ export function makePortrait(look, pose = 'stand', opts = {}) {
 // てらまるより ずっと大きい人（本物に近い比率：頭は小さめ、肩はばが広い）。
 // 小さい絵を拡大せず、この大きさで形（だ円・四角）から1ドットずつ描く。ベタ塗り・ふち1ドット・左右対称。
 // pose：'sit'（正座）| 'stand'（立つ。腰の悪いおばあちゃん）。向かって左の腕は、のばす腕を別に描くので描かない
+// うしろ姿の 腕と 体の さかいの 線は わきの 下から：armpit は アップの 肩から 何 R 下か、rows は なでなで（うしろ）の 絵で 肩から 線を 消す 段
+export const ARM_LINE = { armpit: 8, rows: 5 };
 export function makeBigBack(look, pose = 'sit', scale = 1.4, opts = {}) {
   const k = (look.child ? 0.78 : 1) * scale; // てらまる（4kgもない猫）より ずっと大きく。子どもは小さめ
   const W = Math.ceil(54 * scale);
@@ -831,7 +840,7 @@ export function makeBigBack(look, pose = 'sit', scale = 1.4, opts = {}) {
   for (let y = shY + 3; y < shY + torsoH + 2; y++) {
     const bare = shortSleeve(look) && y >= shY + R(9); // 半そで：ひじから先は 肌
     for (let x = armX; x < armX + armW; x++) set(x, y, bare ? 's' : 't');
-    set(armX - 1, y, 'o');
+    if (y >= shY + R(ARM_LINE.armpit)) set(armX - 1, y, 'o'); // さかいの 線は わきの 下から（肩は 体と つながる）
   }
   ell(armX + armW / 2, shY + torsoH + 3, armW * 0.6, R(2.5), 's'); // 手
   if (opts.bothArms) {
@@ -840,7 +849,7 @@ export function makeBigBack(look, pose = 'sit', scale = 1.4, opts = {}) {
     for (let y = shY + 3; y < shY + torsoH + 2; y++) {
       const bare = shortSleeve(look) && y >= shY + R(9);
       for (let x = armX; x < armX + armW; x++) set(mx(x), y, bare ? 's' : 't');
-      set(mx(armX - 1), y, 'o');
+      if (y >= shY + R(ARM_LINE.armpit)) set(mx(armX - 1), y, 'o');
     }
     ell(W - (armX + armW / 2), shY + torsoH + 3, armW * 0.6, R(2.5), 's');
   }
