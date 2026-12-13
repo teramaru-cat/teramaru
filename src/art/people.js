@@ -351,8 +351,9 @@ export function makePerson(look, step = false) {
 
 // 大きい人（おやおやおやぶん）：ドットの 大きさは ほかの 人と 同じ。頭は 同じ 形で、体（はば・高さ）と 足を 大きく。
 // bodyW・bodyH は 上着の はばと 高さ、legH は 足の 長さ（ふつうの 人は 8・8・6）。hat：'fedora'（白い 中おれ帽）
-export const BIG_PERSON = { bodyW: 16, bodyH: 14, legH: 10, hat: null, buttons: false }; // おやぶん
-export const BIG_KOBUN = { bodyW: 14, bodyH: 12, legH: 9, hat: null, buttons: false }; // こぶこぶこぶん
+// はばより 背を 大きく（はばを ひろげると ただ 太って 見える）。bodyW は 左右 そろえるので 偶数
+export const BIG_PERSON = { bodyW: 14, bodyH: 15, legH: 12, hat: null, buttons: false }; // おやぶん（背 38ドット・ふつうの 1.5倍）
+export const BIG_KOBUN = { bodyW: 10, bodyH: 12, legH: 10, hat: null, buttons: false }; // こぶこぶこぶん（背 33ドット・1.3倍）
 export function makeBigPerson(look, step = false, size = BIG_PERSON) {
   const { bodyW, bodyH, legH } = size;
   const W = bodyW + 6; // 両うで 1ずつ ＋ ステッキの ぶん
