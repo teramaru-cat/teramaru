@@ -334,7 +334,7 @@ export const TARGETS = {
     look: { skin: '#e8b890', hair: '#2a2a30', hat: 'band', bandColor: '#f6f2ea', top: '#f6f2ea', apron: '#2a2a30', bottom: '#3a3a42', shoes: '#3a2a20', garment: 'apron' },
     onedari: { base: 0.35, perTp: 0.010 },
   },
-  // くろい スーツの 人（だんなの 子分。はんかがいでは 2人で よこぎる だけ。game/kuro.js）。てらまりんぐの 相手では ない
+  // くろい スーツの 人（おやぶんの こぶん。はんかがいでは 2人で よこぎる だけ。game/kuro.js）。てらまりんぐの 相手では ない
   //   （sunglasses：黒い めがね。絵は ヴィジュアル班）
   kurofuku: {
     kind: 'human',
