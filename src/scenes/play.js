@@ -32,6 +32,7 @@ import { Owners } from '../game/owners.js';
 import { Kuro } from '../game/kuro.js';
 import { Night } from '../game/night.js';
 import { Waves } from '../game/wave.js';
+import { Critters } from '../game/critters.js';
 import { save } from '../core/save.js';
 import { tr } from '../i18n/index.js';
 
@@ -105,6 +106,7 @@ export class PlayScene {
     this.kuro = new Kuro(this); // くろい スーツの 2人組（rules.kuro）
     this.night = this.town.stage.night ? new Night(this.town) : null; // 夜の ステージ
     this.waves = new Waves(this.town); // なみうちぎわ（地図の shore。みなみの うみべ〜）
+    this.critters = new Critters(this.town, s, this.rules.critters); // すなはまの カニ・ヤドカリ（rules.critters。ぶつかると はじかれる）
     this.endText = 'play.end'; // おしまいの 字（かいぬしさんに みつかったときは かわる）
     this.hiss = 0; // シャー！の残り秒
     this.fx = new Effects(); // 街の中の演出（座標は街）
@@ -293,6 +295,7 @@ export class PlayScene {
       this.updateAction(dt);
       this.spawner.update(dt, this.cat);
       this.strays.update(dt, this.town, this.spawner.targets, this.cat);
+      this.critters.update(dt, this.cat, this.town, false);
       // ねこずきの人は 時間が 進んでいる間だけ 動く（水飲み・爪とぎ・トイレの 動きの間は かたまる）
       if (!['drink', 'scratch', 'toilet', 'found'].includes(this.action?.kind)) {
         this.lovers.update(dt, this.cat, this.town, this.view(), false);
@@ -324,6 +327,9 @@ export class PlayScene {
       }
       this.hiss = 0.6;
     }
+    // カニ・ヤドカリに ぶつかったら 少し はじかれる
+    const critter = this.critters.update(dt, this.cat, this.town, true);
+    if (critter) { this.startKnock(critter); return; }
     this.followCamera(dt);
     this.spawner.update(dt, this.cat);
     this.strays.update(dt, this.town, this.spawner.targets, this.cat);
@@ -849,6 +855,18 @@ export class PlayScene {
     audio.sfx('catch');
   }
 
+  // カニ・ヤドカリに ぶつかった：はんたいがわへ 少し はじかれる（その間は 動かせない）
+  startKnock(k) {
+    const C = BAL.critter;
+    const dx = this.cat.x - k.x;
+    const dy = this.cat.y - k.y;
+    const d = Math.hypot(dx, dy) || 1;
+    this.action = { kind: 'knock', t: 0, vx: (dx / d) * C.knock, vy: (dy / d) * C.knock };
+    this.cat.stop();
+    this.fx.add(new PopText(this.cat.x, this.cat.y - 30, tr(k.kind === 'kani' ? 'play.kani' : 'play.yadokari'), UI.red, 0.8));
+    audio.sfx('poke');
+  }
+
   // あめちゃんの おばちゃんが てらまるに 気づいた
   onObachanNotice(o) {
     this.fx.add(new PopText(o.x, o.y - 34, tr('play.obachanCome'), UI.orangeD, 1.0));
@@ -938,6 +956,17 @@ export class PlayScene {
     } else if (a.kind === 'found') {
       // かいぬしさんに みつかった → おしまい
       if (a.t >= BAL.owners.found) { this.action = null; this.startEnding('play.ownerEnd'); }
+    } else if (a.kind === 'knock') {
+      // はじかれて すべる（だんだん おそく）。かべが あれば そこで 止まる
+      const C = BAL.critter;
+      const k = Math.max(0, 1 - a.t / C.knockTime);
+      const nx = this.cat.x + a.vx * k * dt;
+      const ny = this.cat.y + a.vy * k * dt;
+      this.cat.px = this.cat.x;
+      this.cat.py = this.cat.y;
+      if (!this.town.blocked(nx, ny, BAL.cat.footW, BAL.cat.footH)) { this.cat.x = nx; this.cat.y = ny; }
+      this.followCamera(dt);
+      if (a.t >= C.knockTime) this.action = null;
     } else if (a.kind === 'chat') {
       // おしゃべり：ことばを じゅんばんに 出して、おわったら あめちゃん
       const T = BAL.obachan.talk;
@@ -1190,6 +1219,7 @@ export class PlayScene {
     for (const s of this.strays.list) things.push({ y: s.y, draw: () => this.drawStray(ctx, s, cx, cy) });
     things.push(...this.lovers.things(ctx, cx, cy));
     things.push(...this.obachans.things(ctx, cx, cy));
+    things.push(...this.critters.things(ctx, cx, cy));
     things.push(...this.owners.things(ctx, cx, cy));
     things.push(...this.kuro.things(ctx, cx, cy));
     things.push({ y: this.cat.y, draw: () => this.drawCat(ctx, cx, cy) });

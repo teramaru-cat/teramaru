@@ -106,6 +106,18 @@ export const BAL = {
   },
   // くろい スーツの 人（game/kuro.js）
   kuro: { first: 12, every: 24, speed: 26, glance: 40 },
+  // すなはまの カニ・ヤドカリ（game/critters.js）。数は areas.js の rules.critters
+  critter: {
+    kaniSpeed: 26, // カニの 横あるきの 速さ
+    kaniRun: 60, // ぶつかった あと にげる 速さ
+    yadoSpeed: 7, // ヤドカリの 速さ
+    hit: 8, // この近さで ぶつかる
+    knock: 110, // はじかれる はじめの 速さ（だんだん おそく なる）
+    knockTime: 0.3, // はじかれて いる 秒数（その間は 動かせない）
+    cool: 1.5, // ぶつかった あと この秒数は もう ぶつからない
+    hide: 1.8, // ヤドカリが からに かくれる 秒数
+    placeDist: 80, // スタート地点から この はなれたところに 置く
+  },
   wave: { period: 10, slow: 0.55 }, // なみうちぎわ（game/wave.js）：満ちて 引く 1回の 秒数、水の ところでの 速さ（ふつうの 何ばいか）
   ice: { grip: 2.4, stop: 0.6 }, // こおり（地面 Z）の 上：grip＝入力の 向きへ 変わる はやさ、stop＝はなしたとき 止まる はやさ（小さいほど 長く すべる）
   // てらまるボイス（「にゃ〜ん」で まわりの 人を よびよせる。おやおやおやぶん戦で おぼえる）
