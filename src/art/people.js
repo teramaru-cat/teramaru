@@ -349,6 +349,92 @@ export function makePerson(look, step = false) {
   return c;
 }
 
+// 大きい人（おやおやおやぶん）：ドットの 大きさは ほかの 人と 同じ。頭は 同じ 形で、体（はば・高さ）と 足を 大きく。
+// bodyW・bodyH は 上着の はばと 高さ、legH は 足の 長さ（ふつうの 人は 8・8・6）。hat：'fedora'（白い 中おれ帽）
+export const BIG_PERSON = { bodyW: 16, bodyH: 14, legH: 10, hat: null, buttons: false }; // おやぶん
+export const BIG_KOBUN = { bodyW: 14, bodyH: 12, legH: 9, hat: null, buttons: false }; // こぶこぶこぶん
+export function makeBigPerson(look, step = false, size = BIG_PERSON) {
+  const { bodyW, bodyH, legH } = size;
+  const W = bodyW + 6; // 両うで 1ずつ ＋ ステッキの ぶん
+  const H = 12 + bodyH + legH + 1 + 2;
+  const [c, ctx] = makeCanvas(W, H);
+  const R0 = (x, y, w, h, col) => { ctx.fillStyle = col; ctx.fillRect(x + 1, y + 1, w, h); };
+  const cx = Math.floor((W - 2) / 2); // まん中（R0 の x）
+  const bx = cx - bodyW / 2; // 上着の 左はし
+  const top = 12, bot = top + bodyH;
+  const lift = step ? 1 : 0;
+  // 足（太い ズボン。右は 少し こく）と くつ
+  const lw = Math.floor(bodyW / 2) - 1;
+  R0(cx - lw, bot, lw, legH - lift, look.bottom);
+  R0(cx, bot, lw, legH, shade(look.bottom, -0.12));
+  R0(cx - lw - 1, bot + legH - lift, lw + 1, 1, look.shoes);
+  R0(cx, bot + legH, lw + 1, 1, look.shoes);
+  // 上着（肩は 1ドット まるく、おなかは 前に 出る）
+  R0(bx + 1, top, bodyW - 2, 1, look.top);
+  R0(bx, top + 1, bodyW, bodyH - 1, look.top);
+  R0(bx, bot - 1, bodyW, 1, shade(look.top, -0.12)); // 上着の すそ
+  // うで（体の 横に たらす）と 手
+  R0(bx - 1, top + 1, 1, bodyH - 2, look.top);
+  R0(bx + bodyW, top + 1, 1, bodyH - 2, look.top);
+  R0(bx - 1, bot - 1, 1, 2, look.skin);
+  R0(bx + bodyW, bot - 1, 1, 2, look.skin);
+  // えり（白い シャツの V と、上着の えりの 線）・ネクタイ
+  const L = shade(look.top, -0.18);
+  R0(cx - 2, top, 4, 1, WHITE); R0(cx - 1, top + 1, 2, 2, WHITE);
+  for (let i = 0; i < 4; i++) { R0(cx - 3 + (i >> 1), top + i, 1, 1, L); R0(cx + 2 - (i >> 1), top + i, 1, 1, L); }
+  if (look.tie) { R0(cx - 1, top, 2, 1, look.tie); R0(cx - 1, top + 1, 2, Math.min(7, bodyH - 3), look.tie); R0(cx - 1, top + 1, 1, 1, shade(look.tie, -0.25)); }
+  if (size.buttons) { R0(cx + 2, top + 6, 1, 1, L); R0(cx + 2, top + 8, 1, 1, L); } // ボタン
+  // ステッキ（向かって 右の 手から 地面まで）
+  if (look.cane) { R0(bx + bodyW + 1, bot - 1, 1, legH + 2, look.cane); R0(bx + bodyW, bot - 2, 2, 1, look.cane); }
+  // 頭（ふつうの 人と 同じ 形。はば 12）
+  drawHead((x, y, w, h, col) => R0(x + cx - 6, y, w, h, col), look, 2);
+  if (size.hat === 'fedora') {
+    const hc = shade(look.top, 0.02), band = look.tie ?? INK;
+    R0(cx - 4, 0, 8, 3, hc); R0(cx - 4, 2, 8, 1, band); R0(cx - 7, 3, 14, 1, hc);
+  }
+  outline(c, ctx);
+  return c;
+}
+
+// 大きい人の しゃがみ（こぶこぶこぶんが メロメロで すわりこむ）：胴は 立ち姿と 同じ 長さ。ひざを 左右に ひらいて、両手は ひざの 上
+export function makeBigCrouch(look, size = BIG_PERSON) {
+  const { bodyW, bodyH, legH } = size;
+  const W = bodyW + 8; // ひらいた ひざと くつの ぶん ひろく
+  const fh = Math.ceil(legH / 2) + 1; // たたんだ 足の 高さ（くつを のぞく）
+  const H = 12 + bodyH + fh + 1 + 2;
+  const [c, ctx] = makeCanvas(W, H);
+  const R0 = (x, y, w, h, col) => { ctx.fillStyle = col; ctx.fillRect(x + 1, y + 1, w, h); };
+  const cx = Math.floor((W - 2) / 2);
+  const bx = cx - bodyW / 2;
+  const top = 12, bot = top + bodyH;
+  const lw = Math.floor(bodyW / 2) - 1;
+  const dark = shade(look.bottom, -0.12);
+  // もも（よこへ ひらく）・すね（外がわで たて）・くつ
+  R0(bx - 1, bot, lw + 1, 2, look.bottom);
+  R0(bx + bodyW - lw, bot, lw + 1, 2, dark);
+  R0(bx - 1, bot + 2, 4, fh - 2, look.bottom);
+  R0(bx + bodyW - 3, bot + 2, 4, fh - 2, dark);
+  R0(bx - 2, bot + fh, 5, 1, look.shoes);
+  R0(bx + bodyW - 3, bot + fh, 5, 1, look.shoes);
+  // 上着
+  R0(bx + 1, top, bodyW - 2, 1, look.top);
+  R0(bx, top + 1, bodyW, bodyH - 1, look.top);
+  R0(bx, bot - 1, bodyW, 1, shade(look.top, -0.12));
+  // うでは ひざの 上へ（手は ひざ）
+  R0(bx - 1, top + 1, 1, bodyH - 1, look.top);
+  R0(bx + bodyW, top + 1, 1, bodyH - 1, look.top);
+  R0(bx - 1, bot, 1, 1, look.skin);
+  R0(bx + bodyW, bot, 1, 1, look.skin);
+  // えり・ネクタイ（立ち姿と 同じ）
+  const L = shade(look.top, -0.18);
+  R0(cx - 2, top, 4, 1, WHITE); R0(cx - 1, top + 1, 2, 2, WHITE);
+  for (let i = 0; i < 4; i++) { R0(cx - 3 + (i >> 1), top + i, 1, 1, L); R0(cx + 2 - (i >> 1), top + i, 1, 1, L); }
+  if (look.tie) { R0(cx - 1, top, 2, 1, look.tie); R0(cx - 1, top + 1, 2, Math.min(7, bodyH - 3), look.tie); R0(cx - 1, top + 1, 1, 1, shade(look.tie, -0.25)); }
+  drawHead((x, y, w, h, col) => R0(x + cx - 6, y, w, h, col), look, 2);
+  outline(c, ctx);
+  return c;
+}
+
 // しゃがんだ姿（なでなで用。14×29、足元が下の真ん中）。向かって左の腕は、のばした腕を別に描くので無し。
 // 返す canvas の shoulderY に、肩の高さ（ドット）を入れておく
 export const isFemale = (look) => !look.child && (look.garment === 'skirt' || look.garment === 'kimono' || !!look.longHair || !!look.ponytail || !!look.bun || !!look.twinTails);

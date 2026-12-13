@@ -3,7 +3,7 @@
 
 import { CAT } from './palette.js';
 import { makeCanvas } from '../core/renderer.js';
-import { makePerson, makeCrouch, FOOD_ROWS, FOOD_ICON } from './people.js';
+import { makePerson, makeCrouch, makeBigPerson, makeBigCrouch, BIG_PERSON, BIG_KOBUN, FOOD_ROWS, FOOD_ICON } from './people.js';
 import { makePortrait, makeBigBack } from './portrait.js';
 import { TARGETS } from '../data/targets.js';
 import { ANIMAL_ROWS, ANIMAL_HD_ROWS } from './animals.js';
@@ -1479,6 +1479,8 @@ export function itemIcon(item) {
   return ICON[item.id];
 }
 
+const BIG_SIZE = { oyabun: BIG_PERSON, kurofuku: BIG_KOBUN, kurofukuB: BIG_KOBUN };
+
 export function buildSprites() {
   dressCat([]);
   // ほかの猫（形はてらまると同じで、色ちがい）：黒猫・グレーのしま猫
@@ -1517,6 +1519,9 @@ export function buildSprites() {
   for (const [id, t] of Object.entries(TARGETS)) {
     // 街の絵：[立ち, あるき, しゃがんで なでる（腕を のばす）, ただ しゃがむ（両手 ひざ）]
     if (t.kind === 'human') SPR.people[id] = [makePerson(t.look), makePerson(t.look, true), makeCrouch(t.look, undefined, 'pet'), makeCrouch(t.look, undefined, 'knee')];
+    // 大きい人（ドットの 大きさは 同じ。体と 足が 大きい）：おやおやおやぶん と こぶこぶこぶん
+    const big = BIG_SIZE[id];
+    if (big) SPR.people[id] = [makeBigPerson(t.look, false, big), makeBigPerson(t.look, true, big), makeBigCrouch(t.look, big), makeBigCrouch(t.look, big)];
     // かまって画面の大きい絵（細かいドット）：[立ち, しゃがみ]
     if (t.kind === 'human') SPR.peopleHD = { ...SPR.peopleHD, [id]: [makePortrait(t.look, 'stand'), makePortrait(t.look, t.look.cane ? 'backStand' : 'backSit', { petArm: true })] }; // なでなでは うしろ姿。杖の人は腰が悪いので立ったまま
     // 人のなでなで（アップ）の大きいうしろ姿（肩・背中・腕だけ写る。頭と胸から下は画面の外）
