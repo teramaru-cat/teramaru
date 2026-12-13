@@ -52,6 +52,7 @@ export const GLASSES = { lens: '#eef4f6', eye: 'none' };
 // look のオプション：glasses（メガネのふちの色。目のまわりに丸いふち）・longHair（肩までの髪）・
 //   ponytail（ポニーテール）・bun（おだんご）・male（着物でも 男の人。まつげ なし）・mustache（口ひげの色）・hat（chef | cap | band | kerchief 三角きん〈capColor〉）
 //   perm（パーマ。街の 絵だけ）・leopard（ひょうがらの 点の 色。街の 絵だけ）
+//   shorts（大人の 半ズボン）・ukiwa（こしの うきわの 色）・sanshin（三線の 胴の 皮の 色）
 // 目の 形（look.eyes。街の 絵：2×2 の 中・なでなで：2×3 の 中。どちらも 向かって 左の 目。[dx, dy]）。hi：左上に 光
 //   dot：ふつう（黒目に 光）| ito：糸目（よっぱらい）
 export const EYE_SHAPES = {
@@ -324,7 +325,7 @@ const DY = 3; // 頭を大きくした分、体と足を下げる
 
 // 街の姿（14×29、足元が下の真ん中）。step=true で片足を上げたコマ
 // ねこじゃらしを持つ人は、絵のはばを 左右に 2ドットずつ ひろげる（まん中は かわらない）
-const PAD = (look) => (look.teaser ? 2 : 0);
+const PAD = (look) => (look.teaser || look.sanshin ? 2 : 0); // 三線の さおも 体の 外へ 出る
 
 export function makePerson(look, step = false) {
   const [c, ctx] = makeCanvas(PERSON_W + PAD(look) * 2, PERSON_H);
@@ -360,6 +361,14 @@ export function makePerson(look, step = false) {
     // パンプス（つま先の 細い くつ）は 3ドット
     R(look.pumps ? 3 : 2, 23 - lift, look.pumps ? 3 : 4, 1, look.shoes);
     R(6, 23, look.pumps ? 3 : 4, 1, look.shoes);
+  } else if (look.shorts) {
+    // 半ズボン（大人）：ひざの 上まで。下は 肌の 足（2本に わける）と サンダル
+    R(3, 17, 3, 2, look.bottom);
+    R(6, 17, 3, 2, shade(look.bottom, -0.15));
+    R(3, 19, 2, 4 - lift, look.skin);
+    R(7, 19, 2, 4, look.skin);
+    R(2, 23 - lift, 4, 1, look.shoes);
+    R(6, 23, 4, 1, look.shoes);
   } else {
     R(3, 17, 3, 6 - lift, look.bottom);
     R(6, 17, 3, 6, shade(look.bottom, -0.15));
@@ -406,6 +415,13 @@ export function makePerson(look, step = false) {
 
   // 頭（首が体のいちばん上に付く）
   drawHead(R0, look, top + DY - 10);
+  if (look.sanshin) {
+    // 三線（さんしん）：胴（へびの 皮の 白）を 向かって 左の こしに、さおは 右上へ ななめに 長く（かたの 上まで）
+    const D = '#2a1d17';
+    R(0, bot - 4, 4, 4, D); R(1, bot - 3, 2, 2, look.sanshin);
+    for (let i = 0; i < 5; i++) R(4 + 2 * i, bot - 4 - i, 2, 1, D); // さおは ゆるい ななめ（体の 外まで 出る）
+    R(13, bot - 10, 1, 2, D); // 先の まがった ところ
+  }
 
   outline(c, ctx);
   if (look.teaser) drawTeaser(ctx, look, top, bot, PAD(look));
@@ -427,6 +443,12 @@ function drawWinter(R, look, top, bot) {
   }
   if (look.gloves) { R(1, bot - 1, 1, 1, look.gloves); R(10, bot - 1, 1, 1, look.gloves); }
   if (look.towel) R(10, bot, 1, 3, look.towel);
+  if (look.ukiwa) {
+    // うきわ（こしに はめる）：体より 左右に 1ドット 大きい 輪。白い しま
+    const U = look.ukiwa;
+    R(0, bot - 2, 12, 2, U);
+    for (const x of [2, 6, 10]) R(x, bot - 2, 1, 2, WHITE);
+  }
   if (look.leopard) {
     // ひょうがら（あめちゃんの おばちゃん）：上の 服に こい 色の 点を ちらす
     for (const [x, dy] of [[3, 1], [7, 1], [2, 3], [5, 3], [9, 3], [4, 5], [8, 5], [1, 5], [10, 2], [6, 7], [2, 7], [9, 7]]) if (top + dy < bot) R(x, top + dy, 1, 1, look.leopard);
@@ -685,8 +707,9 @@ export function drawLeg(ctx, look, leg, x, y, lift, topY) {
     ctx.fillRect(E(x) - 2, E(fy) - 10, 2, 6); // はなお
     return;
   }
-  const legCol = look.garment === 'skirt' || look.child ? look.legs : look.bottom;
-  const legW = look.garment === 'skirt' || look.child ? LEG_W.skin : LEG_W.pants;
+  const bare = look.garment === 'skirt' || look.child || look.shorts; // 半ズボンの 大人も すその 下は 肌の 足
+  const legCol = look.shorts ? look.skin : bare ? look.legs : look.bottom;
+  const legW = bare ? LEG_W.skin : LEG_W.pants;
   box(ctx, x - legW / 2, topY, legW, fy - topY - 6, legCol);
   ctx.fillStyle = shade(legCol, -0.18);
   ctx.fillRect(E(x - legW / 2) + legW - 2, E(topY), 2, E(fy - topY - 6));
@@ -1128,6 +1151,26 @@ FOOD_ROWS.ame = {
   ],
   pal: { o: INK, w: '#dce8f0', r: '#e04040' },
 };
+
+// かき氷屋さん：かき氷（ガラスの うつわに 山もりの 氷と シロップ。kakigori いちご・B メロン・C ブルーハワイ）
+const kakigori = (syrup) => ({
+  rows: [
+    '....ooo....',
+    '..oowrroo..',
+    '.owwrrrrro.',
+    'orrrrrrrrro',
+    'ooooooooooo',
+    '.ocgggggco.',
+    '..ocgggco..',
+    '...ooooo...',
+    '..ogggggo..',
+    '..ooooooo..',
+  ],
+  pal: { o: INK, w: '#fbfdff', r: syrup, g: '#a8d8f0', c: '#e0f4fc' },
+});
+FOOD_ROWS.kakigori = kakigori('#e83a4a');
+FOOD_ROWS.kakigoriB = kakigori('#5ac040');
+FOOD_ROWS.kakigoriC = kakigori('#3a9ae8');
 
 // HUD の「ご飯」アイコン（猫のごはん皿）
 export const FOOD_ICON = {

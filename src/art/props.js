@@ -803,13 +803,14 @@ function chochin() {
 
 // 屋台（のれんと 赤い ちょうちん、木の 台。まわりに 人が 立つ）
 // のれんには お店の 名前を 1まいに 1字ずつ 書く（絵の しるしでは 何の 屋台か わからないため）
-// style：yakitori（白い のれんに 赤い 字）| ramen（赤い のれんに 白い 字）| oden（紺の のれんに 白い 字）| amazake（白い のれんに 紺の 字）| takoyaki（オレンジの のれんに 白い 字）
+// style：yakitori（白い のれんに 赤い 字）| ramen（赤い のれんに 白い 字）| oden（紺の のれんに 白い 字）| amazake（白い のれんに 紺の 字）| takoyaki（オレンジの のれんに 白い 字）| kakigori（白い のれんに 青い 字「こおり」）
 const YATAI = {
   yakitori: { noren: '#f6f2ea', mark: '#d84040', word: 'やきとり' },
   ramen: { noren: '#c8302a', mark: '#f6f2ea', word: 'ラーメン' },
   oden: { noren: '#2a3a6a', mark: '#f6f2ea', word: 'おでん' },
   amazake: { noren: '#f6f2ea', mark: '#2a3a6a', word: 'あまざけ' },
   takoyaki: { noren: '#f08030', mark: '#f6f2ea', word: 'たこやき' },
+  kakigori: { noren: '#f6f2ea', mark: '#2a6ab0', word: 'こおり' },
 };
 function yatai(style = 'yakitori') {
   const Y = YATAI[style];
@@ -851,6 +852,105 @@ function yatai(style = 'yakitori') {
   x.fillStyle = '#7a5030';
   for (let xx = 8; xx < W - 4; xx += 8) x.fillRect(xx, 28, 1, 11);
   return { img: c, ox: W / 2, oy: 39, solid: { w: W - 4, h: 10 }, light: { dy: -20, r: 38 } };
+}
+
+// 絵を 文字の 行で かく（'.' は すきま）
+function fromRows(rows, pal) {
+  const [c, x] = makeCanvas(rows[0].length, rows.length);
+  rows.forEach((r, yy) => [...r].forEach((ch, xx) => { if (pal[ch]) { x.fillStyle = pal[ch]; x.fillRect(xx, yy, 1, 1); } }));
+  return c;
+}
+
+// パラソル（すなはま）：かさは しまの 色 c1・c2（上の 1点から 放射状に わける）。ぼうは 白
+function parasol(c1, c2) {
+  const W = 36, H = 40, cx = 18, cy = 12, rx = 16, ry = 10, flat = cy + 3;
+  const [c, x] = makeCanvas(W, H);
+  // ぼう
+  x.fillStyle = INK; x.fillRect(16, 10, 4, H - 10);
+  x.fillStyle = '#eeeae0'; x.fillRect(17, 11, 2, H - 12);
+  // かさ（ふち → しま）
+  const inside = (px, py, r) => py <= flat + (r ? 0 : 1) && ((px + 0.5 - cx) / (rx + r)) ** 2 + ((py + 0.5 - cy) / (ry + r)) ** 2 <= 1;
+  for (let py = 0; py < H; py++) for (let px = 0; px < W; px++) {
+    if (inside(px, py, 0)) {
+      const a = Math.atan2(px + 0.5 - cx, py + 0.5 - (cy - 14));
+      x.fillStyle = Math.floor((a + Math.PI) / (Math.PI / 14)) % 2 ? c1 : c2;
+    } else if (inside(px, py, 1)) x.fillStyle = INK;
+    else continue;
+    x.fillRect(px, py, 1, 1);
+  }
+  // てっぺんの つまみ
+  x.fillStyle = INK; x.fillRect(17, 0, 2, 2);
+  return { img: c, ox: 18, oy: H - 1, solid: { w: 4, h: 3 } };
+}
+
+// シーサー（石の 台に すわる。口を あけた 阿 と とじた 吽）。たてがみ m・顔と 体 f/b・台 p
+const SHISA_PAL = { o: INK, m: '#b8562a', f: '#e08a4a', b: '#e08a4a', e: '#fbf8f0', n: '#7a3a1a', W: '#fbf8f0', p: '#b0aca4' };
+function shisa(open) {
+  const rows = open ? [
+    '....oooooooo....',
+    '..oommmmmmmmoo..',
+    '.ommmmmmmmmmmmo.',
+    '.ommffffffffmmo.',
+    'ommfeoffffeofmmo',
+    'ommffffnnffffmmo',
+    '.ommfoWWWWofmmo.',
+    '.ommfoooooofmmo.',
+    '..oomffffffmoo..',
+    '...obbbbbbbbo...',
+    '..obbbbbbbbbbo..',
+    '..obbmbbbbmbbo..',
+    '..obbbbbbbbbbo..',
+    '..offbbbbbbffo..',
+    '.oooooooooooooo.',
+    '.oppppppppppppo.',
+    '.oppppppppppppo.',
+    '.oooooooooooooo.',
+  ] : [
+    '....oooooooo....',
+    '..oommmmmmmmoo..',
+    '.ommmmmmmmmmmmo.',
+    '.ommffffffffmmo.',
+    'ommfeoffffeofmmo',
+    'ommffffnnffffmmo',
+    '.ommffffffffmmo.',
+    '.ommfoooooofmmo.',
+    '..oomffffffmoo..',
+    '...obbbbbbbbo...',
+    '..obbbbbbbbbbo..',
+    '..obbmbbbbmbbo..',
+    '..obbbbbbbbbbo..',
+    '..offbbbbbbffo..',
+    '.oooooooooooooo.',
+    '.oppppppppppppo.',
+    '.oppppppppppppo.',
+    '.oooooooooooooo.',
+  ];
+  return { img: fromRows(rows, SHISA_PAL), ox: 8, oy: rows.length - 1, solid: { w: 14, h: 4 } };
+}
+
+// ヤシの木（海がわの 歩道）：少し まがった みき（ふしの 線）、上に 葉 5まいと ヤシの 実
+function palmTree() {
+  const W = 44, H = 62;
+  const [c, x] = makeCanvas(W, H);
+  const tx = (y) => 22 + Math.round(3 * Math.sin((H - y) / 14));
+  // みき（ふち → 中）
+  for (const [col, w] of [[INK, 7], ['#a87a4a', 5]]) {
+    x.fillStyle = col;
+    for (let y = 16; y < H; y++) x.fillRect(tx(y) - (w >> 1), y, w, 1);
+  }
+  x.fillStyle = '#7a5530';
+  for (let y = 20; y < H - 1; y += 4) x.fillRect(tx(y) - 2, y, 5, 1);
+  // 葉：てっぺんから 5方向へ たれる（ふち → 葉 → まん中の すじ）
+  const top = [tx(16), 15];
+  const leaves = [[-1, -0.2], [-0.8, -0.9], [0.1, -1], [0.85, -0.8], [1, -0.15]];
+  const path = ([dx, dy]) => { const pts = []; for (let i = 0; i <= 18; i++) { const t = i / 18; pts.push([top[0] + dx * 19 * t, top[1] + dy * 12 * t + 10 * t * t]); } return pts; };
+  for (const [col, w] of [[INK, 5], ['#3a9a4a', 3], ['#2a7a3a', 1]]) {
+    x.fillStyle = col;
+    for (const l of leaves) for (const [px, py] of path(l)) { const ww = col === INK ? w : w; x.fillRect(Math.round(px - ww / 2), Math.round(py - ww / 2), ww, ww); }
+  }
+  // ヤシの 実
+  for (const [px, py] of [[top[0] - 3, top[1] + 3], [top[0] + 2, top[1] + 4]]) { x.fillStyle = INK; fillCircle(x, px, py, 2); x.fillStyle = '#6a4a24'; fillCircle(x, px, py, 1); }
+  return { img: c, ox: tx(H - 1), oy: H - 1, solid: { w: 8, h: 4 } };
 }
 
 // 橋の らんかん（川を たてに わたる 橋の 左右の はし。上から 見て たてに 長い）
@@ -1056,6 +1156,13 @@ export function buildProps() {
     yataiAmazake: yatai('amazake'),
     yataiTakoyaki: yatai('takoyaki'),
     bridgeRail: bridgeRail(),
+    yataiKakigori: yatai('kakigori'),
+    parasol: parasol('#e04040', '#f6f2ea'),
+    parasolB: parasol('#3a8ad0', '#f6f2ea'),
+    parasolC: parasol('#f0c020', '#40a860'),
+    shisa: shisa(true),
+    shisaB: shisa(false),
+    palmTree: palmTree(),
     benchSleeper: benchSleeper(TARGETS.yopparai.look),
     benchSleeperB: benchSleeper(TARGETS.yopparaiB.look),
     standSign: standSign('#f070c0'),

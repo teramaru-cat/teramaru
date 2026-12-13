@@ -804,6 +804,53 @@ function tanzenOver(g, BX, y0, back) {
   }
 }
 
+// 夏の したく（なでなでの 絵・アップの うしろ姿で 同じ）。d：1ドットの 大きさ
+//   shorts：大人の 半ズボン（ズボンの B の 上 4わり だけ のこし、下は 少し 細い 肌の 足 L）
+//   ukiwa：こしの うきわ（+。白い しま =）  sanshin：三線（前だけ。胴の わく #・皮 %、さおは 右上へ）
+function summerOver(g, look, back, d) {
+  if (!look.shorts && !look.ukiwa && !look.sanshin) return;
+  const ys = [];
+  for (let y = 0; y < g.length; y++) if (g[y].includes('B')) ys.push(y);
+  if (!ys.length) return;
+  const hip = ys[0];
+  if (look.shorts) {
+    const knee = hip + Math.round((ys.at(-1) - hip + 1) * 0.4);
+    for (let y = knee; y < g.length; y++) {
+      const r = g[y];
+      for (let x = 0; x < r.length; x++) {
+        if (r[x] !== 'B') continue;
+        let e = x; while (r[e + 1] === 'B') e++;
+        for (let xx = x; xx <= e; xx++) r[xx] = xx < x + d || xx > e - d ? '.' : 'L';
+        x = e;
+      }
+    }
+  }
+  const row = g[hip];
+  const x0 = row.findIndex((ch) => ch !== '.');
+  let x1 = row.length - 1;
+  while (x1 > 0 && row[x1] === '.') x1--;
+  const cx = (x0 + x1) / 2;
+  if (look.sanshin && !back) {
+    // 胴（わく #・皮 %）は 向かって 左の こし、さお（太さ 2）は 右上へ かたの 上まで、先は 少し うしろへ まがる
+    const bw = 9 * d, bh = 8 * d, bx = Math.max(0, x0 - 2 * d), by = hip - 6 * d;
+    for (let y = by; y < by + bh; y++) for (let x = bx; x < bx + bw; x++) g[y][x] = x < bx + d || x >= bx + bw - d || y < by + d || y >= by + bh - d ? '#' : '%';
+    // さおは ゆるい ななめ（右へ 2・上へ 1）で、体の 右はしより 外まで 出す
+    const n = Math.min(Math.ceil((x1 + 5 * d - bx - bw) / (2 * d)), Math.floor((g[0].length - 1 - bx - bw) / (2 * d)));
+    for (let i = 0; i < n; i++) for (let yy = 0; yy < 2 * d; yy++) for (let xx = 0; xx < 3 * d; xx++) {
+      const y = by + d - (i + 1) * d + yy, x = bx + bw - d + 2 * i * d + xx;
+      if (g[y] && x < g[y].length) g[y][x] = '#';
+    }
+    const tx = Math.min(g[0].length - 2 * d, bx + bw - d + 2 * (n - 1) * d + d), ty = by + d - n * d;
+    for (let yy = -3 * d; yy < 0; yy++) for (let xx = 0; xx < 2 * d; xx++) if (g[ty + yy] && tx + xx < g[0].length) g[ty + yy][tx + xx] = '#';
+  }
+  if (look.ukiwa) {
+    for (let y = hip - 2 * d; y < hip + 2 * d; y++) for (let x = x0 - 2 * d; x <= x1 + 2 * d; x++) {
+      if (x < 0 || x >= g[y].length) continue;
+      g[y][x] = Math.floor((x - x0 + 2 * d) / (3 * d)) % 3 === 1 ? '=' : '+';
+    }
+  }
+}
+
 export function makePortrait(look, pose = 'stand', opts = {}) {
   // pose：'stand'（立ち）| 'crouch'（正座でなでる）| 'standPet'（立ったまま なでる。腰の悪いおばあちゃん）
   //       'backSit'（うしろ姿で正座してなでる）| 'backStand'（うしろ姿で立ってなでる）
@@ -839,6 +886,7 @@ export function makePortrait(look, pose = 'stand', opts = {}) {
     const hy = TOP + HEAD_H - 1 + body.hand;
     for (let y = hy + 1; y < hy + 9 && y < H - 1; y++) for (const x of [BX + 26, BX + 27, BX + 28]) g[y][x] = '9';
   }
+  summerOver(g, look, back, 1);
   if (look.catShirt && !back) catFace(g, BX + 15, TOP + HEAD_H - 1 + (look.child ? 4 : 6));
   const handRow = body.hand + 1; // 手の行（体の上から）
   if (pose !== 'stand' && opts.petArm) {
@@ -935,6 +983,7 @@ export function makePortrait(look, pose = 'stand', opts = {}) {
     q: look.sailor, r: look.scarf, z: look.buttons, c: look.catShirt,
     w: look.blouse, d: shade(look.top, KIMONO_SEAM.shade), O: shade(look.top, KIMONO_SEAM.collarShade ?? -0.18), Q: look.obijime ?? look.top, l: shade(look.top, -0.3), // ブラウス・ジャケットの えり
     F: look.aloha?.flower, j: '#f0d040', V: look.aloha?.leaf,
+    '+': look.ukiwa, '=': WHITE, '#': '#2a1d17', '%': look.sanshin,
     H: shade(look.hair, 0.35), I: '#4a2c20', J: '#9a6440',
     // ねこじゃらし（色は 街の 絵と 同じ）
     u: look.teaserStyle === 'feather' || look.teaserStyle === 'toy' ? '#b07a48' : '#5a8a3a',
@@ -1275,6 +1324,8 @@ export function makeBigBack(look, pose = 'sit', scale = 1.4, opts = {}) {
     }
   }
 
+  summerOver(g, look, true, Math.max(1, Math.round(u)));
+
   // まわりに1ドットのふち
   const add = [];
   for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
@@ -1295,6 +1346,7 @@ export function makeBigBack(look, pose = 'sit', scale = 1.4, opts = {}) {
     l: shade(look.top, -0.3), // ジャケットの すそ
     Y: look.ribbonColor ?? '#d84040', N: look.catEars, p: '#f0a0b0', q: look.sailor, c: look.catShirt,
     F: look.aloha?.flower, j: '#f0d040', V: look.aloha?.leaf,
+    '+': look.ukiwa, '=': WHITE,
   };
   const [c, ctx] = makeCanvas(W, bot - top);
   for (let y = top; y < bot; y++) for (let x = 0; x < W; x++) {
