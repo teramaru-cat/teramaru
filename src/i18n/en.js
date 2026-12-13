@@ -300,7 +300,7 @@ export default {
     learned: 'Learned Teramaru Voice!',
     learnedSub: 'Call (V) brings people to you',
     stompLeft: '{n} more and you are out!',
-    win: [['O-oyaoya...'], ['...The truth is,', 'I love cats.'], ['But with this scary face,', 'they always run away.'], ['Thank you, little cat.', 'Here, take this.'], ['A travel ticket.', 'Go say hello to the cat lovers', 'all over Japan for me.']],
+    win: [['O-oyaoya...'], ['...The truth is,', 'I love cats.'], ['But with this scary face,', 'they always run away.'], ['Thank you, little cat.', 'Here, take this.'], ['A travel ticket.', 'Go all over Japan', 'and charm everyone you meet!']],
     lose: [["Oyaoya, time's up."], ['Come again.']],
     loseStomp: [['Oyaoya, careful now.'], ['You came too close', 'to my feet.'], ["That's all for today.", 'Come again.']],
   },

@@ -38,6 +38,7 @@ export class OyabunBattle {
     this.now = 0;
     this.awake = false; // こぶんを みんな メロメロに した → おやぶんが あいてに なる
     this.sat = 0; // すわりこんだ こぶんの 数
+    this.spin = 0; // 持ち場の 輪の まわった 角度
     this.stomps = 0; // おやぶんの 足ぶみで「ふまれそう！」に なった 回数（BAL.oyabun.stompMax で アウト）
     this.lockedT = 0;
     this.glanceT = 0;
@@ -101,7 +102,11 @@ export class OyabunBattle {
     const P = this.play;
     const B = BAL.oyabun;
     // こぶんが てらまりんぐ されている間は、みんな その場で 止まる
-    if (this.kobun.some((k) => k.held)) { for (const k of this.kobun) k.walking = false; } else this.place(dt);
+    if (this.kobun.some((k) => k.held)) { for (const k of this.kobun) k.walking = false; } else {
+      // 1人めが メロメロに なるまでは、こぶんは おやぶんの まわりを くるくる 歩く（持ち場が まわる）
+      if (this.sat === 0 && !this.opening) this.spin += B.orbit * dt;
+      this.place(dt);
+    }
     // そばを 通ると「こぶこぶ…」
     if (this.glanceT > 0) this.glanceT -= dt;
     for (const k of this.kobun) {
@@ -158,10 +163,10 @@ export class OyabunBattle {
       } else {
         // 持ち場へ もどる（ついたら 立って いる）
         k.fleeing = false;
-        const gx = this.cx + Math.cos(k.a) * hx;
-        const gy = this.cy + Math.sin(k.a) * hy;
+        const gx = this.cx + Math.cos(k.a + this.spin) * hx;
+        const gy = this.cy + Math.sin(k.a + this.spin) * hy;
         const g = Math.hypot(gx - k.x, gy - k.y);
-        if (g > 2) { ux = (gx - k.x) / g; uy = (gy - k.y) / g; sp = Math.min(B.back, g / dt); }
+        if (g > (this.sat === 0 ? 0.01 : 2)) { ux = (gx - k.x) / g; uy = (gy - k.y) / g; sp = Math.min(this.sat === 0 ? B.orbitWalk : B.back, g / dt); }
       }
       k.walking = false;
       if (!sp || !(ux || uy)) continue;
