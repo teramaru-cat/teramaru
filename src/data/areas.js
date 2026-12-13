@@ -35,7 +35,7 @@ export const RULES = {
   strays: 0, // ほかの猫の数（ニガテゾーン）
   catlover: 0, // ねこずきの人の 数（まちなか〜。game/catlover.js）
   owners: 0, // ライトで さがしている かいぬしさんの 数（よるの はんかがい〜。みつかったら おしまい。game/owners.js）
-  kuro: false, // くろい スーツの 人が ときどき よこぎる（おやぶんの 前ぶれ。game/kuro.js）
+  kuro: false, // くろい スーツの 人が ときどき よこぎる（おやおやおやぶんの 前ぶれ。game/kuro.js）
   timer: true, // 制限時間（90秒）。false なら時間なし・スコアなし（チュートリアル）
 };
 
@@ -100,7 +100,7 @@ export const AREAS = [
     ],
   },
   {
-    // まちなか：きんじょより 人も 猫も 多くて はやい。さいごの ボスは こわもての「よるの おやぶん」（ゆるふわ だけど 不穏）
+    // まちなか：きんじょより 人も 猫も 多くて はやい。さいごの ボスは こわもての「おやおやおやぶん」（口ぐせは「おやおや」）（ゆるふわ だけど 不穏）
     id: 'machinaka',
     stages: [
       {
@@ -127,7 +127,7 @@ export const AREAS = [
         id: 'hankagai',
         // よるの はんかがい（夜）：ちょうちん・屋台・ネオン。ふらふら歩く よっぱらい・やきとり屋さん。
         // ここで初めて かいぬしさん（ライトで さがしている。てらされたら つれて かえられて おしまい）。
-        // くろい スーツの 2人組が ときどき よこぎる（おやぶんの 前ぶれ）
+        // くろい スーツの 2人組が ときどき よこぎる（おやおやおやぶんの 前ぶれ）
         map: HANKAGAI,
         targets: { salaryman: 5, ol: 2, olB: 2, yopparai: 3, yopparaiB: 3, yakitoriya: 2, traveler: 1, travelerC: 1 },
         rules: { water: true, food: true, fever: true, strays: 3, catlover: 2, owners: 2, kuro: true },
@@ -137,7 +137,7 @@ export const AREAS = [
       {
         id: 'danna',
         boss: true,
-        // まちなかの ボス：白いスーツに サングラスの 大きな「よるの おやぶん」と、黒いスーツの 子分たち
+        // まちなかの ボス：白いスーツに サングラスの 大きな「おやおやおやぶん」と、黒いスーツの こぶこぶこぶん
         map: null,
         targets: {},
         rules: { water: true, food: true, fever: true },
