@@ -90,6 +90,7 @@ export default {
     ownerEnd: 'Taken back home...',
     kuro: 'Kobu kobu...',
     ice: 'Whoa!',
+    wave: 'Splash',
     obachanCome: 'Oh my, a kitty!',
     obachanTalk: ['Want some candy?', 'Where are you from?', 'Such a cute face~', 'Here, take this too'],
     obachanGive: 'Got candy!',
@@ -251,6 +252,7 @@ export default {
     yoru: ['Night Town, nya.', 'The lanterns are so pretty...', 'Stay away from the Kobukobu Kobun in black, nya.'],
     owner: ['Your owners are searching with flashlights, nya!', 'Step into the light and they find you.', 'Get found and it is back home. Game over, nya.'],
     oyabun: ['The plaza at midnight, nya...', 'First, smite the 4 Kobun running around, nya.', 'And watch out when Oyabun says "Oyaoya!"'],
+    umibe: ['The southern beach! So warm, nya!', 'The waves come in and go out, nya.', 'You move slowly in the water, so be careful, nya.'],
     kuidaore: ['Food Street! So many people, nya!', 'The candy lady gives you candy if she catches you', 'but she talks a lot, so you are stuck for a while, nya.'],
     yuki: ['The ticket from Oyabun took us up north, nya!', 'Everything is white... Ice is slippery, nya.', 'You can use Teramaru Voice (V) too, nya.'],
     otera: ['Temple Street is always lively, nya.', 'But lately, the Kobukobu Kobun in black', 'have been seen around here, nya...'],
@@ -362,6 +364,10 @@ export default {
     geinin: { name: 'Comedian', winText: 'No way!', words: ['that is enough!', 'thank you~'] },
     geininB: { name: 'Comedian in Glasses', winText: 'Come on!', words: ['thanks, folks~', 'for real?'] },
     obachan: { name: 'Candy Lady' },
+    kaisuiyoku: { name: 'Beachgoer', words: ['love the sea~', 'getting a tan'] },
+    kaisuiyokuB: { name: 'Beach Lady', words: ['pretty waves~', 'so warm~'] },
+    sanshin: { name: 'Sanshin Player', words: ['strum, strum~', 'no worries~'] },
+    kakigoriya: { name: 'Shaved Ice Seller', words: ['nice and cool', 'lots of syrup'] },
     ramenya: { name: 'Ramen Cook', words: ['welcome!', 'one bowl?'] },
     odenya: { name: 'Oden Stall Guy', words: ['warm up, pal', 'the radish is good'] },
     yobikomi: { name: 'Izakaya Barker', words: ['come on in!', 'one drink?'] },
@@ -387,7 +393,7 @@ export default {
   },
   item: {
     bread: 'Bread', onigiri: 'Rice Ball', candy: 'Candy', fish: 'Fish',
-    meat: 'Meat', tomato: 'Tomato', jerky: 'Jerky', crumbs: 'Crumbs', ekiben: 'Ekiben Lunch', dango: 'Dango', manju: 'Manju Bun', yakitori: 'Yakitori', yakiimo: 'Sweet Potato', amazake: 'Amazake', onsentamago: 'Onsen Egg', ramen: 'Ramen', oden: 'Oden', takoyaki: 'Takoyaki', okonomiyaki: 'Okonomiyaki', ame: 'Candy',
+    meat: 'Meat', tomato: 'Tomato', jerky: 'Jerky', crumbs: 'Crumbs', ekiben: 'Ekiben Lunch', dango: 'Dango', manju: 'Manju Bun', yakitori: 'Yakitori', yakiimo: 'Sweet Potato', amazake: 'Amazake', onsentamago: 'Onsen Egg', ramen: 'Ramen', oden: 'Oden', takoyaki: 'Takoyaki', okonomiyaki: 'Okonomiyaki', ame: 'Candy', kakigori: 'Shaved Ice', andagi: 'Andagi Donut',
   },
   sign: {
     bakery: 'BAKERY', fish: 'FISH', cafe: 'CAFE', books: 'BOOKS', flowers: 'FLOWERS', market: 'MARKET',
@@ -395,6 +401,6 @@ export default {
     konbini: 'MART', hotel: 'HOTEL', station: 'STATION',
     omiyage: 'GIFTS', dango: 'DANGO', senbei: 'CRACKERS', ocha: 'TEA',
     bar: 'BAR', karaoke: 'KARAOKE', izakaya: 'PUB', snack: 'SNACK', yakitori: 'YAKITORI', oden: 'ODEN', game: 'GAMES',
-    takoyaki: 'TAKOYAKI', okonomiyaki: 'OKONOMI', kushikatsu: 'KUSHIKATSU', udon: 'UDON',
+    takoyaki: 'TAKOYAKI', okonomiyaki: 'OKONOMI', kushikatsu: 'KUSHIKATSU', udon: 'UDON', kakigori: 'SHAVED ICE', soba: 'SOBA',
   },
 };

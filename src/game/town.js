@@ -22,13 +22,14 @@ const GROUND = {
   I: { base: '#b4b0a8', line: '#94908a', dot: ['#a8a49c', '#c0bcb4'] }, // 石だたみ（参道）
   Y: { base: '#eef2f6', line: null, dot: ['#dfe6ee', '#fbfdff', '#d6dee8'] }, // 雪（ゆきの きたぐに）
   Z: { base: '#bfe0f0', line: null, dot: ['#d8eef8', '#a8d0e6', '#e8f6fc'] }, // こおり（上を 歩くと すべる）
+  U: { base: '#4a9ad0', line: null, dot: ['#5aaadc', '#3e8cc2', '#8ccbe8'] }, // 海（入れない。池と ちがって 岸の 石は なし。みずのみ にも ならない）
   // 家の中（チュートリアル）
   F: { base: '#c8955a', line: '#a87840', dot: ['#d2a068', '#bb8a50'] }, // 板の床
   K: { base: '#efe6d2', line: '#d6cab0', dot: ['#f4ecdc'] }, // 台所のタイル
   C: { base: '#d88a8a', line: '#c07070', dot: ['#e09a9a', '#cc7e7e'] }, // じゅうたん
   X: { base: '#e8dcc4', line: '#8a6a4a', dot: ['#e0d2b8'] }, // 壁（入れない）
 };
-const SOLID_GROUND = ['W', 'X'];
+const SOLID_GROUND = ['W', 'X', 'U'];
 
 const towns = new Map();
 onLangChange(() => towns.clear()); // 看板の文字が変わるので描き直す

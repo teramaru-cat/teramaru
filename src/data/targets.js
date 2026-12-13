@@ -585,6 +585,58 @@ export const TARGETS = {
     wander: 10,
     onedari: { base: 0.50, perTp: 0.010 },
   },
+  // ---- みなみの うみべ（3-3）。見た目は かり（ヴィジュアル班に おねがい中）----
+  // 海水浴の人：うきわを もって すなはまを 歩く。おにぎりを 落とす
+  kaisuiyoku: {
+    kind: 'human',
+    durability: 3,
+    tp: 10,
+    drops: { item: 'onigiri', count: 2 },
+    motion: 'stomp',
+    period: 1.6,
+    legs: [{ x: -16, y: 0, r: 7 }, { x: 16, y: 0, r: 7 }],
+    look: { skin: '#e0a878', hair: '#2a2a30', top: '#f6f2ea', shortSleeve: true, bottom: '#3a8ad0', shoes: '#f0c030', garment: 'coat' },
+    wander: 8,
+    onedari: { base: 0.45, perTp: 0.010 },
+  },
+  // 海水浴の人（女の人。むぎわら帽子）
+  kaisuiyokuB: {
+    kind: 'human',
+    durability: 3,
+    tp: 10,
+    drops: { item: 'onigiri', count: 2 },
+    motion: 'stomp',
+    period: 1.6,
+    legs: [{ x: -14, y: 0, r: 6 }, { x: 14, y: 0, r: 6 }],
+    look: { skin: '#f0c0a0', hair: '#4a3a30', longHair: true, top: '#f070a0', shortSleeve: true, bottom: '#f6f2ea', shoes: '#f0c030', garment: 'coat' },
+    wander: 8,
+    onedari: { base: 0.45, perTp: 0.010 },
+  },
+  // 三線を ひく人：すなはまで 三線を ひいている（立ったまま ゆらゆら）。サーターアンダギーを 落とす
+  sanshin: {
+    kind: 'human',
+    durability: 4,
+    tp: 14,
+    drops: { item: 'andagi', count: 2 },
+    motion: 'lively',
+    sway: { x: 6, y: 2, speed: 0.5 },
+    legs: [{ x: -16, y: 0, r: 7 }, { x: 16, y: 0, r: 7 }],
+    look: { skin: '#d8a070', hair: '#e8e8e8', top: '#3a6ab0', aloha: { flower: '#f6f2ea', leaf: '#2a4a8a' }, bottom: '#e8dcc0', shoes: '#3a2a20', garment: 'coat' },
+    onedari: { base: 0.40, perTp: 0.010 },
+  },
+  // かき氷屋さん：かき氷屋の 前。かき氷を 落とす
+  kakigoriya: {
+    kind: 'human',
+    durability: 3,
+    tp: 10,
+    drops: { item: 'kakigori', count: 3 },
+    shop: 'kakigori',
+    motion: 'stomp',
+    period: 1.4,
+    legs: [{ x: -18, y: 0, r: 7 }, { x: 18, y: 0, r: 7 }],
+    look: { skin: '#d8a070', hair: '#2a2a30', hat: 'band', bandColor: '#3a8ad0', top: '#f6f2ea', shortSleeve: true, apron: '#3a8ad0', apronLen: 'thigh', bottom: '#e8dcc0', shoes: '#3a2a20', garment: 'apron' },
+    onedari: { base: 0.35, perTp: 0.010 },
+  },
   // あめちゃんの おばちゃん：てらまりんぐの 相手では ない（game/obachan.js。街を うろうろして、近づくと あめちゃんを くれる）。ここは 見た目だけ
   obachan: {
     kind: 'human',
@@ -739,6 +791,8 @@ export const ITEMS = {
   takoyaki: { fp: 3 }, // たこやき（たこやき屋さん）
   okonomiyaki: { fp: 4 }, // お好み焼き（お好み焼き屋さん）
   ame: { fp: 2 }, // あめちゃん（あめちゃんの おばちゃん）
+  kakigori: { fp: 2 }, // かき氷（かき氷屋さん）
+  andagi: { fp: 3 }, // サーターアンダギー（三線を ひく人）
 };
 
 // 食べものの名前は i18n の item.<id>

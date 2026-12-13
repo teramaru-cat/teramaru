@@ -13,6 +13,7 @@ export const ZUKAN = [
   'ramenya', 'odenya', 'yobikomi', 'mama', 'kurofuku', 'kurofukuB', 'oyabun', // おやおやおやぶん（まよなかの ひろば）
   'skier', 'skierB', 'yukikaki', 'tabibito', 'yukiko', 'yukikoB', 'onsenkyaku', 'onsenkyakuB', 'amazakeya', // ゆきの きたぐに
   'takoyakiya', 'okonomiyakiya', 'geinin', 'geininB', // くいだおれ どおり
+  'kaisuiyoku', 'kaisuiyokuB', 'sanshin', 'kakigoriya', // みなみの うみべ
 ];
 
 // アーカイブのタブ。ready でないものは「じゅんびちゅう」

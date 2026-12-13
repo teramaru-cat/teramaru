@@ -31,6 +31,7 @@ import { Obachans } from '../game/obachan.js';
 import { Owners } from '../game/owners.js';
 import { Kuro } from '../game/kuro.js';
 import { Night } from '../game/night.js';
+import { Waves } from '../game/wave.js';
 import { save } from '../core/save.js';
 import { tr } from '../i18n/index.js';
 
@@ -103,6 +104,7 @@ export class PlayScene {
     this.owners = new Owners(this, this.spawner.spots, s); // ライトで さがしている かいぬしさん（rules.owners。みつかったら おしまい）
     this.kuro = new Kuro(this); // くろい スーツの 2人組（rules.kuro）
     this.night = this.town.stage.night ? new Night(this.town) : null; // 夜の ステージ
+    this.waves = new Waves(this.town); // なみうちぎわ（地図の shore。みなみの うみべ〜）
     this.endText = 'play.end'; // おしまいの 字（かいぬしさんに みつかったときは かわる）
     this.hiss = 0; // シャー！の残り秒
     this.fx = new Effects(); // 街の中の演出（座標は街）
@@ -155,6 +157,7 @@ export class PlayScene {
     const lv = this.tummyLevel();
     let s = T.speed[lv];
     if (lv === 2) s += (T.gamanSpeed - s) * this.gamanRate();
+    if (this.waves.wet(this.cat.x, this.cat.y)) s *= BAL.wave.slow; // 水の ところは おそい
     return s * (this.state.toilet > 0 ? BAL.toilet.speed : 1);
   }
 
@@ -217,6 +220,7 @@ export class PlayScene {
 
   update(dt) {
     this.t += dt;
+    this.waves.update(dt);
     this.layoutButtons();
     // トイレフィーバーの間は、てらまるの歌（頭から）
     const fever = this.state.toilet > 0;
@@ -306,6 +310,10 @@ export class PlayScene {
     const onIce = this.town.ground(this.cat.x, this.cat.y) === 'Z';
     if (onIce && !this.onIce && this.cat.moving) this.fx.add(new PopText(this.cat.x, this.cat.y - 30, tr('play.ice'), '#3a7ab0', 0.8));
     this.onIce = onIce;
+    // なみうちぎわ：水に 入ったら「ちゃぷ」
+    const wet = this.waves.wet(this.cat.x, this.cat.y);
+    if (wet && !this.wet) this.fx.add(new PopText(this.cat.x, this.cat.y - 30, tr('play.wave'), '#2a7ab0', 0.8));
+    this.wet = wet;
     this.cat.update(dt, moveVector(this.catScreen()), this.town, this.speedMul(), this.turnRate(), onIce ? BAL.ice : null);
     // ニガテゾーンには入れない：押し戻されて「シャー！」
     const pushed = this.strays.repel(this.cat, this.town);
@@ -1170,6 +1178,7 @@ export class PlayScene {
     this.drawPosCat = cp;
     this.lastCam = { x: cx, y: cy };
     ctx.drawImage(this.town.image, -cx, -cy);
+    this.waves.draw(ctx, cx, cy, screen.W);
 
     // 奥（上）から順に描く
     // under の 小物（橋の らんかんなど）は いつも いちばん 奥（人や 猫は その 前）

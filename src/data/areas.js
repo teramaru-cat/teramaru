@@ -26,6 +26,7 @@ import { HANKAGAI } from './maps/hankagai.js';
 import { HIROBA } from './maps/hiroba.js';
 import { YUKIGUNI } from './maps/yukiguni.js';
 import { KUIDAORE } from './maps/kuidaore.js';
+import { UMIBE } from './maps/umibe.js';
 import { tr } from '../i18n/index.js';
 
 // しくみ（ステージごとに、オン・オフや数を変える）
@@ -181,10 +182,12 @@ export const AREAS = [
       },
       {
         id: 'umibe',
-        // みなみの うみべ（じゅんびちゅう）：すなはま・シーサー。なみうちぎわ（水が 来ているところは おそくなる）
-        map: null,
-        targets: {},
-        rules: { water: true, food: true, fever: true, voice: true },
+        // みなみの うみべ：上に 道路と お店、その下は ひろい すなはま、いちばん 下が 海。
+        // 海水浴の人・三線を ひく人・かき氷屋さん。ここで初めて なみうちぎわ（波が 満ちたり 引いたり。水の ところは おそくなる。game/wave.js）
+        map: UMIBE,
+        targets: { kaisuiyoku: 3, kaisuiyokuB: 3, sanshin: 2, kakigoriya: 2, traveler: 2, travelerC: 2, child: 3, family: 2, grandpa: 2, grandma: 2 },
+        rules: { water: true, food: true, fever: true, voice: true, strays: 2, catlover: 2 },
+        intro: ['umibe'],
         unlock: { after: 'kuidaore', score: 3000 },
       },
       {
