@@ -675,13 +675,13 @@ export const TARGETS = {
     look: { skin: '#d8a070', hair: '#2a2a30', hat: 'band', bandColor: '#f6f2ea', top: '#2a3a5a', shortSleeve: true, apron: '#e8dcc0', apronLen: 'thigh', bottom: '#e8dcc0', shoes: '#3a2a20', garment: 'apron' },
     onedari: { base: 0.35, perTp: 0.010 },
   },
-  // とうもろこし屋さん：海の家（やきとうもろこし）の 前。やきとうもろこしを 落とす
-  toumorokoshiya: {
+  // からあげ屋さん：海の家（からあげ・フランクフルト・ラムネ）の 前。3つを 1こずつ 落とす
+  karaageya: {
     kind: 'human',
     durability: 3,
     tp: 10,
-    drops: { item: 'toumorokoshi', count: 3 },
-    shop: 'toumorokoshi',
+    drops: { item: ['karaage', 'frank', 'ramune'], count: 3 },
+    shop: 'karaage',
     motion: 'stomp',
     period: 1.6,
     legs: [{ x: -16, y: 0, r: 7 }, { x: 16, y: 0, r: 7 }],
@@ -858,7 +858,9 @@ export const ITEMS = {
   kakigoriB: { fp: 2 }, // かき氷 メロン
   kakigoriC: { fp: 2 }, // かき氷 ブルーハワイ
   yakisoba: { fp: 4 }, // やきそば（海の家）
-  toumorokoshi: { fp: 3 }, // やきとうもろこし（海の家）
+  karaage: { fp: 3 }, // からあげ（海の家）
+  frank: { fp: 3 }, // フランクフルト（海の家）
+  ramune: { fp: 2 }, // ラムネ（海の家）
 };
 
 // 落とす 食べものの id（drops.item が ならびなら i ばんめを じゅんばんに）

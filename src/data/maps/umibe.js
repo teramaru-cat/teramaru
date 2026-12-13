@@ -34,9 +34,9 @@ export const UMIBE = {
     { c: 42, r: 0, w: 8, h: 4, kind: 'shop', sign: 'kakigori', wall: '#f6f2ea', roof: '#e07a5a', awning: '#f070a0' },
     { c: 51, r: 0, w: 8, h: 4, kind: 'shop', sign: 'konbini', wall: '#f4f4f0', roof: '#3a6aa0', awning: '#3a8ad0' },
     // 海の家（すなはまの 上の ほうに 3けん。2026-12-14 ユーザー：もっと ほしい・それぞれ 売っている ものを 看板に）
-    // やきそば・やきとうもろこし・ビーチグッズ（看板の id は sandal のまま）。前に お店の 人が 立つ
+    // やきそば・からあげ（フランクフルト・ラムネも）・ビーチグッズ（看板の id は sandal のまま）。前に お店の 人が 立つ
     { c: 3, r: 12, w: 7, h: 4, kind: 'shop', sign: 'yakisoba', wall: '#d8b888', roof: '#3a8ad0', awning: '#f6f2ea' },
-    { c: 27, r: 16, w: 7, h: 4, kind: 'shop', sign: 'toumorokoshi', wall: '#d8b888', roof: '#e04040', awning: '#f6f2ea' },
+    { c: 27, r: 16, w: 7, h: 4, kind: 'shop', sign: 'karaage', wall: '#d8b888', roof: '#e04040', awning: '#f6f2ea' },
     { c: 49, r: 12, w: 7, h: 4, kind: 'shop', sign: 'sandal', wall: '#d8b888', roof: '#40a860', awning: '#f6f2ea' },
   ],
   props: [
