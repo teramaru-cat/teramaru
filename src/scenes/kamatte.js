@@ -156,6 +156,12 @@ export const ARM_STYLE = { gap: 0, k: 0.58, elbow: 'up', tx: 1, ty: 0 }; // サ�
 const PUNCH_PAW = { x: 39, y: 7, dx: -5 }; // パンチの 絵（catHD.punch）で 上げた 前足の 先。dx：後ろ足を 立つ 絵に そろえる ずれ
 const PW = 240; // 枠の大きさ
 const PH = 124;
+// おいかけっこで にげる 人の 足の いちばん 上（だれでも 同じ）：いちばん 背の 高い 人（おやぶん）でも 頭が 枠の 上で 切れない 高さに、少し 余白を たす
+let CHASE_TOP = 0;
+function chaseTop() {
+  if (!CHASE_TOP) CHASE_TOP = Math.max(44, ...Object.values(SPR.people).flat().map((f) => f.height * 2)) + 4;
+  return CHASE_TOP;
+}
 const TITLE = (kind) => tr(`kamatte.${kind}`);
 
 export class KamatteScene {
@@ -175,7 +181,7 @@ export class KamatteScene {
     this.caught = false;
     // 追いかけっこ用（枠の中の座標）
     this.cat = { x: 50, y: 100, dir: 'right', moving: false, t: 0 };
-    this.run = { x: 180, y: 90, vx: -1, vy: 0, t: 0, turn: 0 };
+    this.run = { x: 180, y: Math.max(90, chaseTop()), vx: -1, vy: 0, t: 0, turn: 0 };
   }
 
   enter() { input.releaseAll(); }
@@ -297,7 +303,8 @@ export class KamatteScene {
     r.x += vx * this.cfg.runSpeed * dt;
     r.y += vy * this.cfg.runSpeed * dt;
     if (r.x < 14 || r.x > PW - 14) { r.x = Math.max(14, Math.min(PW - 14, r.x)); r.wx = -(r.wx ?? 0); r.turn = 0.3; }
-    if (r.y < 44 || r.y > PH - 8) { r.y = Math.max(44, Math.min(PH - 8, r.y)); r.wy = -(r.wy ?? 0); r.turn = 0.3; }
+    const top = chaseTop();
+    if (r.y < top || r.y > PH - 8) { r.y = Math.max(top, Math.min(PH - 8, r.y)); r.wy = -(r.wy ?? 0); r.turn = 0.3; }
     r.flip = vx < 0;
     if (Math.hypot(r.x - c.x, r.y - c.y) < this.cfg.catchDist) {
       this.caught = true;
