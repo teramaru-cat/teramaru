@@ -36,7 +36,7 @@ export const UMIBE = {
     // 海の家（すなはまの 上の ほうに 3けん。2026-12-14 ユーザー：もっと ほしい・看板は「うみのいえ」、のれんに 売っている もの）
     // shop：前に 立つ お店の 人（targets.js の shop）。noren：のれんに 書く もの（i18n の sign.<id>。絵は ヴィジュアル班）
     { c: 3, r: 12, w: 7, h: 4, kind: 'shop', sign: 'uminoie', shop: 'yakisoba', noren: ['yakisoba', 'kakigori'], wall: '#d8b888', roof: '#3a8ad0', awning: '#f6f2ea' },
-    { c: 27, r: 16, w: 7, h: 4, kind: 'shop', sign: 'uminoie', shop: 'karaage', noren: ['karaage', 'frank', 'ramune'], wall: '#d8b888', roof: '#e04040', awning: '#f6f2ea' },
+    { c: 26, r: 16, w: 8, h: 4, kind: 'shop', sign: 'uminoie', shop: 'karaage', noren: ['karaage', 'frank', 'ramune'], wall: '#d8b888', roof: '#e04040', awning: '#f6f2ea' },
     { c: 49, r: 12, w: 7, h: 4, kind: 'shop', sign: 'uminoie', shop: 'sandal', noren: ['ukiwa', 'bisan'], wall: '#d8b888', roof: '#40a860', awning: '#f6f2ea' },
   ],
   props: [
