@@ -82,6 +82,22 @@ function mixed(str, fontKey, color) {
   return c;
 }
 
+// 読みにくい 字だけ、ドットを 手で 描きなおす（# が ぬる ところ。上から 7段・はば 8）
+export const GLYPH_FIX = {
+  small: {
+    // を：美咲ゴシックの 形の まま、2画目の くの字の 先（左に 出すぎて 見える 1ドット）を なくす
+    'を': [
+      '...#....',
+      '.#####..',
+      '..#.....',
+      '.###.##.',
+      '...##...',
+      '..#.#...',
+      '...####.',
+    ],
+  },
+};
+
 function fontGlyphs(str, fontKey, color) {
   const f = FONTS[fontKey];
   const font = `${f.size}px ${f.family}`;
@@ -111,6 +127,18 @@ function fontGlyphs(str, fontKey, color) {
     }
   }
   ctx.putImageData(img, 0, 0);
+  const fix = GLYPH_FIX[fontKey];
+  if (fix) {
+    const chars = [...str];
+    chars.forEach((ch, i) => {
+      const rows = fix[ch];
+      if (!rows) return;
+      const gx = Math.round(mctx.measureText(chars.slice(0, i).join('')).width);
+      ctx.clearRect(gx, 0, 8, h);
+      ctx.fillStyle = color;
+      rows.forEach((r, y) => [...r].forEach((p, xx) => { if (p === '#') ctx.fillRect(gx + xx, y, 1, 1); }));
+    });
+  }
   return c;
 }
 
