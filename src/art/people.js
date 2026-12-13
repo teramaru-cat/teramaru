@@ -7,6 +7,12 @@ import { UI } from './palette.js';
 import { drawAnimalLeg, drawAnimalBody } from './animals.js';
 
 export const INK = '#2a1d17';
+// きものの 上前の はし（褄）の 線：おびの 下の 体の 横の 近くを まっすぐ（まん中では ない）。
+// shade は きものの 色から どれだけ こく するか（目立たせない）。collar 'v'：白い 半えりの 外に きものの えりの 2重の V。open は 首もとの あき（半はば）
+export const KIMONO_SEAM = { shade: -0.06, collar: 'v', open: 3 };
+// おび：at・rows は なでなで（前・うしろ）の まん中の 高さ（手の 行までの 割合）と 太さ。bigMid・bigRows は アップ（肩から 何 R）。
+// town・townTop は 街の 絵の 段数と 体の 上から 何段目か。cord：おびじめ（おびの まん中を 通る ひも。色は look.obijime か きものの 色）
+export const KIMONO_OBI = { at: 0.8, rows: 10, bigMid: 20, bigRows: 10, town: 3, townTop: 4, cord: true };
 const WHITE = '#f6f2ea';
 // 半そで（アロハ など）：ひじから先は 肌
 export const shortSleeve = (look) => !!look.aloha || !!look.shortSleeve || look.garment === 'happi'; // はっぴの そでは ひじの 少し 下まで
@@ -108,11 +114,24 @@ const HARAGAKE = '#2a2a30'; // はっぴの 下の はらがけ（こい あい�
 function drawDeco(R, look, top, bot) {
   if (look.obi) {
     // きもの：白い えりの V（首もとは 肌）・がら（花）・おび
-    R(4, top, 1, 1, WHITE); R(7, top, 1, 1, WHITE);
-    R(5, top, 2, 1, look.skin);
-    R(5, top + 1, 2, 1, WHITE);
+    if (KIMONO_SEAM.collar === 'v') {
+      // きものの えり（なでなでの 絵を 小さく）：白い 半えりの V、その 外に きものの えり
+      const O = shade(look.top, KIMONO_SEAM.collarShade ?? -0.18);
+      R(3, top, 1, 1, O); R(8, top, 1, 1, O);
+      R(4, top, 1, 1, WHITE); R(7, top, 1, 1, WHITE);
+      R(5, top, 2, 1, look.skin);
+      R(4, top + 1, 1, 1, O); R(7, top + 1, 1, 1, O);
+      R(5, top + 1, 2, 1, WHITE);
+      R(5, top + 2, 2, 1, O);
+    } else {
+      R(4, top, 1, 1, WHITE); R(7, top, 1, 1, WHITE);
+      R(5, top, 2, 1, look.skin);
+      R(5, top + 1, 2, 1, WHITE);
+    }
     R(8, top + 2, 1, 1, look.kimono); R(3, top + 2, 1, 1, look.kimono);
-    R(2, top + 4, 8, 2, look.obi);
+    const ot = top + (KIMONO_OBI.townTop ?? (KIMONO_OBI.town >= 3 ? 3 : 4));
+    R(2, ot, 8, KIMONO_OBI.town, look.obi);
+    if (KIMONO_OBI.cord) R(2, ot + Math.floor(KIMONO_OBI.town / 2), 8, 1, look.obijime ?? look.top);
     if (bot - top > 6) R(7, top + 7, 1, 1, look.kimono);
   }
   if (look.garment === 'happi') {
@@ -243,7 +262,7 @@ export function makePerson(look, step = false) {
   } else if (look.garment === 'kimono') {
     // きもの：足首までの まっすぐな すそ（すぼまる）。前の 合わせの 線は 向かって左に。下は 白い たびと ぞうり
     R(3, 17, 6, 5, look.top);
-    R(5, 17, 1, 5, shade(look.top, -0.25));
+    R(4, 17, 1, 5, shade(look.top, KIMONO_SEAM.shade));
     R(7, 18, 1, 1, look.kimono); R(4, 20, 1, 1, look.kimono); // がら（花）
     R(4, 22 - lift, 2, 1, look.legs);
     R(6, 22, 2, 1, look.legs);
@@ -520,8 +539,8 @@ export function drawGarment(ctx, look, cx, bx, by = 0, ground = 112) {
       // きもの：足首までの まっすぐな すそ。前の 合わせの 線（向かって左）と 花の がら（街の 絵を 細かく したもの）
       const hem = ground - 18;
       box(ctx, x - 24, -4, 48, hem + 4, look.top);
-      ctx.fillStyle = shade(look.top, -0.25);
-      ctx.fillRect(E(x) - 6, 0, 2, hem - 2);
+      ctx.fillStyle = shade(look.top, KIMONO_SEAM.shade);
+      ctx.fillRect(E(x) - 18, 0, 2, hem - 2);
       const fl = (fx, fy) => {
         const X = E(x + fx);
         ctx.fillStyle = look.kimono;
