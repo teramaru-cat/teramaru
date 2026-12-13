@@ -85,7 +85,7 @@ export class Target {
 
   sprite() {
     const fr = SPR.people[this.id];
-    if (this.state === 'sat') return fr[2] ?? fr[0]; // メロメロで すわりこんだ（こぶこぶこぶん）
+    if (this.state === 'sat') return fr[3] ?? fr[2] ?? fr[0]; // メロメロで すわりこんだ（こぶこぶこぶん）
     return this.moving ? fr[Math.floor(this.t * 6) % 2] : fr[0];
   }
 

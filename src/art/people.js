@@ -333,13 +333,16 @@ export const isFemale = (look) => !look.child && (look.garment === 'skirt' || lo
 
 // style：'wide'（ひざを左右にひらく。男の人・子ども）| 'together'（ひざをそろえて まっすぐ）| 'side'（ひざをそろえて 横へ流す）
 //        なければ 女の人は together、ほかは wide
-export function makeCrouch(look, style) {
-  const [c, ctx] = makeCanvas(PERSON_W + PAD(look) * 2, PERSON_H);
-  const R0 = (x, y, w, h, col) => { ctx.fillStyle = col; ctx.fillRect(x + 1 + PAD(look), y + 1, w, h); };
+// arms：'knee'（両手を ひざの 上）| 'pet'（向かって右の 腕を のばして となりの てらまるの 頭を なでる。絵の はばを 左右 2ドット ひろげる）| なし（前の 形）
+export function makeCrouch(look, style, arms) {
+  const pad = Math.max(PAD(look), arms === 'pet' ? 2 : 0);
+  const [c, ctx] = makeCanvas(PERSON_W + pad * 2, PERSON_H);
+  const R0 = (x, y, w, h, col) => { ctx.fillStyle = col; ctx.fillRect(x + 1 + pad, y + 1, w, h); };
   const R = (x, y, w, h, col) => R0(x, y + DY, w, h, col);
   const child = !!look.child;
-  const top = child ? 15 : 12;
-  const bot = child ? 19 : 17;
+  // 立ち姿と 同じ 比（2026-12-13）：胴は 立ち姿と 同じ 長さ（大人 8段）。足は たたんで 足もとまで 4段（くつ 1段を ふくむ）
+  const top = child ? 15 : 11;
+  const bot = child ? 19 : 19;
   if (look.garment === 'kimono') look = { ...look, garment: 'skirt', skirt: look.top, legs: look.top, socks: look.legs }; // きもの：すそが 足首まで おおう（すねも きもの）。足首は たび
   style = style ?? (isFemale(look) ? 'together' : 'wide');
   const skirt = look.garment === 'skirt';
@@ -351,47 +354,45 @@ export function makeCrouch(look, style) {
     // 肌の足は 1ドット あけて、ふちの線で 2本に 見せる（くっつけると 1本に 見える）
     const gap = skirt ? 1 : 0;
     if (skirt) {
-      R(2, bot - 1, 8, 4, look.skirt);
+      R(2, bot - 1, 8, 3, look.skirt);
     } else {
-      R(3, bot, 3, 3, legCol);
-      R(6, bot, 3, 3, legDark);
+      R(3, bot, 3, 2, legCol);
+      R(6, bot, 3, 2, legDark);
     }
-    R(4 - gap, bot + 3, 2, 3, legCol);
-    R(6 + gap, bot + 3, 2, 3, legDark);
+    R(4 - gap, bot + 2, 2, 2, legCol);
+    R(6 + gap, bot + 2, 2, 2, legDark);
     if (look.socks) { R(4 - gap, 22, 2, 1, look.socks); R(6 + gap, 22, 2, 1, look.socks); }
     R(3 - gap, 23, 3, 1, look.shoes);
     R(6 + gap, 23, 3, 1, look.shoes);
   } else if (style === 'side') {
     // ひざをそろえて 横（向かって右）へ流す。足先は 左にそろえる
     if (skirt) {
-      R(2, bot - 1, 8, 3, look.skirt);
-      R(5, bot + 2, 6, 1, look.skirt);
-      R(7, bot + 3, 4, 1, legCol);
-      R(5, bot + 4, 4, 1, legCol);
-      R(4, bot + 5, 4, 1, legCol);
+      R(2, bot - 1, 8, 2, look.skirt);
+      R(5, bot + 1, 6, 1, look.skirt);
+      R(6, bot + 2, 4, 1, legCol);
+      R(4, bot + 3, 4, 1, legCol);
     } else {
       R(3, bot, 7, 2, legCol);
-      R(6, bot + 2, 4, 2, legDark);
-      R(5, bot + 4, 4, 1, legCol);
-      R(4, bot + 5, 4, 1, legCol);
+      R(5, bot + 2, 5, 1, legDark);
+      R(4, bot + 3, 4, 1, legCol);
     }
     if (look.socks) R(4, 22, 4, 1, look.socks);
     R(2, 23, 7, 1, look.shoes);
   } else {
     // 足：ひざを左右に開いてしゃがむ
     if (skirt) {
-      R(1, bot - 1, 10, 4, look.skirt);
-      R(2, bot + 3, 2, 3, look.legs);
-      R(8, bot + 3, 2, 3, look.legs);
+      R(1, bot - 1, 10, 3, look.skirt);
+      R(2, bot + 2, 2, 2, look.legs);
+      R(8, bot + 2, 2, 2, look.legs);
     } else {
       const thigh = child ? look.legs : look.bottom;
       if (child) {
         R(2, bot - 1, 8, 2, look.bottom); // 半ズボン
       }
-      R(1, bot, 4, 2, child ? look.bottom : thigh);
-      R(7, bot, 4, 2, child ? look.bottom : shade(thigh, -0.15));
-      R(1, bot + 2, 3, 4, thigh);
-      R(8, bot + 2, 3, 4, child ? thigh : shade(thigh, -0.15));
+      R(1, bot, 4, 1, child ? look.bottom : thigh);
+      R(7, bot, 4, 1, child ? look.bottom : shade(thigh, -0.15));
+      R(1, bot + 1, 3, 3, thigh);
+      R(8, bot + 1, 3, 3, child ? thigh : shade(thigh, -0.15));
       if (look.socks) { R(1, 22, 3, 1, look.socks); R(8, 22, 3, 1, look.socks); }
       if (look.boots) { R(1, 20, 3, 3, look.shoes); R(8, 20, 3, 3, look.shoes); }
     }
@@ -399,11 +400,23 @@ export function makeCrouch(look, style) {
     R(8, 23, 4, 1, look.shoes);
   }
 
-  // 体（少し前かがみで短く）
+  // 体（立ち姿と 同じ 長さ）
   R(2, top, 8, bot - top, look.top);
-  R(10, top + 1, 1, bot - top - 1, look.top); // 右腕はひざの上
-  R(10, bot, 1, 1, look.skin);
-  if (shortSleeve(look)) R(10, top + 3, 1, bot - top - 3, look.skin); // 半そで
+  const sleeve = (x, y0, y1) => { R(x, y0, 1, y1 - y0, look.top); if (shortSleeve(look)) R(x, y0 + 2, 1, Math.max(0, y1 - y0 - 2), look.skin); };
+  if (arms === 'pet') {
+    // 向かって右の 腕：肩から のばして、となりの てらまるの 頭に 手を のせる
+    // （街の てらまるは 頭が 人の 顔の 高さに ある。腕は 肩から 少し 上へ のばす）
+    R(10, top + 1, 1, 2, look.top);
+    R(11, top, 1, 2, shortSleeve(look) ? look.skin : look.top);
+    R(12, top - 2, 2, 2, look.skin); // 手（てらまるの 頭の 上）
+  } else {
+    sleeve(10, top + 1, bot); // 右腕は ひざの 上
+    R(10, bot, 1, 1, look.skin);
+  }
+  if (arms === 'pet' || arms === 'knee') {
+    sleeve(1, top + 1, bot); // 左腕も ひざの 上
+    R(1, bot, 1, 1, look.skin);
+  }
   if (look.tie) {
     R(4, top, 1, 1, WHITE);
     R(7, top, 1, 1, WHITE);
@@ -417,7 +430,7 @@ export function makeCrouch(look, style) {
   drawHead(R0, look, top + DY - 10, 'happy');
 
   outline(c, ctx);
-  if (look.teaser) drawTeaser(ctx, look, top, bot, PAD(look));
+  if (look.teaser) drawTeaser(ctx, look, top, bot, pad);
   c.shoulderY = top + DY + 2;
   return c;
 }

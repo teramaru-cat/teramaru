@@ -1515,7 +1515,8 @@ export function buildSprites() {
   for (const [k, f] of Object.entries(FIND_ROWS)) SPR.finds[k] = makeSprite(f.rows, f.pal); // おとしもの
   SPR.people = {};
   for (const [id, t] of Object.entries(TARGETS)) {
-    if (t.kind === 'human') SPR.people[id] = [makePerson(t.look), makePerson(t.look, true), makeCrouch(t.look)];
+    // 街の絵：[立ち, あるき, しゃがんで なでる（腕を のばす）, ただ しゃがむ（両手 ひざ）]
+    if (t.kind === 'human') SPR.people[id] = [makePerson(t.look), makePerson(t.look, true), makeCrouch(t.look, undefined, 'pet'), makeCrouch(t.look, undefined, 'knee')];
     // かまって画面の大きい絵（細かいドット）：[立ち, しゃがみ]
     if (t.kind === 'human') SPR.peopleHD = { ...SPR.peopleHD, [id]: [makePortrait(t.look, 'stand'), makePortrait(t.look, t.look.cane ? 'backStand' : 'backSit', { petArm: true })] }; // なでなでは うしろ姿。杖の人は腰が悪いので立ったまま
     // 人のなでなで（アップ）の大きいうしろ姿（肩・背中・腕だけ写る。頭と胸から下は画面の外）
@@ -1524,7 +1525,7 @@ export function buildSprites() {
     // かまって画面の 大きい絵（細かいドット。そのまま 1倍で 出す）
     if (ANIMAL_HD_ROWS[id]) SPR.animalsHD = { ...SPR.animalsHD, [id]: ANIMAL_HD_ROWS[id].frames.map((rows) => Object.assign(makeSprite(rows, ANIMAL_HD_ROWS[id].pal), { hd: true })) };
     if (t.owner) SPR.owners = { ...SPR.owners, [id]: [makePerson(t.owner), makePerson(t.owner, true)] };
-    if (t.kid) SPR.kids = { ...SPR.kids, [id]: [makePerson(t.kid), makePerson(t.kid, true), makeCrouch(t.kid)] };
+    if (t.kid) SPR.kids = { ...SPR.kids, [id]: [makePerson(t.kid), makePerson(t.kid, true), makeCrouch(t.kid, undefined, 'pet'), makeCrouch(t.kid, undefined, 'knee')] };
     if (t.kid) SPR.kidsHD = { ...SPR.kidsHD, [id]: [makePortrait(t.kid, 'stand'), makePortrait(t.kid, 'backSit', { petArm: true })] };
     if (t.kid) SPR.kidsBig = { ...SPR.kidsBig, [id]: makeBigBack(t.kid, 'stand', 2.2, { petArm: true }) };
   }
