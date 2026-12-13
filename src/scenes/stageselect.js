@@ -10,7 +10,7 @@ import { audio } from '../core/audio.js';
 import { UI } from '../art/palette.js';
 import { SPR } from '../art/sprites.js';
 import { drawDigits, digitsWidth } from '../art/digits.js';
-import { AREAS, STAGES, isOpen, isReady, missingSkill } from '../data/areas.js';
+import { AREAS, STAGES, isOpen, isReady } from '../data/areas.js';
 import { getTown } from '../game/town.js';
 import { tr } from '../i18n/index.js';
 
@@ -195,13 +195,6 @@ export class StageSelectScene {
       drawText(ctx, tr('select.notReady')[1], cx, by + 10, { font: 'small', color: '#6a6258', align: 'center' });
     } else {
       const u = st.unlock;
-      const skill = missingSkill(b.id, this.game.save);
-      if (skill && isOpen(b.id, { ...this.game.save, learned: { ...this.game.save.learned, [skill]: true } })) {
-        // ほかの 条件は そろって いて、技だけ まだ：「てらまるボイスを おぼえて ひらく」
-        drawText(ctx, tr(`select.needs.${skill}`)[0], cx, by, { font: 'small', color: '#6a6258', align: 'center' });
-        drawText(ctx, tr(`select.needs.${skill}`)[1], cx, by + 10, { font: 'small', color: '#6a6258', align: 'center' });
-        return;
-      }
       if (u.score == null) {
         // 点数のいらない条件（チュートリアルのあと など）：「〜を クリア」
         drawText(ctx, STAGES[u.after].name, cx, by, { font: 'small', color: '#6a6258', align: 'center' });

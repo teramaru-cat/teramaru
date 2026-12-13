@@ -77,7 +77,6 @@ export default {
     first: 'はじめに',
     play: 'あそぶ！',
     notReady: ['じゅんび', 'ちゅう'],
-    needs: { voice: ['ボイスを おぼえて', 'ひらく'] },
     unlockAt: '{name}で',
     unlockClear: 'クリアで ひらく',
     points: 'てん',

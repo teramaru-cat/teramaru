@@ -12,7 +12,6 @@
 //   targets … 出てくるターゲットと人数 { id: 人数 }（id は src/data/targets.js）
 //   rules   … 使えるしくみ（下の RULES を土台に、ちがうところだけ書く）
 //   unlock  … 開く条件 { after: 前のステージの id, score: その点数以上 }。なければ最初から開いている。
-//   needs   … おぼえて いないと 開かない 技（save.learned の key。'voice' など）。一度 遊んだ ステージでも、わすれたら しまる
 //             win: true なら、前のステージ（ボス戦）に かったら 開く
 //             前のステージがまだ「じゅんびちゅう」なら、その条件は飛ばして開いている扱いにする
 
@@ -167,7 +166,6 @@ export const AREAS = [
         rules: { water: true, food: true, fever: true, voice: true, strays: 2, catlover: 2 },
         intro: ['yuki'],
         unlock: { after: 'oyabun', win: true },
-        needs: 'voice', // てらまるボイスを おぼえて いないと 開かない（にっぽん たびは みんな）
       },
       {
         id: 'kuidaore',
@@ -176,7 +174,6 @@ export const AREAS = [
         targets: {},
         rules: { water: true, food: true, fever: true, voice: true },
         unlock: { after: 'yukiguni', score: 3000 },
-        needs: 'voice',
       },
       {
         id: 'umibe',
@@ -185,7 +182,6 @@ export const AREAS = [
         targets: {},
         rules: { water: true, food: true, fever: true, voice: true },
         unlock: { after: 'kuidaore', score: 3000 },
-        needs: 'voice',
       },
       {
         id: 'yokozuna',
@@ -195,7 +191,6 @@ export const AREAS = [
         targets: {},
         rules: { water: true, food: true, fever: true, voice: true },
         unlock: { after: 'umibe', score: 3500 },
-        needs: 'voice',
       },
     ],
   },
@@ -226,18 +221,11 @@ export function isReady(id) { return !!STAGES[id]?.map; }
 export function isOpen(id, save) {
   const st = STAGES[id];
   if (!st || !isReady(id)) return false;
-  if (missingSkill(id, save)) return false;
   const u = st.unlock;
   // 一度遊んだステージも開いたまま（あとから前にステージが増えても、閉じないように）
   if (save.unlocked.includes(id) || save.bestScore[id] != null || !u || !isReady(u.after)) return true;
   // ボス戦に かったら 開く：前に かったことが にっきに のこっていれば 開いている（この しくみより 前の 保存データ）
   return !!u.win && (save.archive?.diary ?? []).some((p) => p.stage === u.after && p.boss === 'win');
-}
-
-// 開くのに いるのに まだ おぼえて いない 技（なければ null）
-export function missingSkill(id, save) {
-  const need = STAGES[id]?.needs;
-  return need && !save.learned?.[need] ? need : null;
 }
 
 // この点数で新しく開くステージ（won：ボス戦に かったか）

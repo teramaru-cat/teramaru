@@ -77,7 +77,6 @@ export default {
     first: 'Start here',
     play: 'Play!',
     notReady: ['Coming', 'soon'],
-    needs: { voice: ['learn Voice', 'to open'] },
     unlockAt: '{name}:',
     unlockClear: 'clear to open',
     points: 'pts',
