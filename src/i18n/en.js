@@ -183,7 +183,7 @@ export default {
       bossWin: [['You beat the Boss Cat!', 'Teramaru is number one', 'around here, nya'], ['Beating THAT', 'Boss Cat...', "You're the real deal!"]],
       bossLose: [['The Boss Cat is tough…', 'Make good use of', 'Toilet Fever, nya'], ['Full tummy, litter box,', 'then Fever to', 'catch up fast, nya']],
       oyabunWin: [['You beat Oyaoya Oyabun!', 'Teramaru is number one', 'downtown too, nya'], ['That scary-looking boss', 'secretly loves cats,', 'nya~']],
-      oyabunLose: [['Toilet Fever works', 'on the Kobun, nya.', 'Smite them all at once!'], ['When you hear "Oyaoya!"', 'get away from that foot.', 'Stay outside the red ring.']],
+      oyabunLose: [['Toilet Fever works', 'on the Kobun, nya.', 'Smite them all at once!'], ['When you hear "Oyaoya!"', 'get away from that foot.', 'Two close calls and you are out.']],
     },
   },
 
@@ -288,8 +288,10 @@ export default {
     hudKobun: 'Kobun',
     hudGo: 'Smite Oyabun!',
     stompWarn: 'Oyaoya!',
+    stompLeft: '{n} more and you are out!',
     win: [['O-oyaoya...'], ['...The truth is,', 'I love cats.'], ['But with this scary face,', 'they always run away.'], ['Thank you, little cat.', 'Come play again.']],
     lose: [["Oyaoya, time's up."], ['Come again.']],
+    loseStomp: [['Oyaoya, careful now.'], ['You came too close', 'to my feet.'], ["That's all for today.", 'Come again.']],
   },
 
   area: { tutorial: 'Tutorial', kinjo: 'Neighborhood', machinaka: 'Downtown' },

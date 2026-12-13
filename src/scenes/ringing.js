@@ -2,7 +2,7 @@
 //
 // 流れ：in（ズームイン）→ play（回る）→ win（ハートとご飯を吸い込む）→ out（街へ戻る）
 // 画面の端から出ると途中でやめる（そのターゲットにはしばらく近づけない）。
-// bigStomp の相手（おやおやおやぶん）：ときどき「おやおや！」と 足を 上げる。下ろしたとき 足もとの 赤い 輪の 中に いると「ふまれそう！」（BAL.oyabun）
+// bigStomp の相手（おやおやおやぶん）：ときどき「おやおや！」と 足を 上げる。下ろしたとき 足もとの 赤い 輪の 中に いると「ふまれそう！」。2回で アウト（BAL.oyabun）
 
 import { screen, shade } from '../core/renderer.js';
 import { input, KEY } from '../core/input.js';
@@ -63,6 +63,7 @@ export class RingingScene {
     this.ground = { blocked: (x, y) => y < TOP_LIMIT };
     // おやぶんの 足ぶみ：wait（つぎまで）→ up（「おやおや！」足が 上がる）→ 下ろす
     this.big = this.def.bigStomp ? { state: 'wait', t: BAL.oyabun.stompFirst, leg: null } : null;
+    this.outWait = 0; // おやぶんの 足ぶみで アウト：少し 見せてから 街へ
     this.updateLegs(1 / 60);
   }
 
@@ -103,6 +104,12 @@ export class RingingScene {
   setPhase(p) { this.phase = p; this.pt = 0; }
 
   updatePlay(dt) {
+    if (this.outWait > 0) {
+      this.outWait -= dt;
+      this.cat.update(dt, { x: 0, y: 0 }, this.ground);
+      if (this.outWait <= 0) this.setPhase('out');
+      return;
+    }
     if (input.hit(KEY.pause)) { this.openPause(); return; }
     for (const p of input.fresh()) {
       if (this.pauseBtn.contains(p.x, p.y)) {
@@ -118,7 +125,7 @@ export class RingingScene {
     if (this.immune > 0) this.immune -= dt;
     this.cat.update(dt, mv, this.ground, BAL.ring.zoom * this.play.speedMul(), this.play.turnRate());
     this.collide();
-    if (this.big) this.updateBig(dt);
+    if (this.big && this.updateBig(dt)) return;
     this.countLaps();
     this.countPasses();
 
@@ -230,13 +237,14 @@ export class RingingScene {
     audio.buzz(40);
   }
 
-  // おやぶんの 足ぶみ：「おやおや！」で 足を 上げて、下ろしたとき 赤い 輪の 中に いると、いつもの「ふまれそう！」（よろけて ハートが へる）
+  // おやぶんの 足ぶみ：「おやおや！」で 足を 上げて、下ろしたとき 赤い 輪の 中に いると、いつもの「ふまれそう！」（よろけて ハートが へる）。
+  // 1回の たたかいで BAL.oyabun.stompMax 回 ふまれそうに なったら アウト（true を かえす）
   updateBig(dt) {
     const B = BAL.oyabun;
     const g = this.big;
     g.t -= dt;
     if (g.state === 'wait') {
-      if (g.t > 0) return;
+      if (g.t > 0) return false;
       // てらまるに 近い 足を よく ねらう（ステッキは 足ぶみ しない）
       const legs = this.legs.filter((L) => !L.base.cane);
       const near = legs.reduce((m, L) => (Math.hypot(this.cat.x - L.x, this.cat.y - L.y) < Math.hypot(this.cat.x - m.x, this.cat.y - m.y) ? L : m), legs[0]);
@@ -245,9 +253,9 @@ export class RingingScene {
       g.t = B.stompWarn;
       this.fx.add(new PopText(g.leg.x, GROUND_Y - 70, tr('oyabun.stompWarn'), UI.red, B.stompWarn));
       audio.sfx('warn');
-      return;
+      return false;
     }
-    if (g.t > 0) return;
+    if (g.t > 0) return false;
     // 足を 下ろす
     const L = g.leg;
     g.state = 'wait';
@@ -256,7 +264,16 @@ export class RingingScene {
     const dx = this.cat.x - L.x;
     const dy = this.cat.y - L.y;
     const d = Math.hypot(dx, dy) || 0.01;
-    if (d < L.base.r + B.stompShock && this.immune <= 0) this.hit(dx / d, dy / d, true);
+    if (d >= L.base.r + B.stompShock || this.immune > 0) return false;
+    this.hit(dx / d, dy / d, true);
+    const n = this.play.boss?.addStomp?.() ?? 0;
+    if (n < B.stompMax) {
+      this.fx.add(new PopText(this.cat.x, this.cat.y - 56, tr('oyabun.stompLeft', { n: B.stompMax - n }), UI.orangeD, 1.4));
+      return false;
+    }
+    this.result = 'stomped';
+    this.outWait = B.stompOut;
+    return true;
   }
 
   // 足ぶみの 足の 高さ（「おやおや！」の 間に だんだん 上がる）
@@ -397,7 +414,7 @@ export class RingingScene {
 
   finish() {
     this.game.scenes.pop();
-    this.play.onRingingEnd(this.target, this.result === 'win');
+    this.play.onRingingEnd(this.target, this.result === 'win', this.result);
   }
 
   // ---- 描画 ----

@@ -4,7 +4,7 @@
 // 1. こぶんを てらまりんぐで メロメロに する（「こぶ〜ん…」と すわりこむ）。トイレフィーバーなら さわるだけで メロメロ
 // 2. 4人とも メロメロに すると、おやぶんが あいてに なる（それまでは さわっても「おやおや まずは こぶんから」）
 // 3. おやぶんを メロメロに したら 勝ち（じつは ねこが だいすき）。トイレフィーバーは きかない（自分で まわる）
-//    てらまりんぐ中に ときどき「おやおや！」と 足を 上げる（scenes/ringing.js の bigStomp。赤い 輪の 中に いると いつもの「ふまれそう！」）。時間切れで まけ
+//    てらまりんぐ中に ときどき「おやおや！」と 足を 上げる（scenes/ringing.js の bigStomp。赤い 輪の 中に いると いつもの「ふまれそう！」。2回で アウト）。時間切れも まけ
 // play.js からは ボスねこ戦（game/boss.js）と 同じ よばれ方を する（update・tick・toPile・startJudge・draw…）。
 // 数値は BAL.oyabun、言葉は i18n の oyabun。
 
@@ -34,6 +34,7 @@ export class OyabunBattle {
     this.now = 0;
     this.awake = false; // こぶんを みんな メロメロに した → おやぶんが あいてに なる
     this.sat = 0; // すわりこんだ こぶんの 数
+    this.stomps = 0; // おやぶんの 足ぶみで「ふまれそう！」に なった 回数（BAL.oyabun.stompMax で アウト）
     this.lockedT = 0;
     this.glanceT = 0;
     this.goBanner = 0;
@@ -159,6 +160,14 @@ export class OyabunBattle {
       return;
     }
     t.leave(P.cat.x, P.cat.y);
+  }
+
+  // おやぶんの 足ぶみで「ふまれそう！」（scenes/ringing.js から）。いまの 回数を かえす
+  addStomp() { return ++this.stomps; }
+
+  // ふまれそうに なりすぎて アウト（scenes/ringing.js → play.onRingingEnd から）
+  onStomped() {
+    this.say(tr('oyabun.loseStomp'), () => this.finish(false));
   }
 
   // 時間切れ（play.js の「おしまい！」の あと）→ まけ
