@@ -334,7 +334,7 @@ export const TARGETS = {
     look: { skin: '#e8b890', hair: '#2a2a30', hat: 'band', bandColor: '#f6f2ea', top: '#f6f2ea', apron: '#2a2a30', bottom: '#3a3a42', shoes: '#3a2a20', garment: 'apron', apronLen: 'thigh' },
     onedari: { base: 0.35, perTp: 0.010 },
   },
-  // ---- まよなかの ひろば（2-ボス）の お店の 人（見た目は ヴィジュアル班。前かけは 腰まで）----
+  // ---- まよなかの ひろば（2-ボス）の お店の 人（見た目は ヴィジュアル班。前かけは やきとり屋と 同じ ももまで）----
   // ラーメン屋の おじさん：ラーメン屋・ラーメンの 屋台の 前。湯切りで 足ぶみ。（ラーメンの 絵が できたら drops を ramen に）
   ramenya: {
     kind: 'human',
@@ -345,7 +345,7 @@ export const TARGETS = {
     motion: 'stomp',
     period: 1.6,
     legs: [{ x: -18, y: 0, r: 7 }, { x: 18, y: 0, r: 7 }],
-    look: { skin: '#e8b890', hair: '#2a2a30', hat: 'band', bandColor: '#f6f2ea', top: '#2a2a30', apron: '#8a2a24', bottom: '#3a3a42', shoes: '#3a2a20', garment: 'apron', apronLen: 'hip' },
+    look: { skin: '#e8b890', hair: '#2a2a30', hat: 'band', bandColor: '#f6f2ea', top: '#2a2a30', apron: '#8a2a24', bottom: '#3a3a42', shoes: '#3a2a20', garment: 'apron', apronLen: 'thigh' },
     onedari: { base: 0.35, perTp: 0.010 },
   },
   // おでん屋台の おかみさん：おでんの 屋台の 前に 立っている。（おでんの 絵が できたら drops を oden に）
@@ -357,7 +357,7 @@ export const TARGETS = {
     shop: 'oden',
     motion: 'still',
     legs: [{ x: -15, y: 0, r: 6 }, { x: 15, y: 0, r: 6 }],
-    look: { skin: '#f2c9a0', hair: '#4a3a30', bun: true, top: '#5a6a8a', apron: '#f6f2ea', bottom: '#5a6a8a', shoes: '#3a2a20', garment: 'apron', apronLen: 'hip' },
+    look: { skin: '#f2c9a0', hair: '#4a3a30', bun: true, top: '#5a6a8a', apron: '#f6f2ea', bottom: '#5a6a8a', shoes: '#3a2a20', garment: 'apron', apronLen: 'thigh' },
     onedari: { base: 0.40, perTp: 0.010 },
   },
   // いざかやの よびこみ：はっぴ。いざかやの 前で「いらっしゃい！」と 元気に 足ぶみ。やきとりを 落とす
