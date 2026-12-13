@@ -183,7 +183,7 @@ export default {
       bossWin: [['You beat the Boss Cat!', 'Teramaru is number one', 'around here, nya'], ['Beating THAT', 'Boss Cat...', "You're the real deal!"]],
       bossLose: [['The Boss Cat is tough…', 'Make good use of', 'Toilet Fever, nya'], ['Full tummy, litter box,', 'then Fever to', 'catch up fast, nya']],
       oyabunWin: [['You beat Oyaoya Oyabun!', 'Teramaru is number one', 'downtown too, nya'], ['That scary-looking boss', 'secretly loves cats,', 'nya~']],
-      oyabunLose: [['Toilet Fever works', 'on the Kobun, nya.', 'Smite them all at once!'], ['When you hear "Oyaoya!"', 'get away from that foot.', 'Two close calls and you are out.']],
+      oyabunLose: [['Toilet Fever works', 'on the Kobun, nya.', 'Smite them all at once!'], ['When you hear "Oyaoya!"', 'get away from that foot.', 'Two close calls = out.']],
     },
   },
 
