@@ -855,7 +855,7 @@ function yatai(style = 'yakitori') {
 
 // 橋の らんかん（川を たてに わたる 橋の 左右の はし。上から 見て たてに 長い）
 // 親柱（はしの 太い 柱）を 上と 下に、あいだは 細い 柱と 上の 手すり。L：手すりの 長さ（ドット）
-// 石（灰色）。絵は はば 8・高さ L+10、足もと（ox, oy）は 下の まん中
+// 石（灰色）。絵は はば 8・高さ L+10、足もと（ox, oy）は 下の まん中。橋の 歩く ところの 外（川の 上）に おく
 const RAIL = { top: '#c8c4bc', side: '#8a8680', post: '#b0aca4', cap: '#dcd8d0' };
 function bridgeRail(L = 64) {
   const S = RAIL;
@@ -884,7 +884,7 @@ function bridgeRail(L = 64) {
     x.fillStyle = S.cap;
     x.fillRect(1, y + 1, W - 2, 2);
   }
-  return { img: c, ox: W / 2, oy: H - 1 };
+  return { img: c, ox: W / 2, oy: H - 1, under: true }; // under：ひくい らんかんなので、人や 猫は いつも その 前に 描く
 }
 
 // ベンチで ねている よっぱらい（よるの はんかがい）：ベンチの 上に あおむけ（頭は 向かって 左）。目を とじている
