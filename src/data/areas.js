@@ -25,6 +25,7 @@ import { OTERA } from './maps/otera.js';
 import { HANKAGAI } from './maps/hankagai.js';
 import { HIROBA } from './maps/hiroba.js';
 import { YUKIGUNI } from './maps/yukiguni.js';
+import { KUIDAORE } from './maps/kuidaore.js';
 import { tr } from '../i18n/index.js';
 
 // しくみ（ステージごとに、オン・オフや数を変える）
@@ -38,6 +39,7 @@ export const RULES = {
   catlover: 0, // ねこずきの人の 数（まちなか〜。game/catlover.js）
   owners: 0, // ライトで さがしている かいぬしさんの 数（よるの はんかがい〜。みつかったら おしまい。game/owners.js）
   kuro: false, // くろい スーツの 人が ときどき よこぎる（おやおやおやぶんの 前ぶれ。game/kuro.js）
+  obachan: 0, // あめちゃんの おばちゃんの 数（くいだおれ どおり〜。近づくと あめちゃんを くれるが、おしゃべりで 少し 動けない。game/obachan.js）
   voice: false, // てらまるボイス（まわりの 人を よびよせる。おやおやおやぶん戦で おぼえる。保存データの learned.voice）
   timer: true, // 制限時間（90秒）。false なら時間なし・スコアなし（チュートリアル）
 };
@@ -169,10 +171,12 @@ export const AREAS = [
       },
       {
         id: 'kuidaore',
-        // くいだおれ どおり（じゅんびちゅう）：たこやき屋さん・おばちゃん（あめちゃんを くれる）。人が とても 多い
-        map: null,
-        targets: {},
-        rules: { water: true, food: true, fever: true, voice: true },
+        // くいだおれ どおり：食べものやさんが ならぶ 大どおりと 川。たこやき屋さん・お好み焼き屋さん・芸人さん。人が とても 多い。
+        // ここで初めて あめちゃんの おばちゃん（近づくと あめちゃんを くれるが、おしゃべりで 少し 動けない。game/obachan.js）
+        map: KUIDAORE,
+        targets: { salaryman: 4, ol: 2, olB: 2, traveler: 2, travelerC: 2, student: 2, studentB: 1, studentC: 1, family: 2, grandma: 2, takoyakiya: 2, okonomiyakiya: 2, geinin: 3 },
+        rules: { water: true, food: true, fever: true, voice: true, strays: 2, catlover: 2, obachan: 3 },
+        intro: ['kuidaore'],
         unlock: { after: 'yukiguni', score: 3000 },
       },
       {

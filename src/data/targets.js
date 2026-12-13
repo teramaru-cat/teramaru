@@ -533,6 +533,56 @@ export const TARGETS = {
     wander: 7,
     onedari: { base: 0.35, perTp: 0.010 },
   },
+  // ---- くいだおれ どおり（3-2）。見た目は かり（ヴィジュアル班に おねがい中）----
+  // たこやき屋さん：たこやき屋の 前。はちまきに はっぴ。たこやきを くるっと かえす 足ぶみ。たこやきを 落とす
+  takoyakiya: {
+    kind: 'human',
+    durability: 3,
+    tp: 10,
+    drops: { item: 'takoyaki', count: 3 },
+    shop: 'takoyaki',
+    motion: 'stomp',
+    period: 1.2,
+    legs: [{ x: -18, y: 0, r: 7 }, { x: 18, y: 0, r: 7 }],
+    look: { skin: '#e8b890', hair: '#2a2a30', hat: 'band', bandColor: '#f6f2ea', top: '#f6f2ea', happi: '#d84030', bottom: '#2a2a30', shoes: '#3a2a20', garment: 'happi' },
+    onedari: { base: 0.35, perTp: 0.010 },
+  },
+  // お好み焼き屋さん：お好み焼き屋の 前。三角きんに 前かけ。お好み焼きを 落とす
+  okonomiyakiya: {
+    kind: 'human',
+    durability: 4,
+    tp: 12,
+    drops: { item: 'okonomiyaki', count: 2 },
+    shop: 'okonomiyaki',
+    motion: 'stomp',
+    period: 1.8,
+    legs: [{ x: -18, y: 0, r: 7 }, { x: 18, y: 0, r: 7 }],
+    look: { skin: '#eccaa8', hair: '#4a3a30', hat: 'band', bandColor: '#3a6ab0', top: '#3a6ab0', apron: '#f6f2ea', apronLen: 'thigh', bottom: '#3a3a42', shoes: '#3a2a20', garment: 'apron' },
+    onedari: { base: 0.35, perTp: 0.010 },
+  },
+  // 芸人さん：はでな スーツ。とおりで ネタを 見せていて よく 動く（ぴょんぴょん）。メロメロに すると TP が 多い。落とすものは なし
+  geinin: {
+    kind: 'human',
+    durability: 4,
+    tp: 16,
+    drops: null,
+    motion: 'lively',
+    sway: { x: 16, y: 5, speed: 1.1 },
+    legs: [{ x: -16, y: 0, r: 7 }, { x: 16, y: 0, r: 7 }],
+    look: { skin: '#f4c8a0', hair: '#2a2a30', top: '#f0c020', tie: '#d84030', bottom: '#f0c020', shoes: '#2a1d17', garment: 'coat' },
+    wander: 10,
+    onedari: { base: 0.50, perTp: 0.010 },
+  },
+  // あめちゃんの おばちゃん：てらまりんぐの 相手では ない（game/obachan.js。街を うろうろして、近づくと あめちゃんを くれる）。ここは 見た目だけ
+  obachan: {
+    kind: 'human',
+    durability: 3,
+    tp: 0,
+    drops: null,
+    motion: 'still',
+    legs: [{ x: -15, y: 0, r: 6 }, { x: 15, y: 0, r: 6 }],
+    look: { skin: '#f0c8a8', hair: '#6a3a6a', bun: true, top: '#c87a30', bottom: '#4a3a4a', shoes: '#3a2a20', garment: 'coat' },
+  },
   // あまざけ屋さん：あまざけの 屋台（yataiAmazake）の 前に 立っている おばあちゃん。はんてん。あまざけを 落とす（見た目は ヴィジュアル班）
   amazakeya: {
     kind: 'human',
@@ -674,6 +724,9 @@ export const ITEMS = {
   onsentamago: { fp: 3 }, // おんせんたまご（おんせん帰りの人）
   ramen: { fp: 4 }, // ラーメン（ラーメン屋の おじさん）
   oden: { fp: 2 }, // おでん（おでん屋台の おやじ）
+  takoyaki: { fp: 3 }, // たこやき（たこやき屋さん）
+  okonomiyaki: { fp: 4 }, // お好み焼き（お好み焼き屋さん）
+  ame: { fp: 2 }, // あめちゃん（あめちゃんの おばちゃん）
 };
 
 // 食べものの名前は i18n の item.<id>

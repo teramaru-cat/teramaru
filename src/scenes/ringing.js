@@ -399,7 +399,7 @@ export class RingingScene {
         const a = Math.random() * TAU;
         const v = 40 + Math.random() * 50;
         this.fx.add(new Absorb({
-          img: SPR.food[drop.item],
+          img: SPR.food[drop.item] ?? SPR.food.candy,
           scale: BAL.ring.zoom,
           x: mid + (Math.random() - 0.5) * 20,
           y: GROUND_Y + 8,

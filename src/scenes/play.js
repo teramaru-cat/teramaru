@@ -27,6 +27,7 @@ import { BossBattle } from '../game/boss.js';
 import { OyabunBattle } from '../game/oyabun.js';
 import { Finds } from '../game/finds.js';
 import { CatLovers } from '../game/catlover.js';
+import { Obachans } from '../game/obachan.js';
 import { Owners } from '../game/owners.js';
 import { Kuro } from '../game/kuro.js';
 import { Night } from '../game/night.js';
@@ -98,6 +99,7 @@ export class PlayScene {
     // おとしもの（ネジなど）。チュートリアルには 落ちていない
     this.finds = new Finds(this.stage.tutorial ? [] : this.spawner.spots, stageId, game.save.archive?.items ?? {}, this.cat);
     this.lovers = new CatLovers(this, this.spawner.spots, s); // ねこずきの人（まちなか〜。rules.catlover。はじめから 街に いる）
+    this.obachans = new Obachans(this, this.spawner.spots, s); // あめちゃんの おばちゃん（くいだおれ どおり〜。rules.obachan）
     this.owners = new Owners(this, this.spawner.spots, s); // ライトで さがしている かいぬしさん（rules.owners。みつかったら おしまい）
     this.kuro = new Kuro(this); // くろい スーツの 2人組（rules.kuro）
     this.night = this.town.stage.night ? new Night(this.town) : null; // 夜の ステージ
@@ -290,6 +292,7 @@ export class PlayScene {
       // ねこずきの人は 時間が 進んでいる間だけ 動く（水飲み・爪とぎ・トイレの 動きの間は かたまる）
       if (!['drink', 'scratch', 'toilet', 'found'].includes(this.action?.kind)) {
         this.lovers.update(dt, this.cat, this.town, this.view(), false);
+        this.obachans.update(dt, this.cat, this.town, false);
         this.kuro.update(dt, this.cat, this.town, this.view());
         // なでられている間も かいぬしさんは さがしている
         const o = this.owners.update(dt, this.cat, this.town);
@@ -331,6 +334,13 @@ export class PlayScene {
     }
     const lover = this.lovers.update(dt, this.cat, this.town, this.view(), this.state.toilet <= 0);
     if (lover) { this.startPetted(lover); return; }
+    // あめちゃんの おばちゃん：トイレフィーバー中は さわると あめちゃんだけ。ふだんは つかまると おしゃべりで しばらく 動けない
+    if (this.state.toilet > 0) {
+      const o = this.obachans.touching(this.cat);
+      if (o) { this.giveAme(o); this.obachans.done(o); }
+    }
+    const oba = this.obachans.update(dt, this.cat, this.town, this.state.toilet <= 0);
+    if (oba) { this.startChat(oba); return; }
     // かいぬしさん：ライトに てらされたら みつかって おしまい
     this.kuro.update(dt, this.cat, this.town, this.view());
     const owner = this.owners.update(dt, this.cat, this.town);
@@ -831,6 +841,37 @@ export class PlayScene {
     audio.sfx('catch');
   }
 
+  // あめちゃんの おばちゃんが てらまるに 気づいた
+  onObachanNotice(o) {
+    this.fx.add(new PopText(o.x, o.y - 34, tr('play.obachanCome'), UI.orangeD, 1.0));
+  }
+
+  // あめちゃんの おばちゃんに つかまった：おしゃべりの 間は 動けない（時間は へる）
+  startChat(o) {
+    const lines = tr('play.obachanTalk');
+    this.action = { kind: 'chat', t: 0, o, said: 0, lines };
+    this.cat.stop();
+    this.cat.dir = o.x < this.cat.x ? 'left' : 'right';
+    audio.sfx('poke');
+  }
+
+  // あめちゃんを もらう（おなかが ふえる）。ご飯の しくみが ない ステージでも もらえる
+  giveAme(o) {
+    const item = 'ame';
+    const fp = ITEMS[item].fp;
+    const img = SPR.food[item] ?? SPR.food.candy;
+    const getCat = () => ({ x: this.cat.x, y: this.cat.y - 8 });
+    for (let i = 0; i < BAL.obachan.ame; i++) {
+      const a = Math.random() * Math.PI * 2;
+      this.fx.add(new Absorb({
+        img, x: o.x, y: o.y - 10, vx: Math.cos(a) * 30, vy: Math.sin(a) * 15,
+        floor: 0, wait: 0.4, getTarget: getCat, onArrive: () => this.addFp(fp),
+      }));
+    }
+    this.fx.add(new PopText(o.x, o.y - 34, tr('play.obachanGive'), UI.orangeD, 1.2));
+    audio.sfx('catch');
+  }
+
   startFaint() {
     const st = this.state;
     st.faints++;
@@ -889,6 +930,19 @@ export class PlayScene {
     } else if (a.kind === 'found') {
       // かいぬしさんに みつかった → おしまい
       if (a.t >= BAL.owners.found) { this.action = null; this.startEnding('play.ownerEnd'); }
+    } else if (a.kind === 'chat') {
+      // おしゃべり：ことばを じゅんばんに 出して、おわったら あめちゃん
+      const T = BAL.obachan.talk;
+      const n = a.lines.length;
+      if (a.said < n && a.t >= (a.said * T) / n) {
+        this.fx.add(new PopText(a.o.x, a.o.y - 34 - (a.said % 2) * 8, a.lines[a.said], '#c04a7a', T / n + 0.2));
+        a.said++;
+      }
+      if (a.t >= T) {
+        this.giveAme(a.o);
+        this.obachans.done(a.o);
+        this.action = null;
+      }
     } else if (a.kind === 'petted') {
       if (a.t >= BAL.catlover.pet) {
         const n = BAL.catlover.tp;
@@ -934,7 +988,7 @@ export class PlayScene {
       for (let i = 0; i < drop.count; i++) {
         const a = Math.random() * Math.PI * 2;
         this.fx.add(new Absorb({
-          img: SPR.food[drop.item], x: target.x, y: target.y, vx: Math.cos(a) * 30, vy: Math.sin(a) * 15,
+          img: SPR.food[drop.item] ?? SPR.food.candy, x: target.x, y: target.y, vx: Math.cos(a) * 30, vy: Math.sin(a) * 15,
           floor: 0, wait: 0.5, getTarget: getCat, onArrive: () => this.addFp(fp),
         }));
       }
@@ -1124,6 +1178,7 @@ export class PlayScene {
     things.push(...this.finds.things(ctx, cx, cy));
     for (const s of this.strays.list) things.push({ y: s.y, draw: () => this.drawStray(ctx, s, cx, cy) });
     things.push(...this.lovers.things(ctx, cx, cy));
+    things.push(...this.obachans.things(ctx, cx, cy));
     things.push(...this.owners.things(ctx, cx, cy));
     things.push(...this.kuro.things(ctx, cx, cy));
     things.push({ y: this.cat.y, draw: () => this.drawCat(ctx, cx, cy) });

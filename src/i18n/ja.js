@@ -90,6 +90,9 @@ export default {
     ownerEnd: 'おうちに つれて かえられた…',
     kuro: 'こぶこぶ…',
     ice: 'つるっ！',
+    obachanCome: 'あら〜 ねこちゃん！',
+    obachanTalk: ['あめちゃん あげよか', 'どっから きたん？', 'かいらしい かおして〜', 'ほな これも もってき'],
+    obachanGive: 'あめちゃん もろた！',
     voiceBtn: 'ボイス',
     voiceMeow: 'にゃ〜ん',
     voiceCome: 'てらまる〜？',
@@ -251,6 +254,7 @@ export default {
     yoru: ['よるの はんかがいにゃ', 'ちょうちんの あかりが きれいにゃ…', 'くろい スーツの こぶこぶこぶんには ちかよらないほうが いいにゃ'],
     owner: ['かいぬしさんが ライトで さがしてるにゃ！', 'ひかりに てらされたら みつかっちゃう', 'みつかったら おうちに かえされて おしまいにゃ'],
     oyabun: ['まよなかの ひろばにゃ…', 'まずは にげまわる こぶこぶこぶん 4人を メロメロにゃ', 'おやぶんの 「おやおや！」には きを つけるにゃ'],
+    kuidaore: ['くいだおれ どおりに ついたにゃ！ 人が いっぱい', 'あめちゃんの おばちゃんに つかまると あめちゃんを もらえる', 'でも おしゃべりが ながくて しばらく うごけないにゃ'],
     yuki: ['おやぶんに もらった きっぷで きたの くにへ きたにゃ！', 'いちめん まっしろ… こおりの うえは つるつる すべるにゃ', 'てらまるボイス（V）も つかえるにゃ'],
     otera: ['おてらの まえは いつも にぎやかにゃ', 'でも さいきん くろい スーツの こぶこぶこぶんが', 'うろうろ してるって うわさにゃ…'],
     nextKey: 'けってい で つぎへ',
@@ -362,6 +366,10 @@ export default {
     yukikoB: { name: '青い ウェアの 子ども', words: ['ゆきがっせん しよ！', 'つめた〜い'] },
     onsenkyakuB: { name: 'おんせん帰りの 女の人', words: ['いい おゆだったわ〜', 'ほかほか〜'] },
     amazakeya: { name: 'あまざけ屋さん', words: ['あったまるよ〜', 'いっぱい どうだい'] },
+    takoyakiya: { name: 'たこやき屋さん', words: ['あつあつ やで', 'くるっと な'] },
+    okonomiyakiya: { name: 'お好み焼き屋さん', words: ['ええ においやろ', 'ソース たっぷり'] },
+    geinin: { name: '芸人さん', winText: 'なんでやねん！', words: ['もう ええわ', 'おおきに〜'] },
+    obachan: { name: 'あめちゃんの おばちゃん' },
     ramenya: { name: 'ラーメン屋の おじさん', words: ['へい らっしゃい', 'あっさり いっぱい'] },
     odenya: { name: 'おでん屋台の おやじ', words: ['あったまって いきな', 'だいこん しみてるぜ'] },
     yobikomi: { name: 'いざかやの よびこみ', words: ['いらっしゃい！', 'いっぱい どう？'] },
@@ -388,7 +396,7 @@ export default {
   },
   item: {
     bread: '食パン', onigiri: 'おにぎり', candy: 'お菓子', fish: 'おさかな',
-    meat: 'ほねつき肉', tomato: 'トマト', jerky: 'ジャーキー', crumbs: 'パンくず', ekiben: 'えきべん', dango: 'おだんご', manju: 'おまんじゅう', yakitori: 'やきとり', yakiimo: 'やきいも', amazake: 'あまざけ', onsentamago: 'おんせんたまご', ramen: 'ラーメン', oden: 'おでん',
+    meat: 'ほねつき肉', tomato: 'トマト', jerky: 'ジャーキー', crumbs: 'パンくず', ekiben: 'えきべん', dango: 'おだんご', manju: 'おまんじゅう', yakitori: 'やきとり', yakiimo: 'やきいも', amazake: 'あまざけ', onsentamago: 'おんせんたまご', ramen: 'ラーメン', oden: 'おでん', takoyaki: 'たこやき', okonomiyaki: 'おこのみやき', ame: 'あめちゃん',
   },
   // 街の看板
   sign: {
@@ -397,5 +405,6 @@ export default {
     konbini: 'コンビニ', hotel: 'ホテル', station: 'えき',
     omiyage: 'おみやげ', dango: 'だんご', senbei: 'せんべい', ocha: 'おちゃ',
     bar: 'バー', karaoke: 'カラオケ', izakaya: 'いざかや', snack: 'スナック', yakitori: 'やきとり', oden: 'おでん', game: 'ゲーム',
+    takoyaki: 'たこやき', okonomiyaki: 'おこのみやき', kushikatsu: 'くしかつ', udon: 'うどん',
   },
 };
