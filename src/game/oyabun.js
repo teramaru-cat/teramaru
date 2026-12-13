@@ -1,6 +1,6 @@
 // おやおやおやぶん戦（2-ボス。地図は maps/hiroba.js「まよなかの ひろば」）
 //
-// まん中に おやおやおやぶん（口ぐせ「おやおや」）。そのまわりを こぶこぶこぶん 4人が 2人組で 見まわっている。
+// まん中に おやおやおやぶん（口ぐせ「おやおや」）。そのまわりの 輪を こぶこぶこぶん 4人が 等間隔（90°ずつ）で 止まらずに 見まわっている。
 // 1. こぶんを てらまりんぐで メロメロに する（「こぶ〜ん…」と すわりこむ）。トイレフィーバーなら さわるだけで メロメロ
 // 2. 4人とも メロメロに すると、おやぶんが あいてに なる（それまでは さわっても「おやおや まずは こぶんから」）
 // 3. おやぶんを メロメロに したら 勝ち（じつは ねこが だいすき）。トイレフィーバーは きかない（自分で まわる）
@@ -22,8 +22,8 @@ import { audio } from '../core/audio.js';
 import { tr } from '../i18n/index.js';
 
 const TAG = ['#f4f0e6', '#4a4852', '#3e3c46']; // おやぶんの 名札の 色（白い スーツ）
-const KOBUN = ['kurofuku', 'kurofukuB', 'kurofukuB', 'kurofuku']; // 2人組 × 2（0・1 と 2・3）
-const GAP = 0.32; // 2人組の うしろの 人が どれだけ おくれて 歩くか（ラジアン）
+const KOBUN = ['kurofuku', 'kurofukuB', 'kurofuku', 'kurofukuB'];
+const SLOT = (Math.PI * 2) / KOBUN.length; // こぶんどうしの 間（輪の 上で 等間隔）
 
 export class OyabunBattle {
   constructor(play) {
@@ -45,15 +45,14 @@ export class OyabunBattle {
     this.boss = new Target('oyabun', o.x, o.y);
     this.boss.flip = false;
     this.boss.driven = true;
-    this.ang = Math.PI * 0.5; // 見まわりの 輪の 上の 位置（0 は 右。2人組の 前の 人）
+    this.ang = Math.PI * 0.25; // 見まわりの 輪の 上の 位置（0 は 右。1人めの こぶんの 持ち場。みんな この 等間隔の 持ち場を まわる）
     this.kobun = KOBUN.map((id, i) => {
       const k = new Target(id, o.x, o.y);
       k.driven = true;
-      k.pair = i < 2 ? 0 : 1;
-      k.lag = (i % 2) * GAP;
+      k.slot = i * SLOT;
+      k.a = this.ang + k.slot; // いまの 位置（てらまりんぐ されている間は 止まる。おわったら 持ち場へ おいつく）
       return k;
     });
-    this.pairAng = [this.ang, this.ang + Math.PI];
     play.spawner.targets.push(this.boss, ...this.kobun);
     this.place(0);
     const sv = play.game.save;
@@ -93,10 +92,13 @@ export class OyabunBattle {
   tick(dt) {
     const P = this.play;
     const B = BAL.oyabun;
-    // 2人組で 輪を まわる。どちらかが てらまりんぐ されている間は 2人とも 立ち止まる
-    for (const p of [0, 1]) {
-      const two = this.kobun.filter((k) => k.pair === p && k.state === 'idle');
-      if (!two.some((k) => k.held)) this.pairAng[p] += B.patrolSpeed * dt;
+    // 持ち場は 止まらずに まわる。てらまりんぐ されている こぶんだけ その場で 止まり、おわったら 少し 早足で 持ち場へ もどる
+    this.ang += B.patrolSpeed * dt;
+    for (const k of this.kobun) {
+      if (k.state !== 'idle' || k.held) continue;
+      let diff = (this.ang + k.slot - k.a) % (Math.PI * 2);
+      if (diff < 0) diff += Math.PI * 2;
+      k.a += Math.min(diff, B.patrolSpeed * 2 * dt);
     }
     this.place(dt);
     // そばを 通ると「こぶこぶ…」
@@ -121,7 +123,7 @@ export class OyabunBattle {
     const [rx, ry] = BAL.oyabun.patrol;
     for (const k of this.kobun) {
       if (k.state !== 'idle') { k.walking = false; continue; }
-      const a = this.pairAng[k.pair] - k.lag;
+      const a = k.a;
       const nx = this.cx + Math.cos(a) * rx;
       const ny = this.cy + Math.sin(a) * ry;
       k.walking = dt > 0 && !k.held && Math.hypot(nx - k.x, ny - k.y) > 0.01;
@@ -131,8 +133,12 @@ export class OyabunBattle {
     }
   }
 
-  // こぶんより さきの おやぶんには てらまりんぐ できない
-  guards(t) { return t === this.boss && !this.awake; }
+  // こぶんより さきの おやぶんには てらまりんぐ できない。
+  // こぶんは てらまるが 自分から 近づいたときだけ（止まっている てらまるの よこは 通りすぎる。立って いるだけで 次の こぶんが 来ないように）
+  guards(t) {
+    if (t === this.boss) return !this.awake;
+    return this.kobun.includes(t) && !this.play.cat.moving;
+  }
 
   repel() { return false; }
 
