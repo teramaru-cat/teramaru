@@ -1,6 +1,6 @@
 // おやおやおやぶん戦（2-ボス。地図は maps/hiroba.js「まよなかの ひろば」）
 //
-// まん中に おやおやおやぶん（口ぐせ「おやおや」）。そのまわりの 輪を こぶこぶこぶん 4人が 等間隔（90°ずつ）で 止まらずに 見まわっている。
+// まん中に おやおやおやぶん（口ぐせ「おやおや」）。そのまわりの 輪を こぶこぶこぶん 4人が 等間隔（90°ずつ）で 見まわっている（てらまりんぐ 中は みんな 止まる）。
 // 1. こぶんを てらまりんぐで メロメロに する（「こぶ〜ん…」と すわりこむ）。トイレフィーバーなら さわるだけで メロメロ
 // 2. 4人とも メロメロに すると、おやぶんが あいてに なる（それまでは さわっても「おやおや まずは こぶんから」）
 // 3. おやぶんを メロメロに したら 勝ち（じつは ねこが だいすき）。トイレフィーバーは きかない（自分で まわる）
@@ -45,12 +45,12 @@ export class OyabunBattle {
     this.boss = new Target('oyabun', o.x, o.y);
     this.boss.flip = false;
     this.boss.driven = true;
-    this.ang = Math.PI * 0.25; // 見まわりの 輪の 上の 位置（0 は 右。1人めの こぶんの 持ち場。みんな この 等間隔の 持ち場を まわる）
+    this.ang = Math.PI * 0.25; // 1人めの こぶんの はじめの 位置（0 は 右）
     this.kobun = KOBUN.map((id, i) => {
       const k = new Target(id, o.x, o.y);
       k.driven = true;
       k.slot = i * SLOT;
-      k.a = this.ang + k.slot; // いまの 位置（てらまりんぐ されている間は 止まる。おわったら 持ち場へ おいつく）
+      k.a = this.ang + k.slot; // いまの 位置（輪の 上の 角度）
       return k;
     });
     play.spawner.targets.push(this.boss, ...this.kobun);
@@ -92,14 +92,8 @@ export class OyabunBattle {
   tick(dt) {
     const P = this.play;
     const B = BAL.oyabun;
-    // 持ち場は 止まらずに まわる。てらまりんぐ されている こぶんだけ その場で 止まり、おわったら 少し 早足で 持ち場へ もどる
-    this.ang += B.patrolSpeed * dt;
-    for (const k of this.kobun) {
-      if (k.state !== 'idle' || k.held) continue;
-      let diff = (this.ang + k.slot - k.a) % (Math.PI * 2);
-      if (diff < 0) diff += Math.PI * 2;
-      k.a += Math.min(diff, B.patrolSpeed * 2 * dt);
-    }
+    // 等間隔の まま まわる。こぶんが てらまりんぐ されている間は、みんな その場で 止まる（おわったとき、はじめと 同じ 位置）
+    if (!this.kobun.some((k) => k.held)) for (const k of this.kobun) if (k.state === 'idle') k.a += B.patrolSpeed * dt;
     this.place(dt);
     // そばを 通ると「こぶこぶ…」
     if (this.glanceT > 0) this.glanceT -= dt;
@@ -133,12 +127,8 @@ export class OyabunBattle {
     }
   }
 
-  // こぶんより さきの おやぶんには てらまりんぐ できない。
-  // こぶんは てらまるが 自分から 近づいたときだけ（止まっている てらまるの よこは 通りすぎる。立って いるだけで 次の こぶんが 来ないように）
-  guards(t) {
-    if (t === this.boss) return !this.awake;
-    return this.kobun.includes(t) && !this.play.cat.moving;
-  }
+  // こぶんより さきの おやぶんには てらまりんぐ できない
+  guards(t) { return t === this.boss && !this.awake; }
 
   repel() { return false; }
 
