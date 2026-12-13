@@ -1,7 +1,8 @@
 // 街の地図：まよなかの ひろば（2-ボス）。夜（night: true）なので、あかりの ところだけ 明るい
 // まん中の レンガの ひろばに おやおやおやぶん（oyabun）が 立っていて、そのまわりを こぶこぶこぶん 4人が 等間隔で 見まわる（game/oyabun.js）。
 // 見まわりの 輪（BAL.oyabun.patrol）の 上には 何も 置かない。おやぶんの 両がわに 街灯。てらまるは 輪の 内がわ、おやぶんの 前から はじまる。
-// ひろばの まわりは バー・スナック・やきとり屋さん。下に 道路と 病院。
+// ひろばの まわりは バー・スナック・カラオケ。ひろばの 下は ラーメン屋と いざかや、その下に 道路と 病院。
+// 本物の はんかがいらしく：木は 置かない。屋台は ラーメンと おでん、ベンチでは よっぱらいが ねている、店の 前には 光る 置き看板
 // 地面：S=歩道 R=道路 P=レンガ
 
 const T = 16;
@@ -35,8 +36,8 @@ export const HIROBA = {
     { c: 30, r: 0, w: 8, h: 5, kind: 'shop', sign: 'izakaya', wall: WALL, roof: DARK, awning: '#2a3a6a' },
     { c: 39, r: 0, w: 8, h: 5, kind: 'shop', sign: 'karaoke', neon: '#f8d040', wall: '#e8d8e8', roof: '#5a3a6a', awning: '#f070c0' },
     // ひろばの 下
-    { c: 1, r: 23, w: 8, h: 2, kind: 'shop', sign: 'yakitori', wall: WALL, roof: DARK, awning: '#c84040' },
-    { c: 39, r: 23, w: 8, h: 2, kind: 'shop', sign: 'yakitori', wall: WALL, roof: DARK, awning: '#c84040' },
+    { c: 1, r: 23, w: 8, h: 2, kind: 'shop', sign: 'ramen', wall: WALL, roof: DARK, awning: '#c8302a' },
+    { c: 39, r: 23, w: 8, h: 2, kind: 'shop', sign: 'izakaya', wall: WALL, roof: DARK, awning: '#2a3a6a' },
     // 道路の 下
     { c: 2, r: 29, w: 11, h: 4, kind: 'hospital', sign: 'hospital', wall: '#fafafa', roof: '#8fb8c8' },
     { c: 17, r: 29, w: 8, h: 4, kind: 'shop', sign: 'konbini', wall: '#f4f4f0', roof: '#3a6aa0', awning: '#3a8ad0' },
@@ -53,8 +54,17 @@ export const HIROBA = {
     // ちょうちん（ひろばの 上の はし）
     ...[11, 16, 31, 36].map((c) => ({ type: 'chochin', ...at(c, 7), y: 7 * T + 4 })),
     // 屋台（ひろばの 左右。見まわりの 輪の 外）
-    { type: 'yatai', ...at(9, 15) },
-    { type: 'yatai', ...at(38, 15) },
+    { type: 'yataiRamen', ...at(9, 15) },
+    { type: 'yataiOden', ...at(38, 15) },
+    // ベンチ（ひろばの 下の はし）。2つでは よっぱらいが ねている（かざり）
+    { type: 'bench', ...at(12, 21) },
+    { type: 'benchSleeper', ...at(17, 21) },
+    { type: 'bench', ...at(31, 21) },
+    { type: 'benchSleeperB', ...at(36, 21) },
+    // スナック・バーの 前の 光る 置き看板
+    { type: 'standSignB', ...at(5, 5) },
+    { type: 'standSign', ...at(14, 5) },
+    { type: 'standSignB', ...at(43, 5) },
     // 自動販売機（光る）
     { type: 'vending', ...at(18, 6) },
     { type: 'vending', ...at(29, 6) },

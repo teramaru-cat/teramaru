@@ -2,6 +2,8 @@
 // それぞれ画像と「足元の位置（ox, oy）」「ぶつかる箱（solid）」を返す。
 
 import { makeCanvas, fillCircle, fillEllipse } from '../core/renderer.js';
+import { makePerson } from './people.js';
+import { TARGETS } from '../data/targets.js';
 
 function tree() {
   const [c, x] = makeCanvas(24, 32);
@@ -799,7 +801,10 @@ function chochin() {
 }
 
 // 屋台（のれんと 赤い ちょうちん、木の 台。まわりに 人が 立つ）
-function yatai() {
+// 屋台。style：yakitori（白い のれんに 赤い しるし）| ramen（赤い のれんに 白い しるし）| oden（紺の のれんに 白い しるし）
+const YATAI = { yakitori: { noren: '#f6f2ea', mark: '#d84040' }, ramen: { noren: '#c8302a', mark: '#f6f2ea' }, oden: { noren: '#2a3a6a', mark: '#f6f2ea' } };
+function yatai(style = 'yakitori') {
+  const Y = YATAI[style];
   const W = 44, H = 40;
   const [c, x] = makeCanvas(W, H);
   // 屋根
@@ -818,10 +823,10 @@ function yatai() {
     const nx = 7 + i * 8;
     x.fillStyle = INK;
     x.fillRect(nx, 8, 8, 11);
-    x.fillStyle = '#f6f2ea';
+    x.fillStyle = Y.noren;
     x.fillRect(nx + 1, 8, 6, 10);
   }
-  x.fillStyle = '#d84040';
+  x.fillStyle = Y.mark;
   x.fillRect(17, 11, 10, 4);
   // ちょうちん
   x.fillStyle = INK;
@@ -838,6 +843,37 @@ function yatai() {
   x.fillStyle = '#7a5030';
   for (let xx = 8; xx < W - 4; xx += 8) x.fillRect(xx, 28, 1, 11);
   return { img: c, ox: 22, oy: 39, solid: { w: 40, h: 10 }, light: { dy: -20, r: 34 } };
+}
+
+// ベンチで ねている よっぱらい（よるの はんかがい）：ベンチの 上に あおむけ（頭は 向かって 左）。目を とじている
+function benchSleeper(look) {
+  const bench = makeBench().img;
+  const p = makePerson(look);
+  const px = p.getContext('2d');
+  const skin = look.skin;
+  for (const ex of [4, 8]) { px.fillStyle = skin; px.fillRect(ex, 8, 2, 2); px.fillStyle = INK; px.fillRect(ex, 9, 2, 1); } // とじた 目
+  const [c, x] = makeCanvas(32, 24);
+  x.drawImage(bench, 2, 8);
+  x.save(); x.translate(1, 3 + p.width); x.rotate(-Math.PI / 2); x.drawImage(p, 0, 0); x.restore();
+  return { img: c, ox: 16, oy: 23, solid: { w: 26, h: 5 } };
+}
+
+// 置き看板（スナック・バーの 前。光る）
+function standSign(neon) {
+  const [c, x] = makeCanvas(12, 16);
+  x.fillStyle = INK;
+  x.fillRect(0, 0, 12, 12);
+  x.fillStyle = neon;
+  x.fillRect(1, 1, 10, 10);
+  x.fillStyle = '#2a1a3a';
+  x.fillRect(2, 2, 8, 8);
+  x.fillStyle = neon;
+  x.fillRect(3, 4, 6, 1);
+  x.fillRect(3, 7, 4, 1);
+  x.fillStyle = INK;
+  x.fillRect(2, 12, 1, 4);
+  x.fillRect(9, 12, 1, 4);
+  return { img: c, ox: 6, oy: 15, solid: { w: 10, h: 3 }, light: { dy: -8, r: 14 } };
 }
 
 // 街灯
@@ -894,6 +930,12 @@ export function buildProps() {
     tourou: tourou(),
     chochin: chochin(),
     yatai: yatai(),
+    yataiRamen: yatai('ramen'),
+    yataiOden: yatai('oden'),
+    benchSleeper: benchSleeper(TARGETS.yopparai.look),
+    benchSleeperB: benchSleeper(TARGETS.yopparaiB.look),
+    standSign: standSign('#f070c0'),
+    standSignB: standSign('#40d8f0'),
     streetLamp: streetLamp(),
   });
 }
