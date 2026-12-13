@@ -375,6 +375,8 @@ export default {
     obachan: { name: 'あめちゃんの おばちゃん' },
     kaisuiyoku: { name: '海水浴の人', words: ['うみ さいこう〜', 'ひやけ しちゃう'] },
     kaisuiyokuB: { name: '海水浴の 女の人', words: ['なみ きれい〜', 'ぽかぽか〜'] },
+    kaisuiyokuC: { name: 'アロハの 海水浴の人', words: ['なみのり したい', 'あっつ〜'] },
+    kaisuiyokuD: { name: 'うきわの 女の人', words: ['ぷかぷか〜', 'つめた〜い'] },
     sanshin: { name: '三線を ひく人', words: ['てぃんさぐぬ〜', 'なんくるないさ〜'] },
     kakigoriya: { name: 'かき氷屋さん', words: ['ひんやり どうぞ', 'シロップ たっぷり'] },
     ramenya: { name: 'ラーメン屋の おじさん', words: ['へい らっしゃい', 'あっさり いっぱい'] },
@@ -403,7 +405,7 @@ export default {
   },
   item: {
     bread: '食パン', onigiri: 'おにぎり', candy: 'お菓子', fish: 'おさかな',
-    meat: 'ほねつき肉', tomato: 'トマト', jerky: 'ジャーキー', crumbs: 'パンくず', ekiben: 'えきべん', dango: 'おだんご', manju: 'おまんじゅう', yakitori: 'やきとり', yakiimo: 'やきいも', amazake: 'あまざけ', onsentamago: 'おんせんたまご', ramen: 'ラーメン', oden: 'おでん', takoyaki: 'たこやき', okonomiyaki: 'おこのみやき', ame: 'あめちゃん', kakigori: 'かきごおり', andagi: 'サーターアンダギー',
+    meat: 'ほねつき肉', tomato: 'トマト', jerky: 'ジャーキー', crumbs: 'パンくず', ekiben: 'えきべん', dango: 'おだんご', manju: 'おまんじゅう', yakitori: 'やきとり', yakiimo: 'やきいも', amazake: 'あまざけ', onsentamago: 'おんせんたまご', ramen: 'ラーメン', oden: 'おでん', takoyaki: 'たこやき', okonomiyaki: 'おこのみやき', ame: 'あめちゃん', kakigori: 'いちごの かきごおり', kakigoriB: 'メロンの かきごおり', kakigoriC: 'ブルーハワイの かきごおり',
   },
   // 街の看板
   sign: {

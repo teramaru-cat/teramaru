@@ -8,7 +8,7 @@ import { tr, has } from '../i18n/index.js';
 //   kind        … human（人）| animal（動物）| landmark（ベンチなど）。下の KINDS のふつうの値が入る
 //   durability  … メロメロに必要な周回（ハートの数）
 //   tp          … メロメロにしたときにもらえる TP
-//   drops       … 落とすご飯 { item: ITEMS の id, count: 個数 }。なければ null
+//   drops       … 落とすご飯 { item: ITEMS の id, count: 個数 }。なければ null。item を ならびに すると じゅんばんに まぜて 落とす（かき氷の 3しゅ）
 //   motion      … still（棒立ち）| stomp（足踏み、period 秒ごとに左右交互）| lively（よく動く。sway で揺れの大きさと速さ）
 //   legs        … てらまりんぐ画面での足の位置（足元の地面の真ん中からのずれ、画面ドット）と太さ r。cane: true は杖。
 //                 pair: [左, 右] なら、そこに足を2本描いて、まとめて1本として回る（せまくて間を通れない2本）
@@ -585,7 +585,7 @@ export const TARGETS = {
     wander: 10,
     onedari: { base: 0.50, perTp: 0.010 },
   },
-  // ---- みなみの うみべ（3-3）。見た目は かり（ヴィジュアル班に おねがい中）----
+  // ---- みなみの うみべ（3-3）。見た目は ヴィジュアル班 ----
   // 海水浴の人：うきわを もって すなはまを 歩く。おにぎりを 落とす
   kaisuiyoku: {
     kind: 'human',
@@ -611,13 +611,37 @@ export const TARGETS = {
     look: { skin: '#f0c8a0', hair: '#5a3a2a', longHair: true, hat: 'straw', capColor: '#e8c878', ribbonColor: '#d84040', top: '#f6f2ea', shortSleeve: true, skirt: '#f6f2ea', legs: '#f0c8a0', shoes: '#f0c030', garment: 'skirt' },
     wander: 8,
     onedari: { base: 0.45, perTp: 0.010 },
+  },  // 海水浴の人（男。アロハで うきわ なし。look は ヴィジュアル班）
+  kaisuiyokuC: {
+    kind: 'human',
+    durability: 3,
+    tp: 10,
+    drops: { item: 'onigiri', count: 2 },
+    motion: 'stomp',
+    period: 1.6,
+    legs: [{ x: -16, y: 0, r: 7 }, { x: 16, y: 0, r: 7 }],
+    look: { skin: '#d8a070', hair: '#2a2a30', top: '#f08030', aloha: { flower: '#f8e070', leaf: '#2a7a4a' }, bottom: '#2a3a5a', shorts: true, shoes: '#f0c030', garment: 'coat' },
+    wander: 8,
+    onedari: { base: 0.45, perTp: 0.010 },
+  },  // 海水浴の 女の人（水色の Tシャツ・白い 半ズボン・ピンクの うきわ・むぎわら帽子。look は ヴィジュアル班）
+  kaisuiyokuD: {
+    kind: 'human',
+    durability: 3,
+    tp: 10,
+    drops: { item: 'onigiri', count: 2 },
+    motion: 'stomp',
+    period: 1.6,
+    legs: [{ x: -14, y: 0, r: 6 }, { x: 14, y: 0, r: 6 }],
+    look: { skin: '#f0c8a0', hair: '#5a3a2a', longHair: true, hat: 'straw', capColor: '#e8c878', ribbonColor: '#f070a0', top: '#8ad0f0', shortSleeve: true, bottom: '#f6f2ea', shorts: true, ukiwa: '#f070a0', legs: '#f0c8a0', shoes: '#f0c030', garment: 'coat' },
+    wander: 8,
+    onedari: { base: 0.45, perTp: 0.010 },
   },
-  // 三線を ひく人：すなはまで 三線を ひいている（立ったまま ゆらゆら）。サーターアンダギーを 落とす
+  // 三線を ひく人：すなはまで 三線を ひいている（立ったまま ゆらゆら）。落とすものは なし
   sanshin: {
     kind: 'human',
     durability: 4,
     tp: 14,
-    drops: { item: 'andagi', count: 2 },
+    drops: null, // サーターアンダギーは なし（2026-12-14 ユーザー）
     motion: 'lively',
     sway: { x: 6, y: 2, speed: 0.5 },
     legs: [{ x: -16, y: 0, r: 7 }, { x: 16, y: 0, r: 7 }],
@@ -629,7 +653,7 @@ export const TARGETS = {
     kind: 'human',
     durability: 3,
     tp: 10,
-    drops: { item: 'kakigori', count: 3 },
+    drops: { item: ['kakigori', 'kakigoriB', 'kakigoriC'], count: 3 }, // いちご・メロン・ブルーハワイ 1こずつ
     shop: 'kakigori',
     motion: 'stomp',
     period: 1.4,
@@ -791,9 +815,13 @@ export const ITEMS = {
   takoyaki: { fp: 3 }, // たこやき（たこやき屋さん）
   okonomiyaki: { fp: 4 }, // お好み焼き（お好み焼き屋さん）
   ame: { fp: 2 }, // あめちゃん（あめちゃんの おばちゃん）
-  kakigori: { fp: 2 }, // かき氷（かき氷屋さん）
-  andagi: { fp: 3 }, // サーターアンダギー（三線を ひく人）
+  kakigori: { fp: 2 }, // かき氷 いちご（かき氷屋さん）
+  kakigoriB: { fp: 2 }, // かき氷 メロン
+  kakigoriC: { fp: 2 }, // かき氷 ブルーハワイ
 };
+
+// 落とす 食べものの id（drops.item が ならびなら i ばんめを じゅんばんに）
+export const dropItem = (drop, i) => (Array.isArray(drop.item) ? drop.item[i % drop.item.length] : drop.item);
 
 // 食べものの名前は i18n の item.<id>
 for (const id of Object.keys(ITEMS)) Object.defineProperty(ITEMS[id], 'name', { get: () => tr(`item.${id}`), enumerable: true });

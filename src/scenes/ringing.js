@@ -13,7 +13,7 @@ import { UI } from '../art/palette.js';
 import { SPR } from '../art/sprites.js';
 import { drawLeg, drawGarment, box, E } from '../art/people.js';
 import { BAL } from '../data/balance.js';
-import { ITEMS } from '../data/targets.js';
+import { ITEMS, dropItem } from '../data/targets.js';
 import { Cat } from '../game/cat.js';
 import { claimMove, moveVector, drawSticks } from '../game/control.js';
 import { Effects, PopText, Absorb, heartAbsorb } from '../game/effects.js';
@@ -394,12 +394,13 @@ export class RingingScene {
     // ご飯：近くに軽く散らばって、ハートと一緒に吸い込まれる（1個 +2）
     const drop = play.rules.food ? this.def.drops : null; // ご飯のしくみがあるステージだけ
     if (drop) {
-      const fp = ITEMS[drop.item].fp;
       for (let i = 0; i < drop.count; i++) {
+        const item = dropItem(drop, i);
+        const fp = ITEMS[item].fp;
         const a = Math.random() * TAU;
         const v = 40 + Math.random() * 50;
         this.fx.add(new Absorb({
-          img: SPR.food[drop.item] ?? SPR.food.candy,
+          img: SPR.food[item] ?? SPR.food.candy,
           scale: BAL.ring.zoom,
           x: mid + (Math.random() - 0.5) * 20,
           y: GROUND_Y + 8,

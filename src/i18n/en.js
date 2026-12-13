@@ -366,6 +366,8 @@ export default {
     obachan: { name: 'Candy Lady' },
     kaisuiyoku: { name: 'Beachgoer', words: ['love the sea~', 'getting a tan'] },
     kaisuiyokuB: { name: 'Beach Lady', words: ['pretty waves~', 'so warm~'] },
+    kaisuiyokuC: { name: 'Aloha Beachgoer', words: ['surf is up', 'so hot~'] },
+    kaisuiyokuD: { name: 'Float Ring Lady', words: ['bob, bob~', 'so cold~'] },
     sanshin: { name: 'Sanshin Player', words: ['strum, strum~', 'no worries~'] },
     kakigoriya: { name: 'Shaved Ice Seller', words: ['nice and cool', 'lots of syrup'] },
     ramenya: { name: 'Ramen Cook', words: ['welcome!', 'one bowl?'] },
@@ -393,7 +395,7 @@ export default {
   },
   item: {
     bread: 'Bread', onigiri: 'Rice Ball', candy: 'Candy', fish: 'Fish',
-    meat: 'Meat', tomato: 'Tomato', jerky: 'Jerky', crumbs: 'Crumbs', ekiben: 'Ekiben Lunch', dango: 'Dango', manju: 'Manju Bun', yakitori: 'Yakitori', yakiimo: 'Sweet Potato', amazake: 'Amazake', onsentamago: 'Onsen Egg', ramen: 'Ramen', oden: 'Oden', takoyaki: 'Takoyaki', okonomiyaki: 'Okonomiyaki', ame: 'Candy', kakigori: 'Shaved Ice', andagi: 'Andagi Donut',
+    meat: 'Meat', tomato: 'Tomato', jerky: 'Jerky', crumbs: 'Crumbs', ekiben: 'Ekiben Lunch', dango: 'Dango', manju: 'Manju Bun', yakitori: 'Yakitori', yakiimo: 'Sweet Potato', amazake: 'Amazake', onsentamago: 'Onsen Egg', ramen: 'Ramen', oden: 'Oden', takoyaki: 'Takoyaki', okonomiyaki: 'Okonomiyaki', ame: 'Candy', kakigori: 'Strawberry Ice', kakigoriB: 'Melon Ice', kakigoriC: 'Blue Hawaii Ice',
   },
   sign: {
     bakery: 'BAKERY', fish: 'FISH', cafe: 'CAFE', books: 'BOOKS', flowers: 'FLOWERS', market: 'MARKET',

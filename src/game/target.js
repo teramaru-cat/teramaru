@@ -230,7 +230,7 @@ export class Spawner {
     for (let r = 0; r < town.rows; r++) {
       for (let c = 0; c < town.cols; c++) {
         const g = town.grid[r][c];
-        if (g !== 'S' && g !== 'P' && g !== 'G' && g !== 'Y') continue; // Y：雪
+        if (g !== 'S' && g !== 'P' && g !== 'G' && g !== 'Y' && g !== 'D') continue; // Y：雪 D：すな（すなはま）
         const x = c * TILE + TILE / 2;
         const y = r * TILE + TILE - 2;
         if (!town.blocked(x, y, FOOT_W + 4, FOOT_H + 4) && !inCrowdOut(town, x, y)) this.spots.push({ x, y });
@@ -260,18 +260,28 @@ export class Spawner {
       const t = this.spawn(cat, true);
       if (!t) break;
     }
+    // 置き場所が なくて 出られなかった 人は、すこし あとで 出る
+    while (this.roaming() + this.timers.length < total) this.timers.push(1 + Math.random() * 2);
   }
 
   roaming() { return this.targets.filter((t) => !t.def.fixed).length; }
 
   spawn(cat, initial = false) {
-    // 決まった人数より少ない種類を優先（足りない割合が大きいものから）
+    // 決まった人数より少ない種類を優先（足りない割合が大きいものから。同じなら ばらばらに）。
+    // その人の 置き場所が ない（お店の 前が うまっている など）ときは、つぎの 種類を ためす
     const counts = Object.fromEntries(this.ids.map((id) => [id, 0]));
     for (const t of this.targets) if (t.id in counts) counts[t.id] += 1;
     const lack = (id) => counts[id] / this.quota[id];
-    const min = Math.min(...this.ids.map(lack));
-    const pool = this.ids.filter((id) => lack(id) === min);
-    const id = pool[Math.floor(Math.random() * pool.length)];
+    const order = this.ids.map((id) => ({ id, k: lack(id), r: Math.random() })).filter((o) => o.k < 1)
+      .sort((a, b) => a.k - b.k || a.r - b.r);
+    for (const { id } of order) {
+      const t = this.spawnOne(id, cat, initial);
+      if (t) return t;
+    }
+    return null;
+  }
+
+  spawnOne(id, cat, initial) {
     const shop = TARGETS[id].shop;
     const spots = (shop && this.shopSpots[shop]?.length) ? this.shopSpots[shop] : this.spots;
     for (let tries = 0; tries < 40; tries++) {

@@ -8,7 +8,7 @@ import { UI } from '../art/palette.js';
 import { SPR } from '../art/sprites.js';
 import { drawDigits, digitsWidth } from '../art/digits.js';
 import { BAL } from '../data/balance.js';
-import { ITEMS } from '../data/targets.js';
+import { ITEMS, dropItem } from '../data/targets.js';
 import { getTown } from '../game/town.js';
 import { STAGES, FIRST_STAGE } from '../data/areas.js';
 import { Cat } from '../game/cat.js';
@@ -992,11 +992,12 @@ export class PlayScene {
     }
     const drop = this.rules.food ? target.def.drops : null; // ご飯を落とすのは、ご飯のしくみがあるステージだけ
     if (drop) {
-      const fp = ITEMS[drop.item].fp;
       for (let i = 0; i < drop.count; i++) {
+        const item = dropItem(drop, i);
+        const fp = ITEMS[item].fp;
         const a = Math.random() * Math.PI * 2;
         this.fx.add(new Absorb({
-          img: SPR.food[drop.item] ?? SPR.food.candy, x: target.x, y: target.y, vx: Math.cos(a) * 30, vy: Math.sin(a) * 15,
+          img: SPR.food[item] ?? SPR.food.candy, x: target.x, y: target.y, vx: Math.cos(a) * 30, vy: Math.sin(a) * 15,
           floor: 0, wait: 0.5, getTarget: getCat, onArrive: () => this.addFp(fp),
         }));
       }
