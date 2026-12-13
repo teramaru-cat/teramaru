@@ -8,6 +8,8 @@ import { makeRng } from '../core/rng.js';
 import { tr, onLangChange } from '../i18n/index.js';
 
 export const TILE = 16;
+// 雪（Y）・こおり（Z）の もよう（見くらべ用に きりかえ できる）
+export const SNOW_STYLE = { on: true };
 
 const GROUND = {
   S: { base: '#d8c8a8', line: '#c4b290', dot: ['#cdbd9c', '#e2d4b6'] },
@@ -127,6 +129,25 @@ export class Town {
           x.fillRect(px, py + 15, TILE, 1);
           x.fillRect(px + 11, py, 1, 7);
           x.fillRect(px + 3, py + 8, 1, 7);
+        } else if (this.grid[r][col] === 'Y' && SNOW_STYLE.on) {
+          // 雪：ふきだまりの なだらかな 線（うすい 青）と、きらっと 光る つぶ
+          if (rng.int(3) === 0) {
+            const ax = px + rng.int(TILE - 6), ay = py + 2 + rng.int(TILE - 4);
+            x.fillStyle = '#d6dee8';
+            x.fillRect(ax + 1, ay, 4, 1);
+            x.fillRect(ax, ay + 1, 1, 1);
+            x.fillRect(ax + 5, ay + 1, 1, 1);
+          }
+          x.fillStyle = '#ffffff';
+          x.fillRect(px + rng.int(TILE), py + rng.int(TILE), 1, 1);
+        } else if (this.grid[r][col] === 'Z' && SNOW_STYLE.on) {
+          // こおり：ななめに 光る すじ（白）。ひびは 入れない（われそうで あぶなく 見える）
+          if (rng.int(2) === 0) {
+            const ax = px + 2 + rng.int(TILE - 6), ay = py + 4 + rng.int(TILE - 6);
+            x.fillStyle = '#f2fbff';
+            for (let i = 0; i < 4; i++) x.fillRect(ax + i, ay - i, 1, 1);
+            x.fillRect(ax + 2, ay + 1, 1, 1);
+          }
         } else if (this.grid[r][col] === 'J') {
           // 玉砂利：小さい 石の つぶを 多めに
           for (let i = 0; i < 10; i++) {

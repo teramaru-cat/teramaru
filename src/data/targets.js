@@ -393,7 +393,7 @@ export const TARGETS = {
     motion: 'stomp',
     period: 1.5,
     legs: [{ x: -14, y: 0, r: 7 }, { x: 14, y: 0, r: 7 }, { x: -40, y: 8, r: 3, cane: true }, { x: 40, y: 8, r: 3, cane: true }],
-    look: { skin: '#f2c9a0', hair: '#3a2a20', hat: 'cap', capColor: '#e04848', glasses: '#2a2a30', top: '#e04848', bottom: '#2a3a6a', shoes: '#2a2a30', boots: true, cane: '#c8c8d0', garment: 'coat' },
+    look: { skin: '#f2c9a0', hair: '#3a2a20', hat: 'knit', capColor: '#e04848', goggles: '#f0a030', top: '#e04848', bottom: '#2a3a6a', shoes: '#2a2a30', boots: true, poles: '#c8c8d0', garment: 'coat' },
     wander: 12,
     onedari: { base: 0.30, perTp: 0.009 },
   },
@@ -406,11 +406,11 @@ export const TARGETS = {
     motion: 'stomp',
     period: 1.5,
     legs: [{ x: -14, y: 0, r: 7 }, { x: 14, y: 0, r: 7 }, { x: -40, y: 8, r: 3, cane: true }, { x: 40, y: 8, r: 3, cane: true }],
-    look: { skin: '#f6d0b0', hair: '#5a3a28', longHair: true, hat: 'cap', capColor: '#f0c030', glasses: '#2a2a30', top: '#3a7ad0', bottom: '#f0c030', shoes: '#2a2a30', boots: true, cane: '#c8c8d0', garment: 'coat' },
+    look: { skin: '#f6d0b0', hair: '#5a3a28', longHair: true, hat: 'knit', capColor: '#f0c030', goggles: '#40c0e0', top: '#3a7ad0', bottom: '#f0c030', shoes: '#2a2a30', boots: true, poles: '#c8c8d0', garment: 'coat' },
     wander: 12,
     onedari: { base: 0.30, perTp: 0.009 },
   },
-  // ゆきかきの おじさん：はちまきと 長ぐつ。その場で ゆきを かいている（足ぶみ）。じゃがバターを 落とす
+  // ゆきかきの おじさん：耳あての ついた 帽子と 長ぐつ、スコップ。その場で ゆきを かいている（足ぶみ）。じゃがバターを 落とす
   yukikaki: {
     kind: 'human',
     durability: 4,
@@ -419,7 +419,7 @@ export const TARGETS = {
     motion: 'stomp',
     period: 1.7,
     legs: [{ x: -18, y: 0, r: 7 }, { x: 18, y: 0, r: 7 }],
-    look: { skin: '#e8b890', hair: '#4a4a50', hat: 'band', bandColor: '#f6f2ea', top: '#3a6a4a', bottom: '#4a4a52', shoes: '#22262c', boots: true, garment: 'coat' },
+    look: { skin: '#e8b890', hair: '#4a4a50', hat: 'earflap', capColor: '#3a4a6a', top: '#3a6a4a', bottom: '#4a4a52', shoes: '#22262c', boots: true, shovel: '#d84a3a', garment: 'coat' },
     onedari: { base: 0.30, perTp: 0.009 },
   },
   // ふゆの りょこうの人：あつい コートと スーツケース（てらまりんぐでは スーツケースも 柱）
@@ -430,7 +430,7 @@ export const TARGETS = {
     drops: { item: 'jagabata', count: 3 },
     motion: 'still',
     legs: [{ x: -16, y: 0, r: 7 }, { x: 16, y: 0, r: 7 }, { x: 58, y: 6, r: 22, suitcase: true }],
-    look: { skin: '#f2c9a0', hair: '#2a2a30', hat: 'cap', capColor: '#8a5a3a', top: '#c8b08a', bottom: '#4a4a52', shoes: '#3a2a20', boots: true, suitcase: '#c84a4a', garment: 'coat' },
+    look: { skin: '#f2c9a0', hair: '#2a2a30', hat: 'knit', capColor: '#8a5a3a', top: '#c8b08a', bottom: '#4a4a52', shoes: '#3a2a20', boots: true, suitcase: '#c84a4a', longCoat: true, muffler: '#c84040', garment: 'coat' },
     wander: 10,
     onedari: { base: 0.30, perTp: 0.009 },
   },

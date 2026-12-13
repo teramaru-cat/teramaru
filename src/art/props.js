@@ -876,6 +876,80 @@ function standSign(neon) {
   return { img: c, ox: 6, oy: 15, solid: { w: 10, h: 3 }, light: { dy: -8, r: 14 } };
 }
 
+// 雪を かぶった 木（針葉樹。ゆきの きたぐに）：3段の 三角の 葉に、それぞれ 上から 雪が つもる
+function snowTree() {
+  const [c, x] = makeCanvas(26, 40);
+  const LEAF = '#2f5e3a', SNOW = '#f6f8fc', SNOWD = '#d6dee8';
+  x.fillStyle = '#5a3a24';
+  x.fillRect(11, 31, 4, 8);
+  // 葉の 段（上から）：[上の y, 高さ, 下の はば]
+  const tiers = [[2, 12, 12], [10, 13, 18], [19, 13, 24]];
+  for (const [ty, th, bw] of tiers) {
+    for (let i = 0; i < th; i++) {
+      const w = Math.max(2, Math.round((bw * (i + 1)) / th));
+      const xx = 13 - Math.floor(w / 2);
+      x.fillStyle = INK; x.fillRect(xx - 1, ty + i, w + 2, 1);
+      x.fillStyle = LEAF; x.fillRect(xx, ty + i, w, 1);
+      // 雪：段の 上 半分は 白（はしは 葉が のぞく）、下の はしに うすい 影の 線
+      if (i < th * 0.55) { x.fillStyle = SNOW; x.fillRect(xx + (i > 2 ? 1 : 0), ty + i, Math.max(1, w - (i > 2 ? 2 : 0)), 1); }
+      if (Math.abs(i - Math.round(th * 0.55)) < 1) { x.fillStyle = SNOWD; x.fillRect(xx + 2, ty + i, Math.max(1, w - 4), 1); }
+    }
+    x.fillStyle = INK; x.fillRect(13 - Math.floor(bw / 2) - 1, ty + th, bw + 2, 1);
+  }
+  x.fillStyle = INK; x.fillRect(12, 1, 2, 1);
+  return { img: c, ox: 13, oy: 38, solid: { w: 8, h: 4 } };
+}
+
+// 雪を かぶった 落葉樹（冬で 葉が ない）：幹から 枝が 広がり、枝の 上に 雪が つもる
+function snowTreeBare() {
+  const [c, x] = makeCanvas(26, 36);
+  const TR = '#6a4a30', SNOW = '#f6f8fc';
+  const px = (xx, yy, col) => { x.fillStyle = col; x.fillRect(xx, yy, 1, 1); };
+  const line = (x0, y0, x1, y1, w = 1) => {
+    const n = Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0));
+    for (let i = 0; i <= n; i++) { const xx = Math.round(x0 + ((x1 - x0) * i) / n), yy = Math.round(y0 + ((y1 - y0) * i) / n); x.fillStyle = TR; x.fillRect(xx, yy, w, 1); }
+  };
+  // 幹と 枝
+  x.fillStyle = TR; x.fillRect(11, 18, 4, 17);
+  const branches = [[12, 18, 4, 9], [13, 16, 21, 7], [12, 12, 7, 3], [13, 12, 18, 2], [12, 10, 12, 1], [12, 20, 1, 15], [14, 20, 24, 14], [13, 14, 9, 8], [13, 14, 17, 9]];
+  for (const [a, b, cc, d] of branches) line(a, b + 2, cc, d + 2, 2); // 上に 雪と ふちの ぶん 2ドット あける
+  // ふち（雪の 上も ふくめて あとで 外がわに 線）
+  // 枝の 上に 雪：枝の ドットの すぐ 上を 白く
+  const img = x.getImageData(0, 0, 26, 36);
+  const isTr = (xx, yy) => yy >= 0 && img.data[(yy * 26 + xx) * 4 + 3] > 0;
+  for (let yy = 1; yy < 36; yy++) for (let xx = 0; xx < 26; xx++) if (isTr(xx, yy) && !isTr(xx, yy - 1) && yy < 26) px(xx, yy - 1, SNOW);
+  // 外がわの ふち
+  const all = x.getImageData(0, 0, 26, 36);
+  const on = (xx, yy) => xx >= 0 && yy >= 0 && xx < 26 && yy < 36 && all.data[(yy * 26 + xx) * 4 + 3] > 0;
+  x.fillStyle = INK;
+  for (let yy = 0; yy < 36; yy++) for (let xx = 0; xx < 26; xx++) if (!on(xx, yy) && [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([dx, dy]) => on(xx + dx, yy + dy))) x.fillRect(xx, yy, 1, 1);
+  return { img: c, ox: 13, oy: 35, solid: { w: 6, h: 4 } };
+}
+
+// 雪だるま（2段。バケツの 帽子・炭の 目・にんじんの 鼻・木の 枝の 手）
+function snowman() {
+  const [c, x] = makeCanvas(22, 26);
+  const W = '#f6f8fc';
+  x.fillStyle = INK; fillCircle(x, 11, 18, 7); fillCircle(x, 11, 9, 5);
+  x.fillStyle = W; fillCircle(x, 11, 18, 6); fillCircle(x, 11, 9, 4);
+  // 下の 玉は 地面に すわって 平ら（下の まるみを けずる）
+  x.clearRect(0, 23, 22, 3);
+  x.fillStyle = INK; x.fillRect(5, 23, 12, 1);
+  x.fillStyle = W; x.fillRect(6, 22, 10, 1);
+  // 枝の 手
+  x.fillStyle = '#6a4a2a';
+  x.fillRect(1, 13, 4, 1); x.fillRect(0, 12, 1, 1); x.fillRect(17, 13, 4, 1); x.fillRect(21, 12, 1, 1);
+  // バケツの 帽子
+  x.fillStyle = INK; x.fillRect(7, 1, 8, 5);
+  x.fillStyle = '#d84a3a'; x.fillRect(8, 2, 6, 3);
+  // 顔：炭の 目・にんじんの 鼻
+  x.fillStyle = INK; x.fillRect(9, 8, 1, 1); x.fillRect(12, 8, 1, 1);
+  x.fillStyle = '#f08a30'; x.fillRect(10, 10, 3, 1);
+  // ボタン
+  x.fillStyle = INK; x.fillRect(11, 16, 1, 1); x.fillRect(11, 19, 1, 1);
+  return { img: c, ox: 11, oy: 23, solid: { w: 12, h: 4 } };
+}
+
 // 街灯
 function streetLamp() {
   const [c, x] = makeCanvas(14, 44);
@@ -930,6 +1004,9 @@ export function buildProps() {
     tourou: tourou(),
     chochin: chochin(),
     yatai: yatai(),
+    snowTree: snowTree(),
+    snowman: snowman(),
+    snowTreeBare: snowTreeBare(),
     yataiRamen: yatai('ramen'),
     yataiOden: yatai('oden'),
     benchSleeper: benchSleeper(TARGETS.yopparai.look),

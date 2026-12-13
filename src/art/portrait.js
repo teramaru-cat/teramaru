@@ -149,6 +149,63 @@ const OVER = {
     '..hhhhhh.....', '..hhhhh......',
   ]) },
   bun: { y: -4, rows: mirror(['...........hh', '..........hhh', '..........hhh', '..........hhh']) },
+  // ニット帽（ぼんぼん W・下の ふちの 折りかえしは 3）
+  knit: {
+    y: -4,
+    rows: mirror([
+      '...........WW',
+      '..........WWW',
+      '........CCCCC',
+      '......CCCCCCC',
+      '.....CCCCCCCC',
+      '....CCCCCCCCC',
+      '...CCCCCCCCCC',
+      '...CCCCCCCCCC',
+      '..CCCCCCCCCCC',
+      '..CCCCCCCCCCC',
+      '..33333333333',
+      '..33333333333',
+    ]),
+  },
+  // 耳あての ついた 帽子（ゆきかき）：ニット帽の 形で、耳あてが 下へ たれる（ふちと 耳あての 内がわは ボア 4）
+  earflap: {
+    y: -2,
+    rows: mirror([
+      '........CCCCC',
+      '......CCCCCCC',
+      '.....CCCCCCCC',
+      '....CCCCCCCCC',
+      '...CCCCCCCCCC',
+      '...CCCCCCCCCC',
+      '..CCCCCCCCCCC',
+      '..CCCCCCCCCCC',
+      '.444444444444',
+      '.444444444444',
+      'oCC4.........',
+      'oCC4.........',
+      'oCC4.........',
+      'oCC4.........',
+      'oCC4.........',
+      'oCC4.........',
+      'oCC4.........',
+      'oCC4.........',
+      '.oCC.........',
+      '..oo.........',
+    ]),
+  },
+  // スキーの ゴーグル（帽子の ふちの 上。レンズは 2）
+  // レンズは 1まいで つながる。左上に 光（5）、下の まん中は はなの くぼみ
+  goggles: {
+    y: 2,
+    rows: mirror([
+      '....ooooooooo',
+      '..ooo55222222',
+      '..ooo52222222',
+      '..ooo22222222',
+      '....o2222222o',
+      '.....ooooooo.',
+    ]),
+  },
   cap: {
     y: 0,
     rows: mirror([
@@ -395,6 +452,17 @@ function decorate(rows, look, child) {
     const end = { hip: top + 22, thigh: low + 7, knee: low + 15, shin: g.length - 10, feet: g.length - 3 }[apronLen(look)];
     for (let y = top; y < top + 5; y++) set(10, y, 'A');
     for (let y = top + 5; y <= end; y++) for (let x = 8; x <= 14; x++) set(x, y, 'A');
+  }
+  if (look.longCoat && !child) {
+    // 冬の 長い コート：ズボンの 上 9段を コートに（足の あいだの 線は コートの すそわれ）
+    const low = g.findIndex((r) => r.includes('B'));
+    for (let y = low; y < low + 9 && y < g.length; y++) for (let x = 0; x < 15; x++) if (g[y][x] === 'B') g[y][x] = 't';
+  }
+  if (look.muffler) {
+    // マフラー：首に 太く まいて（3段・ふちの 線）。たらす はしは 片方だけなので makePortrait で 描く
+    for (let y = 0; y <= top; y++) { for (let x = 8; x <= 14; x++) g[y][x] = '1'; g[y][7] = 'o'; }
+    for (let x = 7; x <= 14; x++) if (g[top + 1][x] !== '.') g[top + 1][x] = 'o';
+
   }
   if (look.boots) {
     for (let y = 0; y < g.length; y++) for (let x = 0; x < 15; x++) if (g[y][x] === 'B' && y >= g.length - 9) g[y][x] = 'f';
@@ -695,6 +763,12 @@ export function makePortrait(look, pose = 'stand', opts = {}) {
   if (!back && look.longHair) put(longBackRows(hairShape(look)), HX - 1, TOP);
   if (!back && look.ponytail) put(BACK.ponytail.rows, HX + BACK.ponytail.x, TOP + BACK.ponytail.y);
   put(body, BX, TOP + HEAD_H - 1);
+  if (look.muffler && !back) {
+    // マフラーの はしを 1本、向かって 右の むねに たらす（うしろ姿には たれない）
+    const y0 = TOP + HEAD_H - 1 + (look.child ? 2 : 3);
+    for (let y = y0; y < y0 + 8; y++) { g[y][BX + 17] = 'o'; g[y][BX + 18] = '1'; g[y][BX + 19] = '1'; g[y][BX + 20] = 'o'; }
+    g[y0 + 8][BX + 18] = 'o'; g[y0 + 8][BX + 19] = 'o';
+  }
   if (look.aloha) alohaPrint(g);
   if (look.garment === 'kimono') kimonoBody(g, BX, back);
   if (look.catShirt && !back) catFace(g, BX + 15, TOP + HEAD_H - 1 + (look.child ? 4 : 6));
@@ -729,6 +803,8 @@ export function makePortrait(look, pose = 'stand', opts = {}) {
     if (look.hat === 'cap') put(OVER.cap.rows.slice(0, 8), HX, TOP);
     else if (look.hat) put(OVER[look.hat].rows, HX, TOP + OVER[look.hat].y);
     if (look.catEars) put(OVER.catEars.rows, HX, TOP + OVER.catEars.y);
+    if (look.goggles) put(mirror(['..ooooooooooo', '..ooooooooooo']), HX, TOP + OVER.goggles.y + 2); // うしろは ゴーグルの ベルト
+    if (look.hat === 'earflap') for (let y = TOP + 8; y < TOP + HEAD_H; y++) for (let x = HX; x < HX + HEAD_W; x++) if (g[y][x] === 'h') g[y][x] = 'C'; // 耳あての 帽子は うしろ頭も おおう
     if (look.headTie) headTie(g, put, HX, TOP, true);
   } else {
     put(HEAD, HX, TOP);
@@ -738,6 +814,7 @@ export function makePortrait(look, pose = 'stand', opts = {}) {
     if (look.bun && look.garment === 'kimono') put(['xx', 'xx'], HX + 16, TOP - 3); // かんざし（街の 絵と 同じ 所）
     if (look.hat) put(OVER[look.hat].rows, HX, TOP + OVER[look.hat].y);
     if (look.catEars) put(OVER.catEars.rows, HX, TOP + OVER.catEars.y);
+    if (look.goggles) put(OVER.goggles.rows, HX, TOP + OVER.goggles.y);
     if (look.headTie) headTie(g, put, HX, TOP, false);
     drawFace(g, HX, TOP, look, happy);
   }
@@ -782,7 +859,8 @@ export function makePortrait(look, pose = 'stand', opts = {}) {
 
   const pal = {
     o: INK, h: look.hair, s: look.skin, t: look.top, B: look.bottom ?? look.top, f: look.shoes, n: look.tie, W: WHITE,
-    A: look.apron, T: look.bandColor && shade(look.bandColor, -0.3), K: look.skirt, L: look.legs ?? look.skin, S: look.socks ?? WHITE, C: look.capColor, D: look.bandColor ?? WHITE, Z: look.hairTie ?? '#e07a8a', e: look.happi, g: look.inner ?? '#2a2a30', x: look.obi, i: look.obi && shade(look.obi, -0.25), y: look.kimono,
+    A: look.apron, T: look.bandColor && shade(look.bandColor, -0.3), K: look.skirt,
+    1: look.muffler, 2: look.goggles, 5: '#f6faff', 4: look.lining ?? '#e8dcc8', 3: look.capColor && shade(look.capColor, -0.2), L: look.legs ?? look.skin, S: look.socks ?? WHITE, C: look.capColor, D: look.bandColor ?? WHITE, Z: look.hairTie ?? '#e07a8a', e: look.happi, g: look.inner ?? '#2a2a30', x: look.obi, i: look.obi && shade(look.obi, -0.25), y: look.kimono,
     E: '#ffffff', k: CHEEK, m: MOUTH, M: look.mustache, G: look.glasses, X: look.cane,
     Y: look.ribbonColor ?? '#d84040', N: look.catEars, p: '#f0a0b0',
     q: look.sailor, r: look.scarf, z: look.buttons, c: look.catShirt,

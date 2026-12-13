@@ -104,6 +104,27 @@ function drawHead(R, look, y0, mood = 'smile') {
     R(1, y0 + 2, 10, 1, look.capColor);
   }
   if (look.hat === 'band') R(1, y0 + 2, 10, 1, look.bandColor ?? WHITE);
+  if (look.hat === 'knit' || look.hat === 'earflap') {
+    // ニット帽（まるい 頭に かぶる。下の ふちは 折りかえし）。knit は てっぺんに ぼんぼん、earflap は 耳あてが 下に たれる
+    const C = look.capColor, C2 = shade(C, -0.2);
+    R(2, y0 - 1, 8, 1, C);
+    R(1, y0, 10, 2, C);
+    R(1, y0 + 2, 10, 1, C2);
+    if (look.hat === 'knit') R(5, y0 - 2, 2, 1, look.pompom ?? WHITE);
+    if (look.hat === 'earflap') {
+      // 耳あて（内がわは あたたかい ボア。lining の 色）
+      const F = look.lining ?? '#e8dcc8';
+      R(1, y0 + 2, 10, 1, F);
+      R(0, y0 + 2, 2, 4, C); R(10, y0 + 2, 2, 4, C); R(1, y0 + 3, 1, 3, F); R(10, y0 + 3, 1, 3, F);
+    }
+  }
+  if (look.goggles) {
+    // スキーの ゴーグル：帽子の ふちの 上に かける。レンズは 1まいで つながる（光る 点・はなの くぼみ・よこの ベルト）
+    R(2, y0 + 1, 8, 2, look.goggles);
+    R(3, y0 + 1, 1, 1, '#ffffff');
+    R(5, y0 + 2, 2, 1, INK);
+    R(1, y0 + 1, 1, 2, INK); R(10, y0 + 1, 1, 2, INK);
+  }
   if (look.headTie) {
     // ネクタイの はちまき：むすび目は 頭の よこ（向かって 右）、太い はしを たらす（しまの 線で ネクタイと わかる）
     const T = look.bandColor, T2 = shade(T, -0.3);
@@ -339,6 +360,15 @@ export function makePerson(look, step = false) {
     R(3, top + 2, 6, end - top - 2, look.apron);
   }
   if (look.cane) R(11, 15, 1, 9, look.cane);
+  if (look.poles) { R(11, 13, 1, 11, look.poles); R(0, 13, 1, 11, look.poles); } // スキーの ストック（両手に 1本ずつ）
+  if (look.shovel) {
+    // ゆきかきの スコップ：向かって 右の 手で 持って、先は 足もとの 雪に
+    R(11, 12, 1, 9, look.shovelHandle ?? '#8a5a32');
+    R(10, 12, 3, 1, look.shovelHandle ?? '#8a5a32');
+    R(11, 21, 2, 3, look.shovel);
+  }
+  if (look.longCoat) R(2, bot, 8, 3, look.top); // 冬の 長い コート（ひざの 上まで）
+  if (look.muffler) { R(2, top, 8, 1, look.muffler); R(7, top + 1, 2, 4, look.muffler); } // マフラー（首に まいて、片方の はしを 1本 前に たらす）
   drawDeco(R, look, top, bot);
 
   // 頭（首が体のいちばん上に付く）
@@ -589,7 +619,7 @@ export function drawLeg(ctx, look, leg, x, y, lift, topY) {
     return;
   }
   if (leg.cane) {
-    box(ctx, x - 2, topY, 4, fy - topY - 4, look.cane);
+    box(ctx, x - 2, topY, 4, fy - topY - 4, look.cane ?? look.poles); // つえ（スキーの 人は ストック）
     box(ctx, x - 2, fy - 4, 4, 4, INK);
     return;
   }
@@ -634,7 +664,7 @@ export function drawGarment(ctx, look, cx, bx, by = 0, ground = 112) {
   const x = cx + bx;
   switch (look.garment) {
     case 'coat':
-      box(ctx, x - 34, -4, 68, 30, look.top);
+      box(ctx, x - 34, -4, 68, look.longCoat ? 58 : 30, look.top); // 冬の 長い コートは ひざの 上まで
       if (look.aloha) {
         // アロハの がら（2ドットで 花と葉っぱ）
         const fl = (fx, fy) => {
