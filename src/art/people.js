@@ -995,17 +995,18 @@ FOOD_ROWS.ramen = {
   pal: { o: INK, y: '#f0d070', w: '#fbf8f0', n: '#f08aa8', c: '#b8703a', g: '#70b040', r: '#d84040' },
 };
 
-// おでん屋台の おやじ：おでん（くしに 三角の こんにゃく・だいこん・ちくわ）
+// おでん屋台の おやじ：おでん（まるい だいこんと 三角の こんにゃく。くしには ささない）
 FOOD_ROWS.oden = {
   rows: [
-    '...o....oooo.......',
-    '..oco..oddddooooo..',
-    '..oco..oddddooBBo..',
-    '.occco.oddddoobbokk',
-    '.ocCco.oddddoobbo..',
-    'ooooooo.oooo.oooo..',
+    '..ooo..........',
+    '.odddo.....o...',
+    'odddddo...oco..',
+    'odddddo..occco.',
+    'odddddo..oCcco.',
+    '.odddo..occcCco',
+    '..ooo...ooooooo',
   ],
-  pal: { o: INK, c: '#7a7a80', C: '#5a5a60', d: '#e0b878', b: '#e8c898', B: '#a8683a', k: '#d8b880' },
+  pal: { o: INK, d: '#e0b878', c: '#9a9aa2', C: '#4a4a52' },
 };
 
 // HUD の「ご飯」アイコン（猫のごはん皿）
