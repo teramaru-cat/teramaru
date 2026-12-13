@@ -44,9 +44,9 @@ export const HIROBA = {
     { c: 34, r: 29, w: 11, h: 4, kind: 'shop', sign: 'snack', neon: '#80f080', wall: '#3a3a4a', roof: '#2a2a34', awning: '#2a6a4a' },
   ],
   props: [
-    // おやぶんの 両がわの 街灯
-    { type: 'streetLamp', ...at(21, 15), y: 15 * T + 4 },
-    { type: 'streetLamp', ...at(27, 15), y: 15 * T + 4 },
+    // おやぶんの 両がわの 街灯（こぶんの まわる 輪 よこ56・たて32 の 内がわ。輪の 上には おかない）
+    { type: 'streetLamp', x: 24 * T + 8 - 26, y: 15 * T + 4 },
+    { type: 'streetLamp', x: 24 * T + 8 + 26, y: 15 * T + 4 },
     // 見まわりの 輪の まわりの 街灯（くろい スーツが 見えるように）
     ...[[14, 11], [34, 11], [14, 20], [34, 20]].map(([c, r]) => ({ type: 'streetLamp', ...at(c, r), y: r * T + 12 })),
     // ひろばの すみの 街灯

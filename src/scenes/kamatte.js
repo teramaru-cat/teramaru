@@ -233,13 +233,14 @@ export class KamatteScene {
   // ---- なでなで：見ているだけ。ときどきハート ----
   updateNade() {
     for (const p of input.fresh()) p.role = 'none';
-    if (Math.floor(this.pt * 2.5) !== Math.floor((this.pt - 1 / 60) * 2.5)) {
+    // ことばは 1つずつ（前の ことばが きえてから つぎ。2つの ことばを かわりばんこに）
+    if (Math.floor((this.pt + 0.6) * 1.25) !== Math.floor((this.pt + 0.6 - 1 / 60) * 1.25)) { // 0.2秒・1.0秒・1.8秒
       // 人のなでなで（アップ）は、てらまるの顔にかからないよう左のあいたところに
       const human = this.target.def.kind === 'human';
       // 子連れは左に子どもがいるので、てらまるの頭の上あたりに
       const s = human ? (this.target.def.kid ? this.scr(104, 30) : this.scr(42, 58)) : this.scr(76, 50);
       const words = this.target.def.words;
-      this.fx.add(new PopText(s.x + (Math.random() - 0.5) * (human ? 16 : 30), s.y, words[Math.random() < 0.5 ? 0 : 1], UI.pink, 0.8));
+      this.fx.add(new PopText(s.x + (Math.random() - 0.5) * (human ? 16 : 30), s.y, words[(this.wordI = (this.wordI ?? (Math.random() < 0.5 ? 0 : 1)) ^ 1)] ?? words[0], UI.pink, 0.8));
     }
   }
 
