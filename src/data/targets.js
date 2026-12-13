@@ -688,7 +688,7 @@ export const TARGETS = {
     look: { skin: '#e0a878', hair: '#4a3a30', hat: 'cap', capColor: '#f0c030', top: '#f0c030', shortSleeve: true, apron: '#2a7a4a', apronLen: 'thigh', bottom: '#3a3a42', shoes: '#3a2a20', garment: 'apron' },
     onedari: { base: 0.35, perTp: 0.010 },
   },
-  // サンダル屋さん：海の家（サンダル・うきわなど ビーチの グッズ）の 前。食べものは 売っていないので 落とすものは なし（そのぶん TP が 多い）
+  // ビーチグッズ屋さん（id は sandalya のまま）：海の家（うきわ・ビーサン・ぼうし・すなあそびの どうぐなど）の 前。食べものは 売っていないので 落とすものは なし（そのぶん TP が 多い）
   sandalya: {
     kind: 'human',
     durability: 3,

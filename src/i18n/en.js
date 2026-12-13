@@ -371,7 +371,7 @@ export default {
     sanshin: { name: 'Sanshin Player', words: ['strum, strum~', 'no worries~'] },
     yakisobaya: { name: 'Yakisoba Cook', words: ['sizzle sizzle~', 'one large!'] },
     toumorokoshiya: { name: 'Corn Griller', words: ['smells great~', 'a little soy sauce'] },
-    sandalya: { name: 'Sandal Seller', words: ['beach sandals here', 'floats too!'] },
+    sandalya: { name: 'Beach Shop Clerk', words: ['floats, sandals, all here!', 'hats too!'] },
     kakigoriya: { name: 'Shaved Ice Seller', words: ['nice and cool', 'lots of syrup'] },
     ramenya: { name: 'Ramen Cook', words: ['welcome!', 'one bowl?'] },
     odenya: { name: 'Oden Stall Guy', words: ['warm up, pal', 'the radish is good'] },
@@ -406,6 +406,6 @@ export default {
     konbini: 'MART', hotel: 'HOTEL', station: 'STATION',
     omiyage: 'GIFTS', dango: 'DANGO', senbei: 'CRACKERS', ocha: 'TEA',
     bar: 'BAR', karaoke: 'KARAOKE', izakaya: 'PUB', snack: 'SNACK', yakitori: 'YAKITORI', oden: 'ODEN', game: 'GAMES',
-    takoyaki: 'TAKOYAKI', okonomiyaki: 'OKONOMI', kushikatsu: 'KUSHIKATSU', udon: 'UDON', kakigori: 'SHAVED ICE', soba: 'SOBA', uminoie: 'BEACH HUT', yakisoba: 'YAKISOBA', toumorokoshi: 'CORN', sandal: 'SANDALS',
+    takoyaki: 'TAKOYAKI', okonomiyaki: 'OKONOMI', kushikatsu: 'KUSHIKATSU', udon: 'UDON', kakigori: 'SHAVED ICE', soba: 'SOBA', uminoie: 'BEACH HUT', yakisoba: 'YAKISOBA', toumorokoshi: 'CORN', sandal: 'BEACH SHOP',
   },
 };
