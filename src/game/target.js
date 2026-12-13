@@ -244,6 +244,13 @@ export class Spawner {
       const near = this.spots.filter((s) => s.y > y0 && s.y < y0 + TILE && s.x > b.c * TILE && s.x < (b.c + b.w) * TILE);
       (this.shopSpots[b.sign] ??= []).push(...near);
     }
+    // 屋台（小物の yataiRamen・yataiOden など）も その 名前の お店に なる（yataiOden → oden）。屋台の 前（下）の 近く
+    for (const p of town.props) {
+      const m = /^yatai(\w+)$/.exec(p.type);
+      if (!m) continue;
+      const near = this.spots.filter((s) => s.y > p.y && s.y < p.y + TILE * 1.5 && Math.abs(s.x - p.x) < TILE * 1.5);
+      (this.shopSpots[m[1].toLowerCase()] ??= []).push(...near);
+    }
   }
 
   fill(cat) {

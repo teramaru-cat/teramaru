@@ -10,7 +10,7 @@ export const ZUKAN = [
   'ol', 'olB', 'student', 'studentB', 'studentC', 'traveler', 'travelerC', // えきまえ
   'monk', 'kimono', 'kimonoB', 'dangoya', 'omiyageya', // おてらどおり
   'yopparai', 'yopparaiB', 'yakitoriya', // よるの はんかがい
-  'kurofuku', 'kurofukuB', 'oyabun', // おやおやおやぶん
+  'ramenya', 'odenya', 'yobikomi', 'mama', 'kurofuku', 'kurofukuB', 'oyabun', // おやおやおやぶん（まよなかの ひろば）
   'skier', 'skierB', 'yukikaki', 'tabibito', // ゆきの きたぐに
 ];
 

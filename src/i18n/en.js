@@ -347,6 +347,10 @@ export default {
     skierB: { name: 'Skier in Blue', words: ['swish', 'pretty snow~'] },
     yukikaki: { name: 'Snow Shoveler', words: ['heave-ho', 'so much snow'] },
     tabibito: { name: 'Winter Traveler', words: ['brrr~', 'so warm~'] },
+    ramenya: { name: 'Ramen Cook', words: ['welcome!', 'one bowl?'] },
+    odenya: { name: 'Oden Stall Lady', words: ['warm up, dear', 'the radish is good'] },
+    yobikomi: { name: 'Izakaya Barker', words: ['come on in!', 'one drink?'] },
+    mama: { name: 'Snack Bar Mama', words: ['oh, welcome', 'what a cute guest'] },
     kurofuku: { name: 'Kobukobu Kobun', winText: 'Kobu~n...', words: ['kobu kobu', 'kobu~n'] },
     kurofukuB: { name: 'Kobun in a Red Tie', winText: 'Kobu~n...', words: ['kobu kobu', 'kobu~n'] },
     oyabun: { name: 'Oyaoya Oyabun', winText: 'Oyaoya~', words: ['oyaoya', 'there there'] },
@@ -368,7 +372,7 @@ export default {
   },
   item: {
     bread: 'Bread', onigiri: 'Rice Ball', candy: 'Candy', fish: 'Fish',
-    meat: 'Meat', tomato: 'Tomato', jerky: 'Jerky', crumbs: 'Crumbs', ekiben: 'Ekiben Lunch', dango: 'Dango', manju: 'Manju Bun', yakitori: 'Yakitori', jagabata: 'Butter Potato',
+    meat: 'Meat', tomato: 'Tomato', jerky: 'Jerky', crumbs: 'Crumbs', ekiben: 'Ekiben Lunch', dango: 'Dango', manju: 'Manju Bun', yakitori: 'Yakitori', yakiimo: 'Sweet Potato',
   },
   sign: {
     bakery: 'BAKERY', fish: 'FISH', cafe: 'CAFE', books: 'BOOKS', flowers: 'FLOWERS', market: 'MARKET',

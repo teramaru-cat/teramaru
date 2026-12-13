@@ -334,6 +334,57 @@ export const TARGETS = {
     look: { skin: '#e8b890', hair: '#2a2a30', hat: 'band', bandColor: '#f6f2ea', top: '#f6f2ea', apron: '#2a2a30', bottom: '#3a3a42', shoes: '#3a2a20', garment: 'apron', apronLen: 'thigh' },
     onedari: { base: 0.35, perTp: 0.010 },
   },
+  // ---- まよなかの ひろば（2-ボス）の お店の 人（見た目は ヴィジュアル班。前かけは 腰まで）----
+  // ラーメン屋の おじさん：ラーメン屋・ラーメンの 屋台の 前。湯切りで 足ぶみ。（ラーメンの 絵が できたら drops を ramen に）
+  ramenya: {
+    kind: 'human',
+    durability: 4,
+    tp: 12,
+    drops: null,
+    shop: 'ramen',
+    motion: 'stomp',
+    period: 1.6,
+    legs: [{ x: -18, y: 0, r: 7 }, { x: 18, y: 0, r: 7 }],
+    look: { skin: '#e8b890', hair: '#2a2a30', hat: 'band', bandColor: '#f6f2ea', top: '#2a2a30', apron: '#8a2a24', bottom: '#3a3a42', shoes: '#3a2a20', garment: 'apron', apronLen: 'hip' },
+    onedari: { base: 0.35, perTp: 0.010 },
+  },
+  // おでん屋台の おかみさん：おでんの 屋台の 前に 立っている。（おでんの 絵が できたら drops を oden に）
+  odenya: {
+    kind: 'human',
+    durability: 3,
+    tp: 10,
+    drops: null,
+    shop: 'oden',
+    motion: 'still',
+    legs: [{ x: -15, y: 0, r: 6 }, { x: 15, y: 0, r: 6 }],
+    look: { skin: '#f2c9a0', hair: '#4a3a30', bun: true, top: '#5a6a8a', apron: '#f6f2ea', bottom: '#5a6a8a', shoes: '#3a2a20', garment: 'apron', apronLen: 'hip' },
+    onedari: { base: 0.40, perTp: 0.010 },
+  },
+  // いざかやの よびこみ：はっぴ。いざかやの 前で「いらっしゃい！」と 元気に 足ぶみ。やきとりを 落とす
+  yobikomi: {
+    kind: 'human',
+    durability: 3,
+    tp: 9,
+    drops: { item: 'yakitori', count: 3 },
+    shop: 'izakaya',
+    motion: 'stomp',
+    period: 1.1,
+    legs: [{ x: -18, y: 0, r: 7 }, { x: 18, y: 0, r: 7 }],
+    look: { skin: '#eccaa8', hair: '#2a2a30', hat: 'band', bandColor: '#f6f2ea', top: '#2a3a6a', happi: '#f6f2ea', bottom: '#2a2a30', shoes: '#3a2a20', garment: 'happi' },
+    onedari: { base: 0.35, perTp: 0.010 },
+  },
+  // スナックの ママ：きもの（すそが せまくて 足2本で 柱1本）。スナックの 前に 立っている。おかし（スナック）を 落とす
+  mama: {
+    kind: 'human',
+    durability: 4,
+    tp: 14,
+    drops: { item: 'candy', count: 3 },
+    shop: 'snack',
+    motion: 'still',
+    legs: [{ x: 0, y: 0, r: 13, pair: [-7, 7] }],
+    look: { skin: '#f6d0b0', hair: '#2a2024', bun: true, top: '#6a3a8a', kimono: '#f0c8e0', obi: '#e0b040', legs: '#f6f2ea', shoes: '#2a1d17', garment: 'kimono' },
+    onedari: { base: 0.40, perTp: 0.010 },
+  },
   // くろい スーツの 人（おやおやおやぶんの こぶこぶこぶん）。はんかがいでは 2人で よこぎる だけ（game/kuro.js）。
   // おやぶん戦では おやぶんの まわりを 等間隔で 見まわっていて、てらまりんぐ できる（メロメロに なると「こぶ〜ん…」と すわりこむ。game/oyabun.js）
   //   （sunglasses：黒い めがね。絵は ヴィジュアル班）
@@ -410,12 +461,12 @@ export const TARGETS = {
     wander: 12,
     onedari: { base: 0.30, perTp: 0.009 },
   },
-  // ゆきかきの おじさん：耳あての ついた 帽子と 長ぐつ、スコップ。その場で ゆきを かいている（足ぶみ）。じゃがバターを 落とす
+  // ゆきかきの おじさん：耳あての ついた 帽子と 長ぐつ、スコップ。その場で ゆきを かいている（足ぶみ）。焼きいもを 落とす
   yukikaki: {
     kind: 'human',
     durability: 4,
     tp: 12,
-    drops: { item: 'jagabata', count: 4 },
+    drops: { item: 'yakiimo', count: 4 },
     motion: 'stomp',
     period: 1.7,
     legs: [{ x: -18, y: 0, r: 7 }, { x: 18, y: 0, r: 7 }],
@@ -427,7 +478,7 @@ export const TARGETS = {
     kind: 'human',
     durability: 4,
     tp: 14,
-    drops: { item: 'jagabata', count: 3 },
+    drops: { item: 'yakiimo', count: 3 },
     motion: 'still',
     legs: [{ x: -16, y: 0, r: 7 }, { x: 16, y: 0, r: 7 }, { x: 58, y: 6, r: 22, suitcase: true }],
     look: { skin: '#f2c9a0', hair: '#2a2a30', hat: 'knit', capColor: '#8a5a3a', top: '#c8b08a', bottom: '#4a4a52', shoes: '#3a2a20', boots: true, suitcase: '#c84a4a', longCoat: true, muffler: '#c84040', garment: 'coat' },
@@ -558,7 +609,7 @@ export const ITEMS = {
   dango: { fp: 2 }, // おだんご（きもの・だんご屋さん）
   manju: { fp: 2 }, // おまんじゅう（おみやげ屋さん）
   yakitori: { fp: 2 }, // やきとり（やきとり屋さん・よっぱらい）
-  jagabata: { fp: 3 }, // じゃがバター（ゆきかきの おじさん・ふゆの りょこうの人）
+  yakiimo: { fp: 3 }, // 焼きいも（ゆきかきの おじさん・ふゆの りょこうの人）
 };
 
 // 食べものの名前は i18n の item.<id>

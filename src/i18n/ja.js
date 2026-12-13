@@ -356,6 +356,10 @@ export default {
     skierB: { name: '青い ウェアの スキーの人', words: ['すいすい', 'ゆき きれい〜'] },
     yukikaki: { name: 'ゆきかきの おじさん', words: ['よいしょ', 'つもったなぁ'] },
     tabibito: { name: 'ふゆの りょこうの人', words: ['しばれるね〜', 'あったか〜'] },
+    ramenya: { name: 'ラーメン屋の おじさん', words: ['へい らっしゃい', 'あっさり いっぱい'] },
+    odenya: { name: 'おでん屋台の おかみさん', words: ['あったまって いきな', 'だいこん しみてるよ'] },
+    yobikomi: { name: 'いざかやの よびこみ', words: ['いらっしゃい！', 'いっぱい どう？'] },
+    mama: { name: 'スナックの ママ', words: ['あら いらっしゃい', 'かわいい おきゃくさん'] },
     kurofuku: { name: 'こぶこぶこぶん', winText: 'こぶ〜ん…', words: ['こぶこぶ', 'こぶ〜ん'] },
     kurofukuB: { name: 'あかい ネクタイの こぶこぶこぶん', winText: 'こぶ〜ん…', words: ['こぶこぶ', 'こぶ〜ん'] },
     oyabun: { name: 'おやおやおやぶん', winText: 'おやおや〜', words: ['おやおや', 'よしよし'] },
@@ -378,7 +382,7 @@ export default {
   },
   item: {
     bread: '食パン', onigiri: 'おにぎり', candy: 'お菓子', fish: 'おさかな',
-    meat: 'ほねつき肉', tomato: 'トマト', jerky: 'ジャーキー', crumbs: 'パンくず', ekiben: 'えきべん', dango: 'おだんご', manju: 'おまんじゅう', yakitori: 'やきとり', jagabata: 'じゃがバター',
+    meat: 'ほねつき肉', tomato: 'トマト', jerky: 'ジャーキー', crumbs: 'パンくず', ekiben: 'えきべん', dango: 'おだんご', manju: 'おまんじゅう', yakitori: 'やきとり', yakiimo: 'やきいも',
   },
   // 街の看板
   sign: {

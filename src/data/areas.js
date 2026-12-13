@@ -144,7 +144,8 @@ export const AREAS = [
         // まず おやぶんの まわりから にげる こぶこぶこぶん 4人を メロメロに → おやぶんが あいてに なる → おやぶんを メロメロに したら 勝ち。
         // おやぶんの 足ぶみ（「おやおや！」の あと）に ふまれたら 一発で まけ。時間切れも まけ。ほかの猫・ねこずきの人は 出ない
         map: HIROBA,
-        targets: { salaryman: 3, ol: 2, olB: 2, yopparai: 3, yopparaiB: 3, yakitoriya: 2 }, // ふつうの 人は ひろばの 外がわを 歩く（地図の crowdOut）
+        // ふつうの 人は ひろばの 外がわを 歩く（地図の crowdOut）。お店の 人は ラーメン屋・おでんの 屋台・いざかや・スナックの 前
+        targets: { salaryman: 3, ol: 2, olB: 2, yopparai: 2, yopparaiB: 2, ramenya: 2, odenya: 1, yobikomi: 2, mama: 2 },
         rules: { water: true, food: true, fever: true, voice: true },
         intro: ['oyabun'],
         unlock: { after: 'hankagai', score: 3000 },
