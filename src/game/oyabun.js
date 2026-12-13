@@ -19,6 +19,7 @@ import { drawVoiceBox, shownChars, totalChars } from './voice.js';
 import { PopText } from './effects.js';
 import { Target } from './target.js';
 import { audio } from '../core/audio.js';
+import { save } from '../core/save.js';
 import { tr } from '../i18n/index.js';
 
 const TAG = ['#f4f0e6', '#4a4852', '#3e3c46']; // おやぶんの 名札の 色（白い スーツ）
@@ -29,6 +30,8 @@ export class OyabunBattle {
   constructor(play) {
     this.play = play;
     this.feverLearned = true; // ボスねこ戦で もう おぼえている
+    this.voiceLearned = !!play.game.save.learned?.voice; // てらまるボイス（こぶんを 2人 メロメロに すると ウィルニャが おしえてくれる。一度 おぼえたら つぎから さいしょから）
+    this.learnedBanner = 0;
     this.dialog = null;
     this.judge = null; // play.js が 見る（ここでは つかわない）
     this.now = 0;
@@ -60,12 +63,14 @@ export class OyabunBattle {
     this.say(tr(first ? 'oyabun.open' : 'oyabun.openShort'));
   }
 
-  say(pages, done) { this.dialog = { pages: pages.map((lines) => ({ lines })), i: 0, t: 0, done }; }
+  // pages：おやぶんの セリフ（行の 配列の 配列）。who: 'voice' なら ウィルニャ
+  say(pages, done, who = 'oyabun') { this.dialog = { pages: pages.map((lines) => ({ lines, who })), i: 0, t: 0, done }; }
 
   // true のあいだは、プレイ画面の更新を止める（セリフ）
   update(dt) {
     this.now += dt;
     if (this.goBanner > 0) this.goBanner -= dt;
+    if (this.learnedBanner > 0) this.learnedBanner -= dt;
     if (this.dialog) { this.updateDialog(dt); return true; }
     return false;
   }
@@ -115,12 +120,31 @@ export class OyabunBattle {
   // こぶんを 輪の 上に おく（すわりこんだ こぶんは そのまま）
   place(dt) {
     const [rx, ry] = BAL.oyabun.patrol;
+    const cat = this.play.cat;
     for (const k of this.kobun) {
       if (k.state !== 'idle') { k.walking = false; continue; }
       const a = k.a;
-      const nx = this.cx + Math.cos(a) * rx;
-      const ny = this.cy + Math.sin(a) * ry;
-      k.walking = dt > 0 && !k.held && Math.hypot(nx - k.x, ny - k.y) > 0.01;
+      let nx = this.cx + Math.cos(a) * rx;
+      let ny = this.cy + Math.sin(a) * ry;
+      // てらまるボイスで よばれた → てらまるへ。おわったら 持ち場へ 歩いて もどる
+      if (k.held) { k.walking = false; continue; }
+      if (k.callT > 0 || k.off) {
+        const called = k.callT > 0;
+        if (called) k.callT -= dt;
+        const gx = called ? cat.x : nx;
+        const gy = called ? cat.y : ny;
+        const d = Math.hypot(gx - k.x, gy - k.y);
+        const st = Math.min(d, BAL.voice.speed * dt);
+        if (d > 0.01) {
+          if (Math.abs(gx - k.x) > 0.5) k.flip = gx < k.x;
+          k.x += ((gx - k.x) / d) * st;
+          k.y += ((gy - k.y) / d) * st;
+        }
+        k.walking = d > (called ? 4 : 0.5);
+        k.off = called || d > 1;
+        continue;
+      }
+      k.walking = dt > 0 && Math.hypot(nx - k.x, ny - k.y) > 0.01;
       if (Math.abs(nx - k.x) > 0.01) k.flip = nx < k.x;
       k.x = nx;
       k.y = ny;
@@ -146,6 +170,7 @@ export class OyabunBattle {
       t.charmed = true; // 頭の上で ハート
       t.walking = false;
       this.sat++;
+      if (!this.voiceLearned && this.sat === BAL.voice.learnAt) this.teachVoice();
       if (this.sat >= this.kobun.length) {
         this.say(tr('oyabun.awake'), () => {
           this.awake = true;
@@ -157,6 +182,21 @@ export class OyabunBattle {
     }
     t.leave(P.cat.x, P.cat.y);
   }
+
+  // ウィルニャが てらまるボイスを おしえてくれる
+  teachVoice() {
+    this.say(tr('oyabun.voice'), () => {
+      this.voiceLearned = true;
+      this.learnedBanner = 2.6;
+      audio.sfx('fever');
+      const sv = this.play.game.save;
+      sv.learned = { ...(sv.learned ?? {}), voice: true };
+      save(sv);
+    }, 'voice');
+  }
+
+  // てらまるボイスで よべる 相手（こぶんだけ。おやぶんは うごかない）
+  callable(t) { return this.kobun.includes(t); }
 
   // おやぶんの 足ぶみで「ふまれそう！」（scenes/ringing.js から）。いまの 回数を かえす
   addStomp() { return ++this.stomps; }
@@ -208,6 +248,14 @@ export class OyabunBattle {
       panel(ctx, x, y, w, 18, UI.cream);
       drawText(ctx, label, x + 8, y + 5, { font: 'small', color: UI.red });
     }
+    // 「てらまるボイスを おぼえた！」
+    if (this.learnedBanner > 0 && !this.dialog) {
+      const rainbow = ['#ff5080', '#f8a020', '#e8c000', '#40b040', '#3090e0', '#9050e0'];
+      ctx.globalAlpha = Math.min(1, this.learnedBanner * 2);
+      drawText(ctx, tr('oyabun.learned'), W / 2, 48, { font: 'small', scale: 2, color: rainbow[Math.floor(this.now * 8) % rainbow.length], outline: UI.white, align: 'center' });
+      drawText(ctx, tr('oyabun.learnedSub'), W / 2, 70, { font: 'small', color: UI.ink, outline: UI.white, align: 'center' });
+      ctx.globalAlpha = 1;
+    }
     // 「おやぶんが あいてに なった！」
     if (this.goBanner > 0 && !this.dialog) {
       ctx.globalAlpha = Math.min(1, this.goBanner * 2);
@@ -223,9 +271,10 @@ export class OyabunBattle {
     const H = screen.H;
     const w = Math.min(W - 16, 300);
     const h = 3 * 10 + 8;
-    drawVoiceBox(ctx, d.pages[d.i].lines, {
+    const page = d.pages[d.i];
+    drawVoiceBox(ctx, page.lines, {
       x: Math.round(W / 2 - w / 2), y: H - h - 8, w, t: d.t, now: this.now, align: 'left', more: true,
-      label: tr('oyabun.name'), tag: TAG, sparkle: false,
+      ...(page.who === 'voice' ? {} : { label: tr('oyabun.name'), tag: TAG, sparkle: false }),
     });
   }
 }

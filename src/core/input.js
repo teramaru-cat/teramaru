@@ -18,6 +18,7 @@ export const KEY = {
   right: ['ArrowRight', 'KeyD'],
   confirm: ['Enter', 'Space'],
   pause: ['Escape', 'KeyP'],
+  voice: ['KeyV', 'KeyX'], // てらまるボイス
 };
 
 export const input = {

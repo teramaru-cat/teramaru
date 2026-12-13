@@ -36,6 +36,24 @@ export class Target {
     this.moving = false;
     // おやぶん戦の おやぶん・こぶん：うごきは game/oyabun.js が きめる（walking）
     if (this.driven) { this.moving = !!this.walking; return; }
+    // てらまるボイスで よばれた：てらまるの ところへ 歩いてくる（とどくと てらまりんぐが はじまる）
+    if (this.callT > 0 && this.state === 'idle' && !this.held) {
+      this.callT -= dt;
+      const c = this.callTo;
+      const dx = c.x - this.x;
+      const dy = c.y - this.y;
+      const d = Math.hypot(dx, dy);
+      if (d > 4) {
+        const st = Math.min(d, BAL.voice.speed * dt);
+        const nx = this.x + (dx / d) * st;
+        const ny = this.y + (dy / d) * st;
+        if (!town.blocked(nx, ny, FOOT_W, FOOT_H)) { this.x = nx; this.y = ny; this.moving = true; }
+        else if (!town.blocked(nx, this.y, FOOT_W, FOOT_H)) { this.x = nx; this.moving = true; }
+        else if (!town.blocked(this.x, ny, FOOT_W, FOOT_H)) { this.y = ny; this.moving = true; }
+        if (Math.abs(dx) > 1) this.flip = dx < 0;
+      }
+      return;
+    }
     if (this.state === 'leaving') {
       // てらまりんぐされて満足して去っていく
       this.leaveT += dt;

@@ -37,6 +37,7 @@ export const RULES = {
   catlover: 0, // ねこずきの人の 数（まちなか〜。game/catlover.js）
   owners: 0, // ライトで さがしている かいぬしさんの 数（よるの はんかがい〜。みつかったら おしまい。game/owners.js）
   kuro: false, // くろい スーツの 人が ときどき よこぎる（おやおやおやぶんの 前ぶれ。game/kuro.js）
+  voice: false, // てらまるボイス（まわりの 人を よびよせる。おやおやおやぶん戦で おぼえる。保存データの learned.voice）
   timer: true, // 制限時間（90秒）。false なら時間なし・スコアなし（チュートリアル）
 };
 
@@ -143,7 +144,7 @@ export const AREAS = [
         // おやぶんの 足ぶみ（「おやおや！」の あと）に ふまれたら 一発で まけ。時間切れも まけ。ほかの猫・ねこずきの人は 出ない
         map: HIROBA,
         targets: { salaryman: 4, ol: 2, olB: 2, yopparai: 3, yopparaiB: 3, yakitoriya: 2 },
-        rules: { water: true, food: true, fever: true },
+        rules: { water: true, food: true, fever: true, voice: true },
         intro: ['oyabun'],
         unlock: { after: 'hankagai', score: 3000 },
       },

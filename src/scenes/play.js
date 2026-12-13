@@ -33,6 +33,22 @@ import { Night } from '../game/night.js';
 import { save } from '../core/save.js';
 import { tr } from '../i18n/index.js';
 
+// てらまるボイスの 輪（「にゃ〜ん」が ひろがる）
+class VoiceRing {
+  constructor(x, y, r) { Object.assign(this, { x, y, r, t: 0 }); }
+  update(dt) { this.t += dt; return this.t < 0.5; }
+  draw(ctx) {
+    const k = this.t / 0.5;
+    const R = this.r * k;
+    ctx.fillStyle = `rgba(255,140,180,${0.8 * (1 - k)})`;
+    const n = 48;
+    for (let i = 0; i < n; i += 2) {
+      const a = (i / n) * Math.PI * 2;
+      ctx.fillRect(Math.round(this.x + Math.cos(a) * R), Math.round(this.y + Math.sin(a) * R * 0.6), 2, 2);
+    }
+  }
+}
+
 export class PlayScene {
   constructor(game, stageId = FIRST_STAGE) {
     this.game = game;
@@ -55,6 +71,8 @@ export class PlayScene {
     this.t = 0;
     this.pauseBtn = new Button('pause', '', { icon: 'pause', pad: 6 });
     this.confirmBtn = new Button('confirm', tr('play.confirm'), { pad: 6 });
+    this.voiceBtn = new Button('voice', tr('play.voiceBtn'), { pad: 6 }); // てらまるボイス（おぼえたら 出る）
+    this.voiceCool = 0; // てらまるボイスが また つかえるまでの 秒数
     // 1プレイ分の状態
     this.state = {
       timeLeft: BAL.playSeconds,
@@ -109,6 +127,7 @@ export class PlayScene {
     const W = screen.W;
     this.pauseBtn.place(W - 24, 4, 20, 16);
     this.confirmBtn.place(W - 58, screen.H - 30, 52, 22);
+    this.voiceBtn.place(W - 58, screen.H - 56, 52, 22);
   }
 
   // てらまるの画面上の位置
@@ -235,6 +254,11 @@ export class PlayScene {
         this.openPause();
         return;
       }
+      if (this.voiceOn() && this.voiceBtn.contains(p.x, p.y)) {
+        p.role = 'button:voice';
+        this.useVoice();
+        continue;
+      }
       if (this.confirmBtn.contains(p.x, p.y)) {
         p.role = 'button:confirm';
         if (this.onConfirm({ button: p })) return;
@@ -248,10 +272,12 @@ export class PlayScene {
       }
     }
     if (input.hit(KEY.confirm) && this.onConfirm({ key: true })) return;
+    if (input.hit(KEY.voice)) this.useVoice();
 
     this.tick(dt);
     if (this.banner > 0) this.banner -= dt;
     if (this.bubble > 0) this.bubble -= dt;
+    if (this.voiceCool > 0) this.voiceCool -= dt;
     if (this.feverIntro > 0) this.feverIntro -= dt;
 
     // 動けない動作（爪とぎ・トイレ・倒れる）
@@ -481,6 +507,30 @@ export class PlayScene {
     this.bubble = 1.0;
     this.needTpHint();
     return false;
+  }
+
+  // ---- てらまるボイス ----
+
+  // おぼえていて、この ステージで つかえるか（おやぶん戦では とちゅうで おぼえる）
+  voiceOn() { return !!this.rules.voice && (this.boss?.voiceLearned ?? !!this.game.save.learned?.voice); }
+
+  // 「にゃ〜ん」：まわりの 人が「てらまる〜？」と よってくる（とどくと てらまりんぐ）
+  useVoice() {
+    if (!this.voiceOn() || this.voiceCool > 0 || this.action || this.aim || this.leap) return;
+    const V = BAL.voice;
+    this.voiceCool = V.cooldown;
+    audio.sfx('meow');
+    this.fx.add(new PopText(this.cat.x, this.cat.y - 30, tr('play.voiceMeow'), UI.pink, 1.2));
+    this.fx.add(new VoiceRing(this.cat.x, this.cat.y - 6, V.radius));
+    let said = 0;
+    for (const t of this.spawner.targets) {
+      if (t.state !== 'idle' || t.held || t.def.kind === 'landmark') continue;
+      if (t.def.fixed && !this.boss?.callable?.(t)) continue;
+      if (Math.hypot(t.x - this.cat.x, t.y - this.cat.y) > V.radius) continue;
+      t.callT = V.call;
+      t.callTo = this.cat;
+      if (said++ < 3) this.fx.add(new PopText(t.x, t.y - 36, tr(t.def.fixed ? 'play.voiceKobun' : 'play.voiceCome'), UI.orangeD, 1.2));
+    }
   }
 
   // ---- おねだり ----
@@ -1389,6 +1439,13 @@ export class PlayScene {
     this.boss?.drawHud(ctx);
     this.drawOnedariHint(ctx);
     this.pauseBtn.draw(ctx, { pressed: this.pauseBtn.isHeld() });
+    if (this.voiceOn()) {
+      const cool = this.voiceCool > 0;
+      this.voiceBtn.label = cool ? `${Math.ceil(this.voiceCool)}` : tr('play.voiceBtn');
+      ctx.globalAlpha = cool ? 0.55 : 1;
+      this.voiceBtn.draw(ctx, { pressed: this.voiceBtn.isHeld() });
+      ctx.globalAlpha = 1;
+    }
     const ok = this.canOnedari();
     this.confirmBtn.label = ok ? tr('play.onedari') : tr('play.confirm');
     this.confirmBtn.draw(ctx, { pressed: this.confirmBtn.isHeld(), lit: ok && Math.floor(this.t * 2) % 2 === 0 });
