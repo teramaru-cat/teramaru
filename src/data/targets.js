@@ -538,7 +538,7 @@ export const TARGETS = {
     kind: 'human',
     durability: 3,
     tp: 10,
-    drops: { item: 'amazake', count: 3 },
+    drops: { item: 'amazake', count: 2 },
     shop: 'amazake',
     motion: 'still',
     legs: [{ x: -15, y: 0, r: 6 }, { x: 15, y: 0, r: 6 }],
