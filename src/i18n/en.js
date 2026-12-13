@@ -350,6 +350,8 @@ export default {
     tabibito: { name: 'Winter Traveler', words: ['brrr~', 'so warm~'] },
     yukiko: { name: 'Snow Kid', words: ['snowman time!', 'fluffy~'] },
     onsenkyaku: { name: 'Hot Spring Guest', words: ['what a nice bath~', 'toasty~'] },
+    yukikoB: { name: 'Kid in Blue', words: ['snowball fight!', 'so cold~'] },
+    onsenkyakuB: { name: 'Hot Spring Lady', words: ['lovely bath~', 'all warm~'] },
     amazakeya: { name: 'Amazake Seller', words: ['warms you right up', 'have a cup?'] },
     ramenya: { name: 'Ramen Cook', words: ['welcome!', 'one bowl?'] },
     odenya: { name: 'Oden Stall Guy', words: ['warm up, pal', 'the radish is good'] },
@@ -376,7 +378,7 @@ export default {
   },
   item: {
     bread: 'Bread', onigiri: 'Rice Ball', candy: 'Candy', fish: 'Fish',
-    meat: 'Meat', tomato: 'Tomato', jerky: 'Jerky', crumbs: 'Crumbs', ekiben: 'Ekiben Lunch', dango: 'Dango', manju: 'Manju Bun', yakitori: 'Yakitori', yakiimo: 'Sweet Potato', ramen: 'Ramen', oden: 'Oden',
+    meat: 'Meat', tomato: 'Tomato', jerky: 'Jerky', crumbs: 'Crumbs', ekiben: 'Ekiben Lunch', dango: 'Dango', manju: 'Manju Bun', yakitori: 'Yakitori', yakiimo: 'Sweet Potato', amazake: 'Amazake', onsentamago: 'Onsen Egg', ramen: 'Ramen', oden: 'Oden',
   },
   sign: {
     bakery: 'BAKERY', fish: 'FISH', cafe: 'CAFE', books: 'BOOKS', flowers: 'FLOWERS', market: 'MARKET',

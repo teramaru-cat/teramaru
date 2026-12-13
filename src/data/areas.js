@@ -162,7 +162,7 @@ export const AREAS = [
         // ゆきの きたぐに：一面の 雪の 町。スキーの人（ストックも 柱）・ゆきかきの おじさん・ふゆの りょこうの人。
         // ここで初めて こおり（上を 歩くと つるつる すべる）
         map: YUKIGUNI,
-        targets: { skier: 2, skierB: 2, yukikaki: 4, tabibito: 3, grandma: 2, yukiko: 3, onsenkyaku: 3, amazakeya: 1, odenya: 1 }, // スキーの人は 8 → 4（2026-12-13 ユーザー：多すぎ）
+        targets: { skier: 2, skierB: 2, yukikaki: 4, tabibito: 3, grandma: 2, yukiko: 2, yukikoB: 2, onsenkyaku: 2, onsenkyakuB: 2, amazakeya: 1, odenya: 1 }, // スキーの人は 8 → 4（2026-12-13 ユーザー：多すぎ）
         rules: { water: true, food: true, fever: true, voice: true, strays: 2, catlover: 2 },
         intro: ['yuki'],
         unlock: { after: 'oyabun', win: true },

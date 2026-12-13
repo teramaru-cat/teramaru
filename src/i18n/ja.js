@@ -359,6 +359,8 @@ export default {
     tabibito: { name: 'ふゆの りょこうの人', words: ['しばれるね〜', 'あったか〜'] },
     yukiko: { name: '雪あそびの 子ども', words: ['ゆきだるま つくろ！', 'もふもふ〜'] },
     onsenkyaku: { name: 'おんせん帰りの人', words: ['いい おゆだった〜', 'ぽかぽか〜'] },
+    yukikoB: { name: '青い ウェアの 子ども', words: ['ゆきがっせん しよ！', 'つめた〜い'] },
+    onsenkyakuB: { name: 'おんせん帰りの 女の人', words: ['いい おゆだったわ〜', 'ほかほか〜'] },
     amazakeya: { name: 'あまざけ屋さん', words: ['あったまるよ〜', 'いっぱい どうだい'] },
     ramenya: { name: 'ラーメン屋の おじさん', words: ['へい らっしゃい', 'あっさり いっぱい'] },
     odenya: { name: 'おでん屋台の おやじ', words: ['あったまって いきな', 'だいこん しみてるぜ'] },
@@ -386,7 +388,7 @@ export default {
   },
   item: {
     bread: '食パン', onigiri: 'おにぎり', candy: 'お菓子', fish: 'おさかな',
-    meat: 'ほねつき肉', tomato: 'トマト', jerky: 'ジャーキー', crumbs: 'パンくず', ekiben: 'えきべん', dango: 'おだんご', manju: 'おまんじゅう', yakitori: 'やきとり', yakiimo: 'やきいも', ramen: 'ラーメン', oden: 'おでん',
+    meat: 'ほねつき肉', tomato: 'トマト', jerky: 'ジャーキー', crumbs: 'パンくず', ekiben: 'えきべん', dango: 'おだんご', manju: 'おまんじゅう', yakitori: 'やきとり', yakiimo: 'やきいも', amazake: 'あまざけ', onsentamago: 'おんせんたまご', ramen: 'ラーメン', oden: 'おでん',
   },
   // 街の看板
   sign: {

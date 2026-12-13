@@ -486,7 +486,7 @@ export const TARGETS = {
     onedari: { base: 0.30, perTp: 0.009 },
   },
   // 雪あそびの 子ども：もこもこの スキーウェア・手ぶくろ・ニット帽で あたたかそう（子どもの 半そでの かわり。雪国だけ）。
-  //   ちょこちょこ うろうろ。おかしを 落とす（見た目は ヴィジュアル班に おねがい中。いまは かり）
+  //   ちょこちょこ うろうろ。おかしを 落とす（見た目は ヴィジュアル班。B は 青い ウェア）
   yukiko: {
     kind: 'human',
     durability: 2,
@@ -498,27 +498,47 @@ export const TARGETS = {
     look: { skin: '#f6d0a8', hair: '#3a2a20', hat: 'knit', capColor: '#f6f2ea', pompom: '#f070a0', top: '#f08ab0', bottom: '#2e3a5a', legs: '#2e3a5a', gloves: '#f6f2ea', quilt: true, muffler: '#f6f2ea', shoes: '#3a2a20', boots: true, garment: 'pants', child: true },
     wander: 10,
     onedari: { base: 0.20, perTp: 0.008 },
+  },  yukikoB: {
+    kind: 'human',
+    durability: 2,
+    tp: 12,
+    drops: { item: 'candy', count: 3 },
+    motion: 'lively',
+    legs: [{ x: -13, y: 0, r: 6 }, { x: 13, y: 0, r: 6 }],
+    sway: { x: 17, y: 7, speed: 0.95 },
+    look: { skin: '#f6d0a8', hair: '#3a2a20', hat: 'knit', capColor: '#d84040', pompom: '#f6f2ea', top: '#3a8ad0', bottom: '#f0f0f6', legs: '#f0f0f6', gloves: '#d84040', quilt: true, shoes: '#3a2a20', boots: true, garment: 'pants', child: true },
+    wander: 10,
+    onedari: { base: 0.20, perTp: 0.008 },
   },
   // おんせん帰りの人：ゆかたの 上に たんぜん（わた入れ）。手に タオル。ゆっくり 歩く（すそが せまくて 足2本で 柱1本）。
-  //   （見た目は ヴィジュアル班に おねがい中。いまは かり。おんせんたまごの 絵が できたら drops に）
+  //   おんせんたまごを 落とす（見た目は ヴィジュアル班。男の人。B は 女の人）
   onsenkyaku: {
     kind: 'human',
     durability: 3,
     tp: 11,
-    drops: null,
+    drops: { item: 'onsentamago', count: 2 },
     motion: 'still',
     legs: [{ x: 0, y: 0, r: 13, pair: [-7, 7] }],
     look: { skin: '#f2c9a0', male: true, hair: '#2a2a30', top: '#eef0f6', kimono: '#3a4a7a', obi: '#3a4a7a', tanzen: '#2e3a5a', towel: '#f6f2ea', legs: '#f2c9a0', shoes: '#c8a070', garment: 'kimono' },
     wander: 7,
     onedari: { base: 0.35, perTp: 0.010 },
+  },  onsenkyakuB: {
+    kind: 'human',
+    durability: 3,
+    tp: 11,
+    drops: { item: 'onsentamago', count: 2 },
+    motion: 'still',
+    legs: [{ x: 0, y: 0, r: 13, pair: [-7, 7] }],
+    look: { skin: '#f2c9a0', hair: '#3a2a24', bun: true, top: '#2e3a5a', kimono: '#f6f2ea', obi: '#d86070', tanzen: '#7a2a34', towel: '#f6f2ea', legs: '#f2c9a0', shoes: '#c8a070', garment: 'kimono' },
+    wander: 7,
+    onedari: { base: 0.35, perTp: 0.010 },
   },
-  // あまざけ屋さん：あまざけの 屋台の 前に 立っている。はちまき・はんてん。
-  //   （見た目と 屋台 yataiAmazake は ヴィジュアル班に おねがい中。あまざけの 絵が できたら drops に）
+  // あまざけ屋さん：あまざけの 屋台（yataiAmazake）の 前に 立っている おばあちゃん。はんてん。あまざけを 落とす（見た目は ヴィジュアル班）
   amazakeya: {
     kind: 'human',
     durability: 3,
     tp: 10,
-    drops: null,
+    drops: { item: 'amazake', count: 3 },
     shop: 'amazake',
     motion: 'still',
     legs: [{ x: -15, y: 0, r: 6 }, { x: 15, y: 0, r: 6 }],
@@ -650,6 +670,8 @@ export const ITEMS = {
   manju: { fp: 2 }, // おまんじゅう（おみやげ屋さん）
   yakitori: { fp: 2 }, // やきとり（やきとり屋さん・よっぱらい）
   yakiimo: { fp: 3 }, // 焼きいも（ゆきかきの おじさん・ふゆの りょこうの人）
+  amazake: { fp: 2 }, // あまざけ（あまざけ屋さん）
+  onsentamago: { fp: 3 }, // おんせんたまご（おんせん帰りの人）
   ramen: { fp: 4 }, // ラーメン（ラーメン屋の おじさん）
   oden: { fp: 2 }, // おでん（おでん屋台の おやじ）
 };
