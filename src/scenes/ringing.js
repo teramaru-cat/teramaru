@@ -261,10 +261,10 @@ export class RingingScene {
     g.state = 'wait';
     g.leg = null;
     g.t = B.stompEvery[0] + Math.random() * (B.stompEvery[1] - B.stompEvery[0]);
+    if (!this.inBig(L)) return false; // よろけた すぐ後（immune）でも、輪の 中なら 数える
     const dx = this.cat.x - L.x;
     const dy = this.cat.y - L.y;
     const d = Math.hypot(dx, dy) || 0.01;
-    if (d >= L.base.r + B.stompShock || this.immune > 0) return false;
     this.hit(dx / d, dy / d, true);
     const n = this.play.boss?.addStomp?.() ?? 0;
     if (n < B.stompMax) {
@@ -274,6 +274,11 @@ export class RingingScene {
     this.result = 'stomped';
     this.outWait = B.stompOut;
     return true;
+  }
+
+  // てらまるが 足ぶみの 赤い 輪に かかっているか（足もとの 影が 輪に 少しでも かかれば 中）
+  inBig(L) {
+    return Math.hypot(this.cat.x - L.x, this.cat.y - L.y) < L.base.r + BAL.oyabun.stompShock + BAL.ring.catR;
   }
 
   // 足ぶみの 足の 高さ（「おやおや！」の 間に だんだん 上がる）
@@ -533,7 +538,9 @@ export class RingingScene {
     const h = img.height * Z;
     let x = Math.round(p.x);
     const y = Math.round(p.y);
-    ctx.fillStyle = 'rgba(40,30,20,0.28)';
+    // おやぶんの 足ぶみの 輪に かかっている間は、足もとの 影が 赤く ちかちか（あぶない！）
+    const danger = this.big?.state === 'up' && this.inBig(this.big.leg);
+    ctx.fillStyle = danger ? (Math.floor(this.t * 10) % 2 ? 'rgba(224,48,48,0.85)' : 'rgba(224,48,48,0.45)') : 'rgba(40,30,20,0.28)';
     ctx.fillRect(x - 12, y - 2, 24, 4);
     ctx.fillRect(x - 8, y - 4, 16, 8);
     if (this.stun > 0) {
