@@ -1172,7 +1172,8 @@ export class PlayScene {
     ctx.drawImage(this.town.image, -cx, -cy);
 
     // 奥（上）から順に描く
-    const things = this.town.props.map((p) => ({ y: p.y, draw: () => this.drawProp(ctx, p, cx, cy) }));
+    // under の 小物（橋の らんかんなど）は いつも いちばん 奥（人や 猫は その 前）
+    const things = this.town.props.map((p) => ({ y: p.def.under ? -Infinity : p.y, draw: () => this.drawProp(ctx, p, cx, cy) }));
     for (const t of this.spawner.targets) if (t.state !== 'gone') things.push({ y: t.y, draw: () => t.draw(ctx, cx, cy) });
     if (this.boss) things.push(...this.boss.things(ctx, cx, cy));
     things.push(...this.finds.things(ctx, cx, cy));
