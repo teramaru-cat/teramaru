@@ -51,6 +51,14 @@ function outline(c, ctx) {
 export const GLASSES = { lens: '#eef4f6', eye: 'none' };
 // look のオプション：glasses（メガネのふちの色。目のまわりに丸いふち）・longHair（肩までの髪）・
 //   ponytail（ポニーテール）・bun（おだんご）・mustache（口ひげの色）・hat（chef | cap | band）
+// 目の 形（look.eyes。街の 絵：2×2 の 中・なでなで：2×3 の 中。どちらも 向かって 左の 目。[dx, dy]）。hi：左上に 光
+//   dot：ふつう（黒目に 光）| ito：糸目（よっぱらい）
+export const EYE_SHAPES = {
+  dot: { hi: true, town: [[0, 0], [1, 0], [0, 1], [1, 1]], big: [[0, 0], [1, 0], [0, 1], [1, 1], [0, 2], [1, 2]] },
+  ito: { hi: false, town: [[0, 1], [1, 1]], big: [[-1, 1], [0, 1], [1, 1]] },
+};
+// なでなでの 顔（アップ）だけ：女の人は 目じりに まつげ（向かって 左の 目。街の 絵には 描かない）
+export const LASH = [[-1, 0], [-2, -1]];
 const CHEEK = '#f4a8a0';
 const MOUTH = '#a05a4a'; // 口（赤すぎると血に見えるので、茶色がかった色）
 function drawHead(R, look, y0, mood = 'smile') {
@@ -185,6 +193,14 @@ function drawDeco(R, look, top, bot) {
     R(5, top, 2, 1, look.skin);
     R(5, top + 1, 2, bot - top - 1, look.inner ?? HARAGAKE);
   }
+  if (look.hanten && look.garment === 'apron') {
+    // はんてんを 前かけの 上に はおる：前を あけて えり（happi の 色）2本、あいだに 前かけ（胸は inner）。がらを 散らす
+    R(2, top, 3, bot - top, look.top); R(7, top, 3, bot - top, look.top);
+    R(4, top, 1, bot - top, look.happi); R(7, top, 1, bot - top, look.happi);
+    R(5, top, 2, 1, look.skin);
+    R(5, top + 1, 2, 1, look.inner ?? HARAGAKE);
+    for (const [x, dy] of [[3, 2], [8, 2], [2, 5], [9, 5], [1, 3], [10, 3]]) R(x, top + dy, 1, 1, look.hanten);
+  }
   if (look.buttons) for (const y of [top + 1, top + 4]) R(5, y, 2, 1, look.buttons);
   if (look.blouse) {
     // ジャケットの 胸元に ブラウス（V字に のぞく。えりの 先は 外へ）
@@ -263,8 +279,11 @@ function drawFace(R, look, y0, mood) {
         R(ex, y0 + 5, 2, 2, GLASSES.lens);
         if (GLASSES.eye !== 'none') R(ex + (ex === 3 ? 1 : 0), GLASSES.eye === 'tall' ? y0 + 5 : y0 + 6, 1, GLASSES.eye === 'tall' ? 2 : 1, INK);
       } else {
-        R(ex, y0 + 5, 2, 2, INK);
-        R(ex, y0 + 5, 1, 1, '#ffffff');
+        // 目の 形（look.eyes。EYE_SHAPES）：向かって 左の 目で 書いて、右の 目は 左右 はんてん
+        const sh = EYE_SHAPES[look.eyes ?? 'dot'];
+        const right = ex === 7;
+        for (const [dx, dy] of sh.town) R(ex + (right ? 1 - dx : dx), y0 + 5 + dy, 1, 1, INK);
+        if (sh.hi) R(ex, y0 + 5, 1, 1, '#ffffff');
       }
     }
   }
@@ -727,6 +746,10 @@ export function drawGarment(ctx, look, cx, bx, by = 0, ground = 112) {
     case 'apron':
       box(ctx, x - 32, -4, 64, 22, look.top);
       box(ctx, x - 26, -4, 52, APRON_LEN[apronLen(look)].ring + 4, look.apron);
+      if (look.hanten) {
+        ctx.fillStyle = look.hanten;
+        for (const [fx, fy] of [[-28, 4], [24, 4], [-30, 14], [26, 14]]) ctx.fillRect(E(x) + fx, fy, 2, 2);
+      }
       break;
     case 'longApron':
       box(ctx, x - 30, -4, 60, 18, look.top);

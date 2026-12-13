@@ -8,7 +8,7 @@
 // 最後にまわりへ1ドットのふち（INK）を付ける。
 
 import { makeCanvas, shade } from '../core/renderer.js';
-import { KIMONO_SEAM, KIMONO_OBI, apronLen, SAILOR, shortTop } from './people.js';
+import { KIMONO_SEAM, KIMONO_OBI, apronLen, SAILOR, shortTop, EYE_SHAPES, LASH } from './people.js';
 export { KIMONO_OBI };
 
 const INK = '#2a1d17';
@@ -501,6 +501,20 @@ function decorate(rows, look, child) {
       set(13, y, y === top ? 's' : 'g'); set(14, y, y === top ? 's' : 'g');
     }
   }
+  if (look.hanten && look.garment === 'apron' && !look.back && !child) {
+    // はんてんを 前かけの 上に はおる（街の 絵と 同じ）：えり（e）2本の 外は はんてん、内がわは 胸が inner（g）・下は 前かけ
+    const hem = g.findIndex((r) => r.includes('B'));
+    for (let y = top; y < (hem < 0 ? g.length : hem); y++) {
+      for (let x = 8; x <= 10; x++) if (g[y][x] === 'A') g[y][x] = 't';
+      set(11, y, 'e'); set(12, y, 'e');
+      for (const x of [13, 14]) set(x, y, y === top ? 's' : y < top + 5 ? 'g' : 'A');
+    }
+  }
+  if (look.hanten && !child) {
+    // はんてんの がら（6）：はんてんの 色（t）の ところに 小さい 点を ななめに 散らす
+    const hem = g.findIndex((r) => r.includes('B') || r.includes('K'));
+    for (let y = top + 1; y < (hem < 0 ? g.length : hem); y++) for (let x = 0; x < 15; x++) if (g[y][x] === 't' && y % 4 === 0 && (x + y / 2) % 4 === 0) g[y][x] = '6';
+  }
   if (look.garment === 'happi' && look.back && !child) {
     // はっぴの 背中：白い 丸の しるし（背紋）
     ['...ee', '.ee..', '.e...', 'e....', 'e....', '.e...', '.ee..', '...ee'].forEach((r, dy) => [...r].forEach((ch, dx) => { if (ch === 'e') set(10 + dx, top + 5 + dy, 'e'); }));
@@ -681,9 +695,12 @@ function drawFace(g, x0, y0, look, happy) {
       P(6, 13, 'o'); P(5, 12, 'o'); P(19, 13, 'o'); P(20, 12, 'o');
     }
   } else {
+    // 目の 形（look.eyes。街の 絵と 同じ EYE_SHAPES）：右の 目は 左右 はんてん。光は 左上
+    const sh = EYE_SHAPES[look.eyes ?? 'dot'];
     for (const ex of [8, 16]) {
-      for (let y = 14; y <= 16; y++) { P(ex, y, 'o'); P(ex + 1, y, 'o'); }
-      P(ex, 14, 'E');
+      for (const [dx, dy] of sh.big) P(ex + (ex === 16 ? 1 - dx : dx), 14 + dy, 'o');
+      if (sh.hi) P(ex, 14, 'E');
+      if (isFemale(look) && !look.glasses && (look.eyes ?? 'dot') === 'dot') for (const [dx, dy] of LASH) P(ex + (ex === 16 ? 1 - dx : dx), 14 + dy, 'o');
     }
   }
   if (ST.eyes === 'moe') {
@@ -860,7 +877,7 @@ export function makePortrait(look, pose = 'stand', opts = {}) {
   const pal = {
     o: INK, h: look.hair, s: look.skin, t: look.top, B: look.bottom ?? look.top, f: look.shoes, n: look.tie, W: WHITE,
     A: look.apron, T: look.bandColor && shade(look.bandColor, -0.3), K: look.skirt,
-    1: look.muffler, 2: look.goggles, 5: '#f6faff', 4: look.lining ?? '#e8dcc8', 3: look.capColor && shade(look.capColor, -0.2), L: look.legs ?? look.skin, S: look.socks ?? WHITE, C: look.capColor, D: look.bandColor ?? WHITE, Z: look.hairTie ?? '#e07a8a', e: look.happi, g: look.inner ?? '#2a2a30', x: look.obi, i: look.obi && shade(look.obi, -0.25), y: look.kimono,
+    1: look.muffler, 2: look.goggles, 5: '#f6faff', 4: look.lining ?? '#e8dcc8', 3: look.capColor && shade(look.capColor, -0.2), L: look.legs ?? look.skin, S: look.socks ?? WHITE, C: look.capColor, D: look.bandColor ?? WHITE, Z: look.hairTie ?? '#e07a8a', e: look.happi, 6: look.hanten, g: look.inner ?? '#2a2a30', x: look.obi, i: look.obi && shade(look.obi, -0.25), y: look.kimono,
     E: '#ffffff', k: CHEEK, m: MOUTH, M: look.mustache, G: look.glasses, X: look.cane,
     Y: look.ribbonColor ?? '#d84040', N: look.catEars, p: '#f0a0b0',
     q: look.sailor, r: look.scarf, z: look.buttons, c: look.catShirt,
@@ -1157,6 +1174,17 @@ export function makeBigBack(look, pose = 'sit', scale = 1.4, opts = {}) {
     }
     kimonoBody(g, 0, true, 16, 12);
   }
+  if (look.hanten) {
+    // はんてんの がら（前の 絵と 同じ 間かく・同じ 1ドットを アップの 大きさで）：はんてんの 色（t）の ところに ななめに 散らす
+    const d = Math.max(1, Math.round(u)), p = d * 4;
+    const hem = g.findIndex((r, i) => i > shY && r.includes('B'));
+    for (let i = 0, y = shY + d; y < (hem < 0 ? H : hem) - d; i++, y += p) for (let j = -12; j <= 12; j++) {
+      const x0 = Math.round(cx + (j + (i % 2) * 0.5) * p - d / 2);
+      let ok = true;
+      for (let yy = y; yy < y + d; yy++) for (let xx = x0; xx < x0 + d; xx++) if (g[yy]?.[xx] !== 't') ok = false;
+      if (ok) for (let yy = y; yy < y + d; yy++) for (let xx = x0; xx < x0 + d; xx++) g[yy][xx] = '6';
+    }
+  }
   if (look.garment === 'happi') {
     // はっぴの 背中：白い 丸の しるし（背紋。前の 絵の うしろ姿と 同じ）
     const cy = shY + R(10);
@@ -1181,7 +1209,7 @@ export function makeBigBack(look, pose = 'sit', scale = 1.4, opts = {}) {
 
   const pal = {
     o: INK, h: look.hair, s: look.skin, t: look.top, B: look.bottom ?? look.top, f: look.shoes, W: WHITE,
-    K: look.skirt, L: look.legs ?? look.skin, C: look.capColor, D: look.bandColor ?? (look.ponytail ? '#e07a8a' : WHITE), Z: look.hairTie ?? '#e07a8a', e: look.happi, x: look.obi, i: look.obi && shade(look.obi, -0.25), y: look.kimono, Q: look.obijime ?? look.top, X: look.cane,
+    K: look.skirt, L: look.legs ?? look.skin, C: look.capColor, D: look.bandColor ?? (look.ponytail ? '#e07a8a' : WHITE), Z: look.hairTie ?? '#e07a8a', e: look.happi, 6: look.hanten, x: look.obi, i: look.obi && shade(look.obi, -0.25), y: look.kimono, Q: look.obijime ?? look.top, X: look.cane,
     U: '#8a7868', // くつの裏
     S: look.socks ?? WHITE,
     l: shade(look.top, -0.3), // ジャケットの すそ
