@@ -918,12 +918,14 @@ function snowTreeBare() {
   const img = x.getImageData(0, 0, 26, 36);
   const isTr = (xx, yy) => yy >= 0 && img.data[(yy * 26 + xx) * 4 + 3] > 0;
   for (let yy = 1; yy < 36; yy++) for (let xx = 0; xx < 26; xx++) if (isTr(xx, yy) && !isTr(xx, yy - 1) && yy < 26) px(xx, yy - 1, SNOW);
-  // 外がわの ふち
-  const all = x.getImageData(0, 0, 26, 36);
-  const on = (xx, yy) => xx >= 0 && yy >= 0 && xx < 26 && yy < 36 && all.data[(yy * 26 + xx) * 4 + 3] > 0;
-  x.fillStyle = INK;
-  for (let yy = 0; yy < 36; yy++) for (let xx = 0; xx < 26; xx++) if (!on(xx, yy) && [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([dx, dy]) => on(xx + dx, yy + dy))) x.fillRect(xx, yy, 1, 1);
-  return { img: c, ox: 13, oy: 35, solid: { w: 6, h: 4 } };
+  // 外がわの ふち：はしに ついた 雪や 枝の 先も かこめるように、まわりに 1ドット ずつ 広げた 絵に うつしてから 描く
+  const [c2, x2] = makeCanvas(28, 38);
+  x2.drawImage(c, 1, 1);
+  const all = x2.getImageData(0, 0, 28, 38);
+  const on = (xx, yy) => xx >= 0 && yy >= 0 && xx < 28 && yy < 38 && all.data[(yy * 28 + xx) * 4 + 3] > 0;
+  x2.fillStyle = INK;
+  for (let yy = 0; yy < 38; yy++) for (let xx = 0; xx < 28; xx++) if (!on(xx, yy) && [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([dx, dy]) => on(xx + dx, yy + dy))) x2.fillRect(xx, yy, 1, 1);
+  return { img: c2, ox: 14, oy: 36, solid: { w: 6, h: 4 } };
 }
 
 // 雪だるま（2段。バケツの 帽子・炭の 目・にんじんの 鼻・木の 枝の 手）
