@@ -80,6 +80,10 @@ export const KUIDAORE = {
     // ベンチ（川ぞい）
     { type: 'bench', ...at(30, 14) },
     { type: 'bench', ...at(36, 19) },
+    // たこやきの 屋台（大どおり。たこやき屋さんが 前に 立つ）
+    { type: 'yataiTakoyaki', ...at(46, 9) },
+    // 橋の らんかん（橋の 左右の はし。川の 上下を おおう。絵は 足もとが 下の まん中）
+    ...[13 * T + 4, 17 * T - 4, 42 * T + 4, 46 * T - 4].map((x) => ({ type: 'bridgeRail', x, y: 19 * T + 8 })),
     // 自転車
     { type: 'bicycle', ...at(28, 32) },
     { type: 'bicycle', ...at(30, 32) },

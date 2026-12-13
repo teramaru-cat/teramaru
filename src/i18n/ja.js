@@ -369,6 +369,7 @@ export default {
     takoyakiya: { name: 'たこやき屋さん', words: ['あつあつ やで', 'くるっと な'] },
     okonomiyakiya: { name: 'お好み焼き屋さん', words: ['ええ においやろ', 'ソース たっぷり'] },
     geinin: { name: '芸人さん', winText: 'なんでやねん！', words: ['もう ええわ', 'おおきに〜'] },
+    geininB: { name: 'メガネの 芸人さん', winText: 'なんでやねん！', words: ['ありがとう ございました〜', 'ほんまかいな'] },
     obachan: { name: 'あめちゃんの おばちゃん' },
     ramenya: { name: 'ラーメン屋の おじさん', words: ['へい らっしゃい', 'あっさり いっぱい'] },
     odenya: { name: 'おでん屋台の おやじ', words: ['あったまって いきな', 'だいこん しみてるぜ'] },

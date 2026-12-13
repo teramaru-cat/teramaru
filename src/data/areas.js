@@ -174,7 +174,7 @@ export const AREAS = [
         // くいだおれ どおり：食べものやさんが ならぶ 大どおりと 川。たこやき屋さん・お好み焼き屋さん・芸人さん。人が とても 多い。
         // ここで初めて あめちゃんの おばちゃん（近づくと あめちゃんを くれるが、おしゃべりで 少し 動けない。game/obachan.js）
         map: KUIDAORE,
-        targets: { salaryman: 4, ol: 2, olB: 2, traveler: 2, travelerC: 2, student: 2, studentB: 1, studentC: 1, family: 2, grandma: 2, takoyakiya: 2, okonomiyakiya: 2, geinin: 3 },
+        targets: { salaryman: 3, ol: 2, olB: 2, traveler: 2, travelerC: 2, student: 2, studentB: 1, studentC: 1, family: 2, grandma: 2, takoyakiya: 2, okonomiyakiya: 2, geinin: 2, geininB: 2 },
         rules: { water: true, food: true, fever: true, voice: true, strays: 2, catlover: 2, obachan: 3 },
         intro: ['kuidaore'],
         unlock: { after: 'yukiguni', score: 3000 },

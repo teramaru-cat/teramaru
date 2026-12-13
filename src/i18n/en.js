@@ -360,6 +360,7 @@ export default {
     takoyakiya: { name: 'Takoyaki Cook', words: ['piping hot!', 'flip, flip'] },
     okonomiyakiya: { name: 'Okonomiyaki Cook', words: ['smells good, huh?', 'lots of sauce'] },
     geinin: { name: 'Comedian', winText: 'No way!', words: ['that is enough!', 'thank you~'] },
+    geininB: { name: 'Comedian in Glasses', winText: 'Come on!', words: ['thanks, folks~', 'for real?'] },
     obachan: { name: 'Candy Lady' },
     ramenya: { name: 'Ramen Cook', words: ['welcome!', 'one bowl?'] },
     odenya: { name: 'Oden Stall Guy', words: ['warm up, pal', 'the radish is good'] },

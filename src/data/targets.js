@@ -533,7 +533,7 @@ export const TARGETS = {
     wander: 7,
     onedari: { base: 0.35, perTp: 0.010 },
   },
-  // ---- くいだおれ どおり（3-2）。見た目は かり（ヴィジュアル班に おねがい中）----
+  // ---- くいだおれ どおり（3-2）。見た目は ヴィジュアル班----
   // たこやき屋さん：たこやき屋の 前。はちまきに はっぴ。たこやきを くるっと かえす 足ぶみ。たこやきを 落とす
   takoyakiya: {
     kind: 'human',
@@ -570,6 +570,18 @@ export const TARGETS = {
     sway: { x: 16, y: 5, speed: 1.1 },
     legs: [{ x: -16, y: 0, r: 7 }, { x: 16, y: 0, r: 7 }],
     look: { skin: '#f4c8a0', hair: '#2a2a30', top: '#f0c020', tie: '#d84030', bottom: '#f0c020', shoes: '#2a1d17', garment: 'coat' },
+    wander: 10,
+    onedari: { base: 0.50, perTp: 0.010 },
+  },  // 芸人さん（水色の 上下に ピンクの ネクタイ・まるメガネ。look は ヴィジュアル班）
+  geininB: {
+    kind: 'human',
+    durability: 4,
+    tp: 16,
+    drops: null,
+    motion: 'lively',
+    sway: { x: 16, y: 5, speed: 1.1 },
+    legs: [{ x: -16, y: 0, r: 7 }, { x: 16, y: 0, r: 7 }],
+    look: { skin: '#f4c8a0', hair: '#2a2a30', top: '#40b0e0', bottom: '#40b0e0', tie: '#f070a0', glasses: '#2a2a30', shoes: '#2a1d17', garment: 'coat' },
     wander: 10,
     onedari: { base: 0.50, perTp: 0.010 },
   },
