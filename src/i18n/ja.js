@@ -382,7 +382,7 @@ export default {
   },
   item: {
     bread: '食パン', onigiri: 'おにぎり', candy: 'お菓子', fish: 'おさかな',
-    meat: 'ほねつき肉', tomato: 'トマト', jerky: 'ジャーキー', crumbs: 'パンくず', ekiben: 'えきべん', dango: 'おだんご', manju: 'おまんじゅう', yakitori: 'やきとり', yakiimo: 'やきいも',
+    meat: 'ほねつき肉', tomato: 'トマト', jerky: 'ジャーキー', crumbs: 'パンくず', ekiben: 'えきべん', dango: 'おだんご', manju: 'おまんじゅう', yakitori: 'やきとり', yakiimo: 'やきいも', ramen: 'ラーメン', oden: 'おでん',
   },
   // 街の看板
   sign: {

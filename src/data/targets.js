@@ -335,12 +335,12 @@ export const TARGETS = {
     onedari: { base: 0.35, perTp: 0.010 },
   },
   // ---- まよなかの ひろば（2-ボス）の お店の 人（見た目は ヴィジュアル班。前かけは やきとり屋と 同じ ももまで）----
-  // ラーメン屋の おじさん：ラーメン屋・ラーメンの 屋台の 前。湯切りで 足ぶみ。（ラーメンの 絵が できたら drops を ramen に）
+  // ラーメン屋の おじさん：ラーメン屋・ラーメンの 屋台の 前。湯切りで 足ぶみ。ラーメンを 落とす
   ramenya: {
     kind: 'human',
     durability: 4,
     tp: 12,
-    drops: null,
+    drops: { item: 'ramen', count: 2 },
     shop: 'ramen',
     motion: 'stomp',
     period: 1.6,
@@ -348,12 +348,12 @@ export const TARGETS = {
     look: { skin: '#e8b890', hair: '#2a2a30', hat: 'band', bandColor: '#f6f2ea', top: '#2a2a30', apron: '#8a2a24', bottom: '#3a3a42', shoes: '#3a2a20', garment: 'apron', apronLen: 'thigh' },
     onedari: { base: 0.35, perTp: 0.010 },
   },
-  // おでん屋台の おやじ：おでんの 屋台の 前に 立っている。（おでんの 絵が できたら drops を oden に）
+  // おでん屋台の おやじ：おでんの 屋台の 前に 立っている。おでんを 落とす
   odenya: {
     kind: 'human',
     durability: 3,
     tp: 10,
-    drops: null,
+    drops: { item: 'oden', count: 3 },
     shop: 'oden',
     motion: 'still',
     legs: [{ x: -15, y: 0, r: 6 }, { x: 15, y: 0, r: 6 }],
@@ -610,6 +610,8 @@ export const ITEMS = {
   manju: { fp: 2 }, // おまんじゅう（おみやげ屋さん）
   yakitori: { fp: 2 }, // やきとり（やきとり屋さん・よっぱらい）
   yakiimo: { fp: 3 }, // 焼きいも（ゆきかきの おじさん・ふゆの りょこうの人）
+  ramen: { fp: 4 }, // ラーメン（ラーメン屋の おじさん）
+  oden: { fp: 2 }, // おでん（おでん屋台の おやじ）
 };
 
 // 食べものの名前は i18n の item.<id>
