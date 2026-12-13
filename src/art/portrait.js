@@ -167,6 +167,24 @@ const OVER = {
       '..33333333333',
     ]),
   },
+  // 三角きん（お好み焼き屋さん）：ニット帽の 形で 折りかえし・ぼんぼん なし。おでこの 上まで
+  kerchief: {
+    y: -2,
+    rows: mirror([
+      '........CCCCC',
+      '......CCCCCCC',
+      '.....CCCCCCCC',
+      '....CCCCCCCCC',
+      '...CCCCCCCCCC',
+      '...CCCCCCCCCC',
+      '..CCCCCCCCCCC',
+      '..CCCCCCCCCCC',
+      '..CCCCCCCCCCC',
+      '..CCCCCCCCCCC',
+    ]),
+  },
+  // 三角きんの うしろ：はしを むすんで、三角の 先が うしろ頭に たれる（頭の 上から 8段め から）
+  kerchiefTail: { y: 8, rows: mirror(['..CCCCCCCCCCC', '...CCCCCCCCCC', '....CCCCCCCCC', '......CCCCCCC', '........CCCCC', '..........CCC', '...........CC']) },
   // 耳あての ついた 帽子（ゆきかき）：ニット帽の 形で、耳あてが 下へ たれる（ふちと 耳あての 内がわは ボア 4）
   earflap: {
     y: -2,
@@ -854,6 +872,7 @@ export function makePortrait(look, pose = 'stand', opts = {}) {
     else if (look.hat) put(OVER[look.hat].rows, HX, TOP + OVER[look.hat].y);
     if (look.catEars) put(OVER.catEars.rows, HX, TOP + OVER.catEars.y);
     if (look.goggles) put(mirror(['..ooooooooooo', '..ooooooooooo']), HX, TOP + OVER.goggles.y + 2); // うしろは ゴーグルの ベルト
+    if (look.hat === 'kerchief') put(OVER.kerchiefTail.rows, HX, TOP + OVER.kerchiefTail.y);
     if (look.hat === 'earflap') for (let y = TOP + 8; y < TOP + HEAD_H; y++) for (let x = HX; x < HX + HEAD_W; x++) if (g[y][x] === 'h') g[y][x] = 'C'; // 耳あての 帽子は うしろ頭も おおう
     if (look.headTie) headTie(g, put, HX, TOP, true);
   } else {
@@ -1153,6 +1172,12 @@ export function makeBigBack(look, pose = 'sit', scale = 1.4, opts = {}) {
     rows(headY - headR + 1, [headR - 0.5], 'o');
   }
   if (look.hat === 'band') rows(headY - R(3), [headR, headR], 'D');
+  if (look.hat === 'kerchief') {
+    // 三角きん（前の 絵と 同じ）：頭の 上を おおい、三角の 先が うしろ頭に たれる
+    ell(cx, headY, headR + 0.5, headR + 1, 'C', headY - R(1));
+    const n = R(8);
+    for (let i = 0; i < n; i++) { const w = (headR + 0.5) * (1 - i / n); for (let x = Math.round(cx - w); x < Math.round(cx + w); x++) set(x, headY - R(1) + i, 'C'); }
+  }
   if (look.hat === 'knit' || look.hat === 'earflap') {
     // ニット帽（前の 絵と 同じ）：頭の 上を おおう。knit は 折りかえしの 線と てっぺんの ぼんぼん、earflap は うしろ頭も おおう
     const low = look.hat === 'earflap' ? headY + R(6) : headY - R(1);

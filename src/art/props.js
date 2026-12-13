@@ -803,12 +803,13 @@ function chochin() {
 
 // 屋台（のれんと 赤い ちょうちん、木の 台。まわりに 人が 立つ）
 // のれんには お店の 名前を 1まいに 1字ずつ 書く（絵の しるしでは 何の 屋台か わからないため）
-// style：yakitori（白い のれんに 赤い 字）| ramen（赤い のれんに 白い 字）| oden（紺の のれんに 白い 字）| amazake（白い のれんに 紺の 字）
+// style：yakitori（白い のれんに 赤い 字）| ramen（赤い のれんに 白い 字）| oden（紺の のれんに 白い 字）| amazake（白い のれんに 紺の 字）| takoyaki（オレンジの のれんに 白い 字）
 const YATAI = {
   yakitori: { noren: '#f6f2ea', mark: '#d84040', word: 'やきとり' },
   ramen: { noren: '#c8302a', mark: '#f6f2ea', word: 'ラーメン' },
   oden: { noren: '#2a3a6a', mark: '#f6f2ea', word: 'おでん' },
   amazake: { noren: '#f6f2ea', mark: '#2a3a6a', word: 'あまざけ' },
+  takoyaki: { noren: '#f08030', mark: '#f6f2ea', word: 'たこやき' },
 };
 function yatai(style = 'yakitori') {
   const Y = YATAI[style];
@@ -850,6 +851,40 @@ function yatai(style = 'yakitori') {
   x.fillStyle = '#7a5030';
   for (let xx = 8; xx < W - 4; xx += 8) x.fillRect(xx, 28, 1, 11);
   return { img: c, ox: W / 2, oy: 39, solid: { w: W - 4, h: 10 }, light: { dy: -20, r: 38 } };
+}
+
+// 橋の らんかん（川を たてに わたる 橋の 左右の はし。上から 見て たてに 長い）
+// 親柱（はしの 太い 柱）を 上と 下に、あいだは 細い 柱と 上の 手すり。L：手すりの 長さ（ドット）
+// 石（灰色）。絵は はば 8・高さ L+10、足もと（ox, oy）は 下の まん中
+const RAIL = { top: '#c8c4bc', side: '#8a8680', post: '#b0aca4', cap: '#dcd8d0' };
+function bridgeRail(L = 64) {
+  const S = RAIL;
+  const W = 8, H = L + 10;
+  const [c, x] = makeCanvas(W, H);
+  // 手すり（上の 面と、川がわの 横の 面）
+  x.fillStyle = INK;
+  x.fillRect(2, 4, 4, H - 8);
+  x.fillStyle = S.side;
+  x.fillRect(3, 4, 2, H - 8);
+  x.fillStyle = S.top;
+  x.fillRect(3, 4, 1, H - 8);
+  // 細い 柱（12ドットごと）
+  for (let y = 14; y < H - 14; y += 12) {
+    x.fillStyle = INK;
+    x.fillRect(1, y, 6, 4);
+    x.fillStyle = S.post;
+    x.fillRect(2, y + 1, 4, 2);
+  }
+  // 親柱（上と 下）。上に かざり（cap）
+  for (const y of [0, H - 10]) {
+    x.fillStyle = INK;
+    x.fillRect(0, y, W, 10);
+    x.fillStyle = S.post;
+    x.fillRect(1, y + 3, W - 2, 6);
+    x.fillStyle = S.cap;
+    x.fillRect(1, y + 1, W - 2, 2);
+  }
+  return { img: c, ox: W / 2, oy: H - 1 };
 }
 
 // ベンチで ねている よっぱらい（よるの はんかがい）：ベンチの 上に あおむけ（頭は 向かって 左）。目を とじている
@@ -1019,6 +1054,8 @@ export function buildProps() {
     yataiRamen: yatai('ramen'),
     yataiOden: yatai('oden'),
     yataiAmazake: yatai('amazake'),
+    yataiTakoyaki: yatai('takoyaki'),
+    bridgeRail: bridgeRail(),
     benchSleeper: benchSleeper(TARGETS.yopparai.look),
     benchSleeperB: benchSleeper(TARGETS.yopparaiB.look),
     standSign: standSign('#f070c0'),

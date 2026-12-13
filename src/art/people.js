@@ -50,7 +50,8 @@ function outline(c, ctx) {
 //   headTie：はちまきの かわりに ネクタイを 頭に まく（よこで むすんで、ネクタイの 形の はしを たらす）
 export const GLASSES = { lens: '#eef4f6', eye: 'none' };
 // look のオプション：glasses（メガネのふちの色。目のまわりに丸いふち）・longHair（肩までの髪）・
-//   ponytail（ポニーテール）・bun（おだんご）・male（着物でも 男の人。まつげ なし）・mustache（口ひげの色）・hat（chef | cap | band）
+//   ponytail（ポニーテール）・bun（おだんご）・male（着物でも 男の人。まつげ なし）・mustache（口ひげの色）・hat（chef | cap | band | kerchief 三角きん〈capColor〉）
+//   perm（パーマ。街の 絵だけ）・leopard（ひょうがらの 点の 色。街の 絵だけ）
 // 目の 形（look.eyes。街の 絵：2×2 の 中・なでなで：2×3 の 中。どちらも 向かって 左の 目。[dx, dy]）。hi：左上に 光
 //   dot：ふつう（黒目に 光）| ito：糸目（よっぱらい）
 export const EYE_SHAPES = {
@@ -77,6 +78,11 @@ function drawHead(R, look, y0, mood = 'smile') {
   if (look.ponytail) {
     R(10, y0 + 1, 2, 3, H);
     R(11, y0 + 4, 1, 5, H);
+  }
+  if (look.perm) {
+    // パーマ（あめちゃんの おばちゃん）：髪を ひとまわり 大きい なめらかな まるに（上に 2ドット、横は 耳の 下まで）
+    R(3, y0 - 2, 6, 1, H); R(2, y0 - 1, 8, 1, H); R(1, y0, 10, 1, H); R(0, y0 + 1, 12, 1, H);
+    R(0, y0 + 2, 1, 5, H); R(11, y0 + 2, 1, 5, H);
   }
   // 髪
   R(3, y0, 6, 1, H);
@@ -112,6 +118,13 @@ function drawHead(R, look, y0, mood = 'smile') {
     R(1, y0 + 2, 10, 1, look.capColor);
   }
   if (look.hat === 'band') R(1, y0 + 2, 10, 1, look.bandColor ?? WHITE);
+  if (look.hat === 'kerchief') {
+    // 三角きん：髪の 上を ぴったり おおい、おでこの 上で おわる（前髪は 見えない）
+    const C = look.capColor;
+    R(3, y0 - 1, 6, 1, C);
+    R(2, y0, 8, 1, C);
+    R(1, y0 + 1, 10, 2, C);
+  }
   if (look.hat === 'knit' || look.hat === 'earflap') {
     // ニット帽（まるい 頭に かぶる。下の ふちは 折りかえし）。knit は てっぺんに ぼんぼん、earflap は 耳あてが 下に たれる
     const C = look.capColor, C2 = shade(C, -0.2);
@@ -414,6 +427,10 @@ function drawWinter(R, look, top, bot) {
   }
   if (look.gloves) { R(1, bot - 1, 1, 1, look.gloves); R(10, bot - 1, 1, 1, look.gloves); }
   if (look.towel) R(10, bot, 1, 3, look.towel);
+  if (look.leopard) {
+    // ひょうがら（あめちゃんの おばちゃん）：上の 服に こい 色の 点を ちらす
+    for (const [x, dy] of [[3, 1], [7, 1], [2, 3], [5, 3], [9, 3], [4, 5], [8, 5], [1, 5], [10, 2], [6, 7], [2, 7], [9, 7]]) if (top + dy < bot) R(x, top + dy, 1, 1, look.leopard);
+  }
 }
 
 // 大きい人（おやおやおやぶん）：ドットの 大きさは ほかの 人と 同じ。頭は 同じ 形で、体（はば・高さ）と 足を 大きく。
@@ -1064,6 +1081,52 @@ FOOD_ROWS.onsentamago = {
     '..oooooo..',
   ],
   pal: { o: INK, w: '#f4f0e4', y: '#f0b030', b: '#3a5a8a' },
+};
+
+// たこやき屋さん：たこやき（木の 舟に 3こ。1こずつ 黒で かこむ〈となりとの さかいは 1ドット〉。ソース・マヨネーズ・青のり。つまようじ）
+FOOD_ROWS.takoyaki = {
+  rows: [
+    '......t......',
+    '.ooo.oto.ooo.',
+    'osmsosmsosmso',
+    'obgbobbbobgbo',
+    'obbbobbbobbbo',
+    'ooookoookoooo',
+    'okkkkkkkkkkko',
+    '.okkkkkkkkko.',
+    '..ooooooooo..',
+  ],
+  pal: { o: INK, t: '#e8d8a8', s: '#6a3a20', m: '#fbf8f0', g: '#5a9a3a', b: '#d8a050', k: '#c8a070' },
+};
+
+// お好み焼き屋さん：お好み焼き（上から 見た まるい 形。ふちは 生地、ソースに マヨネーズの ななめの 線と 青のり）
+FOOD_ROWS.okonomiyaki = {
+  rows: [
+    '...ooooo...',
+    '..obbbbbo..',
+    '.obssmssbo.',
+    'obssgssmsbo',
+    'obsmsgmssbo',
+    'obmssmsgmbo',
+    'obsgmssmsbo',
+    'obsmssgssbo',
+    '.obssmssbo.',
+    '..obbbbbo..',
+    '...ooooo...',
+  ],
+  pal: { o: INK, s: '#6a3a20', m: '#fbf8f0', g: '#5a9a3a', b: '#d8a050' },
+};
+
+// あめちゃんの おばちゃん：あめちゃん（すきとおった つつみ紙に 赤と 白の うずまきの あめ）
+FOOD_ROWS.ame = {
+  rows: [
+    'oo..ooo..oo',
+    'owoorrwoowo',
+    'owwrrwrrwwo',
+    'owoowrroowo',
+    'oo..ooo..oo',
+  ],
+  pal: { o: INK, w: '#dce8f0', r: '#e04040' },
 };
 
 // HUD の「ご飯」アイコン（猫のごはん皿）

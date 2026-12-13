@@ -544,7 +544,7 @@ export const TARGETS = {
     motion: 'stomp',
     period: 1.2,
     legs: [{ x: -18, y: 0, r: 7 }, { x: 18, y: 0, r: 7 }],
-    look: { skin: '#e8b890', hair: '#2a2a30', hat: 'band', bandColor: '#f6f2ea', top: '#f6f2ea', happi: '#d84030', bottom: '#2a2a30', shoes: '#3a2a20', garment: 'happi' },
+    look: { skin: '#e8b890', hair: '#2a2a30', hat: 'band', bandColor: '#f6f2ea', top: '#d84030', happi: '#f6f2ea', bottom: '#2a2a30', shoes: '#3a2a20', garment: 'happi' },
     onedari: { base: 0.35, perTp: 0.010 },
   },
   // お好み焼き屋さん：お好み焼き屋の 前。三角きんに 前かけ。お好み焼きを 落とす
@@ -557,7 +557,7 @@ export const TARGETS = {
     motion: 'stomp',
     period: 1.8,
     legs: [{ x: -18, y: 0, r: 7 }, { x: 18, y: 0, r: 7 }],
-    look: { skin: '#eccaa8', hair: '#4a3a30', hat: 'band', bandColor: '#3a6ab0', top: '#3a6ab0', apron: '#f6f2ea', apronLen: 'thigh', bottom: '#3a3a42', shoes: '#3a2a20', garment: 'apron' },
+    look: { skin: '#eccaa8', hair: '#5a3a2a', ponytail: true, hat: 'kerchief', capColor: '#c84040', top: '#f6f2ea', apron: '#c84040', apronLen: 'thigh', bottom: '#3a3a42', shoes: '#3a2a20', garment: 'apron' },
     onedari: { base: 0.35, perTp: 0.010 },
   },
   // 芸人さん：はでな スーツ。とおりで ネタを 見せていて よく 動く（ぴょんぴょん）。メロメロに すると TP が 多い。落とすものは なし
@@ -581,7 +581,7 @@ export const TARGETS = {
     drops: null,
     motion: 'still',
     legs: [{ x: -15, y: 0, r: 6 }, { x: 15, y: 0, r: 6 }],
-    look: { skin: '#f0c8a8', hair: '#6a3a6a', bun: true, top: '#c87a30', bottom: '#4a3a4a', shoes: '#3a2a20', garment: 'coat' },
+    look: { skin: '#f0c8a8', hair: '#8a4a9a', perm: true, top: '#e0a040', leopard: '#5a3a20', bottom: '#2a2a30', shoes: '#3a2a20', garment: 'coat' },
   },
   // あまざけ屋さん：あまざけの 屋台（yataiAmazake）の 前に 立っている おばあちゃん。はんてん。あまざけを 落とす（見た目は ヴィジュアル班）
   amazakeya: {
