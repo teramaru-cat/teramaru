@@ -81,6 +81,8 @@ export const YUKIGUNI = {
     { type: 'litter', ...at(0, 8) },
     { type: 'litter', ...at(58, 7) },
     { type: 'litter', ...at(31, 31) },
+    // おでんの 屋台（おでん屋台の おやじが 前に 立つ。あまざけの 屋台は 絵が できたら おく）
+    { type: 'yataiOden', ...at(36, 21) },
     // 自転車
     { type: 'bicycle', ...at(42, 15) },
   ],
