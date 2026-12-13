@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <base href="../">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>止まった 絵の 腕・アップの 頭身</title>
+  <title>アップを 小さい 絵と 同じ 比に</title>
   <style>
     :root { --bg: #f6efe2; --ink: #3a2a20; --card: #fffaf0; --line: #e2d4bc; }
     body { margin: 0; background: var(--bg); color: var(--ink); font-family: system-ui, sans-serif; }
@@ -22,7 +22,7 @@
 </head>
 <body>
   <main>
-    <h1>止まった 絵の 腕・アップの 頭身</h1>
+    <h1>アップを 小さい 絵と 同じ 比に</h1>
     <div id="list"></div>
   </main>
   <script type="module">
@@ -61,20 +61,18 @@
       r.append(fig(scaled(makePortrait(look, 'stand'), 2), 'なでなで（前）'));
     };
 
-    // まだ きまって いない こと：止まった 絵の 腕・アップの 頭身（腕は 細く した あと）
+    // アップを 小さい 絵と 同じ 比に（3.5頭身・なで肩・腕 2：肩 12）。両うでを たらす
     {
-      const IDS = ['salaryman', 'ol', 'studentC', 'kimono', 'fishmonger', 'grandma'];
-      const add = section('止まった 絵の 腕・アップの 頭身', '腕は なでなで（うしろ）の 小さい 絵と 同じ 細さ、線は わきの 下から（ゲームに 入れた）。');
-      for (const [label, both, heads] of [['右の 腕だけ（ゲームでは 左の 腕で なでる）', false, 4], ['両うでを たらす', true, 4], ['両うでを たらす ＋ アップを 3.5頭身', true, 3.5]]) {
-        ST.bigHeads = heads;
-        const r = add(label);
-        for (const id of IDS) {
-          const look = TARGETS[id].look;
-          r.append(fig(scaled(makePortrait(look, look.cane ? 'backStand' : 'backSit', { bothArms: both }), 2), 'なでなで（うしろ）'));
-          r.append(fig(scaled(makeBigBack(look, 'stand', 2.2, { bothArms: both }), 1), 'アップ'));
-        }
+      const IDS = ['salaryman', 'ol', 'studentC', 'kimono', 'fishmonger', 'grandma', 'traveler', 'catlover'];
+      const add = section('アップを なでなでの 小さい 絵と 同じ 比に', '3.5頭身・肩の はば・腕の 太さを 小さい 絵に そろえた。両うでを たらす（ゲームで なでる ときは 左の 腕を のばす）。');
+      const r = add('なでなで（うしろ）と アップ');
+      for (const id of IDS) {
+        const look = TARGETS[id].look;
+        r.append(fig(scaled(makePortrait(look, look.cane ? 'backStand' : 'backSit'), 2), 'なでなで（うしろ）'));
+        r.append(fig(scaled(makeBigBack(look, 'stand', 2.2), 1), 'アップ'));
       }
-      delete ST.bigHeads;
+      const r2 = add('ゲームで なでる ときの 形（左の 腕は 画面で 描く）');
+      for (const id of IDS.slice(0, 4)) r2.append(fig(scaled(makeBigBack(TARGETS[id].look, 'stand', 2.2, { petArm: true }), 1), id));
     }
   </script>
 </body>

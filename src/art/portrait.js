@@ -23,7 +23,7 @@ const MOUTH = '#a05a4a';
 //   tall：大人の 立ち姿を アップ（大きい うしろ姿）と 同じ 頭身（約4頭身）に。false で 前の 約2.7頭身（見くらべ用）
 //   adultHeads：大人の 立ち姿の 頭身（ADULT_HEADS の 番号。3.5 に きまり）
 //   childTall：子どもの 立ち姿の 頭身。0＝前（約2頭身）| 3＝約3頭身（きまり。大人との 背の 比が アップと 同じ）| 4＝約4頭身
-export const PORTRAIT_STYLE = { eyes: 'dot', lash: false, chibi: false, shine: false, bigHead: false, slim: true, tall: true, childTall: 3, longHair: 'smooth', adultHeads: 3.5 };
+export const PORTRAIT_STYLE = { eyes: 'dot', lash: false, chibi: false, shine: false, bigHead: false, slim: true, tall: true, childTall: 3, longHair: 'smooth', adultHeads: 3.5, bigHeads: 3.5 };
 export function setPortraitStyle(o) { Object.assign(PORTRAIT_STYLE, o); }
 const ST = PORTRAIT_STYLE;
 const isFemale = (look) => !look.child && (look.garment === 'skirt' || look.garment === 'kimono' || !!look.longHair || !!look.ponytail || !!look.bun || !!look.twinTails);
@@ -641,7 +641,7 @@ function drawFace(g, x0, y0, look, happy) {
 }
 
 // 人を描く。pose：'stand' | 'crouch'
-// opts.bothArms：うしろ姿でも 両うでを 体の 横に たらす（ゲームでは 向かって左の うでは なでる ために のばすので、絵には 入れない。見くらべ・ずかん用）
+// opts.petArm：うしろ姿で 向かって左の 腕を 描かない（ゲームで なでる ために のばす 腕は 画面の ほうで 描く）。ふだんは 両うでを 体の 横に たらす
 export function makePortrait(look, pose = 'stand', opts = {}) {
   // pose：'stand'（立ち）| 'crouch'（正座でなでる）| 'standPet'（立ったまま なでる。腰の悪いおばあちゃん）
   //       'backSit'（うしろ姿で正座してなでる）| 'backStand'（うしろ姿で立ってなでる）
@@ -667,7 +667,7 @@ export function makePortrait(look, pose = 'stand', opts = {}) {
   if (look.garment === 'kimono') kimonoBody(g, BX, back);
   if (look.catShirt && !back) catFace(g, BX + 15, TOP + HEAD_H - 1 + (look.child ? 4 : 6));
   const handRow = body.hand + 1; // 手の行（体の上から）
-  if (pose !== 'stand' && !opts.bothArms) {
+  if (pose !== 'stand' && opts.petArm) {
     // 向かって左の腕（と手）を消して、体のはしにする（なでる 腕は ゲームの 画面で 描く）
     const y0 = TOP + HEAD_H - 1;
     const armEnd = look.child ? 7 : 5; // 腕と体のさかいの線の列
@@ -806,18 +806,20 @@ export function makeBigBack(look, pose = 'sit', scale = 1.4, opts = {}) {
   const headY = TOP + headR + 1; // 頭のまん中
   const neckY = headY + headR - 1;
   const shY = neckY + 3; // 肩の上
-  // 女の人（スカート・長い髪・ポニーテール・おだんご）は きゃしゃに：肩はばをせまく、腕も細く
   const female = look.garment === 'skirt' || look.garment === 'kimono' || look.longHair || look.ponytail || look.bun || look.twinTails;
-  // すらっと（ST.slim）：肩はばを 頭の 1.15倍くらいに、腕も 細く
-  const shW = R(ST.slim ? (female ? 9.5 : 11.5) : (female ? 11 : 14)); // 肩の半はば
+  // 大人は なでなで（前・うしろ）の 小さい 絵と 同じ 比（2026-12-13）：u は 小さい 絵の 1ドットが アップで 何ドットか（頭の はば 26 → 2×headR）。
+  // 肩の 半はば 12・体（腕の 内がわ）10・腕 2。男女とも 同じ（小さい 絵と 同じ）
+  const same = !look.child && ST.slim;
+  const u = (2 * headR) / 26;
+  const shW = same ? Math.round(12 * u) : R(ST.slim ? (female ? 9.5 : 11.5) : (female ? 11 : 14)); // 肩の半はば
   // 頭身（bigHeads）：4＝前の 形。3.5＝なでなで（前）の 3.5頭身と 同じ 比で 胴と 腰から下を みじかく（子どもは そのまま）
   const short = !look.child && ST.bigHeads === 3.5;
   const TS = short ? 0.88 : 1, LS = short ? 0.78 : 1;
   const torsoH = R(look.child ? 22 : 26 * TS); // 上の 服は 腰の 下まで（前の 絵と 同じ）
-  const waistW = R(ST.slim ? (female ? 8.5 : 10) : (female ? 9.5 : 12));
+  const waistW = same ? Math.round(10 * u) : R(ST.slim ? (female ? 8.5 : 10) : (female ? 9.5 : 12));
   // 腕のはば：なでなで（うしろ）の 小さい 絵と 同じ 比（腕 2ドット：肩の 半はば 12ドット＝6分の1）。
   // 腕は ほとんど 体の 前に あり、うしろから 見えるのは はみ出た 外がわだけ（2026-12-13）。ST.slim が false の ときは 前の 太い 腕
-  const armW = ST.slim ? Math.max(2, Math.round(shW / 6)) : R(female ? 4 : 5);
+  const armW = same ? shW - waistW : ST.slim ? Math.max(2, Math.round(shW / 6)) : R(female ? 4 : 5);
 
   // 髪（うしろ）：肩までの髪・ポニーテールは体より先に
   // 下ろした 髪（前の 絵と 同じ 形）：round は 頭の 上から ふくらむ、straight は 頭の はばで まっすぐ
@@ -831,15 +833,26 @@ export function makeBigBack(look, pose = 'sit', scale = 1.4, opts = {}) {
   const torso = [];
   for (let i = 0; i < torsoH; i++) {
     const t = i / torsoH;
+    if (same) {
+      // 小さい 絵と 同じ なで肩：首の 下から 6・8・10・11 と 広がって 12（1段は 胴の 26分の1）
+      const sr = Math.floor(i / (torsoH / 26));
+      torso.push(Math.round((sr < 4 ? [6, 8, 10, 11][sr] : 12) * u));
+      continue;
+    }
     // 肩は丸く（はじめの3段で広がる）、そこから腰へ少しすぼまる
     const hw = i < 3 ? shW - [4, 2, 1][i] : shW - (shW - waistW) * Math.max(0, (t - 0.2) / 0.8);
     torso.push(hw);
   }
-  rows(neckY, [R(3), R(3), R(3)], 's'); // 首のうしろ
+  rows(neckY, Array(3).fill(same ? Math.round(3 * u) : R(3)), 's'); // 首のうしろ
   rows(shY, torso, 't');
+  if (same && opts.petArm) {
+    // なでる 腕（向かって左）は 画面で 描くので、こちらの 体は 腕の 内がわまで（小さい 絵と 同じ）
+    for (let y = shY; y < shY + torsoH; y++) for (let x = 0; x < Math.round(cx - waistW); x++) if (g[y][x] === 't') g[y][x] = '.';
+  }
   // 向かって右の腕（体の横にたらす）。腕と体のさかいに線
   const armX = Math.round(cx + shW) - armW;
-  for (let y = shY + 3; y < shY + torsoH + 2; y++) {
+  const armTop = same ? shY + Math.ceil((4 * torsoH) / 26) : shY + 3; // 腕は なで肩が 広がりきった ところから（小さい 絵と 同じ）
+  for (let y = armTop; y < shY + torsoH + 2; y++) {
     const bare = shortSleeve(look) && y >= shY + R(9); // 半そで：ひじから先は 肌
     for (let x = armX; x < armX + armW; x++) set(x, y, bare ? 's' : 't');
     if (y >= shY + R(ARM_LINE.armpit)) set(armX - 1, y, 'o'); // さかいの 線は わきの 下から（肩は 体と つながる）
@@ -853,14 +866,14 @@ export function makeBigBack(look, pose = 'sit', scale = 1.4, opts = {}) {
       const dx = (x + 0.5 - hx) / rx, dy = (y + 0.5 - hy) / ry;
       if (dx * dx + dy * dy > 1) continue;
       set(x, y, 's');
-      if (opts.bothArms) set(W - 1 - x, y, 's');
+      if (!opts.petArm) set(W - 1 - x, y, 's');
     }
   };
   hand();
-  if (opts.bothArms) {
+  if (!opts.petArm) {
     // 向かって左の 腕も 同じ 形で（左右 対称。ゲームでは この 腕は なでる ために のばすので 描かない）
     const mx = (x) => W - 1 - x;
-    for (let y = shY + 3; y < shY + torsoH + 2; y++) {
+    for (let y = armTop; y < shY + torsoH + 2; y++) {
       const bare = shortSleeve(look) && y >= shY + R(9);
       for (let x = armX; x < armX + armW; x++) set(mx(x), y, bare ? 's' : 't');
       if (y >= shY + R(ARM_LINE.armpit)) set(mx(armX - 1), y, 'o');
@@ -1068,6 +1081,6 @@ export function makeBigBack(look, pose = 'sit', scale = 1.4, opts = {}) {
   // のばす腕のつけね（向かって左の肩。体の内がわ：腕は体のうしろから出てくる）
   c.shoulder = { x: lArmX + armW, y: shY - top + R(4) };
   c.armR = Math.max(1, Math.round(armW / 2)); // 腕の太さ（半分）
-  c.sideX = lArmX; // 体の左はし（腕はここから出てくる）
+  c.sideX = same && opts.petArm ? Math.round(cx - waistW) : lArmX; // 体の左はし（腕はここから出てくる）
   return c;
 }
