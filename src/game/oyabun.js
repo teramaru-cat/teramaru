@@ -1,6 +1,6 @@
 // おやおやおやぶん戦（2-ボス。地図は maps/hiroba.js「まよなかの ひろば」）
 //
-// まん中に おやおやおやぶん（口ぐせ「おやおや」）。そのまわりの 輪を こぶこぶこぶん 4人が 等間隔（90°ずつ）で 見まわっている（てらまりんぐ 中は みんな 止まる）。
+// まん中に おやおやおやぶん（口ぐせ「おやおや」）。そのまわりに こぶこぶこぶん 4人。てらまるが 近づくと にげる（追いかけるのが たいへん → てらまるボイスで よべば かんたん）。てらまりんぐ 中は みんな 止まる。この ボス戦には ほかの 人は いない。
 // 1. こぶんを てらまりんぐで メロメロに する（「こぶ〜ん…」と すわりこむ）。トイレフィーバーなら さわるだけで メロメロ
 // 2. 4人とも メロメロに すると、おやぶんが あいてに なる（それまでは さわっても「おやおや まずは こぶんから」）
 // 3. おやぶんを メロメロに したら 勝ち（じつは ねこが だいすき）。トイレフィーバーは きかない（自分で まわる）
@@ -56,8 +56,9 @@ export class OyabunBattle {
       k.a = this.ang + k.slot; // いまの 位置（輪の 上の 角度）
       return k;
     });
+    // はじめは おやぶんの まわりに 等間隔
+    for (const k of this.kobun) { k.x = o.x + Math.cos(k.a) * 100; k.y = o.y + Math.sin(k.a) * 52; }
     play.spawner.targets.push(this.boss, ...this.kobun);
-    this.place(0);
     const sv = play.game.save;
     const first = !(sv.seenIntro ?? []).includes(play.stage.id);
     this.say(tr(first ? 'oyabun.open' : 'oyabun.openShort'));
@@ -97,9 +98,8 @@ export class OyabunBattle {
   tick(dt) {
     const P = this.play;
     const B = BAL.oyabun;
-    // 等間隔の まま まわる。こぶんが てらまりんぐ されている間は、みんな その場で 止まる（おわったとき、はじめと 同じ 位置）
-    if (!this.kobun.some((k) => k.held)) for (const k of this.kobun) if (k.state === 'idle') k.a += B.patrolSpeed * dt;
-    this.place(dt);
+    // こぶんが てらまりんぐ されている間は、みんな その場で 止まる
+    if (this.kobun.some((k) => k.held)) { for (const k of this.kobun) k.walking = false; } else this.place(dt);
     // そばを 通ると「こぶこぶ…」
     if (this.glanceT > 0) this.glanceT -= dt;
     for (const k of this.kobun) {
@@ -117,37 +117,60 @@ export class OyabunBattle {
     }
   }
 
-  // こぶんを 輪の 上に おく（すわりこんだ こぶんは そのまま）
+  // こぶんの うごき：てらまるが 近いと にげる（てらまるより 少し おそい。すみに おいつめると つかまえられる）。
+  // 遠いときは のんびり うろうろ。てらまるボイスで よばれると、にげずに てらまるの ところへ 歩いてくる。ひろば（地図の arena）から 出ない
   place(dt) {
-    const [rx, ry] = BAL.oyabun.patrol;
-    const cat = this.play.cat;
+    const B = BAL.oyabun;
+    const P = this.play;
+    const cat = P.cat;
+    const A = P.town.stage.arena;
+    const inside = (x, y) => x > A.c0 * 16 + 6 && x < (A.c1 + 1) * 16 - 6 && y > A.r0 * 16 + 6 && y < (A.r1 + 1) * 16 - 2
+      && !P.town.blocked(x, y, 10, 4) && Math.hypot(x - this.cx, y - this.cy) > 18; // おやぶんの 足もとには 入らない
     for (const k of this.kobun) {
       if (k.state !== 'idle') { k.walking = false; continue; }
-      const a = k.a;
-      let nx = this.cx + Math.cos(a) * rx;
-      let ny = this.cy + Math.sin(a) * ry;
-      // てらまるボイスで よばれた → てらまるへ。おわったら 持ち場へ 歩いて もどる
-      if (k.held) { k.walking = false; continue; }
-      if (k.callT > 0 || k.off) {
-        const called = k.callT > 0;
-        if (called) k.callT -= dt;
-        const gx = called ? cat.x : nx;
-        const gy = called ? cat.y : ny;
-        const d = Math.hypot(gx - k.x, gy - k.y);
-        const st = Math.min(d, BAL.voice.speed * dt);
-        if (d > 0.01) {
-          if (Math.abs(gx - k.x) > 0.5) k.flip = gx < k.x;
-          k.x += ((gx - k.x) / d) * st;
-          k.y += ((gy - k.y) / d) * st;
-        }
-        k.walking = d > (called ? 4 : 0.5);
-        k.off = called || d > 1;
-        continue;
+      const dx = cat.x - k.x;
+      const dy = cat.y - k.y;
+      const d = Math.hypot(dx, dy) || 0.01;
+      let ux = 0;
+      let uy = 0;
+      let sp = 0;
+      if (k.callT > 0) {
+        // よばれた → てらまるへ
+        k.callT -= dt;
+        k.fleeing = false;
+        if (d > 4) { ux = dx / d; uy = dy / d; sp = BAL.voice.speed; }
+      } else if (d < B.fleeDist) {
+        // にげる
+        if (!k.fleeing) P.fx.add(new PopText(k.x, k.y - 44, tr('oyabun.flee'), '#8a8a9a', 0.8));
+        k.fleeing = true;
+        ux = -dx / d; uy = -dy / d; sp = B.fleeSpeed;
+      } else {
+        // うろうろ
+        k.fleeing = false;
+        k.wt = (k.wt ?? 0) - dt;
+        if (k.wt <= 0) { const a = Math.random() * Math.PI * 2; k.wd = Math.random() < 0.7 ? [Math.cos(a), Math.sin(a)] : [0, 0]; k.wt = 1 + Math.random() * 1.5; }
+        [ux, uy] = k.wd;
+        sp = B.wander;
       }
-      k.walking = dt > 0 && Math.hypot(nx - k.x, ny - k.y) > 0.01;
-      if (Math.abs(nx - k.x) > 0.01) k.flip = nx < k.x;
-      k.x = nx;
-      k.y = ny;
+      k.walking = false;
+      if (!sp || !(ux || uy)) continue;
+      // まっすぐ 行けなければ、少し 向きを 変えて ためす（かべや すみでは つかまりやすい）
+      const step = sp * dt;
+      for (const turn of [0, 0.5, -0.5, 1, -1, 1.5, -1.5]) {
+        const c = Math.cos(turn);
+        const sn = Math.sin(turn);
+        const vx = ux * c - uy * sn;
+        const vy = ux * sn + uy * c;
+        const nx = k.x + vx * step;
+        const ny = k.y + vy * step;
+        if (!inside(nx, ny)) continue;
+        if (Math.abs(vx) > 0.2) k.flip = vx < 0;
+        k.x = nx;
+        k.y = ny;
+        k.walking = true;
+        break;
+      }
+      if (!k.walking && !k.fleeing) k.wt = 0; // うろうろで かべに あたったら 向きを かえる
     }
   }
 
