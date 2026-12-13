@@ -1229,6 +1229,7 @@ export function makeBigBack(look, pose = 'sit', scale = 1.4, opts = {}) {
   // のばす腕のつけね（向かって左の肩。体の内がわ：腕は体のうしろから出てくる）
   c.shoulder = { x: lArmX + armW, y: shY - top + R(4) };
   c.armR = Math.max(1, Math.round(armW / 2)); // 腕の太さ（半分）
+  c.dot = Math.max(1, Math.round(u)); // 小さい 絵の 1ドットが この 絵で 何ドットか（はんてんの がらの 大きさ）
   c.sideX = same && opts.petArm ? Math.round(cx - waistW) : lArmX; // 体の左はし（腕はここから出てくる）
   return c;
 }

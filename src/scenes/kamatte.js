@@ -39,9 +39,19 @@ function capsule(ctx, x0, y0, x1, y1, r, col) {
 }
 
 // のばした腕（ふち → そで）。半そでの人は 肩から 少し先で 肌に かわる
-function armCapsule(ctx, x0, y0, x1, y1, r, look) {
+function armCapsule(ctx, x0, y0, x1, y1, r, look, dot = 1) {
   capsule(ctx, x0, y0, x1, y1, r + 1, UI.ink);
   capsule(ctx, x0, y0, x1, y1, r, look.top ?? '#3c4a6a');
+  if (look.hanten) {
+    // はんてんの そで：背中と 同じ がら（同じ 大きさの 点を 同じ 間かくで、ななめに 互いちがい）
+    const L = Math.hypot(x1 - x0, y1 - y0) || 1, p = dot * 4;
+    const nx = -(y1 - y0) / L, ny = (x1 - x0) / L, off = Math.max(0, r - dot) * 0.5;
+    ctx.fillStyle = look.hanten;
+    for (let i = 0, t = p / 2; t < L - dot; i++, t += p / 2) {
+      const k = i % 2 ? off : -off;
+      ctx.fillRect(Math.round(x0 + ((x1 - x0) * t) / L + nx * k - dot / 2), Math.round(y0 + ((y1 - y0) * t) / L + ny * k - dot / 2), dot, dot);
+    }
+  }
   if (shortSleeve(look)) {
     const k = 0.35;
     capsule(ctx, x0 + (x1 - x0) * k, y0 + (y1 - y0) * k, x1, y1, r, look.skin ?? '#f2c9a0');
@@ -403,7 +413,7 @@ export class KamatteScene {
       P.ex = wx;
       P.ey = Math.abs(wy - P.sy) < 1 ? P.sy : P.sy + Math.sign(wy - P.sy) * Math.round(Math.abs(wx - P.sx) / n);
       P.drawArm = () => {
-        armCapsule(o, P.sx, P.sy, P.ex, P.ey, P.img.armR, P.look);
+        armCapsule(o, P.sx, P.sy, P.ex, P.ey, P.img.armR, P.look, P.img.dot);
       };
     }
 
