@@ -369,6 +369,9 @@ export default {
     kaisuiyokuC: { name: 'Aloha Beachgoer', words: ['surf is up', 'so hot~'] },
     kaisuiyokuD: { name: 'Float Ring Lady', words: ['bob, bob~', 'so cold~'] },
     sanshin: { name: 'Sanshin Player', words: ['strum, strum~', 'no worries~'] },
+    yakisobaya: { name: 'Yakisoba Cook', words: ['sizzle sizzle~', 'one large!'] },
+    toumorokoshiya: { name: 'Corn Griller', words: ['smells great~', 'a little soy sauce'] },
+    sandalya: { name: 'Sandal Seller', words: ['beach sandals here', 'floats too!'] },
     kakigoriya: { name: 'Shaved Ice Seller', words: ['nice and cool', 'lots of syrup'] },
     ramenya: { name: 'Ramen Cook', words: ['welcome!', 'one bowl?'] },
     odenya: { name: 'Oden Stall Guy', words: ['warm up, pal', 'the radish is good'] },
@@ -395,7 +398,7 @@ export default {
   },
   item: {
     bread: 'Bread', onigiri: 'Rice Ball', candy: 'Candy', fish: 'Fish',
-    meat: 'Meat', tomato: 'Tomato', jerky: 'Jerky', crumbs: 'Crumbs', ekiben: 'Ekiben Lunch', dango: 'Dango', manju: 'Manju Bun', yakitori: 'Yakitori', yakiimo: 'Sweet Potato', amazake: 'Amazake', onsentamago: 'Onsen Egg', ramen: 'Ramen', oden: 'Oden', takoyaki: 'Takoyaki', okonomiyaki: 'Okonomiyaki', ame: 'Candy', kakigori: 'Strawberry Ice', kakigoriB: 'Melon Ice', kakigoriC: 'Blue Hawaii Ice',
+    meat: 'Meat', tomato: 'Tomato', jerky: 'Jerky', crumbs: 'Crumbs', ekiben: 'Ekiben Lunch', dango: 'Dango', manju: 'Manju Bun', yakitori: 'Yakitori', yakiimo: 'Sweet Potato', amazake: 'Amazake', onsentamago: 'Onsen Egg', ramen: 'Ramen', oden: 'Oden', takoyaki: 'Takoyaki', okonomiyaki: 'Okonomiyaki', ame: 'Candy', kakigori: 'Strawberry Ice', kakigoriB: 'Melon Ice', kakigoriC: 'Blue Hawaii Ice', yakisoba: 'Yakisoba', toumorokoshi: 'Grilled Corn',
   },
   sign: {
     bakery: 'BAKERY', fish: 'FISH', cafe: 'CAFE', books: 'BOOKS', flowers: 'FLOWERS', market: 'MARKET',
@@ -403,6 +406,6 @@ export default {
     konbini: 'MART', hotel: 'HOTEL', station: 'STATION',
     omiyage: 'GIFTS', dango: 'DANGO', senbei: 'CRACKERS', ocha: 'TEA',
     bar: 'BAR', karaoke: 'KARAOKE', izakaya: 'PUB', snack: 'SNACK', yakitori: 'YAKITORI', oden: 'ODEN', game: 'GAMES',
-    takoyaki: 'TAKOYAKI', okonomiyaki: 'OKONOMI', kushikatsu: 'KUSHIKATSU', udon: 'UDON', kakigori: 'SHAVED ICE', soba: 'SOBA', uminoie: 'BEACH HUT',
+    takoyaki: 'TAKOYAKI', okonomiyaki: 'OKONOMI', kushikatsu: 'KUSHIKATSU', udon: 'UDON', kakigori: 'SHAVED ICE', soba: 'SOBA', uminoie: 'BEACH HUT', yakisoba: 'YAKISOBA', toumorokoshi: 'CORN', sandal: 'SANDALS',
   },
 };

@@ -378,6 +378,9 @@ export default {
     kaisuiyokuC: { name: 'アロハの 海水浴の人', words: ['なみのり したい', 'あっつ〜'] },
     kaisuiyokuD: { name: 'うきわの 女の人', words: ['ぷかぷか〜', 'つめた〜い'] },
     sanshin: { name: '三線を ひく人', words: ['てぃんさぐぬ〜', 'なんくるないさ〜'] },
+    yakisobaya: { name: 'やきそば屋さん', words: ['ソース じゅわ〜', 'おおもり いっちょう'] },
+    toumorokoshiya: { name: 'とうもろこし屋さん', words: ['こうばしいよ〜', 'しょうゆ ぬって'] },
+    sandalya: { name: 'サンダル屋さん', words: ['ビーサン あるよ', 'うきわも どうぞ'] },
     kakigoriya: { name: 'かき氷屋さん', words: ['ひんやり どうぞ', 'シロップ たっぷり'] },
     ramenya: { name: 'ラーメン屋の おじさん', words: ['へい らっしゃい', 'あっさり いっぱい'] },
     odenya: { name: 'おでん屋台の おやじ', words: ['あったまって いきな', 'だいこん しみてるぜ'] },
@@ -405,7 +408,7 @@ export default {
   },
   item: {
     bread: '食パン', onigiri: 'おにぎり', candy: 'お菓子', fish: 'おさかな',
-    meat: 'ほねつき肉', tomato: 'トマト', jerky: 'ジャーキー', crumbs: 'パンくず', ekiben: 'えきべん', dango: 'おだんご', manju: 'おまんじゅう', yakitori: 'やきとり', yakiimo: 'やきいも', amazake: 'あまざけ', onsentamago: 'おんせんたまご', ramen: 'ラーメン', oden: 'おでん', takoyaki: 'たこやき', okonomiyaki: 'おこのみやき', ame: 'あめちゃん', kakigori: 'いちごの かきごおり', kakigoriB: 'メロンの かきごおり', kakigoriC: 'ブルーハワイの かきごおり',
+    meat: 'ほねつき肉', tomato: 'トマト', jerky: 'ジャーキー', crumbs: 'パンくず', ekiben: 'えきべん', dango: 'おだんご', manju: 'おまんじゅう', yakitori: 'やきとり', yakiimo: 'やきいも', amazake: 'あまざけ', onsentamago: 'おんせんたまご', ramen: 'ラーメン', oden: 'おでん', takoyaki: 'たこやき', okonomiyaki: 'おこのみやき', ame: 'あめちゃん', kakigori: 'いちごの かきごおり', kakigoriB: 'メロンの かきごおり', kakigoriC: 'ブルーハワイの かきごおり', yakisoba: 'やきそば', toumorokoshi: 'やきとうもろこし',
   },
   // 街の看板
   sign: {
@@ -414,6 +417,6 @@ export default {
     konbini: 'コンビニ', hotel: 'ホテル', station: 'えき',
     omiyage: 'おみやげ', dango: 'だんご', senbei: 'せんべい', ocha: 'おちゃ',
     bar: 'バー', karaoke: 'カラオケ', izakaya: 'いざかや', snack: 'スナック', yakitori: 'やきとり', oden: 'おでん', game: 'ゲーム',
-    takoyaki: 'たこやき', okonomiyaki: 'おこのみやき', kushikatsu: 'くしかつ', udon: 'うどん', kakigori: 'かきごおり', soba: 'そば', uminoie: 'うみのいえ',
+    takoyaki: 'たこやき', okonomiyaki: 'おこのみやき', kushikatsu: 'くしかつ', udon: 'うどん', kakigori: 'かきごおり', soba: 'そば', uminoie: 'うみのいえ', yakisoba: 'やきそば', toumorokoshi: 'とうもろこし', sandal: 'サンダル',
   },
 };

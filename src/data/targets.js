@@ -661,6 +661,45 @@ export const TARGETS = {
     look: { skin: '#d8a070', hair: '#2a2a30', hat: 'band', bandColor: '#3a8ad0', top: '#f6f2ea', shortSleeve: true, apron: '#3a8ad0', apronLen: 'thigh', bottom: '#e8dcc0', shoes: '#3a2a20', garment: 'apron' },
     onedari: { base: 0.35, perTp: 0.010 },
   },
+  // ---- 海の家の お店の 人（みなみの うみべ。見た目は かり）----
+  // やきそば屋さん：海の家（やきそば）の 前。ねじりはちまき。やきそばを 落とす
+  yakisobaya: {
+    kind: 'human',
+    durability: 4,
+    tp: 12,
+    drops: { item: 'yakisoba', count: 2 },
+    shop: 'yakisoba',
+    motion: 'stomp',
+    period: 1.3,
+    legs: [{ x: -18, y: 0, r: 7 }, { x: 18, y: 0, r: 7 }],
+    look: { skin: '#d8a070', hair: '#2a2a30', hat: 'band', bandColor: '#f6f2ea', top: '#2a3a5a', shortSleeve: true, apron: '#e8dcc0', apronLen: 'thigh', bottom: '#e8dcc0', shoes: '#3a2a20', garment: 'apron' },
+    onedari: { base: 0.35, perTp: 0.010 },
+  },
+  // とうもろこし屋さん：海の家（やきとうもろこし）の 前。やきとうもろこしを 落とす
+  toumorokoshiya: {
+    kind: 'human',
+    durability: 3,
+    tp: 10,
+    drops: { item: 'toumorokoshi', count: 3 },
+    shop: 'toumorokoshi',
+    motion: 'stomp',
+    period: 1.6,
+    legs: [{ x: -16, y: 0, r: 7 }, { x: 16, y: 0, r: 7 }],
+    look: { skin: '#e0a878', hair: '#4a3a30', hat: 'cap', capColor: '#f0c030', top: '#f0c030', shortSleeve: true, apron: '#2a7a4a', apronLen: 'thigh', bottom: '#3a3a42', shoes: '#3a2a20', garment: 'apron' },
+    onedari: { base: 0.35, perTp: 0.010 },
+  },
+  // サンダル屋さん：海の家（サンダル・うきわなど ビーチの グッズ）の 前。食べものは 売っていないので 落とすものは なし（そのぶん TP が 多い）
+  sandalya: {
+    kind: 'human',
+    durability: 3,
+    tp: 14,
+    drops: null,
+    shop: 'sandal',
+    motion: 'still',
+    legs: [{ x: -14, y: 0, r: 6 }, { x: 14, y: 0, r: 6 }],
+    look: { skin: '#f0c0a0', hair: '#2a2a30', ponytail: true, top: '#40b0e0', shortSleeve: true, bottom: '#f6f2ea', shoes: '#f070a0', garment: 'coat' },
+    onedari: { base: 0.40, perTp: 0.010 },
+  },
   // あめちゃんの おばちゃん：てらまりんぐの 相手では ない（game/obachan.js。街を うろうろして、近づくと あめちゃんを くれる）。ここは 見た目だけ
   obachan: {
     kind: 'human',
@@ -818,6 +857,8 @@ export const ITEMS = {
   kakigori: { fp: 2 }, // かき氷 いちご（かき氷屋さん）
   kakigoriB: { fp: 2 }, // かき氷 メロン
   kakigoriC: { fp: 2 }, // かき氷 ブルーハワイ
+  yakisoba: { fp: 4 }, // やきそば（海の家）
+  toumorokoshi: { fp: 3 }, // やきとうもろこし（海の家）
 };
 
 // 落とす 食べものの id（drops.item が ならびなら i ばんめを じゅんばんに）
