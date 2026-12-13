@@ -918,10 +918,9 @@ export class PlayScene {
   }
 
   // てらまりんぐが終わったとき（RingingScene から呼ばれる）
-  onRingingEnd(target, won, result) {
+  onRingingEnd(target, won) {
     target.held = false;
     if (won) this.charmAway(target);
-    if (result === 'stomped') this.boss?.onStomped?.(); // おやぶんの 足ぶみに ふまれた → まけ
     this.flash = 0.3;
     this.tutorial?.onRingingEnd(target, won);
   }

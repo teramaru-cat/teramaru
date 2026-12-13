@@ -4,7 +4,7 @@
 // 1. こぶんを てらまりんぐで メロメロに する（「こぶ〜ん…」と すわりこむ）。トイレフィーバーなら さわるだけで メロメロ
 // 2. 4人とも メロメロに すると、おやぶんが あいてに なる（それまでは さわっても「おやおや まずは こぶんから」）
 // 3. おやぶんを メロメロに したら 勝ち（じつは ねこが だいすき）。トイレフィーバーは きかない（自分で まわる）
-//    てらまりんぐ中の 足ぶみ（「おやおや！」の あと ドスン。scenes/ringing.js の bigStomp）に ふまれたら 一発で まけ。時間切れも まけ
+//    てらまりんぐ中に ときどき「おやおや！」と 足を 上げる（scenes/ringing.js の bigStomp。赤い 輪の 中に いると いつもの「ふまれそう！」）。時間切れで まけ
 // play.js からは ボスねこ戦（game/boss.js）と 同じ よばれ方を する（update・tick・toPile・startJudge・draw…）。
 // 数値は BAL.oyabun、言葉は i18n の oyabun。
 
@@ -159,11 +159,6 @@ export class OyabunBattle {
       return;
     }
     t.leave(P.cat.x, P.cat.y);
-  }
-
-  // おやぶんの 足ぶみに ふまれた（scenes/ringing.js から）→ 一発で まけ
-  onStomped() {
-    this.say(tr('oyabun.loseStomp'), () => this.finish(false));
   }
 
   // 時間切れ（play.js の「おしまい！」の あと）→ まけ
