@@ -8,7 +8,7 @@
 // 最後にまわりへ1ドットのふち（INK）を付ける。
 
 import { makeCanvas, shade } from '../core/renderer.js';
-import { KIMONO_SEAM, KIMONO_OBI } from './people.js';
+import { KIMONO_SEAM, KIMONO_OBI, apronLen, SAILOR } from './people.js';
 export { KIMONO_OBI };
 
 const INK = '#2a1d17';
@@ -390,7 +390,9 @@ function decorate(rows, look, child) {
   }
   const top = child ? 1 : 2;
   if (look.garment === 'apron' || look.garment === 'longApron') {
-    const end = look.garment === 'longApron' ? g.length - 3 : top + 22;
+    // 長さ（apronLen）：こし・ひざの 少し 下（こしから 15段）・長ぐつの 上・足もと
+    const low = g.findIndex((r) => r.includes('B') || r.includes('K'));
+    const end = { hip: top + 22, knee: low + 15, shin: g.length - 10, feet: g.length - 3 }[apronLen(look)];
     for (let y = top; y < top + 5; y++) set(10, y, 'A');
     for (let y = top + 5; y <= end; y++) for (let x = 8; x <= 14; x++) set(x, y, 'A');
   }
@@ -475,6 +477,14 @@ function decorate(rows, look, child) {
       for (let y = top; y < top + 4; y++) for (let x = 15 - (4 - (y - top)); x <= 14; x++) set(x, y, 's');
       for (let y = top; y < top + 4; y++) set(14 - (4 - (y - top)), y, 'W');
     }
+  }
+  if (look.sailor && !child && look.garment === 'skirt' && SAILOR.long) {
+    // セーラー服：上の 服は 腰まで（スカートを 5段 上から）、スカートは ひざの 下まで（足の 上 3段も スカート）
+    const sk = g.findIndex((r) => r.includes('K'));
+    for (let y = sk - 5; y < sk; y++) for (let x = 6; x <= 14; x++) if (g[y][x] === 't') g[y][x] = 'K';
+    const last = g.findLastIndex((r) => r.includes('K'));
+    if (g[last + 3]?.includes('L')) for (let y = last + 1; y <= last + 3; y++) g[y] = [...g[last]]; // 立つ ときだけ
+
   }
   return g.map((r) => r.join(''));
 }
@@ -631,7 +641,8 @@ function drawFace(g, x0, y0, look, happy) {
 }
 
 // 人を描く。pose：'stand' | 'crouch'
-export function makePortrait(look, pose = 'stand') {
+// opts.bothArms：うしろ姿でも 両うでを 体の 横に たらす（ゲームでは 向かって左の うでは なでる ために のばすので、絵には 入れない。見くらべ・ずかん用）
+export function makePortrait(look, pose = 'stand', opts = {}) {
   // pose：'stand'（立ち）| 'crouch'（正座でなでる）| 'standPet'（立ったまま なでる。腰の悪いおばあちゃん）
   //       'backSit'（うしろ姿で正座してなでる）| 'backStand'（うしろ姿で立ってなでる）
   const back = pose === 'backSit' || pose === 'backStand';
@@ -656,8 +667,8 @@ export function makePortrait(look, pose = 'stand') {
   if (look.garment === 'kimono') kimonoBody(g, BX, back);
   if (look.catShirt && !back) catFace(g, BX + 15, TOP + HEAD_H - 1 + (look.child ? 4 : 6));
   const handRow = body.hand + 1; // 手の行（体の上から）
-  if (pose !== 'stand') {
-    // 向かって左の腕（と手）を消して、体のはしにする
+  if (pose !== 'stand' && !opts.bothArms) {
+    // 向かって左の腕（と手）を消して、体のはしにする（なでる 腕は ゲームの 画面で 描く）
     const y0 = TOP + HEAD_H - 1;
     const armEnd = look.child ? 7 : 5; // 腕と体のさかいの線の列
     const last = handRow + 3;
@@ -762,7 +773,7 @@ export function makePortrait(look, pose = 'stand') {
 // てらまるより ずっと大きい人（本物に近い比率：頭は小さめ、肩はばが広い）。
 // 小さい絵を拡大せず、この大きさで形（だ円・四角）から1ドットずつ描く。ベタ塗り・ふち1ドット・左右対称。
 // pose：'sit'（正座）| 'stand'（立つ。腰の悪いおばあちゃん）。向かって左の腕は、のばす腕を別に描くので描かない
-export function makeBigBack(look, pose = 'sit', scale = 1.4) {
+export function makeBigBack(look, pose = 'sit', scale = 1.4, opts = {}) {
   const k = (look.child ? 0.78 : 1) * scale; // てらまる（4kgもない猫）より ずっと大きく。子どもは小さめ
   const W = Math.ceil(54 * scale);
   const H = Math.ceil(100 * scale);
@@ -790,7 +801,10 @@ export function makeBigBack(look, pose = 'sit', scale = 1.4) {
   const female = look.garment === 'skirt' || look.garment === 'kimono' || look.longHair || look.ponytail || look.bun || look.twinTails;
   // すらっと（ST.slim）：肩はばを 頭の 1.15倍くらいに、腕も 細く
   const shW = R(ST.slim ? (female ? 9.5 : 11.5) : (female ? 11 : 14)); // 肩の半はば
-  const torsoH = R(look.child ? 22 : 26); // 上の 服は 腰の 下まで（前の 絵と 同じ）
+  // 頭身（bigHeads）：4＝前の 形。3.5＝なでなで（前）の 3.5頭身と 同じ 比で 胴と 腰から下を みじかく（子どもは そのまま）
+  const short = !look.child && ST.bigHeads === 3.5;
+  const TS = short ? 0.88 : 1, LS = short ? 0.78 : 1;
+  const torsoH = R(look.child ? 22 : 26 * TS); // 上の 服は 腰の 下まで（前の 絵と 同じ）
   const waistW = R(ST.slim ? (female ? 8.5 : 10) : (female ? 9.5 : 12));
   const armW = R(ST.slim ? (female ? 3.5 : 4) : (female ? 4 : 5)); // 腕のはば
 
@@ -820,6 +834,16 @@ export function makeBigBack(look, pose = 'sit', scale = 1.4) {
     set(armX - 1, y, 'o');
   }
   ell(armX + armW / 2, shY + torsoH + 3, armW * 0.6, R(2.5), 's'); // 手
+  if (opts.bothArms) {
+    // 向かって左の 腕も 同じ 形で（左右 対称。ゲームでは この 腕は なでる ために のばすので 描かない）
+    const mx = (x) => W - 1 - x;
+    for (let y = shY + 3; y < shY + torsoH + 2; y++) {
+      const bare = shortSleeve(look) && y >= shY + R(9);
+      for (let x = armX; x < armX + armW; x++) set(mx(x), y, bare ? 's' : 't');
+      set(mx(armX - 1), y, 'o');
+    }
+    ell(W - (armX + armW / 2), shY + torsoH + 3, armW * 0.6, R(2.5), 's');
+  }
   const lArmX = Math.round(cx - shW);
   const baseY = shY + torsoH;
   if (pose === 'sit') {
@@ -831,52 +855,59 @@ export function makeBigBack(look, pose = 'sit', scale = 1.4) {
     rows(baseY - 2, [waistW, waistW + 1, lowW, lowW, lowW, lowW, lowW - 1, lowW - 2, lowW - 4], look.garment === 'skirt' ? 'K' : look.garment === 'kimono' ? 't' : 'B');
   } else {
     // 立つ：スカート（すそが広がる）と足。ズボンの人は 2本の足
-    const skirtH = R(look.child ? 22 : 18);
+    const skirtH = R(look.child ? 22 : 18 * LS);
+    const LEG = R(14 * LS); // 足の 長さ
     const ly = baseY - 1 + skirtH;
     if (look.garment === 'kimono') {
       // きもの：足首までの まっすぐな すそ（下で 少し すぼまる）。白い たびを そろえて、ぞうり
-      const hemY = ly + R(12);
+      const hemY = ly + LEG - R(2);
       const sk = [];
       for (let y = baseY - 1; y < hemY; y++) sk.push(y > hemY - R(4) ? waistW : waistW + 1);
       rows(baseY - 1, sk, 't');
       for (const lx of [cx - R(4), cx + R(0.5)]) {
-        for (let y = hemY; y < ly + R(14); y++) for (let x = Math.round(lx); x < Math.round(lx + R(3.5)); x++) set(x, y, 'L');
-        ell(lx + R(1.75), ly + R(14) + 1, R(2.5), R(1.2), 'f');
+        for (let y = hemY; y < ly + LEG; y++) for (let x = Math.round(lx); x < Math.round(lx + R(3.5)); x++) set(x, y, 'L');
+        ell(lx + R(1.75), ly + LEG + 1, R(2.5), R(1.2), 'f');
       }
     } else if (look.garment === 'skirt') {
+      const sail = !!look.sailor && !look.child && SAILOR.long;
+      const ext = sail ? R(3) : 0; // セーラー服：スカートを ひざの 下まで のばす
+      if (sail) {
+        // 上の 服は 腰まで：胴の 下 R(5) を スカートに（腕と さかいの 線は そのまま）
+        for (let y = baseY - 1 - R(5); y < baseY - 1; y++) for (let x = 0; x < W; x++) if (g[y][x] === 't' && Math.abs(x + 0.5 - cx) <= waistW + 1 && x < armX - 1 && x > cx - (armX - 1 - cx) - 1) g[y][x] = 'K';
+      }
       const sk = [];
-      for (let i = 0; i < skirtH; i++) sk.push(waistW + 1 + (look.tightSkirt ? 0 : Math.round((i / skirtH) * R(5)))); // タイトは ひろがらない
+      for (let i = 0; i < skirtH + ext; i++) sk.push(waistW + 1 + (look.tightSkirt ? 0 : Math.round((i / (skirtH + ext)) * R(5)))); // タイトは ひろがらない
       rows(baseY - 1, sk, 'K');
       if (look.blouse) rows(baseY - 1, [waistW + 1], 'l'); // ジャケットの すそ（スカートとの さかい）
       for (const lx of [cx - R(7), cx + R(3)]) {
-        for (let y = ly; y < ly + R(14); y++) for (let x = Math.round(lx); x < Math.round(lx + R(4)); x++) set(x, y, look.socks && y >= ly + R(11) ? 'S' : 'L'); // くつした（前の 絵と 同じ）
-        ell(lx + R(2), ly + R(14) + 1, R(look.pumps ? 2.5 : 3.5), R(look.pumps ? 1.5 : 2), 'f'); // パンプスは 細く 浅い
+        for (let y = ly + ext; y < ly + LEG; y++) for (let x = Math.round(lx); x < Math.round(lx + R(4)); x++) set(x, y, look.socks && y >= ly + LEG - R(3) ? 'S' : 'L'); // くつした（前の 絵と 同じ）
+        ell(lx + R(2), ly + LEG + 1, R(look.pumps ? 2.5 : 3.5), R(look.pumps ? 1.5 : 2), 'f'); // パンプスは 細く 浅い
       }
     } else {
-      rows(baseY - 1, Array(R(look.child ? 6 : 10)).fill(waistW), 'B'); // こし（股まで）
+      rows(baseY - 1, Array(R(look.child ? 6 : 10 * LS)).fill(waistW), 'B'); // こし（股まで）
       const legW = Math.round(waistW - R(0.5));
       for (const [lx, side] of [[cx - waistW, -1], [cx + waistW - legW, 1]]) {
-        for (let y = baseY - 1 + R(6); y < ly + R(14); y++) for (let x = Math.round(lx); x < Math.round(lx + legW); x++) set(x, y, 'B');
-        ell(lx + legW / 2 + side * R(0.5), ly + R(14) + 1, legW / 2 + R(1), R(2), 'f');
+        for (let y = baseY - 1 + R(6); y < ly + LEG; y++) for (let x = Math.round(lx); x < Math.round(lx + legW); x++) set(x, y, 'B');
+        ell(lx + legW / 2 + side * R(0.5), ly + LEG + 1, legW / 2 + R(1), R(2), 'f');
       }
       // 足のあいだ：股は スカートの すその 少し上（前の 絵と 同じ）
-      const crotch = baseY - 1 + R(look.child ? 6 : 10);
-      for (let y = crotch; y < ly + R(14); y++) set(Math.round(cx) - 1, y, '.');
-      for (let y = crotch; y < ly + R(14); y++) set(Math.round(cx), y, '.');
+      const crotch = baseY - 1 + R(look.child ? 6 : 10 * LS);
+      for (let y = crotch; y < ly + LEG; y++) set(Math.round(cx) - 1, y, '.');
+      for (let y = crotch; y < ly + LEG; y++) set(Math.round(cx), y, '.');
       if (look.child) {
         // 子どもは 前の 絵と 同じ 半ズボン：ひざの 上から 下は 肌の 足（細め）と くつした
         const knee = baseY - 1 + R(9.5);
         const kidW = Math.max(2, Math.round(legW * 0.7));
         for (const lx of [cx - waistW, cx + waistW - legW]) {
-          for (let y = knee; y < ly + R(14); y++) for (let x = Math.round(lx); x < Math.round(lx + legW); x++) set(x, y, '.');
+          for (let y = knee; y < ly + LEG; y++) for (let x = Math.round(lx); x < Math.round(lx + legW); x++) set(x, y, '.');
           const kx = Math.round(lx + (legW - kidW) / 2);
-          for (let y = knee; y < ly + R(14); y++) for (let x = kx; x < kx + kidW; x++) set(x, y, look.socks && y >= ly + R(14) - R(4.5) ? 'S' : 'L');
+          for (let y = knee; y < ly + LEG; y++) for (let x = kx; x < kx + kidW; x++) set(x, y, look.socks && y >= ly + LEG - R(4.5) ? 'S' : 'L');
         }
       }
     }
     if (look.cane) {
       const x = armX + R(7);
-      for (let y = shY + torsoH + 2; y < ly + R(15); y++) set(x, y, 'X');
+      for (let y = shY + torsoH + 2; y < ly + LEG + R(1); y++) set(x, y, 'X');
       set(x - 1, shY + torsoH + 1, 'X'); set(x - 2, shY + torsoH + 1, 'X');
     }
   }
@@ -958,7 +989,7 @@ export function makeBigBack(look, pose = 'sit', scale = 1.4) {
   if (look.garment === 'kimono') {
     // きもの（うしろ）：おびと お太鼓（前の 絵の うしろ姿と 同じ）・たもと・がら
     const oh = R(KIMONO_OBI.bigRows);
-    const ot = shY + Math.round(R(KIMONO_OBI.bigMid) - oh / 2); // おびは 腰（前の 絵と 同じ 高さ。上すぎると すそが はだける）
+    const ot = shY + Math.round(R(KIMONO_OBI.bigMid * TS) - oh / 2); // おびは 腰（前の 絵と 同じ 高さ。上すぎると すそが はだける）
     for (let y = ot; y < ot + oh; y++) for (let x = 0; x < W; x++) if (g[y]?.[x] === 't') g[y][x] = 'x';
     for (let y = ot - R(2); y < ot + oh + R(2); y++) for (let x = Math.round(cx - R(6)); x < Math.round(cx + R(6)); x++) {
       const corner = (y === ot - R(2) || y === ot + oh + R(2) - 1) && (x === Math.round(cx - R(6)) || x === Math.round(cx + R(6)) - 1);

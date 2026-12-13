@@ -7,6 +7,13 @@ import { UI } from './palette.js';
 import { drawAnimalLeg, drawAnimalBody } from './animals.js';
 
 export const INK = '#2a1d17';
+// エプロンの 長さ（look.apronLen）：hip＝こしまで | knee＝ひざの 少し 下 | shin＝長ぐつの 上まで | feet＝足もとまで。
+// なければ apron は hip、longApron は feet。town は 街の 絵の すその 行（この 行の 前まで）、ring は てらまりんぐの すその y
+export const APRON_LEN = { hip: { town: null, ring: 30 }, knee: { town: 20, ring: 60 }, shin: { town: 21, ring: 74 }, feet: { town: 23, ring: 46 } };
+// セーラー服：上の 服を 短く（腰で おわる）、スカートを 長く（ひざの 下まで）。long が false なら 前の 形（2026-12-13 long に きまり）
+export const SAILOR = { long: true };
+const sailorLong = (look) => !!look.sailor && !look.child && look.garment === 'skirt' && SAILOR.long;
+export const apronLen = (look) => look.apronLen ?? (look.garment === 'longApron' ? 'feet' : 'hip');
 // きものの 上前の はし（褄）の 線：おびの 下の 体の 横の 近くを まっすぐ（まん中では ない）。
 // shade は きものの 色から どれだけ こく するか（目立たせない）。collar 'v'：白い 半えりの 外に きものの えりの 2重の V。open は 首もとの あき（半はば）
 export const KIMONO_SEAM = { shade: -0.06, collar: 'v', open: 3 };
@@ -271,8 +278,9 @@ export function makePerson(look, step = false) {
   } else if (look.garment === 'skirt') {
     if (look.tightSkirt) R(3, 15, 6, 5, look.skirt); // タイトスカート（すそが ひろがらない）
     else R(2, 15, 8, 5, look.skirt);
-    R(3, 20, 2, 3 - lift, look.legs);
-    R(7, 20, 2, 3, look.legs);
+    const ly = sailorLong(look) ? 21 : 20; // セーラー服は スカートが 長い ぶん 足が 短く 見える
+    R(3, ly, 2, 23 - ly - lift, look.legs);
+    R(7, ly, 2, 23 - ly, look.legs);
     if (look.socks) { R(3, 22 - lift, 2, 1, look.socks); R(7, 22, 2, 1, look.socks); }
     // パンプス（つま先の 細い くつ）は 3ドット
     R(look.pumps ? 3 : 2, 23 - lift, look.pumps ? 3 : 4, 1, look.shoes);
@@ -296,6 +304,7 @@ export function makePerson(look, step = false) {
   R(10, top + 1, 1, bot - top - 2, look.top);
   R(1, bot - 1, 1, 1, look.skin);
   R(10, bot - 1, 1, 1, look.skin);
+  if (sailorLong(look)) R(2, 16, 8, 5, look.skirt); // セーラー服：上の 服は 腰まで、スカートは ひざの 下まで
   if (shortSleeve(look)) { R(1, top + 3, 1, bot - top - 4, look.skin); R(10, top + 3, 1, bot - top - 4, look.skin); } // 半そで
   if (look.garment === 'kimono') { R(0, top + 3, 1, 4, look.top); R(11, top + 3, 1, 4, look.top); } // たもと（そでが 下に たれる）
   if (look.tie) {
@@ -303,8 +312,10 @@ export function makePerson(look, step = false) {
     R(7, top, 1, 1, WHITE);
     R(5, top, 2, 5, look.tie);
   }
-  if (look.garment === 'apron') R(3, top + 2, 6, bot - top - 1, look.apron);
-  if (look.garment === 'longApron') R(3, top + 2, 6, 12, look.apron);
+  if (look.garment === 'apron' || look.garment === 'longApron') {
+    const end = APRON_LEN[apronLen(look)].town ?? bot + 1;
+    R(3, top + 2, 6, end - top - 2, look.apron);
+  }
   if (look.cane) R(11, 15, 1, 9, look.cane);
   drawDeco(R, look, top, bot);
 
@@ -563,13 +574,13 @@ export function drawGarment(ctx, look, cx, bx, by = 0, ground = 112) {
     }
     case 'apron':
       box(ctx, x - 32, -4, 64, 22, look.top);
-      box(ctx, x - 26, -4, 52, 34, look.apron);
+      box(ctx, x - 26, -4, 52, APRON_LEN[apronLen(look)].ring + 4, look.apron);
       break;
     case 'longApron':
       box(ctx, x - 30, -4, 60, 18, look.top);
-      box(ctx, x - 28, -4, 56, 50, look.apron);
+      box(ctx, x - 28, -4, 56, APRON_LEN[apronLen(look)].ring + 4, look.apron);
       ctx.fillStyle = shade(look.apron, 0.2);
-      ctx.fillRect(E(x - 28) + 4, 0, 2, 40);
+      ctx.fillRect(E(x - 28) + 4, 0, 2, APRON_LEN[apronLen(look)].ring - 6);
       break;
     case 'skirt':
       if (look.tightSkirt) {
@@ -579,9 +590,12 @@ export function drawGarment(ctx, look, cx, bx, by = 0, ground = 112) {
         ctx.fillRect(E(x) - 1, 26, 2, 12);
         break;
       }
-      box(ctx, x - 34, -4, 68, 42, look.skirt); // まん中（x）に そろえる
-      ctx.fillStyle = shade(look.skirt, -0.2);
-      for (let i = -2; i <= 2; i++) ctx.fillRect(E(x + i * 12) - 1, 6, 2, 30);
+      {
+        const h = sailorLong(look) ? 64 : 42; // セーラー服は ひざの 下まで
+        box(ctx, x - 34, -4, 68, h, look.skirt); // まん中（x）に そろえる
+        ctx.fillStyle = shade(look.skirt, -0.2);
+        for (let i = -2; i <= 2; i++) ctx.fillRect(E(x + i * 12) - 1, 6, 2, h - 12);
+      }
       break;
     case 'shorts':
       box(ctx, x - 22, -4, 44, 26, look.bottom);
