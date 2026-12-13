@@ -29,11 +29,24 @@ function migrate(d) {
   return { ...rest, version: 2, bestScore: best, unlocked };
 }
 
+// ステージの id を かえた ときの よみかえ（古い id → 新しい id）。何度 とおしても おなじ
+const RENAMED = { danna: 'oyabun' };
+function renameStages(d) {
+  const re = (id) => RENAMED[id] ?? id;
+  const keys = (o) => Object.fromEntries(Object.entries(o ?? {}).map(([k, v]) => [re(k), v]));
+  const list = (a) => [...new Set((a ?? []).map(re))];
+  const diary = d.archive?.diary?.map((p) => (RENAMED[p.stage] ? { ...p, stage: re(p.stage) } : p));
+  return {
+    ...d, bestScore: keys(d.bestScore), unlocked: list(d.unlocked), cleared: list(d.cleared), seenIntro: list(d.seenIntro),
+    ...(diary ? { archive: { ...d.archive, diary } } : {}),
+  };
+}
+
 export function load() {
   try {
     const raw = localStorage.getItem(KEY);
     if (!raw) return DEFAULT();
-    return { ...DEFAULT(), ...migrate(JSON.parse(raw)) };
+    return { ...DEFAULT(), ...renameStages(migrate(JSON.parse(raw))) };
   } catch {
     return DEFAULT();
   }

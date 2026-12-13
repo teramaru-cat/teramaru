@@ -139,7 +139,7 @@ export const AREAS = [
         unlock: { after: 'otera', score: 2500 },
       },
       {
-        id: 'danna',
+        id: 'oyabun',
         boss: 'oyabun',
         // まちなかの ボス（game/oyabun.js）：まよなかの ひろばで、白いスーツに サングラスの 大きな「おやおやおやぶん」と。
         // まず おやぶんの まわりから にげる こぶこぶこぶん 4人を メロメロに → おやぶんが あいてに なる → おやぶんを メロメロに したら 勝ち。
@@ -166,7 +166,7 @@ export const AREAS = [
         targets: { skier: 4, skierB: 4, yukikaki: 4, tabibito: 4, grandma: 2, child: 2 },
         rules: { water: true, food: true, fever: true, voice: true, strays: 2, catlover: 2 },
         intro: ['yuki'],
-        unlock: { after: 'danna', win: true },
+        unlock: { after: 'oyabun', win: true },
         needs: 'voice', // てらまるボイスを おぼえて いないと 開かない（にっぽん たびは みんな）
       },
       {

@@ -313,7 +313,7 @@ export default {
   },
 
   area: { tutorial: 'チュートリアル', kinjo: 'きんじょ', machinaka: 'まちなか', nippon: 'にっぽん たび' },
-  stage: { home: 'てらまるのいえ', jutaku: 'じゅうたくち', park: 'こうえん', shotengai: 'しょうてんがい', bossneko: 'ボスねこ', ekimae: 'えきまえ', otera: 'おてらどおり', hankagai: 'よるの はんかがい', danna: 'おやおやおやぶん', yukiguni: 'ゆきの きたぐに', kuidaore: 'くいだおれ どおり', umibe: 'みなみの うみべ', yokozuna: 'どすこい よこづな' },
+  stage: { home: 'てらまるのいえ', jutaku: 'じゅうたくち', park: 'こうえん', shotengai: 'しょうてんがい', bossneko: 'ボスねこ', ekimae: 'えきまえ', otera: 'おてらどおり', hankagai: 'よるの はんかがい', oyabun: 'おやおやおやぶん', yukiguni: 'ゆきの きたぐに', kuidaore: 'くいだおれ どおり', umibe: 'みなみの うみべ', yokozuna: 'どすこい よこづな' },
 
   // ターゲットの種類ごとのふつうの言葉（targets.js の KINDS）
   kind: {
