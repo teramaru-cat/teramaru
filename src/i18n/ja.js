@@ -414,6 +414,6 @@ export default {
     konbini: 'コンビニ', hotel: 'ホテル', station: 'えき',
     omiyage: 'おみやげ', dango: 'だんご', senbei: 'せんべい', ocha: 'おちゃ',
     bar: 'バー', karaoke: 'カラオケ', izakaya: 'いざかや', snack: 'スナック', yakitori: 'やきとり', oden: 'おでん', game: 'ゲーム',
-    takoyaki: 'たこやき', okonomiyaki: 'おこのみやき', kushikatsu: 'くしかつ', udon: 'うどん', kakigori: 'かきごおり', soba: 'そば',
+    takoyaki: 'たこやき', okonomiyaki: 'おこのみやき', kushikatsu: 'くしかつ', udon: 'うどん', kakigori: 'かきごおり', soba: 'そば', uminoie: 'うみのいえ',
   },
 };

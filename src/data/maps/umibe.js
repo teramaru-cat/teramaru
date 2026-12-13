@@ -33,6 +33,10 @@ export const UMIBE = {
     { c: 34, r: 0, w: 7, h: 4, kind: 'shop', sign: 'soba', wall: '#f6f2ea', roof: '#e07a5a', awning: '#2a5a8a' },
     { c: 42, r: 0, w: 8, h: 4, kind: 'shop', sign: 'kakigori', wall: '#f6f2ea', roof: '#e07a5a', awning: '#f070a0' },
     { c: 51, r: 0, w: 8, h: 4, kind: 'shop', sign: 'konbini', wall: '#f4f4f0', roof: '#3a6aa0', awning: '#3a8ad0' },
+    // 海の家（すなはまの 上の ほうに 3けん。2026-12-14 ユーザー：もっと ほしい）
+    { c: 3, r: 12, w: 7, h: 4, kind: 'shop', sign: 'uminoie', wall: '#d8b888', roof: '#3a8ad0', awning: '#f6f2ea' },
+    { c: 27, r: 16, w: 7, h: 4, kind: 'shop', sign: 'uminoie', wall: '#d8b888', roof: '#e04040', awning: '#f6f2ea' },
+    { c: 49, r: 12, w: 7, h: 4, kind: 'shop', sign: 'uminoie', wall: '#d8b888', roof: '#40a860', awning: '#f6f2ea' },
   ],
   props: [
     // 街灯（海がわの 歩道）
@@ -46,9 +50,9 @@ export const UMIBE = {
     { type: 'scratch', ...at(29, 9), y: 9 * T + 12 },
     // 水飲み（すなはまの シャワーの つもり）
     { type: 'water', ...at(41, 4) },
-    { type: 'water', ...at(8, 13) },
-    { type: 'water', ...at(32, 15) },
-    { type: 'water', ...at(52, 12) },
+    { type: 'water', ...at(12, 15) },
+    { type: 'water', ...at(35, 14) },
+    { type: 'water', ...at(57, 13) },
     // 猫砂
     { type: 'litter', ...at(0, 4) },
     { type: 'litter', ...at(58, 10) },
@@ -62,7 +66,7 @@ export const UMIBE = {
     { type: 'shisa', ...at(13, 9) },
     { type: 'shisaB', ...at(16, 9) },
     // パラソル（すなはま）
-    ...[[6, 16, ''], [15, 14, 'B'], [25, 19, 'C'], [38, 17, ''], [46, 14, 'B'], [55, 18, 'C']].map(([c, r, v]) => ({ type: 'parasol' + v, ...at(c, r) })),
+    ...[[7, 19, ''], [15, 14, 'B'], [23, 19, 'C'], [39, 18, ''], [45, 14, 'B'], [55, 19, 'C']].map(([c, r, v]) => ({ type: 'parasol' + v, ...at(c, r) })),
     // かき氷の 屋台（すなはま。かき氷屋さんが 前に 立つ）
     { type: 'yataiKakigori', ...at(21, 13) },
     // 自転車
