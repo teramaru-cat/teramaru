@@ -7,7 +7,7 @@ export function liveScore(st) {
   return st.tpTotal * BAL.score.tp + st.fpTotal * BAL.score.fp + (st.kamaware ?? 0);
 }
 
-// ボスねこに勝ったときのボーナス（st.boss はボスねこ戦のときだけ）
+// ボスねこに勝ったときのボーナス（st.boss はボス戦のときだけ）
 function bossBonus(st) { return st.boss?.won ? BAL.boss.winBonus : 0; }
 
 export function finalScore(st) {

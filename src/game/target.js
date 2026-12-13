@@ -20,7 +20,7 @@ export class Target {
     this.x = x;
     this.y = y; // 足元
     this.cooldown = 0; // >0 のあいだは近づいても始まらない（途中でやめたあと）
-    this.state = 'idle'; // idle | leaving | gone
+    this.state = 'idle'; // idle | leaving | gone | sat（おやぶん戦の こぶん：メロメロで すわりこんだ）
     this.t = Math.random() * 10;
     this.leaveT = 0;
     this.wdir = { x: 0, y: 0 };
@@ -34,6 +34,8 @@ export class Target {
     this.t += dt;
     if (this.cooldown > 0) this.cooldown -= dt;
     this.moving = false;
+    // おやぶん戦の おやぶん・こぶん：うごきは game/oyabun.js が きめる（walking）
+    if (this.driven) { this.moving = !!this.walking; return; }
     if (this.state === 'leaving') {
       // てらまりんぐされて満足して去っていく
       this.leaveT += dt;
@@ -83,6 +85,7 @@ export class Target {
 
   sprite() {
     const fr = SPR.people[this.id];
+    if (this.state === 'sat') return fr[2] ?? fr[0]; // メロメロで すわりこんだ（こぶこぶこぶん）
     return this.moving ? fr[Math.floor(this.t * 6) % 2] : fr[0];
   }
 

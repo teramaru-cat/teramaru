@@ -334,30 +334,53 @@ export const TARGETS = {
     look: { skin: '#e8b890', hair: '#2a2a30', hat: 'band', bandColor: '#f6f2ea', top: '#f6f2ea', apron: '#2a2a30', bottom: '#3a3a42', shoes: '#3a2a20', garment: 'apron' },
     onedari: { base: 0.35, perTp: 0.010 },
   },
-  // くろい スーツの 人（おやおやおやぶんの こぶこぶこぶん。はんかがいでは 2人で よこぎる だけ。game/kuro.js）。てらまりんぐの 相手では ない
+  // くろい スーツの 人（おやおやおやぶんの こぶこぶこぶん）。はんかがいでは 2人で よこぎる だけ（game/kuro.js）。
+  // おやぶん戦では おやぶんの まわりを 2人組で 見まわっていて、てらまりんぐ できる（メロメロに なると「こぶ〜ん…」と すわりこむ。game/oyabun.js）
   //   （sunglasses：黒い めがね。絵は ヴィジュアル班）
   kurofuku: {
     kind: 'human',
-    durability: 9,
-    tp: 0,
+    durability: 3,
+    tp: 10,
     drops: null,
     motion: 'still',
     legs: [{ x: -18, y: 0, r: 8 }, { x: 18, y: 0, r: 8 }],
     look: { skin: '#e8c0a0', hair: '#1a1a20', sunglasses: true, glasses: '#101014', top: '#1e1e26', tie: '#1e1e26', bottom: '#1e1e26', shoes: '#101014', garment: 'coat' },
     fixed: true,
     canOnedari: false,
+    leaves: false,
     onedari: { base: 0, perTp: 0 },
   },
   kurofukuB: {
     kind: 'human',
-    durability: 9,
-    tp: 0,
+    durability: 3,
+    tp: 10,
     drops: null,
     motion: 'still',
     legs: [{ x: -18, y: 0, r: 8 }, { x: 18, y: 0, r: 8 }],
     look: { skin: '#dcb490', hair: '#d8b490', bald: true, sunglasses: true, glasses: '#101014', top: '#1e1e26', tie: '#a02a2a', bottom: '#1e1e26', shoes: '#101014', garment: 'coat' },
     fixed: true,
     canOnedari: false,
+    leaves: false,
+    onedari: { base: 0, perTp: 0 },
+  },
+  // おやおやおやぶん（まちなかの ボス。game/oyabun.js）：白い スーツに サングラスの 大きな 人。ステッキを つく。
+  // こぶこぶこぶんを みんな メロメロに すると あいてに なる。太い 足 2本と ステッキで 柱が 3本、ハートは 8つ。
+  // てらまりんぐ中に ときどき「おやおや！」と 足ぶみ（bigStomp。あたったら 一発で まけ）。トイレフィーバーは きかない（noFever）
+  //   （絵は ヴィジュアル班。いまは ふつうの 大きさの 人の 絵）
+  oyabun: {
+    kind: 'human',
+    durability: 8,
+    tp: 60,
+    drops: null,
+    motion: 'still',
+    legs: [{ x: -24, y: 0, r: 11 }, { x: 24, y: 0, r: 11 }, { x: 60, y: 8, r: 4, cane: true }],
+    look: { skin: '#e8c0a0', hair: '#1a1a20', sunglasses: true, glasses: '#101014', top: '#f2eee4', tie: '#c83a3a', bottom: '#f2eee4', shoes: '#f2eee4', cane: '#2a1d17', garment: 'coat' },
+    fixed: true,
+    bigStomp: true,
+    noFever: true,
+    canOnedari: false,
+    scratchBonus: false,
+    leaves: false,
     onedari: { base: 0, perTp: 0 },
   },
   // おみやげ屋さん：はっぴ（えんじ色に 白い えり。だんご屋さんの こんと 見分ける）と はちまき。店の 前に 立って うごかない。おまんじゅうを 落とす

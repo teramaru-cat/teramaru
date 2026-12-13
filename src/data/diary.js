@@ -25,6 +25,7 @@ export function writeDiary(sv, stageId, st, newBest) {
     faint: (st.faints ?? 0) > 0,
     best: !!newBest,
     boss: st.boss ? (st.boss.won ? 'win' : 'lose') : null,
+    bossKind: st.boss?.kind ?? null,
   };
   sv.archive = { ...sv.archive, day, diary: [...(sv.archive?.diary ?? []), page].slice(-KEEP) };
   return page;
@@ -36,7 +37,8 @@ const what = (id) => tr(`find.${id}`);
 // ページの 文（上から順に）
 export function diaryLines(p) {
   const out = [];
-  if (p.boss) out.push(tr(p.boss === 'win' ? 'diary.bossWin' : 'diary.bossLose'));
+  const bk = p.bossKind === 'oyabun' ? 'oyabun' : 'boss';
+  if (p.boss) out.push(tr(p.boss === 'win' ? `diary.${bk}Win` : `diary.${bk}Lose`));
   for (const id of p.firstMet) out.push(tr('diary.firstMet', { name: who(id) }));
   for (const id of p.firstFound) out.push(tr('diary.firstFound', { name: what(id) }));
   const old = p.found.filter((id) => !p.firstFound.includes(id));

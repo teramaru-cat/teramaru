@@ -29,7 +29,10 @@ function pickComment(sc, st, newBest) {
   };
   const total = sc.total;
   // ボスねこ戦は、勝ち負けで決まる
-  if (st.boss) return st.boss.won ? { ...pick('bossWin'), mood: 'great' } : { ...pick('bossLose'), mood: 'low' };
+  if (st.boss) {
+    const k = st.boss.kind === 'oyabun' ? 'oyabun' : 'boss'; // おやおやおやぶん戦は ことばが ちがう
+    return st.boss.won ? { ...pick(`${k}Win`), mood: 'great' } : { ...pick(`${k}Lose`), mood: 'low' };
+  }
   // かいぬしさんに みつかって つれて かえられた
   if (st.caughtHome) return { ...pick('caught'), mood: 'low' };
   if (newBest && total >= 1000) return { ...pick('best'), mood: 'great' };
@@ -83,7 +86,7 @@ export class ResultScene {
       { label: tr('result.noMiss'), detail: [], value: this.sc.noMiss },
     ];
     // ボスねこ戦：山の高さ（てらまる - ボスねこ）と、勝ったときのボーナス
-    if (state.boss) this.rows.push({ label: tr(state.boss.won ? 'result.bossWin' : 'result.bossLose'), detail: [state.boss.tera, '-', state.boss.boss], value: this.sc.boss });
+    if (state.boss) this.rows.push({ label: tr(state.boss.won ? 'result.bossWin' : 'result.bossLose'), detail: state.boss.kind === 'oyabun' ? [] : [state.boss.tera, '-', state.boss.boss], value: this.sc.boss });
     this.rowGap = this.rows.length > 4 ? 11 : 13;
     this.showAll = ROW_GAP * this.rows.length + 0.9; // 全部出し終わる時間
     this.comment = pickComment(this.sc, state, this.newBest);

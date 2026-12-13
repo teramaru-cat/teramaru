@@ -7,7 +7,7 @@
 //   id      … 半角の名前（保存データのベストスコアなどに使う。あとから変えない）
 //   名前    … src/i18n/<言語>.js の stage.<id>（エリアは area.<id>）
 //   map     … 街の地図（src/data/maps/）。まだ作っていないステージは null（「じゅんびちゅう」になる）
-//   boss    … ボス戦なら true
+//   boss    … ボス戦なら true（ボスねこ）か 'oyabun'（おやおやおやぶん）
 //   tutorial… チュートリアルなら true（時間なし。流れは src/game/tutorial.js。おわったら結果発表なしでステージ選択へ）
 //   targets … 出てくるターゲットと人数 { id: 人数 }（id は src/data/targets.js）
 //   rules   … 使えるしくみ（下の RULES を土台に、ちがうところだけ書く）
@@ -23,6 +23,7 @@ import { AKICHI } from './maps/akichi.js';
 import { EKIMAE } from './maps/ekimae.js';
 import { OTERA } from './maps/otera.js';
 import { HANKAGAI } from './maps/hankagai.js';
+import { HIROBA } from './maps/hiroba.js';
 import { tr } from '../i18n/index.js';
 
 // しくみ（ステージごとに、オン・オフや数を変える）
@@ -136,11 +137,14 @@ export const AREAS = [
       },
       {
         id: 'danna',
-        boss: true,
-        // まちなかの ボス：白いスーツに サングラスの 大きな「おやおやおやぶん」と、黒いスーツの こぶこぶこぶん
-        map: null,
-        targets: {},
+        boss: 'oyabun',
+        // まちなかの ボス（game/oyabun.js）：まよなかの ひろばで、白いスーツに サングラスの 大きな「おやおやおやぶん」と。
+        // まず 見まわりの こぶこぶこぶん 4人を メロメロに → おやぶんが あいてに なる → おやぶんを メロメロに したら 勝ち。
+        // おやぶんの 足ぶみ（「おやおや！」の あと）に ふまれたら 一発で まけ。時間切れも まけ。ほかの猫・ねこずきの人は 出ない
+        map: HIROBA,
+        targets: { salaryman: 4, ol: 2, olB: 2, yopparai: 3, yopparaiB: 3, yakitoriya: 2 },
         rules: { water: true, food: true, fever: true },
+        intro: ['oyabun'],
         unlock: { after: 'hankagai', score: 3000 },
       },
     ],

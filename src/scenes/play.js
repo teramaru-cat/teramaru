@@ -24,6 +24,7 @@ import { ResultScene } from './result.js';
 import { PauseScene } from './pause.js';
 import { Tutorial, drawHowTo } from '../game/tutorial.js';
 import { BossBattle } from '../game/boss.js';
+import { OyabunBattle } from '../game/oyabun.js';
 import { Finds } from '../game/finds.js';
 import { CatLovers } from '../game/catlover.js';
 import { Owners } from '../game/owners.js';
@@ -88,7 +89,8 @@ export class PlayScene {
     this.flash = 0; // 白いフェード
     this.lastCam = { x: 0, y: 0 };
     this.tutorial = this.stage.tutorial ? new Tutorial(this) : null; // チュートリアルの流れ（game/tutorial.js）
-    this.boss = this.stage.boss ? new BossBattle(this) : null; // ボスねこ戦（game/boss.js）
+    // ボス戦：ボスねこ（game/boss.js）・おやおやおやぶん（game/oyabun.js）
+    this.boss = this.stage.boss === 'oyabun' ? new OyabunBattle(this) : this.stage.boss ? new BossBattle(this) : null;
     // そのステージで初めて出てくる しくみ の「あそびかた」（はじめて遊ぶときだけ。読んでいる間は時間が止まる）
     const seen = game.save.seenIntro ?? [];
     this.intro = this.stage.intro && !seen.includes(this.stage.id) ? { pages: this.stage.intro, i: 0, t: 0 } : null;
@@ -308,7 +310,7 @@ export class PlayScene {
     const t = this.spawner.touching(this.cat, (x) => this.guarded(x));
     if (t) {
       const mult = this.takeScratchBonus(t);
-      if (this.state.toilet > 0) this.autoRing(t, mult);
+      if (this.state.toilet > 0 && !t.def.noFever) this.autoRing(t, mult); // おやぶんには フィーバーが きかない
       else {
         t.held = true; // てらまりんぐ中の相手（ボスねこが とらない）
         this.game.scenes.push(new RingingScene(this.game, this, t, mult));
@@ -916,9 +918,10 @@ export class PlayScene {
   }
 
   // てらまりんぐが終わったとき（RingingScene から呼ばれる）
-  onRingingEnd(target, won) {
+  onRingingEnd(target, won, result) {
     target.held = false;
     if (won) this.charmAway(target);
+    if (result === 'stomped') this.boss?.onStomped?.(); // おやぶんの 足ぶみに ふまれた → まけ
     this.flash = 0.3;
     this.tutorial?.onRingingEnd(target, won);
   }

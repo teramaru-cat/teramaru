@@ -2,6 +2,7 @@
 //
 // 流れ：in（ズームイン）→ play（回る）→ win（ハートとご飯を吸い込む）→ out（街へ戻る）
 // 画面の端から出ると途中でやめる（そのターゲットにはしばらく近づけない）。
+// bigStomp の相手（おやおやおやぶん）：ときどき「おやおや！」と 足を 上げて ドスン。足もとの 赤い 輪の 中に いると ふまれて 一発で まけ（BAL.oyabun）
 
 import { screen, shade } from '../core/renderer.js';
 import { input, KEY } from '../core/input.js';
@@ -60,6 +61,10 @@ export class RingingScene {
     this.fx = new Effects();
     this.pauseBtn = new Button('pause', '', { icon: 'pause', pad: 6 });
     this.ground = { blocked: (x, y) => y < TOP_LIMIT };
+    // おやぶんの 足ぶみ：wait（つぎまで）→ up（「おやおや！」足が 上がる）→ ドスン
+    this.big = this.def.bigStomp ? { state: 'wait', t: BAL.oyabun.stompFirst, leg: null } : null;
+    this.shake = 0;
+    this.outWait = 0;
     this.updateLegs(1 / 60);
   }
 
@@ -100,6 +105,14 @@ export class RingingScene {
   setPhase(p) { this.phase = p; this.pt = 0; }
 
   updatePlay(dt) {
+    if (this.shake > 0) this.shake -= dt;
+    // おやぶんに ふまれた：少し 見せてから 街へ（まけ）
+    if (this.outWait > 0) {
+      this.outWait -= dt;
+      this.cat.update(dt, { x: 0, y: 0 }, this.ground);
+      if (this.outWait <= 0) this.setPhase('out');
+      return;
+    }
     if (input.hit(KEY.pause)) { this.openPause(); return; }
     for (const p of input.fresh()) {
       if (this.pauseBtn.contains(p.x, p.y)) {
@@ -115,6 +128,7 @@ export class RingingScene {
     if (this.immune > 0) this.immune -= dt;
     this.cat.update(dt, mv, this.ground, BAL.ring.zoom * this.play.speedMul(), this.play.turnRate());
     this.collide();
+    if (this.big && this.updateBig(dt)) return;
     this.countLaps();
     this.countPasses();
 
@@ -156,6 +170,7 @@ export class RingingScene {
         if (ph < 0.3) lift = Math.sin((ph / 0.3) * Math.PI) * (def.motion === 'lively' ? 6 : 8);
       }
       if (L.base.cane) dx = 3 * Math.sin(t * 1.3);
+      if (this.big?.leg === L) lift = this.bigLift();
       const nx = this.gx + L.base.x + bx + dx;
       const ny = GROUND_Y + L.base.y + by;
       if (L.ready) {
@@ -223,6 +238,72 @@ export class RingingScene {
     this.fx.add(new PopText(this.cat.x, this.cat.y - 44, stomped ? tr('ring.stomp') : tr('ring.bump'), UI.red));
     audio.sfx('hit');
     audio.buzz(40);
+  }
+
+  // おやぶんの 足ぶみ。ふまれたら true（一発で まけ）
+  updateBig(dt) {
+    const B = BAL.oyabun;
+    const g = this.big;
+    g.t -= dt;
+    if (g.state === 'wait') {
+      if (g.t > 0) return false;
+      // てらまるに 近い 足を よく ねらう（ステッキは 足ぶみ しない）
+      const legs = this.legs.filter((L) => !L.base.cane);
+      const near = legs.reduce((m, L) => (Math.hypot(this.cat.x - L.x, this.cat.y - L.y) < Math.hypot(this.cat.x - m.x, this.cat.y - m.y) ? L : m), legs[0]);
+      g.leg = Math.random() < 0.7 ? near : pick(legs);
+      g.state = 'up';
+      g.t = B.stompWarn;
+      this.fx.add(new PopText(g.leg.x, GROUND_Y - 70, tr('oyabun.stompWarn'), UI.red, B.stompWarn));
+      audio.sfx('warn');
+      return false;
+    }
+    if (g.t > 0) return false;
+    // ドスン
+    const L = g.leg;
+    g.state = 'wait';
+    g.leg = null;
+    g.t = B.stompEvery[0] + Math.random() * (B.stompEvery[1] - B.stompEvery[0]);
+    this.shake = 0.3;
+    audio.sfx('hit');
+    audio.buzz(60);
+    const d = Math.hypot(this.cat.x - L.x, this.cat.y - L.y);
+    if (d >= L.base.r + B.stompShock) {
+      this.fx.add(new PopText(L.x, GROUND_Y - 50, tr('oyabun.stomp'), UI.ink, 0.6));
+      return false;
+    }
+    this.result = 'stomped';
+    this.stun = B.stompOut;
+    this.outWait = B.stompOut;
+    this.fx.add(new PopText(this.cat.x, this.cat.y - 44, tr('oyabun.stompOut'), UI.red, B.stompOut));
+    audio.sfx('lose');
+    return true;
+  }
+
+  // 足ぶみの 足の 高さ（「おやおや！」の 間に だんだん 上がる）
+  bigLift() {
+    const g = this.big;
+    const k = 1 - Math.max(0, g.t) / BAL.oyabun.stompWarn;
+    return BAL.oyabun.stompLift * Math.min(1, k * 1.6);
+  }
+
+  // 足ぶみの 足もとの 赤い 輪（ここに いると ふまれる）
+  drawBigWarn(ctx) {
+    const g = this.big;
+    if (g?.state !== 'up') return;
+    const L = g.leg;
+    const R = L.base.r + BAL.oyabun.stompShock;
+    const blink = Math.floor(this.t * 10) % 2;
+    ctx.fillStyle = blink ? 'rgba(224,72,72,0.9)' : 'rgba(224,72,72,0.5)';
+    const n = 40;
+    for (let i = 0; i < n; i++) {
+      const a = (i / n) * TAU;
+      ctx.fillRect(Math.round(L.x + Math.cos(a) * R) - 1, Math.round(L.y + Math.sin(a) * R) - 1, 2, 2);
+    }
+    ctx.fillStyle = 'rgba(224,72,72,0.18)';
+    for (let yy = -R; yy <= R; yy += 2) {
+      const hw = Math.round(Math.sqrt(Math.max(0, 1 - (yy / R) ** 2)) * R);
+      ctx.fillRect(Math.round(L.x) - hw, Math.round(L.y + yy), hw * 2, 2);
+    }
   }
 
   // 足ごとに、まわった角度を足していく（360°で1周）
@@ -336,7 +417,7 @@ export class RingingScene {
 
   finish() {
     this.game.scenes.pop();
-    this.play.onRingingEnd(this.target, this.result === 'win');
+    this.play.onRingingEnd(this.target, this.result === 'win', this.result);
   }
 
   // ---- 描画 ----
@@ -364,8 +445,12 @@ export class RingingScene {
       return;
     }
 
+    const sh = this.shake > 0 ? (Math.floor(this.t * 40) % 2 ? 2 : -2) : 0; // ドスンで ゆれる
+    ctx.save();
+    ctx.translate(0, sh);
     this.drawField(ctx);
     this.fx.draw(ctx);
+    ctx.restore();
     this.drawHud(ctx);
 
     let white = 0;
@@ -395,6 +480,7 @@ export class RingingScene {
 
     // 足のまわりの輪：回った分だけ点が光る
     for (const L of this.legs) this.drawRing(ctx, L);
+    this.drawBigWarn(ctx);
     // 回るたびに、その足の足元にハートが1つずつ増える（空の枠は出さない。合計は左上のゲージと同じ。半分は半分のハート）
     for (const L of this.legs) {
       const c = L.credit ?? 0;

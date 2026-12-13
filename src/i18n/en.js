@@ -63,6 +63,8 @@ export default {
     best: 'Best day ever, nya!',
     bossWin: 'Beat the Boss Cat, nya!',
     bossLose: 'Lost to the Boss Cat, nya...',
+    oyabunWin: 'Beat Oyaoya Oyabun, nya!',
+    oyabunLose: 'Lost to Oyaoya Oyabun, nya...',
   },
 
   common: { stage: 'Stage {label}', boss: 'Boss' },
@@ -180,6 +182,8 @@ export default {
       kamatte: [['So nice to be', 'petted, nya'], ['A master of', 'begging, nya']],
       bossWin: [['You beat the Boss Cat!', 'Teramaru is number one', 'around here, nya'], ['Beating THAT', 'Boss Cat...', "You're the real deal!"]],
       bossLose: [['The Boss Cat is tough…', 'Make good use of', 'Toilet Fever, nya'], ['Full tummy, litter box,', 'then Fever to', 'catch up fast, nya']],
+      oyabunWin: [['You beat Oyaoya Oyabun!', 'Teramaru is number one', 'downtown too, nya'], ['That scary-looking boss', 'secretly loves cats,', 'nya~']],
+      oyabunLose: [['Toilet Fever works', 'on the Kobun, nya.', 'Smite them all at once!'], ['When you hear "Oyaoya!"', 'get away from that foot.', 'Outside the red ring is safe.']],
     },
   },
 
@@ -238,6 +242,7 @@ export default {
     catlover: ['If a cat lover sees you, they chase you, nya.', 'Get caught and they pet you. No moving!'],
     yoru: ['Night Town, nya.', 'The lanterns are so pretty...', 'Stay away from the Kobukobu Kobun in black, nya.'],
     owner: ['Your owners are searching with flashlights, nya!', 'Step into the light and they find you.', 'Get found and it is back home. Game over, nya.'],
+    oyabun: ['The plaza at midnight, nya...', 'First, smite the 4 Kobun on patrol, nya.', 'And watch out when Oyabun says "Oyaoya!"'],
     otera: ['Temple Street is always lively, nya.', 'But lately, the Kobukobu Kobun in black', 'have been seen around here, nya...'],
     nextKey: 'OK: next',
     nextTouch: 'Tap: next',
@@ -269,8 +274,29 @@ export default {
     lose: [['Your pile is', 'taller than MINE...!?'], ['W-what IS this cat!?'], ['...Go check out downtown.', "Someone there is scarier than me:", '"Oyaoya Oyabun."']],
   },
 
+  oyabun: {
+    name: 'Oyaoya Oyabun',
+    open: [
+      ['Oyaoya.', "A cat I've never seen before."],
+      ['I am the boss of this town.', 'Oyaoya Oyabun.'],
+      ['If you want to play with me,', 'first try smiting', 'my Kobun.'],
+    ],
+    openShort: [['Oyaoya, back again?'], ['The Kobun come first.']],
+    locked: 'Oyaoya, Kobun first.',
+    awake: [['Oyaoya... You smote', 'all of my Kobun?'], ["Then I'll play with you.", 'Mind my feet, little one.']],
+    go: "Oyabun's turn!",
+    hudKobun: 'Kobun',
+    hudGo: 'Smite Oyabun!',
+    stompWarn: 'Oyaoya!',
+    stomp: 'STOMP!',
+    stompOut: 'Squashed!',
+    win: [['O-oyaoya...'], ['...The truth is,', 'I love cats.'], ['But with this scary face,', 'they always run away.'], ['Thank you, little cat.', 'Come play again.']],
+    lose: [["Oyaoya, time's up."], ['Come again.']],
+    loseStomp: [['Oyaoya, are you all right?'], ['I told you', 'to mind my feet.'], ['Come again.']],
+  },
+
   area: { tutorial: 'Tutorial', kinjo: 'Neighborhood', machinaka: 'Downtown' },
-  stage: { home: "Teramaru's House", jutaku: 'Homes', park: 'Park', shotengai: 'Shops', bossneko: 'Boss Cat', ekimae: 'Station', otera: 'Temple Street', hankagai: 'Night Town', danna: '???' },
+  stage: { home: "Teramaru's House", jutaku: 'Homes', park: 'Park', shotengai: 'Shops', bossneko: 'Boss Cat', ekimae: 'Station', otera: 'Temple Street', hankagai: 'Night Town', danna: 'Oyaoya Oyabun' },
 
   kind: {
     human: { winText: 'Smitten!', words: ['purr', 'pet pet'] },
@@ -308,6 +334,9 @@ export default {
     yopparai: { name: 'Tipsy Salaryman', words: ['Hic!', 'Kitty~'] },
     yopparaiB: { name: 'Tipsy Guy in Glasses', words: ['Hic!', 'One more round...'] },
     yakitoriya: { name: 'Yakitori Cook' },
+    kurofuku: { name: 'Kobukobu Kobun', winText: 'Kobu~n...', words: ['kobu kobu', 'kobu~n'] },
+    kurofukuB: { name: 'Kobun in a Red Tie', winText: 'Kobu~n...', words: ['kobu kobu', 'kobu~n'] },
+    oyabun: { name: 'Oyaoya Oyabun', winText: 'Oyaoya~', words: ['oyaoya', 'there there'] },
     catloverC: { name: 'Cat Lover' },
   },
   find: {
