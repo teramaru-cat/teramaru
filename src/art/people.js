@@ -968,20 +968,6 @@ FOOD_ROWS.yakitori = {
   pal: { o: INK, b: '#b8703a', d: '#8a4a2a', k: '#d8b880' },
 };
 
-// じゃがバター（ゆきの きたぐに）：ほくほくの じゃがいもに バター
-FOOD_ROWS.jagabata = {
-  rows: [
-    '..oooooo..',
-    '.ojjbbjjo.',
-    'ojjbyybjjo',
-    'ojjjbbjjjo',
-    'ojdjjjjdjo',
-    '.ojjjjjjo.',
-    '..oooooo..',
-  ],
-  pal: { o: INK, j: '#d8b060', d: '#a87a3a', b: '#f8e8a0', y: '#fff8d0' },
-};
-
 // 焼きいも（ゆきの きたぐに。ゆきかきの おじさんが 落とす）：紫の 皮だけ（中の 黄色は 見せない）。こい 紫の すじ
 FOOD_ROWS.yakiimo = {
   rows: [
@@ -993,6 +979,33 @@ FOOD_ROWS.yakiimo = {
     '...oooooo...',
   ],
   pal: { o: INK, r: '#9a3a6a', R: '#6e2450' },
+};
+
+// ラーメン屋さん：ラーメン（赤い どんぶりに めん・なると・チャーシュー・ねぎ）
+FOOD_ROWS.ramen = {
+  rows: [
+    '.oooooooooo.',
+    'oyywnwyyccyo',
+    'oyynwnyyccgo',
+    'oooooooooooo',
+    'orrwrrrrwrro',
+    '.orrrrrrrro.',
+    '..oooooooo..',
+  ],
+  pal: { o: INK, y: '#f0d070', w: '#fbf8f0', n: '#f08aa8', c: '#b8703a', g: '#70b040', r: '#d84040' },
+};
+
+// おでん屋台の おやじ：おでん（くしに 三角の こんにゃく・だいこん・ちくわ）
+FOOD_ROWS.oden = {
+  rows: [
+    '...o....oooo.......',
+    '..oco..oddddooooo..',
+    '..oco..oddddooBBo..',
+    '.occco.oddddoobbokk',
+    '.ocCco.oddddoobbo..',
+    'ooooooo.oooo.oooo..',
+  ],
+  pal: { o: INK, c: '#7a7a80', C: '#5a5a60', d: '#e0b878', b: '#e8c898', B: '#a8683a', k: '#d8b880' },
 };
 
 // HUD の「ご飯」アイコン（猫のごはん皿）
