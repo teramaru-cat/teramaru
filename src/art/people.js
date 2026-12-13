@@ -404,7 +404,7 @@ export function box(ctx, x, y, w, h, col) {
 }
 
 // 足の太さ（2ドット単位）。skin：肌・タイツの足（スカート・子ども）  pants：ズボン。くつは 16
-// 前は skin 8・pants 12 で、細すぎた。12・14 の 案より もっと 太い 14・16 に（見くらべ sample/ekimae-people.html）
+// 前は skin 8・pants 12 で、細すぎた。12・14 の 案より もっと 太い 14・16 に
 export const LEG_W = { skin: 14, pants: 16 };
 
 // 1本の足（x, y は地面に着いている点。lift は持ち上がっている高さ）

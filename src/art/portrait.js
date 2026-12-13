@@ -14,7 +14,7 @@ const WHITE = '#f6f2ea';
 const CHEEK = '#f4a8a0';
 const MOUTH = '#a05a4a';
 
-// 萌えの かわいい 描き方の スイッチ（見くらべ sample/moe.html で決める）
+// 萌えの かわいい 描き方の スイッチ
 //   eyes：'dot'（2×3の黒目）| 'moe'（4×5の大きい目。色の ひとみ・光）
 //   lash：女の人に まつげ   chibi：体を短く（頭身を下げる）   shine：髪に 光の輪   bigHead：アップの頭を大きく
 //   slim：肩はばを せまく、腕を 細く（すらっと）。false で 前の ゴツい 肩（見くらべ用）

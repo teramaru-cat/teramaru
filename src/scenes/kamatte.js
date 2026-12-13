@@ -137,10 +137,10 @@ function drawWall(ctx, x, y, w, h) {
   }
 }
 
-// 人のなでなでの腕の形（サンプルページ sample/arm.html で見くらべる）
+// 人のなでなでの腕の形
 //   gap：てらまると人のあいだ  k：上腕・前腕の長さ（肩から手までの何倍か）  elbow：ひじの向き
 //   tx, ty：手の位置（頭のてっぺんのまん中から）
-export const TOY_STYLE = 3; // おもちゃの場面の形（sample/toy.html の番号）。③「見上げてパンチ」に決定
+export const TOY_STYLE = 3; // おもちゃの場面の形（番号）。③「見上げてパンチ」に決定
 export const ARM_STYLE = { gap: 0, k: 0.58, elbow: 'up', tx: 1, ty: 0 }; // サンプルの②「くっついて」に決定
 
 const PUNCH_PAW = { x: 39, y: 7, dx: -5 }; // パンチの 絵（catHD.punch）で 上げた 前足の 先。dx：後ろ足を 立つ 絵に そろえる ずれ
@@ -444,7 +444,7 @@ export class KamatteScene {
 
 
   // 人とおもちゃ（猫じゃらし）：てらまるが主役のアップ。なでなでと同じく、半分の大きさで描いて2倍にする。
-  // 形は this.toyStyle（サンプルページ sample/toy.html で見くらべる）
+  // 形は this.toyStyle
   //   1：正面でパンチ。大きな人のうしろ姿が右に。棒の先の ふさふさを、前足を上げてパンチ
   //   2：横向きでジャンプ。上から腕だけ。ひもの先の ふさふさに、とびついてパンチ
   //   3：見上げてパンチ。上から腕だけ。ひもで ふさふさが てらまるの頭の上でゆれる

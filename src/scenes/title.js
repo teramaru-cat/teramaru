@@ -18,7 +18,7 @@ import { FIRST_STAGE } from '../data/areas.js';
 import { tr, lang, setLang, LANG_IDS } from '../i18n/index.js';
 import { save } from '../core/save.js';
 
-export const SIT_STYLE = 'hd'; // タイトルの おすわり：'hd'＝なでなでの 大きい絵（数字は 小さい絵の SIT_STYLES。sample/sit.html）
+export const SIT_STYLE = 'hd'; // タイトルの おすわり：'hd'＝なでなでの 大きい絵（数字は 小さい絵の SIT_STYLES）
 export const WALK_STYLE = 'K'; // タイトルで 歩く足（art/sprites.js の TITLE_WALK_STYLES）
 
 export class TitleScene {
@@ -32,8 +32,8 @@ export class TitleScene {
     this.hearts = [];
     this.name = [...tr('title.name')];
     this.walk = TitleScene.WALK;
-    this.sitStyle = SIT_STYLE; // おすわりの形（sample/sit.html で見くらべ）
-    this.walkStyle = WALK_STYLE; // 歩く足（sample/walk.html で見くらべ）
+    this.sitStyle = SIT_STYLE; // おすわりの形
+    this.walkStyle = WALK_STYLE; // 歩く足
     this.done = this.letterAt(this.name.length) + 0.8; // 「はじめる」が出る時刻
     if (game.titleSeen) this.t = this.done;
     game.titleSeen = true;
