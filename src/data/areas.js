@@ -24,6 +24,7 @@ import { EKIMAE } from './maps/ekimae.js';
 import { OTERA } from './maps/otera.js';
 import { HANKAGAI } from './maps/hankagai.js';
 import { HIROBA } from './maps/hiroba.js';
+import { YUKIGUNI } from './maps/yukiguni.js';
 import { tr } from '../i18n/index.js';
 
 // しくみ（ステージごとに、オン・オフや数を変える）
@@ -147,6 +148,48 @@ export const AREAS = [
         rules: { water: true, food: true, fever: true, voice: true },
         intro: ['oyabun'],
         unlock: { after: 'hankagai', score: 3000 },
+      },
+    ],
+  },
+  {
+    // にっぽん たび：おやおやおやぶんに もらった きっぷで、日本の いろいろな 土地へ。旅らしい 明るい ふんいき。
+    // さいごの ボスは 土俵の 上の「どすこい よこづな」（勝つと てらまるパンチを おぼえる）
+    id: 'nippon',
+    stages: [
+      {
+        id: 'yukiguni',
+        // ゆきの きたぐに：一面の 雪の 町。スキーの人（ストックも 柱）・ゆきかきの おじさん・ふゆの りょこうの人。
+        // ここで初めて こおり（上を 歩くと つるつる すべる）
+        map: YUKIGUNI,
+        targets: { skier: 4, skierB: 4, yukikaki: 4, tabibito: 4, grandma: 2, child: 2 },
+        rules: { water: true, food: true, fever: true, voice: true, strays: 2, catlover: 2 },
+        intro: ['yuki'],
+        unlock: { after: 'danna', win: true },
+      },
+      {
+        id: 'kuidaore',
+        // くいだおれ どおり（じゅんびちゅう）：たこやき屋さん・おばちゃん（あめちゃんを くれる）。人が とても 多い
+        map: null,
+        targets: {},
+        rules: { water: true, food: true, fever: true, voice: true },
+        unlock: { after: 'yukiguni', score: 3000 },
+      },
+      {
+        id: 'umibe',
+        // みなみの うみべ（じゅんびちゅう）：すなはま・シーサー。なみうちぎわ（水が 来ているところは おそくなる）
+        map: null,
+        targets: {},
+        rules: { water: true, food: true, fever: true, voice: true },
+        unlock: { after: 'kuidaore', score: 3000 },
+      },
+      {
+        id: 'yokozuna',
+        boss: true,
+        // どすこい よこづな（じゅんびちゅう）：土俵の 上で 大きな おすもうさんと。土俵から 出たら まけ。てらまるパンチを おぼえる
+        map: null,
+        targets: {},
+        rules: { water: true, food: true, fever: true, voice: true },
+        unlock: { after: 'umibe', score: 3500 },
       },
     ],
   },

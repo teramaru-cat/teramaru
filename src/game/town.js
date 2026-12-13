@@ -18,6 +18,8 @@ const GROUND = {
   D: { base: '#e2cc98', line: null, dot: ['#d4bc84', '#ecd8ac'] }, // 遊び場の砂（歩ける）
   J: { base: '#dcd6ca', line: null, dot: ['#c8c0b2', '#ece8de', '#bcb4a6'] }, // お寺の 玉砂利
   I: { base: '#b4b0a8', line: '#94908a', dot: ['#a8a49c', '#c0bcb4'] }, // 石だたみ（参道）
+  Y: { base: '#eef2f6', line: null, dot: ['#dfe6ee', '#fbfdff', '#d6dee8'] }, // 雪（ゆきの きたぐに）
+  Z: { base: '#bfe0f0', line: null, dot: ['#d8eef8', '#a8d0e6', '#e8f6fc'] }, // こおり（上を 歩くと すべる）
   // 家の中（チュートリアル）
   F: { base: '#c8955a', line: '#a87840', dot: ['#d2a068', '#bb8a50'] }, // 板の床
   K: { base: '#efe6d2', line: '#d6cab0', dot: ['#f4ecdc'] }, // 台所のタイル
@@ -79,6 +81,9 @@ export class Town {
     }
     return false;
   }
+
+  // その場所の 地面の 文字（S・R・Y・Z など）
+  ground(x, y) { return this.grid[Math.floor(y / TILE)]?.[Math.floor(x / TILE)]; }
 
   // 足元のすぐそばに池があるか（池のふちで水を飲める）。
   // 足の当たり箱（はば10・高さ6）の外がわ 3ドットくらいまで。上の池は 頭のぶん少し遠くまで

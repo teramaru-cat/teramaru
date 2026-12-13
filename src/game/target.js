@@ -222,7 +222,7 @@ export class Spawner {
     for (let r = 0; r < town.rows; r++) {
       for (let c = 0; c < town.cols; c++) {
         const g = town.grid[r][c];
-        if (g !== 'S' && g !== 'P' && g !== 'G') continue;
+        if (g !== 'S' && g !== 'P' && g !== 'G' && g !== 'Y') continue; // Y：雪
         const x = c * TILE + TILE / 2;
         const y = r * TILE + TILE - 2;
         if (!town.blocked(x, y, FOOT_W + 4, FOOT_H + 4)) this.spots.push({ x, y });

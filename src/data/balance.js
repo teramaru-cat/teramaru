@@ -93,6 +93,7 @@ export const BAL = {
   },
   // くろい スーツの 人（game/kuro.js）
   kuro: { first: 12, every: 24, speed: 26, glance: 40 },
+  ice: { grip: 2.4, stop: 0.6 }, // こおり（地面 Z）の 上：grip＝入力の 向きへ 変わる はやさ、stop＝はなしたとき 止まる はやさ（小さいほど 長く すべる）
   // てらまるボイス（「にゃ〜ん」で まわりの 人を よびよせる。おやおやおやぶん戦で おぼえる）
   voice: {
     radius: 120, // この はんいの 人が よってくる

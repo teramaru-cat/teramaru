@@ -89,6 +89,7 @@ export default {
     ownerFound: 'Teramaru! Found you!',
     ownerEnd: 'Taken back home...',
     kuro: 'Kobu kobu...',
+    ice: 'Whoa!',
     voiceBtn: 'Call',
     voiceMeow: 'Meow~',
     voiceCome: 'Teramaru?',
@@ -247,6 +248,7 @@ export default {
     yoru: ['Night Town, nya.', 'The lanterns are so pretty...', 'Stay away from the Kobukobu Kobun in black, nya.'],
     owner: ['Your owners are searching with flashlights, nya!', 'Step into the light and they find you.', 'Get found and it is back home. Game over, nya.'],
     oyabun: ['The plaza at midnight, nya...', 'First, smite the 4 Kobun on patrol, nya.', 'And watch out when Oyabun says "Oyaoya!"'],
+    yuki: ['The ticket from Oyabun took us up north, nya!', 'Everything is white... Ice is slippery, nya.', 'You can use Teramaru Voice (V) too, nya.'],
     otera: ['Temple Street is always lively, nya.', 'But lately, the Kobukobu Kobun in black', 'have been seen around here, nya...'],
     nextKey: 'OK: next',
     nextTouch: 'Tap: next',
@@ -296,13 +298,13 @@ export default {
     learned: 'Learned Teramaru Voice!',
     learnedSub: 'Call (V) brings people to you',
     stompLeft: '{n} more and you are out!',
-    win: [['O-oyaoya...'], ['...The truth is,', 'I love cats.'], ['But with this scary face,', 'they always run away.'], ['Thank you, little cat.', 'Come play again.']],
+    win: [['O-oyaoya...'], ['...The truth is,', 'I love cats.'], ['But with this scary face,', 'they always run away.'], ['Thank you, little cat.', 'Here, take this.'], ['A travel ticket.', 'Go say hello to the cat lovers', 'all over Japan for me.']],
     lose: [["Oyaoya, time's up."], ['Come again.']],
     loseStomp: [['Oyaoya, careful now.'], ['You came too close', 'to my feet.'], ["That's all for today.", 'Come again.']],
   },
 
-  area: { tutorial: 'Tutorial', kinjo: 'Neighborhood', machinaka: 'Downtown' },
-  stage: { home: "Teramaru's House", jutaku: 'Homes', park: 'Park', shotengai: 'Shops', bossneko: 'Boss Cat', ekimae: 'Station', otera: 'Temple Street', hankagai: 'Night Town', danna: 'Oyaoya Oyabun' },
+  area: { tutorial: 'Tutorial', kinjo: 'Neighborhood', machinaka: 'Downtown', nippon: 'Japan Trip' },
+  stage: { home: "Teramaru's House", jutaku: 'Homes', park: 'Park', shotengai: 'Shops', bossneko: 'Boss Cat', ekimae: 'Station', otera: 'Temple Street', hankagai: 'Night Town', danna: 'Oyaoya Oyabun', yukiguni: 'Snow Country', kuidaore: 'Food Street', umibe: 'Southern Beach', yokozuna: 'Dosukoi Yokozuna' },
 
   kind: {
     human: { winText: 'Smitten!', words: ['purr', 'pet pet'] },
@@ -340,6 +342,10 @@ export default {
     yopparai: { name: 'Tipsy Salaryman', words: ['Hic!', 'Kitty~'] },
     yopparaiB: { name: 'Tipsy Guy in Glasses', words: ['Hic!', 'One more round...'] },
     yakitoriya: { name: 'Yakitori Cook' },
+    skier: { name: 'Skier', words: ['swish', 'so cold~'] },
+    skierB: { name: 'Skier in Blue', words: ['swish', 'pretty snow~'] },
+    yukikaki: { name: 'Snow Shoveler', words: ['heave-ho', 'so much snow'] },
+    tabibito: { name: 'Winter Traveler', words: ['brrr~', 'so warm~'] },
     kurofuku: { name: 'Kobukobu Kobun', winText: 'Kobu~n...', words: ['kobu kobu', 'kobu~n'] },
     kurofukuB: { name: 'Kobun in a Red Tie', winText: 'Kobu~n...', words: ['kobu kobu', 'kobu~n'] },
     oyabun: { name: 'Oyaoya Oyabun', winText: 'Oyaoya~', words: ['oyaoya', 'there there'] },
@@ -361,7 +367,7 @@ export default {
   },
   item: {
     bread: 'Bread', onigiri: 'Rice Ball', candy: 'Candy', fish: 'Fish',
-    meat: 'Meat', tomato: 'Tomato', jerky: 'Jerky', crumbs: 'Crumbs', ekiben: 'Ekiben Lunch', dango: 'Dango', manju: 'Manju Bun', yakitori: 'Yakitori',
+    meat: 'Meat', tomato: 'Tomato', jerky: 'Jerky', crumbs: 'Crumbs', ekiben: 'Ekiben Lunch', dango: 'Dango', manju: 'Manju Bun', yakitori: 'Yakitori', jagabata: 'Butter Potato',
   },
   sign: {
     bakery: 'BAKERY', fish: 'FISH', cafe: 'CAFE', books: 'BOOKS', flowers: 'FLOWERS', market: 'MARKET',

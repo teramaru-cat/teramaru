@@ -6,12 +6,12 @@
 
 export const FINDS = [
   { id: 'neji', stages: ['jutaku', 'shotengai', 'bossneko', 'ekimae', 'hankagai'] },
-  { id: 'button', stages: ['jutaku', 'park', 'shotengai', 'ekimae', 'otera'] },
+  { id: 'button', stages: ['jutaku', 'park', 'shotengai', 'ekimae', 'otera', 'yukiguni'] },
   { id: 'biidama', stages: ['jutaku', 'park'] },
-  { id: 'kagi', stages: ['jutaku', 'bossneko', 'ekimae', 'hankagai'] },
+  { id: 'kagi', stages: ['jutaku', 'bossneko', 'ekimae', 'hankagai', 'yukiguni'] },
   { id: 'donguri', stages: ['park'] },
   { id: 'hane', stages: ['park', 'bossneko', 'otera'] },
-  { id: 'pin', stages: ['shotengai', 'jutaku', 'ekimae', 'otera', 'hankagai'] },
+  { id: 'pin', stages: ['shotengai', 'jutaku', 'ekimae', 'otera', 'hankagai', 'yukiguni'] },
   { id: 'kippu', stages: ['ekimae'] }, // きっぷ（えきまえ だけ）
   { id: 'omamori', stages: ['otera'] }, // おまもり（おてらどおり だけ）
 ];

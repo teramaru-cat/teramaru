@@ -299,7 +299,11 @@ export class PlayScene {
     }
     if (this.thirsty()) { this.startFaint(); return; }
 
-    this.cat.update(dt, moveVector(this.catScreen()), this.town, this.speedMul(), this.turnRate());
+    // こおりの 上は つるつる すべる（ゆきの きたぐに）
+    const onIce = this.town.ground(this.cat.x, this.cat.y) === 'Z';
+    if (onIce && !this.onIce && this.cat.moving) this.fx.add(new PopText(this.cat.x, this.cat.y - 30, tr('play.ice'), '#3a7ab0', 0.8));
+    this.onIce = onIce;
+    this.cat.update(dt, moveVector(this.catScreen()), this.town, this.speedMul(), this.turnRate(), onIce ? BAL.ice : null);
     // ニガテゾーンには入れない：押し戻されて「シャー！」
     const pushed = this.strays.repel(this.cat, this.town);
     if (pushed | (this.boss?.repel(this.cat, this.town) ?? false)) {

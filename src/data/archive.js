@@ -11,6 +11,7 @@ export const ZUKAN = [
   'monk', 'kimono', 'kimonoB', 'dangoya', 'omiyageya', // おてらどおり
   'yopparai', 'yopparaiB', 'yakitoriya', // よるの はんかがい
   'kurofuku', 'kurofukuB', 'oyabun', // おやおやおやぶん
+  'skier', 'skierB', 'yukikaki', 'tabibito', // ゆきの きたぐに
 ];
 
 // アーカイブのタブ。ready でないものは「じゅんびちゅう」

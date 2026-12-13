@@ -915,6 +915,20 @@ FOOD_ROWS.yakitori = {
   pal: { o: INK, b: '#b8703a', d: '#8a4a2a', k: '#d8b880' },
 };
 
+// じゃがバター（ゆきの きたぐに）：ほくほくの じゃがいもに バター
+FOOD_ROWS.jagabata = {
+  rows: [
+    '..oooooo..',
+    '.ojjbbjjo.',
+    'ojjbyybjjo',
+    'ojjjbbjjjo',
+    'ojdjjjjdjo',
+    '.ojjjjjjo.',
+    '..oooooo..',
+  ],
+  pal: { o: INK, j: '#d8b060', d: '#a87a3a', b: '#f8e8a0', y: '#fff8d0' },
+};
+
 // HUD の「ご飯」アイコン（猫のごはん皿）
 export const FOOD_ICON = {
   rows: ['..c.c.c..', '.ccccccc.', 'ooooooooo', 'orrrrrrro', '.orrrrro.', '..ooooo..'],

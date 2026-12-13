@@ -19,11 +19,16 @@ export class Cat {
   }
 
   // mv：入力の向き（長さ0〜1）、speedMul：速さの倍率、turn：曲がる速さ（0 ならすぐ曲がれる。体重が重いと小さくなる）
-  update(dt, mv, town, speedMul = 1, turn = 0) {
+  // slide：こおりの 上 { grip, stop }。入力の 向きへ grip の はやさでしか 変われず、はなすと stop の はやさで ゆっくり 止まる（つるつる）
+  update(dt, mv, town, speedMul = 1, turn = 0, slide = null) {
     this.px = this.x;
     this.py = this.y;
-    // 重いときは、入力の向きへ少しずつしか向きを変えられない
-    if (turn > 0 && (this.vx || this.vy)) {
+    if (slide) {
+      const k = Math.min(1, (Math.hypot(mv.x, mv.y) > 0.05 ? slide.grip : slide.stop) * dt);
+      this.vx += (mv.x - this.vx) * k;
+      this.vy += (mv.y - this.vy) * k;
+    } else if (turn > 0 && (this.vx || this.vy)) {
+      // 重いときは、入力の向きへ少しずつしか向きを変えられない
       const k = Math.min(1, turn * dt);
       this.vx += (mv.x - this.vx) * k;
       this.vy += (mv.y - this.vy) * k;
@@ -38,6 +43,13 @@ export class Cat {
       this.animT = 0;
       if (Math.hypot(mv.x, mv.y) < 0.05) { this.vx = 0; this.vy = 0; }
       return;
+    }
+    // こおりの 上で かべに ぶつかったら、その 向きの いきおいは なくなる
+    if (slide) {
+      const { footW: fw, footH: fh } = BAL.cat;
+      const s0 = BAL.cat.speed * speedMul * dt;
+      if (town.blocked(this.x + this.vx * s0, this.y, fw, fh)) this.vx = 0;
+      if (town.blocked(this.x, this.y + this.vy * s0, fw, fh)) this.vy = 0;
     }
     const sp = BAL.cat.speed * speedMul;
     const dx = v.x * sp * dt;
