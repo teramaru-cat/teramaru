@@ -72,7 +72,7 @@ export class RingingScene {
     this.punchBtn = new Button('punch', tr('ring.punchBtn'), { pad: 6 });
     this.punchCharge = 0; // パンチの ゲージ（まわった 周の 数。BAL.punch.charge で いっぱい）
     this.special = null; // 必殺技の とちゅう
-    this.wobbleT = 0; // パンチで よろけている 秒数（ゆれて、足ぶみ・しこ・おやぶんの 足ぶみが 止まる）
+    this.wobbleT = 0; // パンチで よろけている 秒数（足ぶみ・しこ・おやぶんの 足ぶみが 止まる）
     this.updateLegs(1 / 60);
   }
 
@@ -98,7 +98,7 @@ export class RingingScene {
     }
     // よこづな戦の セリフ（ほんき・パンチを おしえる）の あいだは 止める
     if (this.dohyo && this.phase === 'play' && this.play.boss?.update(dt)) return;
-    this.updateLegs(dt);
+    if (!this.special) this.updateLegs(dt); // 必殺技の あいだは 足も 止まる
     this.fx.update(dt);
     if (this.phase !== 'out') this.play.tick(dt, false); // てらまりんぐ中も残り時間は減る（お水の時間は止まる）
 
@@ -173,7 +173,6 @@ export class RingingScene {
     const t = this.t;
     let bx = 0;
     let by = 0;
-    if (this.wobbleT > 0) bx = Math.round(Math.sin(t * 28) * 4); // パンチで よろける「おっとっと」
     if (def.motion === 'lively') {
       const sw = def.sway ?? { x: 20, y: 8, speed: 1 };
       bx = sw.x * Math.sin(t * 1.1 * sw.speed);
@@ -502,6 +501,7 @@ export class RingingScene {
     }
     if (S.t < P.time) return;
     this.special = null;
+    this.immune = Math.max(this.immune, 0.5); // たたいた すぐ あとに 足に ふれていても ぶつからない
     this.startWobble(S.L);
     this.addHeart(S.L, P.hearts);
   }
@@ -516,7 +516,7 @@ export class RingingScene {
     audio.sfx('heart');
   }
 
-  // 「おっとっと」：体が ゆれて、上げていた 足を 下ろす（ふまない）。しばらく 足ぶみ・しこ・おやぶんの 足ぶみを しない
+  // 「おっとっと」：上げていた 足を 下ろす（ふまない。体は ゆらさない＝酔う・足が 動いて ぶつかる。2026-12-14 ユーザー）。しばらく 足ぶみ・しこ・おやぶんの 足ぶみを しない
   startWobble(L) {
     const P = BAL.punch;
     this.wobbleT = P.wobble;
