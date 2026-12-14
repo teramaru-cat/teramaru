@@ -864,7 +864,7 @@ export const TARGETS = {
     drops: { item: 'jerky', count: 3 },
     motion: 'lively',
     sway: { x: 12, y: 3, speed: 0.6 },
-    legs: [{ x: -26, y: 0, r: 4 }, { x: -14, y: -6, r: 4 }, { x: 14, y: -6, r: 4 }, { x: 26, y: 0, r: 4 }],
+    legs: [{ x: -20, y: -3, r: 11, posts: [[-6, 3], [6, -3]] }, { x: 20, y: -3, r: 11, posts: [[6, 3], [-6, -3]] }], // 前足と 後ろ足の あいだは 通れないので、左右 2本ずつを 1つの 輪に
     look: { type: 'dog', fur: '#c8904a', light: '#f4e2c4', dark: '#96643a', collar: '#d04040' },
     faces: 'right',
     // 飼い主（街ではリードでつないで一緒に歩く。てらまりんぐの相手にはならない）
@@ -879,7 +879,7 @@ export const TARGETS = {
     drops: { item: 'crumbs', count: 3 }, // 食べ残しのパンくず
     motion: 'lively',
     sway: { x: 20, y: 4, speed: 1.6 },
-    legs: [{ x: -48, y: 0, r: 2 }, { x: -40, y: 0, r: 2 }, { x: -4, y: -6, r: 2 }, { x: 4, y: -6, r: 2 }, { x: 40, y: 0, r: 2 }, { x: 48, y: 0, r: 2 }],
+    legs: [{ x: -44, y: 0, r: 6, posts: [[-4, 0], [4, 0]] }, { x: 0, y: -6, r: 6, posts: [[-4, 0], [4, 0]] }, { x: 44, y: 0, r: 6, posts: [[-4, 0], [4, 0]] }], // 1わの 2本の 足は 1つの 輪
     look: { type: 'pigeons', body: '#969cab', wing: '#cdd2dc', head: '#7a7e8e', neck: '#5a968c', beak: '#e6aa6e', leg: '#e6828c' },
     wander: 6,
     onedari: { base: 0.05, perTp: 0.006 },
@@ -892,7 +892,7 @@ export const TARGETS = {
     drops: null,
     fixed: true,
     motion: 'still',
-    legs: [{ x: -44, y: 0, r: 4 }, { x: -36, y: -12, r: 4 }, { x: 36, y: -12, r: 4 }, { x: 44, y: 0, r: 4 }],
+    legs: [{ x: -40, y: -6, r: 11, posts: [[-4, 6], [4, -6]] }, { x: 40, y: -6, r: 11, posts: [[4, 6], [-4, -6]] }], // 手前と 奥の 足の あいだは 通れないので、左右 2本ずつを 1つの 輪に
     look: { type: 'bench', wood: '#b07a48' },
   },
 };
