@@ -1306,6 +1306,8 @@ export function makeSunbather(look) {
 // てらまりんぐ画面（2倍）：足の ほうから 見る。手前に 座面の はしと 足の うら、奥に すね・半ズボン・おなか（頭は 画面の 上の 外）
 const LOUNGE_SEAT = 34; // 座面の 高さ（地面から。30cm ほど）
 function loungerLeg(ctx, look, leg, x, y) {
+  // posts：1つの 輪の 中の 手前と 奥の 足（[dx, dy]）。奥から かく
+  if (leg.posts) { [...leg.posts].sort((a, b) => a[1] - b[1]).forEach(([dx, dy]) => loungerLeg(ctx, look, { y: (leg.y ?? 0) + dy }, x + dx, y + dy)); return; }
   const gy = y - (leg.y ?? 0);
   box(ctx, x - 3, gy - LOUNGE_SEAT, 6, y - (gy - LOUNGE_SEAT), (leg.y ?? 0) < 0 ? shade(look.loungerFrame ?? LOUNGER_FRAME, -0.25) : (look.loungerFrame ?? LOUNGER_FRAME));
 }

@@ -762,7 +762,7 @@ export const TARGETS = {
     leaves: false,
     canOnedari: false,
     motion: 'still',
-    legs: [{ x: -32, y: 0, r: 4 }, { x: -26, y: -10, r: 4 }, { x: 26, y: -10, r: 4 }, { x: 32, y: 0, r: 4 }],
+    legs: [{ x: -29, y: -5, r: 9, posts: [[-3, 5], [3, -5]] }, { x: 29, y: -5, r: 9, posts: [[3, 5], [-3, -5]] }], // チェアの 足は 左右 2本ずつ。手前と 奥の 足の あいだは ねこが 通れないので、2本を 1つの 輪に まとめる
     look: { skin: '#d8a070', hair: '#2a2a30', male: true, top: '#d8a070', bottom: '#e04040', shorts: true, legs: '#d8a070', shoes: '#f0c030', garment: 'coat', lounger: '#f6f2ea', loungerStripe: '#3a8ad0', loungerFrame: '#b07a48', sunglasses: true, glasses: '#101014' },
   },  // ねころぶ 海水浴の人（白い わく・赤と 白の しまの チェア・青い 半ズボン。look は ヴィジュアル班）
   sunbatherB: {
@@ -774,7 +774,7 @@ export const TARGETS = {
     leaves: false,
     canOnedari: false,
     motion: 'still',
-    legs: [{ x: -32, y: 0, r: 4 }, { x: -26, y: -10, r: 4 }, { x: 26, y: -10, r: 4 }, { x: 32, y: 0, r: 4 }],
+    legs: [{ x: -29, y: -5, r: 9, posts: [[-3, 5], [3, -5]] }, { x: 29, y: -5, r: 9, posts: [[3, 5], [-3, -5]] }],
     look: { skin: '#d8a070', hair: '#2a2a30', male: true, top: '#d8a070', bottom: '#3a7ac8', shorts: true, legs: '#d8a070', shoes: '#f0c030', garment: 'coat', lounger: '#f6f2ea', loungerStripe: '#e04848', loungerFrame: '#f6f2ea', sunglasses: true, glasses: '#101014' },
   },
   // あめちゃんの おばちゃん：てらまりんぐの 相手では ない（game/obachan.js。街を うろうろして、近づくと あめちゃんを くれる）。ここは 見た目だけ
