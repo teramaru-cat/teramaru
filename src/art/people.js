@@ -690,7 +690,7 @@ export function drawLeg(ctx, look, leg, x, y, lift, topY) {
     return;
   }
   if (look.type) { drawAnimalLeg(ctx, look, leg, x, y, lift); return; }
-  if (look.garment === 'sumo') { sumoLeg(ctx, look, x, y - lift, lift); return; }
+  if (look.garment === 'sumo') { sumoLeg(ctx, look, x, y - lift, lift, Math.sign(leg.x ?? 0) || 1); return; }
   const fy = y - lift;
   if (lift > 0.5) {
     ctx.fillStyle = 'rgba(40,30,20,0.25)';
@@ -1406,7 +1406,7 @@ export function makeSumo(look, step = false, size = SUMO_SIZE) {
 }
 
 // てらまりんぐ画面：太い はだしの 足（ふとさは 28。下の ほうが 少し 細い）。足の 指は 線で わける
-function sumoLeg(ctx, look, x, fy, lift) {
+function sumoLeg(ctx, look, x, fy, lift, side) {
   if (lift > 0.5) {
     ctx.fillStyle = 'rgba(40,30,20,0.25)';
     ctx.fillRect(E(x) - 14, E(fy + lift) - 2, 28, 4);
@@ -1419,7 +1419,7 @@ function sumoLeg(ctx, look, x, fy, lift) {
   ctx.fillRect(E(x) + 10, -4, 2, E(fy) - 30); // 右がわの 線（ほかの 人の 足と 同じ）
   box(ctx, x - 16, fy - 8, 32, 8, look.skin); // 足の こう
   ctx.fillStyle = shade(look.skin, -0.25);
-  for (const dx of [-8, -2, 4]) ctx.fillRect(E(x) + dx, E(fy) - 4, 2, 4); // 足の 指
+  for (const dx of side < 0 ? [-12, -6, 0, 6] : [-8, -2, 4, 10]) ctx.fillRect(E(x) + dx, E(fy) - 4, 2, 4); // 足の 指 5本（親ゆびは 内がわで 太い）
 }
 
 // てらまりんぐ画面：足の 上の おなかの 下・つな・しで・まわし・さがり（街の 絵を 細かく したもの）

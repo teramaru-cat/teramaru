@@ -62,31 +62,64 @@ const HAND = (() => {
   for (const [x, y] of add) g[y][x] = 'o';
   return g;
 })();
-// うでは 体（bodyX）の かたから まっすぐ のびて、手首で 手に つながる（足と まちがえないように 体から ななめに）
-export function drawTsuppariHands(ctx, x, y, skin, bodyX = x) {
+// つっぱり：画面に 出るのは うでと 手だけ。かたは 画面の 上の 外（よこづなの 本当の かたの ところ）。
+// 大きさは 本物に あわせる：まわしの 上の はし〜地面 約80cm が 約110ドット（1cm 約1.4ドット）。
+//   かたは まわしの 上 約70cm ＝ 画面の 上 約100ドット、かたはばは おなかと 同じ くらい（±60）
+//   うで（かた〜手首）は 約65cm ＝ 約92ドット。手首は かたから この 長さより 先へは 行かない
+//   立ったままでは 手が 画面に とどかないので、おすときは 前かがみ：かたが 画面の すぐ 上（shoulderY）まで 下りる（頭と かたは 画面の 外で 見えない）
+//   その 先は おす 風の 線が てらまるの ところまで とどく。上の 体は おす ほうへ 少し よる（lean。足は うごかない）
+export const TSUPPARI = { shoulderDX: 60, shoulderY: -40, reach: 92, lean: 70, arm: 26, wrist: 22 };
+// k：0（おしはじめ。手は 画面の 上の 外）〜 1（のびきる）。t：時間（おす 風の 線を 下へ ながす）
+export function drawTsuppari(ctx, x, k, look, bodyX, H, t = 0) {
+  const T = TSUPPARI;
+  const skin = look.skin;
   const X = E(x);
-  const Y = E(y);
-  const arm = (sx, hx, w, col) => {
+  const sy = T.shoulderY;
+  // つっぱりは 片手ずつ（本物も 左右 かわりばんこ）。おす ところに 近い ほうの かたから 1本。体は その かたが おす ところの 上に くるように よる
+  const side = X >= bodyX ? 1 : -1;
+  const lean = Math.max(-T.lean, Math.min(T.lean, X - bodyX - side * T.shoulderDX));
+  const hands = [side].map((side) => {
+    const hx = X;
+    const sx = E(bodyX + lean) + side * T.shoulderDX;
+    const dx = Math.min(T.reach - 2, Math.abs(hx - sx));
+    const ey = sy + Math.sqrt(T.reach ** 2 - dx ** 2); // 手首（のびきった とき）
+    const wy = E(sy + 20 + k * (ey - sy - 20)); // 手首（いま）
+    return { side, hx, sx, wy, hy: wy - 18 };
+  });
+  if (k > 0.5) {
+    // おす 風：手の 下から 画面の 下まで、白い 線が 下へ ながれる
+    ctx.fillStyle = '#f6f2ea';
+    const y0 = Math.max(0, ...hands.map((h) => h.hy + 34));
+    const ph = Math.floor(t * 30) * 4;
+    for (const dx of [-26, -10, 8, 24]) for (let yy = y0 + ((ph + dx * 3) % 24 + 24) % 24; yy < H; yy += 24) ctx.fillRect(X + dx, yy, 2, Math.min(14, H - yy));
+  }
+  const arm = (sx, hx, ey, d, col, line) => {
     ctx.fillStyle = col;
-    for (let yy = -4; yy < Y + 18; yy += 2) {
-      const t = (yy + 4) / (Y + 22);
-      ctx.fillRect(E(sx + (hx - sx) * t) - w / 2, yy, w, 2);
+    const len = ey - sy;
+    const slope = Math.hypot(1, (hx - sx) / len); // ななめでも 見た目の 太さが かわらないように
+    for (let yy = -4; yy < ey; yy += 2) {
+      const u = (yy - sy) / len;
+      const w = E((T.arm + (T.wrist - T.arm) * u) * slope) + d;
+      const ax = E(sx + (hx - sx) * u);
+      if (line) ctx.fillRect(ax + line * (w / 2 - 6), yy, 2, 2);
+      else ctx.fillRect(ax - w / 2, yy, w, 2);
     }
   };
-  for (const side of [-1, 1]) {
-    const hx = X + side * 16;
-    const sx = E(bodyX) + side * 34; // かた（むねの 前から。左右の うでが 交わらない はば）
-    // うで（ふちを 先に。外がわに 線）
-    arm(sx, hx, 30, INK);
-    arm(sx, hx, 26, skin);
-    arm(sx + side * 10, hx + side * 10, 2, shade(skin, -0.14));
+  for (const { side, hx, sx, wy, hy } of hands) {
+    if (hy + 32 < -4) continue;
+    if (wy > -4) {
+      arm(sx, hx, wy, 4, INK);
+      arm(sx, hx, wy, 0, skin);
+      arm(sx, hx, wy, 0, shade(skin, -0.14), side);
+    }
     HAND.forEach((r, j) => r.forEach((ch, i) => {
       if (ch === '.') return;
-      const cx = side < 0 ? i : 15 - i; // 右の 手は はんてん（親ゆびは 内がわ）
+      const c = side < 0 ? i : 15 - i; // 右の かたの 手は はんてん（親ゆびは 体の 内がわ）
       ctx.fillStyle = ch === 'o' ? INK : skin;
-      ctx.fillRect(hx - 16 + cx * 2, Y + j * 2, 2, 2);
+      ctx.fillRect(hx - 16 + c * 2, hy + j * 2, 2, 2);
     }));
   }
+  return hands;
 }
 
 // 街の 地図の 土俵（たかさ 60cm の 台。上は 6.7m 四方を ななめ上から 見る）。人や 猫は いつも その 前（under）
