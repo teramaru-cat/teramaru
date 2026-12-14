@@ -531,15 +531,11 @@ export class RingingScene {
     this.fx.add(new PopText(L.x, GROUND_Y - 48, tr('ring.wobble'), UI.pink, 1.2)); // かわいすぎて「きゅん！」
   }
 
-  // 必殺技の 絵：白く 光って、まん中に 大きく「てらまるパンチ！！」（虹色）
+  // 必殺技の 文字：画面の 上の ほうに「てらまるパンチ！！」（てらまるに かぶらない よう 上に、トイレフィーバーより ひかえめに。2026-12-14 ユーザー）
   drawSpecial(ctx) {
     const S = this.special;
     if (!S) return;
-    const W = screen.W;
-    const H = screen.H;
-    if (S.t < 0.15) { ctx.fillStyle = `rgba(255,255,255,${0.8 * (1 - S.t / 0.15)})`; ctx.fillRect(0, 0, W, H); }
-    const rainbow = ['#ff5080', '#f8a020', '#e8c000', '#40b040', '#3090e0', '#9050e0'];
-    drawText(ctx, tr('ring.punchName'), W / 2, 62, { font: 'small', scale: 3, color: rainbow[Math.floor(S.t * 12) % rainbow.length], outline: UI.white, align: 'center' });
+    drawText(ctx, tr('ring.punchName'), screen.W / 2, 36, { font: 'small', scale: 2, color: UI.orangeD, outline: UI.white, align: 'center' });
   }
 
   // パンチの ボタンと ゲージ（右下。いっぱいで 光る）
