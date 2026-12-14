@@ -849,6 +849,7 @@ export class RingingScene {
     }
     // てらまるパンチ（おぼえたら 右下に ボタン）
     if (this.play.punchOn() && this.phase === 'play') {
+      this.punchBtn.label = tr('ring.punchBtn') + (input.lastDevice === 'keyboard' ? ' Z' : ''); // キーボードの ときは キーも 出す
       this.punchBtn.draw(ctx, { pressed: this.punchBtn.isHeld() || this.punchT > BAL.punch.cool * 0.5 });
     }
     drawSticks(ctx);
