@@ -30,7 +30,7 @@ export const UMIBE = {
     { c: 2, r: 0, w: 11, h: 4, kind: 'hospital', sign: 'hospital', wall: '#fafafa', roof: '#e07a5a' },
     { c: 16, r: 0, w: 8, h: 4, kind: 'shop', sign: 'kakigori', wall: '#f6f2ea', roof: '#e07a5a', awning: '#3a8ad0' },
     { c: 25, r: 0, w: 8, h: 4, kind: 'shop', sign: 'omiyage', wall: '#f0e4d0', roof: '#e07a5a', awning: '#f0a030' },
-    // 海の 町らしい お店（2026-12-14 ユーザー：そば屋・2けんめの かき氷屋の かわり）
+    // 海の 町らしい お店（2026-12-14 ユーザー：そば屋・2けんめの かき氷屋の かわりに サーフショップと 魚市場）
     { c: 34, r: 0, w: 7, h: 4, kind: 'shop', sign: 'surf', wall: '#e8f4f8', roof: '#3a8ad0', awning: '#f0c030' },
     { c: 42, r: 0, w: 8, h: 4, kind: 'shop', sign: 'kaisen', wall: '#f6f2ea', roof: '#2a5a8a', awning: '#2a5a8a' },
     { c: 51, r: 0, w: 8, h: 4, kind: 'shop', sign: 'konbini', wall: '#f4f4f0', roof: '#3a6aa0', awning: '#3a8ad0' },

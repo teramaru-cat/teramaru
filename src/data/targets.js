@@ -700,12 +700,12 @@ export const TARGETS = {
     look: { skin: '#d8a070', hair: '#2a2a30', top: '#8ad0f0', aloha: { flower: '#f6f2ea', leaf: '#2a6ab0' }, apron: '#f6f2ea', apronLen: 'thigh', bottom: '#e8dcc0', shoes: '#3a2a20', garment: 'apron' },
     onedari: { base: 0.40, perTp: 0.010 },
   },
-  // かいせんどん屋さん：上の かいせんどんの お店の 前。かいせんどんを 落とす（見た目は かり）
+  // 魚市場の おじさん（id は kaisenya のまま）：上の 魚市場（うおいちば。中で かいせんどんも 食べられる）の 前。かいせんどんと おさかなを 落とす（見た目は かり）
   kaisenya: {
     kind: 'human',
     durability: 4,
     tp: 12,
-    drops: { item: 'kaisendon', count: 1 },
+    drops: { item: ['kaisendon', 'fish'], count: 2 },
     shop: 'kaisen',
     motion: 'still',
     legs: [{ x: -16, y: 0, r: 7 }, { x: 16, y: 0, r: 7 }],
@@ -885,7 +885,7 @@ export const ITEMS = {
   karaage: { fp: 3 }, // からあげ（海の家）
   frank: { fp: 3 }, // フランクフルト（海の家）
   ramune: { fp: 2 }, // ラムネ（海の家）
-  kaisendon: { fp: 6 }, // かいせんどん（かいせんどん屋さん。1こで おなか たっぷり）
+  kaisendon: { fp: 6 }, // かいせんどん（魚市場の おじさん。1こで おなか たっぷり）
 };
 
 // 落とす 食べものの id（drops.item が ならびなら i ばんめを じゅんばんに）

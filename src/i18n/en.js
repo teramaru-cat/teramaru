@@ -373,7 +373,7 @@ export default {
     sanshin: { name: 'Sanshin Player', words: ['strum, strum~', 'no worries~'] },
     yakisobaya: { name: 'Yakisoba Cook', words: ['sizzle sizzle~', 'one large!'] },
     karaageya: { name: 'Karaage Cook', words: ['fresh and crispy~', 'a frank, too?'] },
-    kaisenya: { name: 'Seafood Bowl Cook', words: ['fresh from the sea', 'lots of fish!'] },
+    kaisenya: { name: 'Fish Market Guy', words: ['fresh catch!', 'seafood bowls too'] },
     nomimonoya: { name: 'Drink Seller', words: ['ice-cold drinks~', 'one ramune!'] },
     sandalya: { name: 'Beach Hut Clerk', words: ['floats, sandals, all here!', 'hats too!'] },
     kakigoriya: { name: 'Shaved Ice Seller', words: ['nice and cool', 'lots of syrup'] },
@@ -410,6 +410,6 @@ export default {
     konbini: 'MART', hotel: 'HOTEL', station: 'STATION',
     omiyage: 'GIFTS', dango: 'DANGO', senbei: 'CRACKERS', ocha: 'TEA',
     bar: 'BAR', karaoke: 'KARAOKE', izakaya: 'PUB', snack: 'SNACK', yakitori: 'YAKITORI', oden: 'ODEN', game: 'GAMES',
-    takoyaki: 'TAKOYAKI', okonomiyaki: 'OKONOMI', kushikatsu: 'KUSHIKATSU', udon: 'UDON', kakigori: 'SHAVED ICE', soba: 'SOBA', kaisen: 'SEAFOOD', surf: 'SURF SHOP', uminoie: 'BEACH HUT', yakisoba: 'YAKISOBA', karaage: 'KARAAGE', frank: 'FRANKS', ramune: 'RAMUNE', ukiwa: 'FLOATS', bisan: 'SANDALS', beer: 'BEER',
+    takoyaki: 'TAKOYAKI', okonomiyaki: 'OKONOMI', kushikatsu: 'KUSHIKATSU', udon: 'UDON', kakigori: 'SHAVED ICE', soba: 'SOBA', kaisen: 'FISH MARKET', surf: 'SURF SHOP', uminoie: 'BEACH HUT', yakisoba: 'YAKISOBA', karaage: 'KARAAGE', frank: 'FRANKS', ramune: 'RAMUNE', ukiwa: 'FLOATS', bisan: 'SANDALS', beer: 'BEER',
   },
 };
