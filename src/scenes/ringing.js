@@ -4,7 +4,7 @@
 // 画面の端から出ると途中でやめる（そのターゲットにはしばらく近づけない）。
 // bigStomp の相手（おやおやおやぶん）：ときどき「おやおや！」と 足を 上げる。下ろしたとき 足もとの 赤い 輪の 中に いると「ふまれそう！」。2回で アウト（BAL.oyabun）
 // dohyo の相手（どすこい よこづな）：画面が 土俵に なる。出たら「おしだし」で まけ。しこで すべる・ほんきに なると つっぱりで 下へ おされる（BAL.yokozuna）
-// てらまるパンチ（play.punchOn()）：足の そばで パンチ ボタン／Z を れんだすると ハートが 少しずつ たまる（BAL.punch）
+// てらまるパンチ（play.punchOn()）：足を まわって ゲージを ためて、足の そばで 押すと 必殺技（ハートが 一気に たまり、相手が よろける。BAL.punch）
 
 import { screen, shade } from '../core/renderer.js';
 import { input, KEY } from '../core/input.js';
@@ -70,7 +70,8 @@ export class RingingScene {
     // よこづなの 土俵：しこ（wait → up「どすこい！」→ 下ろす。パンチで wobble）・つっぱり（warn → push）・すべり・ゆれ
     this.dohyo = this.def.dohyo ? { shiko: { state: 'wait', t: BAL.yokozuna.shikoFirst, leg: null }, tsu: null, tsuT: null, slide: { x: 0, y: 0 }, shake: 0 } : null;
     this.punchBtn = new Button('punch', tr('ring.punchBtn'), { pad: 6 });
-    this.punchT = 0;
+    this.punchCharge = 0; // パンチの ゲージ（まわった 周の 数。BAL.punch.charge で いっぱい）
+    this.special = null; // 必殺技の とちゅう
     this.wobbleT = 0; // パンチで よろけている 秒数（ゆれて、足ぶみ・しこ・おやぶんの 足ぶみが 止まる）
     this.updateLegs(1 / 60);
   }
@@ -135,9 +136,9 @@ export class RingingScene {
       }
       claimMove(p);
     }
-    if (this.punchT > 0) this.punchT -= dt;
     if (this.wobbleT > 0) this.wobbleT -= dt;
     if (input.hit(KEY.punch)) this.punch();
+    if (this.special) { this.updateSpecial(dt); return; } // 必殺技の あいだは ほかが 止まる
 
     let mv = moveVector(this.catScreen());
     if (this.stun > 0) { this.stun -= dt; mv = { x: 0, y: 0 }; }
@@ -469,28 +470,43 @@ export class RingingScene {
 
   inTsuppari() { return Math.abs(this.cat.x - this.dohyo.tsu.x) < BAL.yokozuna.tsuppariW / 2 + BAL.ring.catR; }
 
-  // てらまるパンチ：近くの 足に とどけば ハートが 少し たまる。しこで 足を 上げている あいだに 立っている 足を たたくと よろけて しこが 止まる
+  // てらまるパンチ（必殺技）：足を BAL.punch.charge 周 まわると ゲージが いっぱい。足の そばで 押すと
+  // 画面が 光って「てらまるパンチ！！」→ ビシッ×3 → ハート BAL.punch.hearts こ。相手は よろけて しばらく 足ぶみ・しこを しない
   punch() {
-    if (!this.play.punchOn() || this.punchT > 0 || this.stun > 0 || this.outWait > 0) return;
+    if (!this.play.punchOn() || this.special || this.stun > 0 || this.outWait > 0) return;
     const P = BAL.punch;
-    this.punchT = P.cool;
     const c = this.cat;
-    const legs = this.legs.filter((L) => !L.base.cane && !L.base.suitcase);
-    const L = legs.reduce((m, l) => (Math.hypot(c.x - l.x, c.y - l.y) - l.base.r < Math.hypot(c.x - m.x, c.y - m.y) - m.base.r ? l : m), legs[0]);
-    audio.sfx('punch');
-    if (!L || Math.hypot(c.x - L.x, c.y - L.y) > L.base.r + P.reach) {
-      this.fx.add(new PopText(c.x, c.y - 40, tr('ring.punchMiss'), '#8a8a9a', 0.4));
+    if (this.punchCharge < P.charge) {
+      this.fx.add(new PopText(c.x, c.y - 40, tr('ring.punchCharge', { n: P.charge - this.punchCharge }), '#8a8a9a', 0.8));
       return;
     }
-    this.fx.add(new PopText(L.x + (Math.random() - 0.5) * 16, L.y - 30 - Math.random() * 10, tr('ring.punchHit'), UI.orangeD, 0.4));
-    // 足を 上げている あいだに 立っている 足を たたいた → よろける（ハート 1こ）
-    if (this.canWobble(L)) { this.startWobble(L); return; }
-    // ふつうは BAL.punch.per 回 たたくと ハート 1こ（足もとの 点が うまる）
-    L.punches = (L.punches ?? 0) + 1;
-    if (L.punches >= P.per) {
-      L.punches = 0;
-      this.addHeart(L, 1);
+    const legs = this.legs.filter((L) => !L.base.cane && !L.base.suitcase);
+    const L = legs.reduce((m, l) => (Math.hypot(c.x - l.x, c.y - l.y) - l.base.r < Math.hypot(c.x - m.x, c.y - m.y) - m.base.r ? l : m), legs[0]);
+    if (!L || Math.hypot(c.x - L.x, c.y - L.y) > L.base.r + P.reach) {
+      this.fx.add(new PopText(c.x, c.y - 40, tr('ring.punchFar'), '#8a8a9a', 0.8));
+      return;
     }
+    this.punchCharge = 0;
+    this.special = { t: 0, L, hits: 0 };
+    audio.sfx('fever');
+  }
+
+  // 必殺技の あいだ（BAL.punch.time 秒）：ほかは 止まる。ビシッ を 3回、さいごに ハートと よろける
+  updateSpecial(dt) {
+    const P = BAL.punch;
+    const S = this.special;
+    S.t += dt;
+    const want = Math.min(3, Math.floor((S.t - 0.25) / 0.15) + 1);
+    while (S.t > 0.25 && S.hits < want) {
+      S.hits++;
+      audio.sfx('punch');
+      audio.buzz(25);
+      this.fx.add(new PopText(S.L.x + (S.hits - 2) * 14, S.L.y - 30 - S.hits * 8, tr('ring.punchHit'), UI.red, 0.6));
+    }
+    if (S.t < P.time) return;
+    this.special = null;
+    this.startWobble(S.L);
+    this.addHeart(S.L, P.hearts);
   }
 
   // ハートを たす（ゲージの のこりを こえない）
@@ -503,43 +519,46 @@ export class RingingScene {
     audio.sfx('heart');
   }
 
-  // よろけさせられるか：ほかの 足が 上がっていて、たたいた 足は 地面に ついている（足ぶみの 人・おやぶんの「おやおや！」・よこづなの しこ）
-  canWobble(L) {
-    if (this.wobbleT > 0) return false;
-    const g = this.dohyo?.shiko;
-    if (g) return g.state === 'up' && g.leg !== L;
-    if (this.big) return this.big.state === 'up' && this.big.leg !== L;
-    if (this.def.motion !== 'stomp' || L.lift > 0) return false;
-    return this.legs.some((o) => o !== L && !o.base.cane && !o.base.suitcase && o.lift > 1);
-  }
-
-  // 「おっとっと」：体が ゆれて、上げていた 足を 下ろす（ふまない）。しばらく 足ぶみ しない。ハート 1こ
+  // 「おっとっと」：体が ゆれて、上げていた 足を 下ろす（ふまない）。しばらく 足ぶみ・しこ・おやぶんの 足ぶみを しない
   startWobble(L) {
-    this.wobbleT = BAL.punch.wobble;
+    const P = BAL.punch;
+    this.wobbleT = P.wobble;
     const g = this.dohyo?.shiko;
-    if (g) { g.state = 'wobble'; g.t = BAL.punch.wobble; g.leg = null; }
-    if (this.big?.state === 'up') {
+    if (g) { g.state = 'wobble'; g.t = P.wobble; g.leg = null; }
+    if (this.big) {
       this.big.state = 'wait';
       this.big.leg = null;
-      this.big.t = BAL.oyabun.stompEvery[0] + Math.random() * (BAL.oyabun.stompEvery[1] - BAL.oyabun.stompEvery[0]);
+      this.big.t = Math.max(this.big.t, P.wobble + 0.5);
     }
     for (const o of this.legs) o.lift = o.prevLift = 0;
-    this.addHeart(L, 1);
-    this.fx.add(new PopText(L.x, GROUND_Y - 70, tr('ring.wobble'), UI.orangeD, 1.0));
+    this.fx.add(new PopText(L.x, GROUND_Y - 70, tr('ring.wobble'), UI.orangeD, 1.2));
   }
 
-  // パンチの 点（足もとの ハートの 下。たたくたびに 1つ うまる）
-  drawPunchDots(ctx, L) {
-    const n = L.punches ?? 0;
-    if (n <= 0) return;
-    const per = BAL.punch.per;
-    const y = Math.round(L.y + L.base.r * 0.9 + 24);
-    const x0 = Math.round(L.x - (per * 6 - 2) / 2);
-    for (let i = 0; i < per; i++) {
+  // 必殺技の 絵：白く 光って、まん中に 大きく「てらまるパンチ！！」（虹色）
+  drawSpecial(ctx) {
+    const S = this.special;
+    if (!S) return;
+    const W = screen.W;
+    const H = screen.H;
+    if (S.t < 0.15) { ctx.fillStyle = `rgba(255,255,255,${0.8 * (1 - S.t / 0.15)})`; ctx.fillRect(0, 0, W, H); }
+    const rainbow = ['#ff5080', '#f8a020', '#e8c000', '#40b040', '#3090e0', '#9050e0'];
+    drawText(ctx, tr('ring.punchName'), W / 2, 62, { font: 'small', scale: 3, color: rainbow[Math.floor(S.t * 12) % rainbow.length], outline: UI.white, align: 'center' });
+  }
+
+  // パンチの ボタンと ゲージ（右下。いっぱいで 光る）
+  drawPunchBtn(ctx) {
+    const P = BAL.punch;
+    const full = this.punchCharge >= P.charge;
+    this.punchBtn.label = tr('ring.punchBtn') + (input.lastDevice === 'keyboard' ? ' Z' : ''); // キーボードの ときは キーも 出す
+    this.punchBtn.draw(ctx, { pressed: this.punchBtn.isHeld(), lit: full && Math.floor(this.t * 4) % 2 === 0 });
+    const b = this.punchBtn;
+    const segW = Math.floor((b.w - 2 * (P.charge - 1)) / P.charge);
+    for (let i = 0; i < P.charge; i++) {
+      const x = b.x + i * (segW + 2);
       ctx.fillStyle = UI.ink;
-      ctx.fillRect(x0 + i * 6 - 1, y - 1, 6, 6);
-      ctx.fillStyle = i < n ? UI.orange : UI.cream;
-      ctx.fillRect(x0 + i * 6, y, 4, 4);
+      ctx.fillRect(x, b.y - 7, segW, 5);
+      ctx.fillStyle = i < this.punchCharge ? (full ? UI.red : UI.orange) : UI.cream;
+      ctx.fillRect(x + 1, b.y - 6, segW - 2, 3);
     }
   }
 
@@ -580,7 +599,7 @@ export class RingingScene {
     const D = this.dohyo;
     if (!D?.tsu) return;
     const k = D.tsu.state === 'warn' ? 0 : Math.min(1, (0.35 - D.tsu.t) / 0.12);
-    drawTsuppari(ctx, D.tsu.x, k, this.def.look.skin, this.gx + (this.def.bodyX ?? 0) + this.bx, screen.H, this.t); // 絵は art/dohyo.js（うでは 体の かたから。手は とちゅうで 止まり、その 先は おす 風）
+    drawTsuppari(ctx, D.tsu.x, k, this.def.look, this.gx + (this.def.bodyX ?? 0) + this.bx, screen.H, this.t); // 絵は art/dohyo.js（うでは 体の かたから。手は とちゅうで 止まり、その 先は おす 風）
   }
 
   // 足ごとに、まわった角度を足していく（360°で1周）
@@ -602,6 +621,10 @@ export class RingingScene {
         if (Math.abs(L.acc) >= TAU) {
           L.acc -= Math.sign(L.acc) * TAU;
           L.laps++;
+          if (this.play.punchOn() && this.punchCharge < BAL.punch.charge) {
+            this.punchCharge++;
+            if (this.punchCharge === BAL.punch.charge) { audio.sfx('yes'); this.fx.add(new PopText(this.cat.x, this.cat.y - 56, tr('ring.punchReady'), UI.red, 1.2)); }
+          }
           audio.sfx('lap', this.legs.reduce((s, l) => s + l.laps, 0));
           // 1周でハート1つ。ハートはその足の足元に出す（足元のハートの合計＝左上のゲージ）。
           // lapsPerLeg があれば、1本の足はその周回数まで（家族：1人2つずつ）
@@ -777,7 +800,6 @@ export class RingingScene {
       }
     }
 
-    for (const L of this.legs) this.drawPunchDots(ctx, L);
     // 足とてらまるを奥から順に
     const look = this.def.look;
     // 家族：kid の足は子どもの見た目で、短い（上が低い）
@@ -878,17 +900,11 @@ export class RingingScene {
       drawText(ctx, this.def.winText, W / 2, 40 + bob, { scale: 2, color: UI.pink, outline: UI.ink, align: 'center' });
     }
     // てらまるパンチ（おぼえたら 右下に ボタン）
-    if (this.play.punchOn() && this.phase === 'play') {
-      this.punchBtn.label = tr('ring.punchBtn') + (input.lastDevice === 'keyboard' ? ' Z' : ''); // キーボードの ときは キーも 出す
-      this.punchBtn.draw(ctx, { pressed: this.punchBtn.isHeld() || this.punchT > BAL.punch.cool * 0.5 });
-    }
+    if (this.play.punchOn() && this.phase === 'play') this.drawPunchBtn(ctx);
+    this.drawSpecial(ctx);
     drawSticks(ctx);
-    // パンチの れんしゅう：やりかたと「いま！」
-    if (this.play.boss?.practice && this.phase === 'play') {
-      this.play.boss.drawRingHelp(ctx);
-      const now = this.legs.find((L) => !L.base.cane && !L.base.suitcase && this.canWobble(L));
-      if (now && Math.floor(this.t * 12) % 2) drawText(ctx, tr('renshu.now'), now.x, GROUND_Y - 58, { font: 'small', scale: 2, color: UI.red, outline: UI.white, align: 'center' });
-    }
+    // パンチの れんしゅう：やりかた
+    if (this.play.boss?.practice && this.phase === 'play' && !this.special) this.play.boss.drawRingHelp(ctx);
     // よこづな戦：「てらまるパンチを おぼえた！」と セリフ
     if (this.dohyo) {
       this.play.boss?.drawBanner?.(ctx);
