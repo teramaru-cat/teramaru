@@ -1,7 +1,7 @@
 // 街の地図：みなみの うみべ（3-3。にっぽん たび）
 // 上に お店と 道路、その下は ひろい すなはま（D）、いちばん 下が 海（U。入れない）。
 // すなはまの 下の ほう（shore の r0〜r1）は なみうちぎわ：波が 満ちたり 引いたりして、水の ところは おそくなる（game/wave.js）。
-// ヤシの木・シーサー・パラソル・かき氷の 屋台（絵は ヴィジュアル班）
+// 海の家・ヤシの木・シーサー・パラソル・かき氷の 屋台（絵は ヴィジュアル班）
 // 地面：S=歩道 R=道路 D=すな U=海
 
 const T = 16;
@@ -35,9 +35,9 @@ export const UMIBE = {
     { c: 51, r: 0, w: 8, h: 4, kind: 'shop', sign: 'konbini', wall: '#f4f4f0', roof: '#3a6aa0', awning: '#3a8ad0' },
     // 海の家（すなはまに 3けん。2026-12-14 ユーザー：看板は「うみのいえ」。大きいので 左と 右で 別の ものを 売る）
     // stalls：左から じゅんに 売り場。shop＝前に 立つ お店の 人（targets.js の shop）、noren＝のれんに 書く もの（i18n の sign.<id>。絵は ヴィジュアル班）
-    { c: 2, r: 12, w: 10, h: 4, kind: 'shop', sign: 'uminoie', stalls: [{ shop: 'yakisoba', noren: ['yakisoba'] }, { shop: 'kakigori', noren: ['kakigori'] }], wall: '#d8b888', roof: '#3a8ad0', awning: '#f6f2ea' },
-    { c: 24, r: 16, w: 12, h: 4, kind: 'shop', sign: 'uminoie', stalls: [{ shop: 'karaage', noren: ['karaage', 'frank'] }, { shop: 'nomimono', noren: ['ramune', 'beer'] }], wall: '#d8b888', roof: '#e04040', awning: '#f6f2ea' },
-    { c: 48, r: 12, w: 10, h: 4, kind: 'shop', sign: 'uminoie', stalls: [{ shop: 'sandal', noren: ['ukiwa', 'bisan'] }, { shop: 'ramen', noren: ['ramen'] }], wall: '#d8b888', roof: '#40a860', awning: '#f6f2ea' },
+    { c: 2, r: 12, w: 10, h: 4, kind: 'uminoie', sign: 'uminoie', stalls: [{ shop: 'yakisoba', noren: ['yakisoba'] }, { shop: 'kakigori', noren: ['kakigori'] }], wall: '#d8b888', roof: '#3a8ad0', awning: '#f6f2ea' },
+    { c: 24, r: 16, w: 12, h: 4, kind: 'uminoie', sign: 'uminoie', stalls: [{ shop: 'karaage', noren: ['karaage', 'frank'] }, { shop: 'nomimono', noren: ['ramune', 'beer'] }], wall: '#d8b888', roof: '#e04040', awning: '#f6f2ea' },
+    { c: 48, r: 12, w: 10, h: 4, kind: 'uminoie', sign: 'uminoie', stalls: [{ shop: 'sandal', noren: ['ukiwa', 'bisan'] }, { shop: 'ramen', noren: ['ramen'] }], wall: '#d8b888', roof: '#40a860', awning: '#f6f2ea' },
   ],
   props: [
     // 街灯（海がわの 歩道）

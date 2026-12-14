@@ -2,17 +2,19 @@
 // すな（地面 D）の 上だけを 歩く。カニは 横に ちょこちょこ すばやく、ヤドカリは ゆっくり。
 // てらまるが ぶつかると 少し はじかれる（play.startKnock）。カニは そのあと すばやく にげ、ヤドカリは からに かくれる。
 // てらまりんぐ・おねだりの 相手には ならない。数は areas.js の rules.critters（半分ずつ）、数値は BAL.critter。
-// 絵は かり（ヴィジュアル班に おねがい中。SPR.critter.kani / yadokari の [歩き1, 歩き2, かくれる] が できたら そちらを 使う）
+// 絵は ヴィジュアル班：SPR.critter の kani・yadokari（白と 茶の まき貝）・yadokariB（ピンクの まき貝）・yadokariC（青むらさきの まるい 貝）。[歩き1, 歩き2, かくれる]、右向き
 
 import { BAL } from '../data/balance.js';
 import { SPR } from '../art/sprites.js';
 
+const SHELLS = ['yadokari', 'yadokariB', 'yadokariC']; // ヤドカリの 貝 3しゅ
 const FOOT_W = 6;
 const FOOT_H = 3;
 
 class Critter {
   constructor(kind, x, y) {
     this.kind = kind; // kani | yadokari
+    this.shell = kind === 'kani' ? 'kani' : SHELLS[Math.floor(Math.random() * SHELLS.length)]; // 絵（ヤドカリは 貝を ランダムに）
     this.x = x;
     this.y = y;
     this.vx = 0;
@@ -115,39 +117,18 @@ export class Critters {
     const x = Math.round(k.x) - cx;
     const y = Math.round(k.y) - cy;
     const step = k.moving ? Math.floor(k.anim * (k.kind === 'kani' ? 12 : 5)) % 2 : 0;
-    const fr = SPR.critter?.[k.kind];
-    if (fr) {
-      const img = k.hide > 0 ? fr[2] : fr[step];
-      const hw = Math.floor(img.width / 2);
-      if (k.flip) {
-        ctx.save();
-        ctx.translate(x, 0);
-        ctx.scale(-1, 1);
-        ctx.drawImage(img, -hw, y - img.height + 1);
-        ctx.restore();
-      } else {
-        ctx.drawImage(img, x - hw, y - img.height + 1);
-      }
-      return;
-    }
-    // かりの 絵（たいらな 色の 四角）
-    const R = (dx, dy, w, h, c) => { ctx.fillStyle = c; ctx.fillRect(x + dx, y + dy, w, h); };
-    if (k.kind === 'kani') {
-      R(-3, -4, 7, 3, '#d84030'); // こうら
-      R(-2, -6, 1, 2, '#2a2a30'); // 目
-      R(2, -6, 1, 2, '#2a2a30');
-      R(-5, -5, 2, 2, '#e85a40'); // はさみ
-      R(4, -5, 2, 2, '#e85a40');
-      R(-3 + step, -1, 1, 1, '#a83020'); // 足
-      R(3 - step, -1, 1, 1, '#a83020');
+    const fr = SPR.critter?.[k.shell];
+    if (!fr) return;
+    const img = k.hide > 0 ? fr[2] : fr[step];
+    const hw = Math.floor(img.width / 2);
+    if (k.flip) {
+      ctx.save();
+      ctx.translate(x, 0);
+      ctx.scale(-1, 1);
+      ctx.drawImage(img, -hw, y - img.height + 1);
+      ctx.restore();
     } else {
-      R(-3, -6, 6, 5, '#c89860'); // から
-      R(-1, -5, 2, 2, '#f0d8b0');
-      if (k.hide <= 0) {
-        R(k.flip ? -5 : 3, -3, 2, 2, '#e08070'); // かお
-        R(-2 + step, -1, 1, 1, '#c06050'); // 足
-        R(1 - step, -1, 1, 1, '#c06050');
-      }
+      ctx.drawImage(img, x - hw, y - img.height + 1);
     }
   }
 }
