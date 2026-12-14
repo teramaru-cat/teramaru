@@ -176,10 +176,10 @@ export const AREAS = [
         // くいだおれ どおり：食べものやさんが ならぶ 大どおりと 川。たこやき屋さん・お好み焼き屋さん・芸人さん。人が とても 多い。
         // ここで初めて あめちゃんの おばちゃん（近づくと あめちゃんを くれるが、おしゃべりで 少し 動けない。game/obachan.js）
         map: KUIDAORE,
-        targets: { salaryman: 4, ol: 2, olB: 2, traveler: 2, travelerC: 2, student: 2, studentB: 2, studentC: 2, family: 2, grandma: 2, takoyakiya: 2, okonomiyakiya: 2, geinin: 2, geininB: 2 }, // 大阪は いちばん 人が 多い（27 → 30人。2026-12-14）
+        targets: { salaryman: 4, ol: 2, olB: 2, kankou: 2, kankouB: 2, student: 2, studentB: 2, studentC: 2, family: 2, grandma: 2, takoyakiya: 2, okonomiyakiya: 2, geinin: 2, geininB: 2 }, // 大阪は いちばん 人が 多い（27 → 30人。2026-12-14）
         rules: { water: true, food: true, fever: true, voice: true, strays: 2, catlover: 2, obachan: 3 },
         intro: ['kuidaore'],
-        unlock: { after: 'yukiguni', score: 3000 },
+        unlock: { after: 'yukiguni', score: 2500 }, // 雪国は 人が すくなめ なので 2,500点（2026-12-14 ユーザー）
       },
       {
         id: 'umibe',

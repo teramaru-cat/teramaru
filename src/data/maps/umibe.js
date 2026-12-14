@@ -70,6 +70,8 @@ export const UMIBE = {
     { type: 'bicycle', ...at(33, 10) },
     { type: 'bicycle', ...at(35, 10) },
   ],
+  // ビーチチェアに ねころぶ 海水浴の人（パラソルの となり。てらまりんぐ できる）
+  fixedTargets: [[10, 19], [42, 18], [52, 19]].map(([c, r]) => ({ id: 'sunbather', ...at(c, r) })),
   start: at(30, 13),
   hospital: at(7, 5),
 };

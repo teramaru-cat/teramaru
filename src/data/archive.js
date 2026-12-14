@@ -12,8 +12,8 @@ export const ZUKAN = [
   'yopparai', 'yopparaiB', 'yakitoriya', // よるの はんかがい
   'ramenya', 'odenya', 'yobikomi', 'mama', 'kurofuku', 'kurofukuB', 'oyabun', // おやおやおやぶん（まよなかの ひろば）
   'skier', 'skierB', 'yukikaki', 'tabibito', 'yukiko', 'yukikoB', 'onsenkyaku', 'onsenkyakuB', 'amazakeya', // ゆきの きたぐに
-  'takoyakiya', 'okonomiyakiya', 'geinin', 'geininB', // くいだおれ どおり
-  'kaisuiyoku', 'kaisuiyokuB', 'kaisuiyokuC', 'kaisuiyokuD', 'sanshin', 'kakigoriya', 'yakisobaya', 'karaageya', 'nomimonoya', 'kaisenya', 'sandalya', // みなみの うみべ
+  'takoyakiya', 'okonomiyakiya', 'geinin', 'geininB', 'kankou', 'kankouB', // くいだおれ どおり
+  'kaisuiyoku', 'kaisuiyokuB', 'kaisuiyokuC', 'kaisuiyokuD', 'sanshin', 'sunbather', 'kakigoriya', 'yakisobaya', 'karaageya', 'nomimonoya', 'kaisenya', 'sandalya', // みなみの うみべ
 ];
 
 // アーカイブのタブ。ready でないものは「じゅんびちゅう」
