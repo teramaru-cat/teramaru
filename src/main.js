@@ -15,6 +15,7 @@ import { PlayScene } from './scenes/play.js';
 import { StageSelectScene } from './scenes/stageselect.js';
 import { ShopScene } from './scenes/shop.js';
 import { ArchiveScene } from './scenes/archive.js';
+import { isReady } from './data/areas.js';
 import { setLang, detectLang, onLangChange, tr } from './i18n/index.js';
 
 const STEP = 1 / 60;
@@ -66,7 +67,9 @@ async function boot() {
   const rc = document.getElementById('rotate-cat');
   if (rc) startRotateCat(rc);
   buildProps();
+  const playId = new URLSearchParams(location.search).get('play'); // ?debug=1&play=yokozuna：その ステージから いきなり はじめる（ためし用。保存データが なくても）
   if (game.tryKamatte === 'punch') game.startPlay('renshu'); // ?try=punch：パンチの れんしゅう（game/renshu.js）
+  else if (game.debug && playId && isReady(playId)) game.startPlay(playId);
   else game.toTitle();
 
   // Android など：最初のタップで全画面にして横向きに固定（できない端末では何もしない）
