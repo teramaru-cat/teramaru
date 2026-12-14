@@ -301,9 +301,9 @@ export default {
   },
 
   renshu: {
-    open: [['Punch practice, nya!'], ['Circle the legs twice', 'to fill the gauge', 'at the bottom right, nya.'], ['Then Punch (Z) by a leg!', '3 hearts, and they', 'wobble too, nya.'], ['Baker, then Oyabun, then Yokozuna.', 'Quit from the pause menu, nya.']],
+    open: [['Punch practice, nya!'], ['Circle the legs twice', 'to fill the gauge', 'at the bottom right, nya.'], ['Then Punch (Z) by a leg!', '1 heart, and they', 'wobble too, nya.'], ['Baker, then Oyabun, then Yokozuna.', 'Quit from the pause menu, nya.']],
     help1: 'Circle twice = gauge full',
-    help2: 'Punch (Z) by a leg = 3 hearts + wobble',
+    help2: 'Punch (Z) by a leg = 1 heart + wobble',
     hint: 'Charm them to meet the next one',
   },
 
@@ -324,7 +324,7 @@ export default {
     wobble: 'Whoa there',
     oshidashi: 'Pushed out!',
     honki: [['Oho... small as you are,', 'you are quite good.'], ['From here on', 'I go all out!'], ['Slap! Slap!']],
-    punch: [['That slapping', 'was amazing, nya...'], ['Teramaru, try', 'copying it, nya!'], ['Circle the legs twice', 'to fill the', 'Punch gauge, nya.'], ['Then Punch next to a leg!', '3 hearts, and they', 'wobble too, nya.']],
+    punch: [['That slapping', 'was amazing, nya...'], ['Teramaru, try', 'copying it, nya!'], ['Circle the legs twice', 'to fill the', 'Punch gauge, nya.'], ['Then Punch next to a leg!', '1 heart, and they', 'wobble too, nya.']],
     learned: 'Learned Teramaru Punch!',
     learnedSub: 'Circle twice, then Punch (Z) by a leg',
     cheer: 'Teramaru~!',

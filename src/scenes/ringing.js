@@ -491,17 +491,16 @@ export class RingingScene {
     audio.sfx('fever');
   }
 
-  // 必殺技の あいだ（BAL.punch.time 秒）：ほかは 止まる。ビシッ を 3回、さいごに ハートと よろける
+  // 必殺技の あいだ（BAL.punch.time 秒）：ほかは 止まる。てらまるが 足へ とびこんで ビシッ・ビシッ と 2回 たたき、さいごに ハートと よろける
   updateSpecial(dt) {
     const P = BAL.punch;
     const S = this.special;
     S.t += dt;
-    const want = Math.min(3, Math.floor((S.t - 0.25) / 0.15) + 1);
-    while (S.t > 0.25 && S.hits < want) {
+    while (S.hits < P.hitAt.length && S.t >= P.hitAt[S.hits] + 0.06) { // とびこんで 足に とどいた ところで 当たる
       S.hits++;
       audio.sfx('punch');
       audio.buzz(25);
-      this.fx.add(new PopText(S.L.x + (S.hits - 2) * 14, S.L.y - 30 - S.hits * 8, tr('ring.punchHit'), UI.red, 0.6));
+      this.fx.add(new PopText(S.L.x + (S.hits === 1 ? -12 : 12), S.L.y - 34 - S.hits * 8, tr('ring.punchHit'), UI.red, 0.6));
     }
     if (S.t < P.time) return;
     this.special = null;
@@ -844,7 +843,20 @@ export class RingingScene {
     const w = img.width * Z;
     const h = img.height * Z;
     let x = Math.round(p.x);
-    const y = Math.round(p.y);
+    let y = Math.round(p.y);
+    // 必殺技：たたく たびに 足の ほうへ とびこんで もどる（BAL.punch.hitAt の あと 0.12秒）
+    const S = this.special;
+    if (S) {
+      const k = BAL.punch.hitAt.map((a) => (S.t - a) / 0.12).find((u) => u >= 0 && u <= 1);
+      if (k !== undefined) {
+        const dx = S.L.x - p.x;
+        const dy = S.L.y - p.y;
+        const d = Math.hypot(dx, dy) || 1;
+        const reach = Math.max(0, Math.min(12, d - S.L.base.r - 6)) * Math.sin(k * Math.PI);
+        x += Math.round((dx / d) * reach / 2) * 2;
+        y += Math.round((dy / d) * reach / 2) * 2;
+      }
+    }
     // おやぶんの 足ぶみの 輪に かかっている間は、足もとの 影が 赤く ちかちか（あぶない！）
     const D = this.dohyo;
     const danger = (this.big?.state === 'up' && this.inBig(this.big.leg))
