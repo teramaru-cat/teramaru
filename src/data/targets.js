@@ -434,6 +434,24 @@ export const TARGETS = {
     leaves: false,
     onedari: { base: 0, perTp: 0 },
   },
+  // どすこい よこづな（3-ボス。game/yokozuna.js）：土俵の 上の 大きな おすもうさん。太い 足 2本、ハート 10こ。
+  // dohyo：てらまりんぐ画面が 土俵に なる（出たら まけ）。しこ・つっぱりは scenes/ringing.js。見た目は かり（ヴィジュアル班）
+  yokozuna: {
+    kind: 'human',
+    durability: 10,
+    tp: 80,
+    drops: null,
+    motion: 'still',
+    legs: [{ x: -30, y: 0, r: 13 }, { x: 30, y: 0, r: 13 }],
+    look: { skin: '#f0c8a8', hair: '#1a1a20', male: true, top: '#f0c8a8', bottom: '#2a2a3a', shorts: true, legs: '#f0c8a8', shoes: '#f0c8a8', garment: 'coat' },
+    fixed: true,
+    dohyo: true,
+    noFever: true,
+    canOnedari: false,
+    scratchBonus: false,
+    leaves: false,
+    onedari: { base: 0, perTp: 0 },
+  },
   // ---- にっぽん たび：ゆきの きたぐに ----
   // スキーの人：ニット帽と ゴーグル、ストック 2本（てらまりんぐでは ストックも 柱。左右に 1本ずつ）。足ぶみ しながら うろうろ
   skier: {

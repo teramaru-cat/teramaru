@@ -65,6 +65,8 @@ export default {
     bossLose: 'Lost to the Boss Cat, nya...',
     oyabunWin: 'Beat Oyaoya Oyabun, nya!',
     oyabunLose: 'Lost to Oyaoya Oyabun, nya...',
+    yokozunaWin: 'Beat Dosukoi Yokozuna, nya!',
+    yokozunaLose: 'Lost to Dosukoi Yokozuna, nya...',
   },
 
   common: { stage: 'Stage {label}', boss: 'Boss' },
@@ -150,6 +152,9 @@ export default {
     scratchMult: 'Claws TP×{n}',
     hint1: 'Circle around the legs',
     hint2: 'Leave the screen to stop',
+    punchBtn: 'Punch',
+    punchHit: 'Pow',
+    punchMiss: 'Whiff',
     hint3: 'Go between legs for a bonus',
   },
 
@@ -195,6 +200,8 @@ export default {
       bossLose: [['The Boss Cat is tough…', 'Make good use of', 'Toilet Fever, nya'], ['Full tummy, litter box,', 'then Fever to', 'catch up fast, nya']],
       oyabunWin: [['You beat Oyaoya Oyabun!', 'Teramaru is number one', 'downtown too, nya'], ['That scary-looking boss', 'secretly loves cats,', 'nya~']],
       oyabunLose: [['The Kobun run away.', 'Call them over', 'with Teramaru Voice, nya.'], ['When you hear "Oyaoya!"', 'get away from that foot.', 'Two close calls = out.']],
+      yokozunaWin: [['You beat Dosukoi Yokozuna!', 'Teramaru is number one', 'in all of Japan, nya'], ['Your Teramaru Punch', 'was great too, nya~']],
+      yokozunaLose: [['When he stomps "Dosukoi!"', 'stay away from that foot', 'and you slide less, nya.'], ["Don't get too close", 'to the edge of the ring, nya.'], ['Punch his standing leg', 'while he stomps', 'and he wobbles, nya.']],
     },
   },
 
@@ -254,6 +261,7 @@ export default {
     yoru: ['Night Town, nya.', 'The lanterns are so pretty...', 'Stay away from the Kobukobu Kobun in black, nya.'],
     owner: ['Your owners are searching with flashlights, nya!', 'Step into the light and they find you.', 'Get found and it is back home. Game over, nya.'],
     oyabun: ['The plaza at midnight, nya...', 'First, smite the 4 Kobun running around, nya.', 'And watch out when Oyabun says "Oyaoya!"'],
+    yokozuna: ['The festival sumo ring, nya!', "Circle the Yokozuna's legs to charm him, nya.", 'Step out of the ring and you lose, so be careful, nya.'],
     umibe: ['The southern beach! So warm, nya!', 'The waves come in and go out, nya.', 'You move slowly in the waves, so be careful, nya.', 'Bump into a crab and you get bounced back, nya.'],
     kuidaore: ['Food Street! So many people, nya!', 'The candy lady gives you candy if she catches you', 'but she talks a lot, so you are stuck for a while, nya.'],
     yuki: ['The ticket from Oyabun took us up north, nya!', 'Everything is white... Ice is slippery, nya.', 'You can use Teramaru Voice (V) too, nya.'],
@@ -286,6 +294,31 @@ export default {
     resultDraw: "It's a draw...",
     win: [["Hmph. Round here, I'm", 'still number one.'], ['Come back when you\'re ready.']],
     lose: [['Your pile is', 'taller than MINE...!?'], ['W-what IS this cat!?'], ['...Go check out downtown.', "Someone there is scarier than me:", '"Oyaoya Oyabun."']],
+  },
+
+  yokozuna: {
+    name: 'Dosukoi Yokozuna',
+    open: [
+      ['Dosukoi!', 'So you are the cat', 'everyone talks about.'],
+      ['I am Dosukoi Yokozuna,', 'the strongest sumo', 'wrestler in Japan.'],
+      ['Can you charm me', 'in this ring?', 'Step out and you lose!'],
+    ],
+    openShort: [['Dosukoi! Back again?'], ['Then let us', 'have a fair bout!']],
+    hint: 'Step out of the ring = lose!',
+    shiko: 'Dosukoi!',
+    zushin: 'THUD!',
+    slide: 'Slip',
+    tsuppari: 'Slap!',
+    pushed: 'Pushed!',
+    wobble: 'Whoa there',
+    oshidashi: 'Pushed out!',
+    honki: [['Oho... small as you are,', 'you are quite good.'], ['From here on', 'I go all out!'], ['Slap! Slap!']],
+    punch: [['That slapping', 'was amazing, nya...'], ['Teramaru, try', 'copying it, nya!'], ['Punch rapidly', 'next to a leg and', 'hearts fill fast, nya.']],
+    learned: 'Learned Teramaru Punch!',
+    learnedSub: 'Mash Punch (Z) next to a leg',
+    win: [['D-dosukoi...'], ['Cat... thank you', 'for the bout...'], ['Small, but what strength.', 'The best cat in Japan.']],
+    lose: [["Time's up."], ['Train hard', 'and come again.']],
+    loseOut: [['Pushed out!'], ['You need', 'more training.'], ['Come again.']],
   },
 
   oyabun: {
@@ -388,6 +421,7 @@ export default {
     kurofuku: { name: 'Kobukobu Kobun', winText: 'Kobu~n...', words: ['kobu kobu', 'kobu~n'] },
     kurofukuB: { name: 'Kobun in a Red Tie', winText: 'Kobu~n...', words: ['kobu kobu', 'kobu~n'] },
     oyabun: { name: 'Oyaoya Oyabun', winText: 'Oyaoya~', words: ['oyaoya', 'there there'] },
+    yokozuna: { name: 'Dosukoi Yokozuna', winText: 'Thank you...', words: ['dosukoi', 'thanks'] },
     catloverC: { name: 'Cat Lover' },
   },
   find: {

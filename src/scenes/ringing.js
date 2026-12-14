@@ -3,6 +3,8 @@
 // 流れ：in（ズームイン）→ play（回る）→ win（ハートとご飯を吸い込む）→ out（街へ戻る）
 // 画面の端から出ると途中でやめる（そのターゲットにはしばらく近づけない）。
 // bigStomp の相手（おやおやおやぶん）：ときどき「おやおや！」と 足を 上げる。下ろしたとき 足もとの 赤い 輪の 中に いると「ふまれそう！」。2回で アウト（BAL.oyabun）
+// dohyo の相手（どすこい よこづな）：画面が 土俵に なる。出たら「おしだし」で まけ。しこで すべる・ほんきに なると つっぱりで 下へ おされる（BAL.yokozuna）
+// てらまるパンチ（play.punchOn()）：足の そばで パンチ ボタン／Z を れんだすると ハートが 少しずつ たまる（BAL.punch）
 
 import { screen, shade } from '../core/renderer.js';
 import { input, KEY } from '../core/input.js';
@@ -64,6 +66,10 @@ export class RingingScene {
     // おやぶんの 足ぶみ：wait（つぎまで）→ up（「おやおや！」足が 上がる）→ 下ろす
     this.big = this.def.bigStomp ? { state: 'wait', t: BAL.oyabun.stompFirst, leg: null } : null;
     this.outWait = 0; // おやぶんの 足ぶみで アウト：少し 見せてから 街へ
+    // よこづなの 土俵：しこ（wait → up「どすこい！」→ 下ろす。パンチで wobble）・つっぱり（warn → push）・すべり・ゆれ
+    this.dohyo = this.def.dohyo ? { shiko: { state: 'wait', t: BAL.yokozuna.shikoFirst, leg: null }, tsu: null, tsuT: null, slide: { x: 0, y: 0 }, shake: 0 } : null;
+    this.punchBtn = new Button('punch', tr('ring.punchBtn'), { pad: 6 });
+    this.punchT = 0;
     this.updateLegs(1 / 60);
   }
 
@@ -81,11 +87,14 @@ export class RingingScene {
     this.t += dt;
     this.pt += dt;
     this.pauseBtn.place(screen.W - 24, 4, 20, 16);
+    this.punchBtn.place(screen.W - 58, screen.H - 30, 52, 22);
     if (!this.placed) {
       this.cat.x = this.cat.px = this.gx;
       this.cat.y = this.cat.py = screen.H - 22;
       this.placed = true;
     }
+    // よこづな戦の セリフ（ほんき・パンチを おしえる）の あいだは 止める
+    if (this.dohyo && this.phase === 'play' && this.play.boss?.update(dt)) return;
     this.updateLegs(dt);
     this.fx.update(dt);
     if (this.phase !== 'out') this.play.tick(dt, false); // てらまりんぐ中も残り時間は減る（お水の時間は止まる）
@@ -117,8 +126,15 @@ export class RingingScene {
         this.openPause();
         return;
       }
+      if (this.play.punchOn() && this.punchBtn.contains(p.x, p.y)) {
+        p.role = 'button:punch';
+        this.punch();
+        continue;
+      }
       claimMove(p);
     }
+    if (this.punchT > 0) this.punchT -= dt;
+    if (input.hit(KEY.punch)) this.punch();
 
     let mv = moveVector(this.catScreen());
     if (this.stun > 0) { this.stun -= dt; mv = { x: 0, y: 0 }; }
@@ -126,18 +142,20 @@ export class RingingScene {
     this.cat.update(dt, mv, this.ground, BAL.ring.zoom * this.play.speedMul(), this.play.turnRate());
     this.collide();
     if (this.big && this.updateBig(dt)) return;
+    if (this.dohyo && this.updateDohyo(dt)) return;
     this.countLaps();
     this.countPasses();
 
     const dur = this.def.durability;
     if (this.gauge >= dur - 1e-6) { this.startWin(); return; } // ハートがそろったら成功
+    if (this.dohyo && this.gauge >= BAL.yokozuna.honki && !this.play.boss?.honki) this.play.boss?.onHonki?.();
 
     // 時間切れ・お水切れ：その場で街へ戻る（リザルト・病院へ）
     if (this.play.state.timeLeft <= 0) { this.result = 'timeup'; this.setPhase('out'); return; }
     if (this.play.thirsty()) { this.result = 'faint'; this.setPhase('out'); return; }
 
     const c = this.cat;
-    if (c.x < -8 || c.x > screen.W + 8 || c.y > screen.H + 14) {
+    if (!this.dohyo && (c.x < -8 || c.x > screen.W + 8 || c.y > screen.H + 14)) { // 土俵では 出る 前に おしだし
       this.result = 'abort';
       audio.sfx('lose');
       this.target.cooldown = BAL.ring.abortCooldown;
@@ -151,6 +169,7 @@ export class RingingScene {
     const t = this.t;
     let bx = 0;
     let by = 0;
+    if (this.dohyo?.shiko.state === 'wobble') bx = Math.round(Math.sin(t * 28) * 4); // パンチで よろける「おっとっと」
     if (def.motion === 'lively') {
       const sw = def.sway ?? { x: 20, y: 8, speed: 1 };
       bx = sw.x * Math.sin(t * 1.1 * sw.speed);
@@ -177,6 +196,7 @@ export class RingingScene {
       }
       if (L.base.cane) dx = 3 * Math.sin(t * 1.3);
       if (this.big?.leg === L) lift = this.bigLift();
+      if (this.dohyo?.shiko.state === 'up' && this.dohyo.shiko.leg === L) lift = this.shikoLift();
       const nx = this.gx + L.base.x + bx + dx;
       const ny = GROUND_Y + L.base.y + by;
       if (L.ready) {
@@ -315,6 +335,224 @@ export class RingingScene {
       const hw = Math.round(Math.sqrt(Math.max(0, 1 - (yy / R) ** 2)) * R);
       ctx.fillRect(Math.round(L.x) - hw, Math.round(L.y + yy), hw * 2, 2);
     }
+  }
+
+  // ---- どすこい よこづな：土俵（BAL.yokozuna） ----
+
+  // true を かえすと、おしだしで アウト
+  updateDohyo(dt) {
+    const Y = BAL.yokozuna;
+    const D = this.dohyo;
+    const c = this.cat;
+    // すべり（しこ・つっぱりで おされた いきおい。だんだん 止まる）
+    if (D.slide.x || D.slide.y) {
+      c.x += D.slide.x * dt;
+      c.y = Math.max(TOP_LIMIT, c.y + D.slide.y * dt);
+      const k = Math.exp(-Y.slideStop * dt);
+      D.slide.x *= k;
+      D.slide.y *= k;
+      if (Math.hypot(D.slide.x, D.slide.y) < 4) D.slide.x = D.slide.y = 0;
+    }
+    if (D.shake > 0) D.shake -= dt;
+    if (this.outOfDohyo()) {
+      this.result = 'oshidashi';
+      this.outWait = Y.out;
+      D.slide.x = D.slide.y = 0;
+      this.fx.add(new PopText(c.x, c.y - 44, tr('yokozuna.oshidashi'), UI.red, Y.out));
+      audio.sfx('lose');
+      return true;
+    }
+    this.updateShiko(dt);
+    if (this.play.boss?.honki) this.updateTsuppari(dt);
+    return false;
+  }
+
+  outOfDohyo() {
+    const [rx, ry] = BAL.yokozuna.dohyo;
+    const dx = (this.cat.x - this.gx) / rx;
+    const dy = (this.cat.y - BAL.yokozuna.dohyoY) / ry;
+    return dx * dx + dy * dy > 1;
+  }
+
+  nearLeg() {
+    return this.legs.reduce((m, L) => (Math.hypot(this.cat.x - L.x, this.cat.y - L.y) < Math.hypot(this.cat.x - m.x, this.cat.y - m.y) ? L : m), this.legs[0]);
+  }
+
+  shikoNext() {
+    const Y = BAL.yokozuna;
+    const [a, b] = this.play.boss?.honki ? Y.shikoEveryHonki : Y.shikoEvery;
+    return a + Math.random() * (b - a);
+  }
+
+  // しこ：「どすこい！」で 足を 上げて、下ろすと 土俵が ゆれて てらまるが その 足から 外へ すべる（赤い 輪の 中だと 大きく）
+  updateShiko(dt) {
+    const Y = BAL.yokozuna;
+    const g = this.dohyo.shiko;
+    g.t -= dt;
+    if (g.state === 'wait') {
+      if (g.t > 0) return;
+      g.leg = Math.random() < 0.6 ? this.nearLeg() : pick(this.legs);
+      g.state = 'up';
+      g.t = Y.shikoWarn;
+      this.fx.add(new PopText(g.leg.x, GROUND_Y - 70, tr('yokozuna.shiko'), UI.red, Y.shikoWarn));
+      audio.sfx('warn');
+      return;
+    }
+    if (g.state === 'wobble') {
+      if (g.t <= 0) { g.state = 'wait'; g.t = this.shikoNext(); }
+      return;
+    }
+    if (g.t > 0) return;
+    // 足を 下ろす → ゆれて すべる
+    const L = g.leg;
+    g.state = 'wait';
+    g.leg = null;
+    g.t = this.shikoNext();
+    this.dohyo.shake = Y.shake[1];
+    audio.sfx('hit');
+    audio.buzz(30);
+    this.fx.add(new PopText(L.x, GROUND_Y - 40, tr('yokozuna.zushin'), UI.orangeD, 0.8));
+    const near = this.inShiko(L);
+    const dx = this.cat.x - L.x;
+    const dy = this.cat.y - L.y;
+    const d = Math.hypot(dx, dy) || 0.01;
+    const v = near ? Y.slideNear : Y.slideFar;
+    this.dohyo.slide = { x: (dx / d) * v, y: (dy / d) * v };
+    this.fx.add(new PopText(this.cat.x, this.cat.y - 44, tr('yokozuna.slide'), UI.ink, 0.8));
+  }
+
+  inShiko(L) { return Math.hypot(this.cat.x - L.x, this.cat.y - L.y) < L.base.r + BAL.yokozuna.shikoNear + BAL.ring.catR; }
+
+  shikoLift() {
+    const g = this.dohyo.shiko;
+    const k = 1 - Math.max(0, g.t) / BAL.yokozuna.shikoWarn;
+    return BAL.yokozuna.shikoLift * Math.min(1, k * 1.6);
+  }
+
+  // つっぱり（ほんきに なってから）：「つっぱり！」で てらまるの いる たての 列を ねらい、手が とどいたとき その 列に いると 下（土俵の 外の ほう）へ おされる
+  updateTsuppari(dt) {
+    const Y = BAL.yokozuna;
+    const D = this.dohyo;
+    const c = this.cat;
+    if (D.tsuT === null) D.tsuT = Y.tsuppariFirst;
+    if (!D.tsu) {
+      D.tsuT -= dt;
+      if (D.shiko.state === 'up') D.tsuT = Math.max(D.tsuT, 0.4); // しこと かさならない
+      if (D.tsuT > 0) return;
+      const [rx] = Y.dohyo;
+      D.tsu = { state: 'warn', t: Y.tsuppariWarn, x: Math.max(this.gx - rx + 40, Math.min(this.gx + rx - 40, c.x)) };
+      this.fx.add(new PopText(D.tsu.x, GROUND_Y - 70, tr('yokozuna.tsuppari'), UI.red, Y.tsuppariWarn));
+      audio.sfx('warn');
+      return;
+    }
+    D.tsu.t -= dt;
+    if (D.tsu.t > 0) return;
+    if (D.tsu.state === 'warn') {
+      D.tsu.state = 'push';
+      D.tsu.t = 0.35;
+      audio.sfx('punch');
+      if (this.inTsuppari()) {
+        D.slide = { x: 0, y: Y.tsuppariPush };
+        this.stun = Math.max(this.stun, 0.3);
+        this.fx.add(new PopText(c.x, c.y - 44, tr('yokozuna.pushed'), UI.red, 0.8));
+      }
+      return;
+    }
+    D.tsu = null;
+    D.tsuT = Y.tsuppariEvery[0] + Math.random() * (Y.tsuppariEvery[1] - Y.tsuppariEvery[0]);
+    this.play.boss?.onTsuppari?.();
+  }
+
+  inTsuppari() { return Math.abs(this.cat.x - this.dohyo.tsu.x) < BAL.yokozuna.tsuppariW / 2 + BAL.ring.catR; }
+
+  // てらまるパンチ：近くの 足に とどけば ハートが 少し たまる。しこで 足を 上げている あいだに 立っている 足を たたくと よろけて しこが 止まる
+  punch() {
+    if (!this.play.punchOn() || this.punchT > 0 || this.stun > 0 || this.outWait > 0) return;
+    const P = BAL.punch;
+    this.punchT = P.cool;
+    const c = this.cat;
+    const legs = this.legs.filter((L) => !L.base.cane && !L.base.suitcase);
+    const L = legs.reduce((m, l) => (Math.hypot(c.x - l.x, c.y - l.y) - l.base.r < Math.hypot(c.x - m.x, c.y - m.y) - m.base.r ? l : m), legs[0]);
+    audio.sfx('punch');
+    if (!L || Math.hypot(c.x - L.x, c.y - L.y) > L.base.r + P.reach) {
+      this.fx.add(new PopText(c.x, c.y - 40, tr('ring.punchMiss'), '#8a8a9a', 0.4));
+      return;
+    }
+    const dur = this.def.durability;
+    let add = P.heart;
+    const g = this.dohyo?.shiko;
+    if (g?.state === 'up' && g.leg !== L) {
+      g.state = 'wobble';
+      g.t = 0.6;
+      g.leg = null;
+      add = BAL.yokozuna.wobble;
+      this.fx.add(new PopText(L.x, GROUND_Y - 70, tr('yokozuna.wobble'), UI.orangeD, 1.0));
+    }
+    add = Math.min(add, dur - this.gauge);
+    if (add > 0.001) {
+      L.credit = (L.credit ?? 0) + add;
+      L.gotAt = this.t;
+      this.gauge = this.legs.reduce((s, l) => s + (l.credit ?? 0), 0);
+    }
+    this.fx.add(new PopText(L.x + (Math.random() - 0.5) * 16, L.y - 30 - Math.random() * 10, tr('ring.punchHit'), UI.orangeD, 0.4));
+  }
+
+  // 土俵（絵は かり。ヴィジュアル班）：まわりは 砂、まん中は 土の だ円、ふちに たわら、手前に しきり線
+  drawDohyo(ctx) {
+    const W = screen.W;
+    const H = screen.H;
+    const [rx, ry] = BAL.yokozuna.dohyo;
+    const cy = BAL.yokozuna.dohyoY;
+    const cx = this.gx;
+    ctx.fillStyle = '#e2d0a0';
+    ctx.fillRect(0, 0, W, H);
+    const row = (R1, R2, col) => {
+      ctx.fillStyle = col;
+      for (let y = -R2; y < R2; y += 2) {
+        const hw = Math.round(Math.sqrt(Math.max(0, 1 - ((y + 1) / R2) ** 2)) * R1 / 2) * 2;
+        ctx.fillRect(cx - hw, cy + y, hw * 2, 2);
+      }
+    };
+    row(rx + 8, ry + 6, '#3a2a20'); // たわらの 外の ふち
+    row(rx + 6, ry + 4, '#d8c070'); // たわら
+    row(rx, ry, '#3a2a20');
+    row(rx - 2, ry - 2, '#c89868'); // 土
+    ctx.fillStyle = '#f6f2ea';
+    for (const sx of [-1, 1]) ctx.fillRect(cx + sx * 40 - 1, cy + 30, 2, 12); // しきり線
+  }
+
+  // しこの 足もとの 赤い 輪・つっぱりの 列
+  drawDohyoWarn(ctx) {
+    const D = this.dohyo;
+    const blink = Math.floor(this.t * 10) % 2;
+    const g = D.shiko;
+    if (g.state === 'up') {
+      const L = g.leg;
+      const R = L.base.r + BAL.yokozuna.shikoNear;
+      ctx.fillStyle = blink ? 'rgba(224,72,72,0.9)' : 'rgba(224,72,72,0.5)';
+      for (let i = 0; i < 48; i++) {
+        const a = (i / 48) * TAU;
+        ctx.fillRect(Math.round(L.x + Math.cos(a) * R) - 1, Math.round(L.y + Math.sin(a) * R) - 1, 2, 2);
+      }
+    }
+    if (D.tsu) {
+      const w = BAL.yokozuna.tsuppariW;
+      const x0 = Math.round(D.tsu.x - w / 2);
+      if (D.tsu.state === 'warn') {
+        ctx.fillStyle = blink ? 'rgba(224,72,72,0.22)' : 'rgba(224,72,72,0.12)';
+        ctx.fillRect(x0, TOP_LIMIT, w, screen.H - TOP_LIMIT);
+      }
+    }
+  }
+
+  // つっぱりの 手（絵は かり）：上から 2つの 手のひらが 下りてくる
+  drawTsuppari(ctx) {
+    const D = this.dohyo;
+    if (!D?.tsu) return;
+    const skin = this.def.look.skin;
+    const k = D.tsu.state === 'warn' ? 0 : Math.min(1, (0.35 - D.tsu.t) / 0.12);
+    const y = Math.round(20 + k * (screen.H - 70));
+    for (const dx of [-14, 14]) box(ctx, D.tsu.x + dx - 10, y, 20, 24, skin);
   }
 
   // 足ごとに、まわった角度を足していく（360°で1周）
@@ -457,8 +695,12 @@ export class RingingScene {
       return;
     }
 
+    const sh = this.dohyo?.shake > 0 ? (Math.floor(this.t * 30) % 2 ? BAL.yokozuna.shake[0] : -BAL.yokozuna.shake[0]) : 0; // しこの ゆれ（小さく）
+    ctx.save();
+    ctx.translate(0, sh);
     this.drawField(ctx);
     this.fx.draw(ctx);
+    ctx.restore();
     this.drawHud(ctx);
 
     let white = 0;
@@ -481,6 +723,7 @@ export class RingingScene {
     const sx = Math.round(Math.max(0, Math.min(town.w - sw, this.target.x - this.gx / Z)));
     const sy = Math.round(Math.max(0, Math.min(town.h - sh, this.target.y - GROUND_Y / Z)));
     ctx.drawImage(town.groundImage, sx, sy, sw, sh, 0, 0, W, H);
+    if (this.dohyo) this.drawDohyo(ctx);
     // 人の体の影（ここに立っている感じを出す）
     const bx = Math.round((this.gx + this.bx) / 2) * 2;
     ctx.fillStyle = 'rgba(40,30,20,0.18)';
@@ -489,6 +732,7 @@ export class RingingScene {
     // 足のまわりの輪：回った分だけ点が光る
     for (const L of this.legs) this.drawRing(ctx, L);
     this.drawBigWarn(ctx);
+    if (this.dohyo) this.drawDohyoWarn(ctx);
     // 回るたびに、その足の足元にハートが1つずつ増える（空の枠は出さない。合計は左上のゲージと同じ。半分は半分のハート）
     for (const L of this.legs) {
       const c = L.credit ?? 0;
@@ -514,6 +758,7 @@ export class RingingScene {
     for (const it of items) it.draw();
     drawGarment(ctx, look, this.gx + (this.def.bodyX ?? 0), this.bx, this.by, GROUND_Y);
     if (this.def.kid) this.drawKidBody(ctx, this.def.kid, this.gx + this.def.kidX + this.bx);
+    this.drawTsuppari(ctx);
   }
 
   // 家族の子ども：親より背が低いので、シャツのすそと半ズボンが見える
@@ -549,7 +794,10 @@ export class RingingScene {
     let x = Math.round(p.x);
     const y = Math.round(p.y);
     // おやぶんの 足ぶみの 輪に かかっている間は、足もとの 影が 赤く ちかちか（あぶない！）
-    const danger = this.big?.state === 'up' && this.inBig(this.big.leg);
+    const D = this.dohyo;
+    const danger = (this.big?.state === 'up' && this.inBig(this.big.leg))
+      || (D?.shiko.state === 'up' && this.inShiko(D.shiko.leg))
+      || (D?.tsu?.state === 'warn' && this.inTsuppari());
     ctx.fillStyle = danger ? (Math.floor(this.t * 10) % 2 ? 'rgba(224,48,48,0.85)' : 'rgba(224,48,48,0.45)') : 'rgba(40,30,20,0.28)';
     ctx.fillRect(x - 12, y - 2, 24, 4);
     ctx.fillRect(x - 8, y - 4, 16, 8);
@@ -589,7 +837,7 @@ export class RingingScene {
       drawHowTo(ctx, tr('tutorial.howToRing'), 44);
     } else if (this.phase === 'play' && this.pt < 3.5) {
       drawText(ctx, tr('ring.hint1'), W / 2, H - 22, { font: 'small', color: UI.ink, outline: UI.white, align: 'center' });
-      drawText(ctx, tr('ring.hint2'), W / 2, H - 12, { font: 'small', color: UI.ink, outline: UI.white, align: 'center' });
+      drawText(ctx, tr(this.dohyo ? 'yokozuna.hint' : 'ring.hint2'), W / 2, H - 12, { font: 'small', color: UI.ink, outline: UI.white, align: 'center' });
     } else if (this.phase === 'play' && this.pt < 7) {
       drawText(ctx, tr('ring.hint3'), W / 2, H - 12, { font: 'small', color: UI.ink, outline: UI.white, align: 'center' });
     }
@@ -599,6 +847,15 @@ export class RingingScene {
       // ベンチなど（ランドマーク）は、すりすりして においを付ける＝マーキング
       drawText(ctx, this.def.winText, W / 2, 40 + bob, { scale: 2, color: UI.pink, outline: UI.ink, align: 'center' });
     }
+    // てらまるパンチ（おぼえたら 右下に ボタン）
+    if (this.play.punchOn() && this.phase === 'play') {
+      this.punchBtn.draw(ctx, { pressed: this.punchBtn.isHeld() || this.punchT > BAL.punch.cool * 0.5 });
+    }
     drawSticks(ctx);
+    // よこづな戦：「てらまるパンチを おぼえた！」と セリフ
+    if (this.dohyo) {
+      this.play.boss?.drawBanner?.(ctx);
+      if (this.phase === 'play') this.play.boss?.drawOverlay?.(ctx);
+    }
   }
 }

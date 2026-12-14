@@ -19,6 +19,7 @@ export const KEY = {
   confirm: ['Enter', 'Space'],
   pause: ['Escape', 'KeyP'],
   voice: ['KeyV', 'KeyX'], // てらまるボイス
+  punch: ['KeyZ', 'KeyC'], // てらまるパンチ（てらまりんぐ中）
 };
 
 export const input = {

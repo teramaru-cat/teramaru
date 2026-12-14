@@ -27,6 +27,7 @@ import { HIROBA } from './maps/hiroba.js';
 import { YUKIGUNI } from './maps/yukiguni.js';
 import { KUIDAORE } from './maps/kuidaore.js';
 import { UMIBE } from './maps/umibe.js';
+import { DOHYO } from './maps/dohyo.js';
 import { tr } from '../i18n/index.js';
 
 // しくみ（ステージごとに、オン・オフや数を変える）
@@ -43,6 +44,7 @@ export const RULES = {
   critters: 0, // すなはまの カニ・ヤドカリの 数（半分ずつ。みなみの うみべ〜。ぶつかると 少し はじかれる。game/critters.js）
   obachan: 0, // あめちゃんの おばちゃんの 数（くいだおれ どおり〜。近づくと あめちゃんを くれるが、おしゃべりで 少し 動けない。game/obachan.js）
   voice: false, // てらまるボイス（まわりの 人を よびよせる。おやおやおやぶん戦で おぼえる。保存データの learned.voice）
+  punch: false, // てらまるパンチ（てらまりんぐ中に 足を れんだ。どすこい よこづな戦で おぼえる。保存データの learned.punch）
   timer: true, // 制限時間（90秒）。false なら時間なし・スコアなし（チュートリアル）
 };
 
@@ -193,11 +195,14 @@ export const AREAS = [
       },
       {
         id: 'yokozuna',
-        boss: true,
-        // どすこい よこづな（じゅんびちゅう）：土俵の 上で 大きな おすもうさんと。土俵から 出たら まけ。てらまるパンチを おぼえる
-        map: null,
+        boss: 'yokozuna',
+        // どすこい よこづな（game/yokozuna.js）：おまつりの どひょうで 大きな おすもうさんと。はじめの セリフの あと すぐ てらまりんぐ画面（土俵）。
+        // 土俵から 出たら「おしだし」で まけ（1回で。2026-12-14 ユーザー）。しこで すべる。ハートが 半分で ほんき（つっぱり）。
+        // はじめての つっぱりを 見たあと てらまるパンチを おぼえる。お水・ご飯・ほかの猫は なし（ずっと 土俵の 上）
+        map: DOHYO,
         targets: {},
-        rules: { water: true, food: true, fever: true, voice: true },
+        rules: { water: false, food: false, fever: false, scratch: false, onedari: false, voice: false, punch: true },
+        intro: ['yokozuna'],
         unlock: { after: 'umibe', score: 3500 },
       },
     ],

@@ -38,7 +38,7 @@ window.teramaru = game; // ブラウザのコンソールから確認できる�
 
 // ?fresh=oyabun など：その ステージを はじめての ように もう一度 あそぶ（ためし用）。
 // はじめの 説明を まだ 見て いない ことにして、その ボス戦で おそわる 技も わすれる（かてば また おそわる）。ほかの きろくは そのまま
-const FRESH_SKILL = { bossneko: 'fever', oyabun: 'voice' };
+const FRESH_SKILL = { bossneko: 'fever', oyabun: 'voice', yokozuna: 'punch' };
 for (const id of new URLSearchParams(location.search).getAll('fresh')) {
   const sv = game.save;
   sv.seenIntro = (sv.seenIntro ?? []).filter((x) => x !== id);

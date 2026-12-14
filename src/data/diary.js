@@ -37,7 +37,7 @@ const what = (id) => tr(`find.${id}`);
 // ページの 文（上から順に）
 export function diaryLines(p) {
   const out = [];
-  const bk = p.bossKind === 'oyabun' ? 'oyabun' : 'boss';
+  const bk = ['oyabun', 'yokozuna'].includes(p.bossKind) ? p.bossKind : 'boss';
   if (p.boss) out.push(tr(p.boss === 'win' ? `diary.${bk}Win` : `diary.${bk}Lose`));
   for (const id of p.firstMet) out.push(tr('diary.firstMet', { name: who(id) }));
   for (const id of p.firstFound) out.push(tr('diary.firstFound', { name: what(id) }));

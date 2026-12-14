@@ -25,6 +25,7 @@ import { PauseScene } from './pause.js';
 import { Tutorial, drawHowTo } from '../game/tutorial.js';
 import { BossBattle } from '../game/boss.js';
 import { OyabunBattle } from '../game/oyabun.js';
+import { YokozunaBattle } from '../game/yokozuna.js';
 import { Finds } from '../game/finds.js';
 import { CatLovers } from '../game/catlover.js';
 import { Obachans } from '../game/obachan.js';
@@ -114,7 +115,7 @@ export class PlayScene {
     this.lastCam = { x: 0, y: 0 };
     this.tutorial = this.stage.tutorial ? new Tutorial(this) : null; // チュートリアルの流れ（game/tutorial.js）
     // ボス戦：ボスねこ（game/boss.js）・おやおやおやぶん（game/oyabun.js）
-    this.boss = this.stage.boss === 'oyabun' ? new OyabunBattle(this) : this.stage.boss ? new BossBattle(this) : null;
+    this.boss = this.stage.boss === 'oyabun' ? new OyabunBattle(this) : this.stage.boss === 'yokozuna' ? new YokozunaBattle(this) : this.stage.boss ? new BossBattle(this) : null;
     // そのステージで初めて出てくる しくみ の「あそびかた」（はじめて遊ぶときだけ。読んでいる間は時間が止まる）
     const seen = game.save.seenIntro ?? [];
     this.intro = this.stage.intro && !seen.includes(this.stage.id) ? { pages: this.stage.intro, i: 0, t: 0 } : null;
@@ -376,6 +377,13 @@ export class PlayScene {
     }
   }
 
+  // ボス戦から、その 相手の てらまりんぐを はじめる（よこづな戦：セリフの あと すぐ）
+  ringWith(t) {
+    t.held = true;
+    this.cat.stop();
+    this.game.scenes.push(new RingingScene(this.game, this, t, 1));
+  }
+
   // ほかの猫・ボスねこの そばにいて、てらまりんぐ・おねだりできない
   guarded(t) { return this.strays.guards(t) || !!this.boss?.guards(t); }
 
@@ -544,6 +552,9 @@ export class PlayScene {
   // ---- てらまるボイス ----
 
   // おぼえていて、この ステージで つかえるか（おやぶん戦では とちゅうで おぼえる）
+  // てらまるパンチ（よこづな戦で おぼえる。てらまりんぐ中に 使う）
+  punchOn() { return !!this.rules.punch && (this.boss?.punchLearned ?? !!this.game.save.learned?.punch); }
+
   voiceOn() { return !!this.rules.voice && (this.boss?.voiceLearned ?? !!this.game.save.learned?.voice); }
 
   // 「にゃ〜ん」：まわりの 人が「てらまる〜？」と よってくる（とどくと てらまりんぐ）
@@ -1074,6 +1085,7 @@ export class PlayScene {
     target.held = false;
     if (won) this.charmAway(target);
     if (result === 'stomped') this.boss?.onStomped?.(); // おやぶんの 足ぶみで ふまれそうに なりすぎた → アウト
+    if (result === 'oshidashi') this.boss?.onOut?.(); // よこづなの 土俵から 出た → まけ
     this.flash = 0.3;
     this.tutorial?.onRingingEnd(target, won);
   }
