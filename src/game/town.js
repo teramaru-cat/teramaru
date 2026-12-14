@@ -646,27 +646,31 @@ function drawSurfFront(x, b, px, py, w, h) {
   x.fillStyle = '#2a2a30'; x.fillRect(rx, by - 12, rw, 4); x.fillRect(rx, by - 12, 3, 12); x.fillRect(rx + rw - 3, by - 12, 3, 12);
   x.fillStyle = '#a8784a'; x.fillRect(rx + 1, by - 11, rw - 2, 2); x.fillRect(rx + 1, by - 11, 1, 11); x.fillRect(rx + rw - 2, by - 11, 1, 11);
 }
-// 魚市場（sign: 'kaisen'）の 店先：トロ箱（木の はこ）に 氷と 魚
-const FISH = ['#8a9ab0', '#d84a3a', '#5a7a9a', '#c8b8a0'];
-function fish(x, fx, fy, col) {
-  // 右むきの 魚（はば 8・高さ 3。左に しっぽ）
-  x.fillStyle = '#2a2a30';
-  x.fillRect(fx + 2, fy, 5, 3); x.fillRect(fx + 1, fy + 1, 7, 1); x.fillRect(fx, fy, 1, 1); x.fillRect(fx, fy + 2, 1, 1);
-  x.fillStyle = col; x.fillRect(fx + 2, fy + 1, 5, 1);
+// 魚市場（sign: 'kaisen'）の 店先：トロ箱の 氷の 上に 魚
+// 魚の 絵（右むき。o ふち・B 体・W おなか・e 目）。大きさは 現実に あわせて すこし 大きめ（30cm ほど＝はば 11）
+const FISH_ROWS = {
+  s: ['.....oooo..', 'oo..oBBBBo.', 'oBooBBBBBeo', 'oo..oWWWWo.', '.....oooo..'],
+};
+const FISH_COL = [['#7a9ab8', '#e8eef4'], ['#e05a5a', '#f6c8c0'], ['#5a7a9a', '#d8e4ec'], ['#c8a070', '#f0e4d0']];
+function fish(x, fx, fy, k, size = 's') {
+  const [B, W] = FISH_COL[k % FISH_COL.length];
+  const pal = { o: '#2a2a30', B, W, e: '#ffffff' };
+  FISH_ROWS[size].forEach((r, yy) => [...r].forEach((ch, xx) => { if (ch !== '.') { x.fillStyle = pal[ch]; x.fillRect(fx + xx, fy + yy, 1, 1); } }));
 }
-function troBox(x, bx, by, bw, n, seed) {
-  // by は はこの 下。高さ 6、上に 魚が のる
-  x.fillStyle = '#2a2a30'; x.fillRect(bx, by - 6, bw, 6);
-  x.fillStyle = '#c8945a'; x.fillRect(bx + 1, by - 5, bw - 2, 4);
-  x.fillStyle = '#2a2a30'; x.fillRect(bx + 1, by - 3, bw - 2, 1);
-  x.fillStyle = '#d8f0f8'; x.fillRect(bx + 1, by - 7, bw - 2, 1);
-  for (let k = 0; k < n; k++) fish(x, bx + 1 + Math.floor(((bw - 10) * k) / Math.max(1, n - 1)), by - 9 - (k % 2), FISH[(k + seed) % FISH.length]);
+// トロ箱（ななめ 上から：手前の 木の 面と、上に 氷と 魚）。by は 下はし
+function troBox(x, bx, by, bw, k, size = 's') {
+  const fh = size === 's' ? 5 : 7, top = by - 4 - fh - 2;
+  x.fillStyle = '#2a2a30'; x.fillRect(bx, top, bw, by - top);
+  x.fillStyle = '#d8f0f8'; x.fillRect(bx + 1, top + 1, bw - 2, fh + 1);
+  x.fillStyle = '#c8945a'; x.fillRect(bx + 1, by - 4, bw - 2, 3);
+  const fw = FISH_ROWS[size][0].length + 1, n = Math.max(1, Math.floor((bw - 1) / fw)); // 魚と 魚の あいだは 1ドット あける
+  for (let i = 0; i < n; i++) fish(x, bx + 1 + Math.floor((bw - 1 - n * fw) / 2) + i * fw, top + 1, k + i, size);
 }
 function drawKaisenFront(x, b, px, py, w, h) {
-  // 左に 魚の 入った トロ箱を つみかさね、右に からばこを 3だん
-  const by = py + h;
-  troBox(x, px + 5, by, 18, 2, 0); troBox(x, px + 24, by, 18, 2, 1); troBox(x, px + 14, by - 7, 18, 2, 2);
-  for (let k = 0; k < 3; k++) { const yy = by - k * 6; x.fillStyle = '#2a2a30'; x.fillRect(px + w - 24, yy - 6, 18, 6); x.fillStyle = '#c8945a'; x.fillRect(px + w - 23, yy - 5, 16, 4); }
+  // ドアの 左右に トロ箱（ななめ 上から 見て、氷に 魚 2ひき ずつ）
+  const by = py + h, dl = px + Math.floor(w / 2) - 7, dr = px + Math.floor(w / 2) + 7;
+  troBox(x, px + 3, by, 26, 0); troBox(x, dl - 27, by, 26, 2);
+  troBox(x, dr + 1, by, 26, 1); troBox(x, px + w - 29, by, 26, 3);
 }
 
 function drawBuilding(x, b) {
