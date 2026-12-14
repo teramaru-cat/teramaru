@@ -369,6 +369,7 @@ export default {
     kankou: { name: 'Tourist', words: ['so tasty!', 'photo time~'] },
     kankouB: { name: 'Tourist Lady', words: ['yummy~', 'where next?'] },
     sunbather: { name: 'Sunbather', winText: 'Purr~', words: ['so warm...', 'zzz...'] },
+    sunbatherB: { name: 'Sunbather', winText: 'Purr~', words: ['so warm...', 'zzz...'] },
     kaisuiyoku: { name: 'Beachgoer', words: ['love the sea~', 'getting a tan'] },
     kaisuiyokuB: { name: 'Beach Lady', words: ['pretty waves~', 'so warm~'] },
     kaisuiyokuC: { name: 'Aloha Beachgoer', words: ['surf is up', 'so hot~'] },

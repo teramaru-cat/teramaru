@@ -378,6 +378,7 @@ export default {
     kankou: { name: '観光客', words: ['うまっ！', 'しゃしん とろ〜'] },
     kankouB: { name: '観光客の 女の人', words: ['おいし〜い', 'つぎ どこ いく？'] },
     sunbather: { name: 'ねころぶ 海水浴の人', winText: 'ゴロゴロ〜', words: ['ぽかぽか…', 'すや…'] },
+    sunbatherB: { name: 'ねころぶ 海水浴の人', winText: 'ゴロゴロ〜', words: ['ぽかぽか…', 'すや…'] },
     kaisuiyoku: { name: '海水浴の人', words: ['うみ さいこう〜', 'ひやけ しちゃう'] },
     kaisuiyokuB: { name: '海水浴の 女の人', words: ['なみ きれい〜', 'ぽかぽか〜'] },
     kaisuiyokuC: { name: 'アロハの 海水浴の人', words: ['なみのり したい', 'あっつ〜'] },

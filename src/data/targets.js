@@ -724,7 +724,7 @@ export const TARGETS = {
     look: { skin: '#f0c8a0', hair: '#5a3a2a', longHair: true, hat: 'cap', capColor: '#3a8ad0', top: '#f08030', aloha: { flower: '#f8e070', leaf: '#2a7a4a' }, bottom: '#3a7ac8', shorts: true, legs: '#f0c8a0', shoes: '#f070a0', garment: 'coat' },
     onedari: { base: 0.40, perTp: 0.010 },
   },
-  // 観光客（くいだおれ どおり）：スーツケースは もたず、カメラを さげて 食べあるきを たのしんでいる。たこやきを 落とす（見た目は かり。カメラは ヴィジュアル班に おねがい中）
+  // 観光客（くいだおれ どおり）：スーツケースは もたず、カメラを さげて 食べあるきを たのしんでいる。たこやきを 落とす（look は ヴィジュアル班。camera が カメラの 色）
   kankou: {
     kind: 'human',
     durability: 3,
@@ -752,7 +752,7 @@ export const TARGETS = {
   },
   // ねころぶ 海水浴の人（みなみの うみべ）：ビーチチェアに ねころんで いる（地図の fixedTargets。ずっと 同じ 場所）。
   // てらまりんぐ できる。チェアの 足 4本が 柱。メロメロに しても そのまま ねころんでいる（leaves: false）。おねだりは なし
-  // 見た目は かり（ねころぶ 絵と ビーチチェアは ヴィジュアル班に おねがい中。look.lounger が チェアの 色）
+  // 見た目は ヴィジュアル班（look.lounger・loungerStripe・loungerFrame で チェアの 絵に なる）
   sunbather: {
     kind: 'human',
     durability: 3,
@@ -764,6 +764,18 @@ export const TARGETS = {
     motion: 'still',
     legs: [{ x: -32, y: 0, r: 4 }, { x: -26, y: -10, r: 4 }, { x: 26, y: -10, r: 4 }, { x: 32, y: 0, r: 4 }],
     look: { skin: '#d8a070', hair: '#2a2a30', male: true, top: '#d8a070', bottom: '#e04040', shorts: true, legs: '#d8a070', shoes: '#f0c030', garment: 'coat', lounger: '#f6f2ea', loungerStripe: '#3a8ad0', loungerFrame: '#b07a48', sunglasses: true, glasses: '#101014' },
+  },  // ねころぶ 海水浴の人（白い わく・赤と 白の しまの チェア・青い 半ズボン。look は ヴィジュアル班）
+  sunbatherB: {
+    kind: 'human',
+    durability: 3,
+    tp: 10,
+    drops: null,
+    fixed: true,
+    leaves: false,
+    canOnedari: false,
+    motion: 'still',
+    legs: [{ x: -32, y: 0, r: 4 }, { x: -26, y: -10, r: 4 }, { x: 26, y: -10, r: 4 }, { x: 32, y: 0, r: 4 }],
+    look: { skin: '#d8a070', hair: '#2a2a30', male: true, top: '#d8a070', bottom: '#3a7ac8', shorts: true, legs: '#d8a070', shoes: '#f0c030', garment: 'coat', lounger: '#f6f2ea', loungerStripe: '#e04848', loungerFrame: '#f6f2ea', sunglasses: true, glasses: '#101014' },
   },
   // あめちゃんの おばちゃん：てらまりんぐの 相手では ない（game/obachan.js。街を うろうろして、近づくと あめちゃんを くれる）。ここは 見た目だけ
   obachan: {
