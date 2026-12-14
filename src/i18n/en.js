@@ -254,7 +254,7 @@ export default {
     yoru: ['Night Town, nya.', 'The lanterns are so pretty...', 'Stay away from the Kobukobu Kobun in black, nya.'],
     owner: ['Your owners are searching with flashlights, nya!', 'Step into the light and they find you.', 'Get found and it is back home. Game over, nya.'],
     oyabun: ['The plaza at midnight, nya...', 'First, smite the 4 Kobun running around, nya.', 'And watch out when Oyabun says "Oyaoya!"'],
-    umibe: ['The southern beach! So warm, nya!', 'The waves come in and go out, nya.', 'You move slowly in the water, so be careful, nya.', 'Bump into a crab and you get bounced back, nya.'],
+    umibe: ['The southern beach! So warm, nya!', 'The waves come in and go out, nya.', 'You move slowly in the waves, so be careful, nya.', 'Bump into a crab and you get bounced back, nya.'],
     kuidaore: ['Food Street! So many people, nya!', 'The candy lady gives you candy if she catches you', 'but she talks a lot, so you are stuck for a while, nya.'],
     yuki: ['The ticket from Oyabun took us up north, nya!', 'Everything is white... Ice is slippery, nya.', 'You can use Teramaru Voice (V) too, nya.'],
     otera: ['Temple Street is always lively, nya.', 'But lately, the Kobukobu Kobun in black', 'have been seen around here, nya...'],
