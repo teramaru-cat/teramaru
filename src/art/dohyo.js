@@ -2,7 +2,7 @@
 // 大きさは 現実に あわせる：土俵の 輪は 直径 4.55m、たわらの 太さ 約20cm、しきり線は 長さ 90cm・あいだ 70cm。
 // 土俵の 台は 6.7m 四方・高さ 60cm（街の 絵は 1ドット 約6cm）
 
-import { makeCanvas } from '../core/renderer.js';
+import { makeCanvas, shade } from '../core/renderer.js';
 import { INK, E } from './people.js';
 
 const CLAY = '#c89a66'; // 土俵の 土（たわらの 外）
@@ -167,4 +167,50 @@ export function masuProp(zabuton = '#8a3a5a') {
   P(2, 2, W - 4, H - 4, '#c8b884'); // たたみ
   for (const [zx, zy] of [[3, 3], [13, 3], [3, 9], [13, 9]]) { P(zx, zy, 8, 5, INK); P(zx + 1, zy, 6, 4, zabuton); }
   return { img: c, ox: W / 2, oy: H / 2, solid: null, under: true };
+}
+
+// ざぶとん（てらまるが 勝ったら 観客が 投げる）：くるくる 回る 4コマ。本物 55cm 四方・あつさ 10cm（街の 絵は 9×9・あつさ 2）
+// Z おもて  D よこの あつみ  x まん中の とじ糸  o ふち。drawZabuton の scale は 1（地図）か 2（てらまりんぐ画面）
+const ZABUTON_FRAMES = [
+  [ // ひらたく（上から）
+    '.ooooooooo.',
+    'oZZZZZZZZZo',
+    'oZZZZZZZZZo',
+    'oZZZZxZZZZo',
+    'oZZZZZZZZZo',
+    'oDDDDDDDDDo',
+    '.ooooooooo.',
+  ],
+  [ // ななめ（ひし形）
+    '.....o.....',
+    '....oZo....',
+    '...oZZZo...',
+    '..oZZZZZo..',
+    '.oZZZxZZZo.',
+    '..oZZZZZo..',
+    '...oDZDo...',
+    '....oDo....',
+    '.....o.....',
+  ],
+  [ // よこから（うすい）
+    '.ooooooooo.',
+    'oDDDDDDDDDo',
+    'oDDDDDDDDDo',
+    '.ooooooooo.',
+  ],
+  [ // ななめ（反対がわ）
+    '...oooooooo',
+    '..oZZZZZZZo',
+    '.oZZZxZZZo.',
+    'oZZZZZZZo..',
+    'oDDDDDDDo..',
+    '.ooooooo...',
+  ],
+];
+export function drawZabuton(ctx, x, y, frame, col = '#7a3a8a', scale = 1) {
+  const rows = ZABUTON_FRAMES[((frame % 4) + 4) % 4];
+  const pal = { o: INK, Z: col, D: shade(col, -0.3), x: '#f0d070' };
+  const w = rows[0].length, h = rows.length;
+  const X = Math.round(x - (w * scale) / 2), Y = Math.round(y - (h * scale) / 2);
+  rows.forEach((r, j) => [...r].forEach((ch, i) => { if (pal[ch]) { ctx.fillStyle = pal[ch]; ctx.fillRect(X + i * scale, Y + j * scale, scale, scale); } }));
 }
