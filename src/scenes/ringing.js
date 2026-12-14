@@ -161,10 +161,19 @@ export class RingingScene {
     this.legs.forEach((L, i) => {
       let lift = 0;
       let dx = 0;
-      if (!L.base.cane && !L.base.suitcase && (def.motion === 'stomp' || def.motion === 'lively')) {
+      const step = (k) => {
+        if (L.base.cane || L.base.suitcase || (def.motion !== 'stomp' && def.motion !== 'lively')) return 0;
         const P = def.motion === 'lively' ? 0.7 : def.period;
-        const ph = (t / P + i * 0.5) % 1;
-        if (ph < 0.3) lift = Math.sin((ph / 0.3) * Math.PI) * (def.motion === 'lively' ? 6 : 8);
+        const ph = (t / P + k * 0.5) % 1;
+        return ph < 0.3 ? Math.sin((ph / 0.3) * Math.PI) * (def.motion === 'lively' ? 6 : 8) : 0;
+      };
+      lift = step(i);
+      // 1つの 輪に まとめた 足（posts）は、1本ずつ かわりばんこに 上げる（犬は ななめの 足が いっしょ）。
+      // 輪の 中の どれかが 地面に ついていれば、下は くぐれない（lift は いちばん 低い 足）
+      if (L.base.posts) {
+        const pl = L.base.posts.map((_, k) => { const v = step(i + k); return v < 0.3 ? 0 : v; });
+        L.postLift = pl;
+        lift = Math.min(...pl);
       }
       if (L.base.cane) dx = 3 * Math.sin(t * 1.3);
       if (this.big?.leg === L) lift = this.bigLift();
@@ -499,7 +508,7 @@ export class RingingScene {
     const look = this.def.look;
     // 家族：kid の足は子どもの見た目で、短い（上が低い）
     const legLook = (L) => (L.base.kid ? this.def.kid : look);
-    const items = this.legs.map((L) => ({ y: L.y, draw: () => drawLeg(ctx, legLook(L), L.base, L.x, L.y, L.feet ?? L.lift, L.base.kid ? KID_TOP : -4) }));
+    const items = this.legs.map((L) => ({ y: L.y, draw: () => drawLeg(ctx, legLook(L), L.base, L.x, L.y, L.feet ?? (this.big?.leg === L ? L.lift : L.postLift) ?? L.lift, L.base.kid ? KID_TOP : -4) }));
     items.push({ y: this.cat.y, draw: () => this.drawCat(ctx) });
     items.sort((a, b) => a.y - b.y);
     for (const it of items) it.draw();
