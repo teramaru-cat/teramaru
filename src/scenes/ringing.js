@@ -516,7 +516,7 @@ export class RingingScene {
     audio.sfx('heart');
   }
 
-  // 「おっとっと」：上げていた 足を 下ろす（ふまない。体は ゆらさない＝酔う・足が 動いて ぶつかる。2026-12-14 ユーザー）。しばらく 足ぶみ・しこ・おやぶんの 足ぶみを しない
+  // 「きゅん！」（てらまるが かわいすぎて）：上げていた 足を 下ろす（ふまない。体は ゆらさない＝酔う・足が 動いて ぶつかる。2026-12-14 ユーザー）。しばらく 足ぶみ・しこ・おやぶんの 足ぶみを しない
   startWobble(L) {
     const P = BAL.punch;
     this.wobbleT = P.wobble;
@@ -528,7 +528,7 @@ export class RingingScene {
       this.big.t = Math.max(this.big.t, P.wobble + 0.5);
     }
     for (const o of this.legs) o.lift = o.prevLift = 0;
-    this.fx.add(new PopText(L.x, GROUND_Y - 70, tr('ring.wobble'), UI.orangeD, 1.2));
+    this.fx.add(new PopText(L.x, GROUND_Y - 48, tr('ring.wobble'), UI.pink, 1.2)); // かわいすぎて「きゅん！」
   }
 
   // 必殺技の 絵：白く 光って、まん中に 大きく「てらまるパンチ！！」（虹色）

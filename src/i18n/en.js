@@ -158,7 +158,7 @@ export default {
     punchReady: 'Punch ready!',
     punchCharge: '{n} more laps',
     punchFar: 'Get next to a leg!',
-    wobble: 'Whoa there',
+    wobble: 'Kyun!',
     hint3: 'Go between legs for a bonus',
   },
 
@@ -205,7 +205,7 @@ export default {
       oyabunWin: [['You beat Oyaoya Oyabun!', 'Teramaru is number one', 'downtown too, nya'], ['That scary-looking boss', 'secretly loves cats,', 'nya~']],
       oyabunLose: [['The Kobun run away.', 'Call them over', 'with Teramaru Voice, nya.'], ['When you hear "Oyaoya!"', 'get away from that foot.', 'Two close calls = out.']],
       yokozunaWin: [['You beat Dosukoi Yokozuna!', 'Teramaru is number one', 'in all of Japan, nya'], ['Your Teramaru Punch', 'was great too, nya~']],
-      yokozunaLose: [['When he stomps "Dosukoi!"', 'stay away from that foot', 'and you slide less, nya.'], ["Don't get too close", 'to the edge of the ring, nya.'], ['Make him wobble with', 'Teramaru Punch and he', 'stops stomping a while, nya.']],
+      yokozunaLose: [['When he stomps "Dosukoi!"', 'stay away from that foot', 'and you slide less, nya.'], ["Don't get too close", 'to the edge of the ring, nya.'], ['Make his heart go kyun with', 'Teramaru Punch and he', 'stops stomping a while, nya.']],
     },
   },
 
@@ -301,9 +301,9 @@ export default {
   },
 
   renshu: {
-    open: [['Punch practice, nya!'], ['Circle the legs twice', 'to fill the gauge', 'at the bottom right, nya.'], ['Then Punch (Z) by a leg!', '1 heart, and they', 'wobble too, nya.'], ['Baker, then Oyabun, then Yokozuna.', 'Quit from the pause menu, nya.']],
+    open: [['Punch practice, nya!'], ['Circle the legs twice', 'to fill the gauge', 'at the bottom right, nya.'], ['Then Punch (Z) by a leg!', '1 heart, and their heart', 'goes kyun, nya.'], ['Baker, then Oyabun, then Yokozuna.', 'Quit from the pause menu, nya.']],
     help1: 'Circle twice = gauge full',
-    help2: 'Punch (Z) by a leg = 1 heart + wobble',
+    help2: 'Punch (Z) by a leg = 1 heart + kyun!',
     hint: 'Charm them to meet the next one',
   },
 
@@ -321,10 +321,9 @@ export default {
     slide: 'Slip',
     tsuppari: 'Slap!',
     pushed: 'Pushed!',
-    wobble: 'Whoa there',
     oshidashi: 'Pushed out!',
     honki: [['Oho... small as you are,', 'you are quite good.'], ['From here on', 'I go all out!'], ['Slap! Slap!']],
-    punch: [['That slapping', 'was amazing, nya...'], ['Teramaru, try', 'copying it, nya!'], ['Circle the legs twice', 'to fill the', 'Punch gauge, nya.'], ['Then Punch next to a leg!', '1 heart, and they', 'wobble too, nya.']],
+    punch: [['That slapping', 'was amazing, nya...'], ['Teramaru, try', 'copying it, nya!'], ['Circle the legs twice', 'to fill the', 'Punch gauge, nya.'], ['Then Punch next to a leg!', '1 heart, and their heart', 'goes kyun, nya.']],
     learned: 'Learned Teramaru Punch!',
     learnedSub: 'Circle twice, then Punch (Z) by a leg',
     cheer: 'Teramaru~!',
