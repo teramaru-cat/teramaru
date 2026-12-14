@@ -222,6 +222,10 @@ export class PlayScene {
 
   update(dt) {
     this.t += dt;
+    // 描く 位置は 前と いまの 位置の あいだを つなぐので、てらまるが 動かない 更新（時間切れ・セリフ・あそびかた など）でも
+    // 前の 位置を いまに そろえておく（そろえないと カメラが 2つの 位置を 行ったり来たりして 画面が ゆれる）
+    this.cat.px = this.cat.x;
+    this.cat.py = this.cat.y;
     this.waves.update(dt);
     this.layoutButtons();
     // トイレフィーバーの間は、てらまるの歌（頭から）
@@ -1061,6 +1065,7 @@ export class PlayScene {
     this.ending = 1.8;
     audio.sfx('end');
     this.action = null;
+    this.cat.stop(); // 歩いている とちゅうでも その場で 止まる
     input.releaseAll();
   }
 
