@@ -126,15 +126,21 @@ function punchFB(top, front) {
   else put(0, 3, ['.oo', 'oww', 'oww', 'oww', '.ow', '.ow', '.ow', '..o']); // 足先と、体の かげから のぞく うで
   return g.map((r) => r.join(''));
 }
-// よこ：前足を むねから 前へ つき出す。絵の はばを 左右 2ドットずつ ひろげる（まん中は かわらない。20×18）
-function punchSide(top) {
+// よこ：前足を むねから 前へ つき出す。絵の はばを 左右 3ドットずつ ひろげる（まん中は かわらない。22×18）
+//   PUNCH_SIDE：'long'（まっすぐ 前へ 長く）| 'up'（ななめ 上へ）| 'short'（前の 形）
+export const PUNCH_SIDE = { style: 'up' }; // 2026-12-14 ユーザー B
+const PUNCH_ARM = {
+  short: [17, 9, ['.oo.', 'wwwo', 'wwwo', 'ooo.']],
+  long: [17, 9, ['.ooo.', 'wwwwo', 'wwwwo', 'oooo.']],
+  up: [17, 7, ['..oo.', '.owwo', 'owwwo', 'wwwo.', 'wwo..', 'oo...']],
+};
+function punchSide(top, style = PUNCH_SIDE.style) {
   const legs = ['...owoooooooWo..', '...owo.....oWo..', '...owo.....oWo..', '...owo.....oWo..', '...ooo.....ooo..']; // おなかの 下は ふち。手前の 前足を 上げると 奥の 前足（W）が 見える
-  const g = [...top, ...legs].map((r) => [...('..' + r + '..')]);
+  const g = [...top, ...legs].map((r) => [...('...' + r + '...')]);
   const put = (x, y, rows) => rows.forEach((r, dy) => [...r].forEach((ch, dx) => { if (ch !== '.') g[y + dy][x + dx] = ch; }));
-  put(16, 9, ['.oo.', 'wwwo', 'wwwo', 'ooo.']);
+  put(...PUNCH_ARM[style]);
   return g.map((r) => r.join(''));
 }
-
 function frames(top, legs, pal, flip = false) {
   return ['idle', 'a', 'b'].map((k) => makeSprite([...top, ...legs[k]], pal, { flip }));
 }
