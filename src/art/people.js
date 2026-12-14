@@ -1246,6 +1246,22 @@ FOOD_ROWS.ramune = {
   ],
   pal: { o: INK, b: '#2a6ab0', g: '#9ad8ec', W: '#f6fbff', l: '#d8f2fa' },
 };
+// かいせんどん：白い どんぶり（青い 線）に まぐろ・サーモン・いくら・たまご・大葉（横から）
+FOOD_ROWS.kaisendon = {
+  rows: [
+    '...ooooooo...',
+    '..oMMoSSoiIo.',
+    '.oMMMoSSSIiIo',
+    'oggMMoSSSyyyo',
+    'ooooooooooooo',
+    'oBBBBBBBBBBBo',
+    'oLLLLLLLLLLLo',
+    '.oBBBBBBBBBo.',
+    '..ooooooooo..',
+    '....ooooo....',
+  ],
+  pal: { o: INK, M: '#d83a4a', S: '#f08a50', i: '#f05a20', I: '#c83010', y: '#f8d040', g: '#40a050', B: '#f6f2ea', L: '#3a6ab0' },
+};
 
 // HUD の「ご飯」アイコン（猫のごはん皿）
 export const FOOD_ICON = {

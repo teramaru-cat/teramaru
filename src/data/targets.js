@@ -709,7 +709,7 @@ export const TARGETS = {
     shop: 'kaisen',
     motion: 'still',
     legs: [{ x: -16, y: 0, r: 7 }, { x: 16, y: 0, r: 7 }],
-    look: { skin: '#e8b890', hair: '#2a2a30', hat: 'band', bandColor: '#f6f2ea', top: '#2a3a6a', happi: '#2a3a6a', bottom: '#2a2a30', shoes: '#3a2a20', garment: 'happi' },
+    look: { skin: '#e8b890', hair: '#2a2a30', male: true, hat: 'cap', capColor: '#2a3a6a', top: '#2a3a6a', shortSleeve: true, apron: '#3a6a4a', apronLen: 'shin', bottom: '#3a3a42', shoes: '#2a2a30', garment: 'apron' },
     onedari: { base: 0.35, perTp: 0.010 },
   },
   // 海の家の お姉さん（id は sandalya のまま）：海の家（shop: 'sandal'。うきわ・ビーサン・ぼうし・すなあそびの どうぐなどを 売る）の 前。食べものは 売っていないので 落とすものは なし（そのぶん TP が 多い）

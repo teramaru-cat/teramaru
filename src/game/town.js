@@ -623,6 +623,52 @@ function drawStall(x, shop, sx, sw, deckY) {
   }
 }
 
+// サーフボード（たて。bx は 左はし、by は 下はし。はば bw、高さ bh）。ふちは こい 線、まん中に 1本 線（ストリンガー）
+function surfBoard(x, bx, by, bw, bh, col, line) {
+  const shape = (ox, oy, ww, hh, c) => {
+    x.fillStyle = c;
+    for (let yy = 0; yy < hh; yy++) {
+      const ins = yy === 0 ? 2 : yy === 1 || yy === hh - 1 ? 1 : 0;
+      x.fillRect(ox + ins, oy + yy, ww - ins * 2, 1);
+    }
+  };
+  shape(bx, by - bh, bw, bh, '#2a2a30');
+  shape(bx + 1, by - bh + 1, bw - 2, bh - 2, col);
+  x.fillStyle = line;
+  x.fillRect(bx + Math.floor(bw / 2), by - bh + 3, 1, bh - 5);
+}
+// サーフショップ（sign: 'surf'）の 店先（ボードの 長さ 180cm ほど＝31ドット、はば 7ドット）
+const BOARDS = [['#f0c030', '#f6f2ea'], ['#40b8d8', '#f6f2ea'], ['#f07080', '#f6f2ea'], ['#f6f2ea', '#3a8ad0']];
+function drawSurfFront(x, b, px, py, w, h) {
+  // 左に 木の ラック。ボードを 4まい ならべて 立てる
+  const by = py + h, rx = px + 4, rw = 38;
+  for (let i = 0; i < 4; i++) surfBoard(x, rx + 2 + i * 9, by - 1, 7, 31, ...BOARDS[i]);
+  x.fillStyle = '#2a2a30'; x.fillRect(rx, by - 12, rw, 4); x.fillRect(rx, by - 12, 3, 12); x.fillRect(rx + rw - 3, by - 12, 3, 12);
+  x.fillStyle = '#a8784a'; x.fillRect(rx + 1, by - 11, rw - 2, 2); x.fillRect(rx + 1, by - 11, 1, 11); x.fillRect(rx + rw - 2, by - 11, 1, 11);
+}
+// 魚市場（sign: 'kaisen'）の 店先：トロ箱（木の はこ）に 氷と 魚
+const FISH = ['#8a9ab0', '#d84a3a', '#5a7a9a', '#c8b8a0'];
+function fish(x, fx, fy, col) {
+  // 右むきの 魚（はば 8・高さ 3。左に しっぽ）
+  x.fillStyle = '#2a2a30';
+  x.fillRect(fx + 2, fy, 5, 3); x.fillRect(fx + 1, fy + 1, 7, 1); x.fillRect(fx, fy, 1, 1); x.fillRect(fx, fy + 2, 1, 1);
+  x.fillStyle = col; x.fillRect(fx + 2, fy + 1, 5, 1);
+}
+function troBox(x, bx, by, bw, n, seed) {
+  // by は はこの 下。高さ 6、上に 魚が のる
+  x.fillStyle = '#2a2a30'; x.fillRect(bx, by - 6, bw, 6);
+  x.fillStyle = '#c8945a'; x.fillRect(bx + 1, by - 5, bw - 2, 4);
+  x.fillStyle = '#2a2a30'; x.fillRect(bx + 1, by - 3, bw - 2, 1);
+  x.fillStyle = '#d8f0f8'; x.fillRect(bx + 1, by - 7, bw - 2, 1);
+  for (let k = 0; k < n; k++) fish(x, bx + 1 + Math.floor(((bw - 10) * k) / Math.max(1, n - 1)), by - 9 - (k % 2), FISH[(k + seed) % FISH.length]);
+}
+function drawKaisenFront(x, b, px, py, w, h) {
+  // 左に 魚の 入った トロ箱を つみかさね、右に からばこを 3だん
+  const by = py + h;
+  troBox(x, px + 5, by, 18, 2, 0); troBox(x, px + 24, by, 18, 2, 1); troBox(x, px + 14, by - 7, 18, 2, 2);
+  for (let k = 0; k < 3; k++) { const yy = by - k * 6; x.fillStyle = '#2a2a30'; x.fillRect(px + w - 24, yy - 6, 18, 6); x.fillStyle = '#c8945a'; x.fillRect(px + w - 23, yy - 5, 16, 4); }
+}
+
 function drawBuilding(x, b) {
   if (b.kind === 'uminoie') { drawUminoie(x, b); return; }
   if (b.kind === 'home') { drawHome(x, b); return; }
@@ -718,6 +764,9 @@ function drawBuilding(x, b) {
   x.fillRect(dx, py + h - 16, 10, 16);
   x.fillStyle = '#f0d070';
   x.fillRect(dx + 7, py + h - 9, 1, 2);
+
+  if (b.sign === 'surf') drawSurfFront(x, b, px, py, w, h);
+  if (b.sign === 'kaisen') drawKaisenFront(x, b, px, py, w, h);
 
   // 看板
   if (b.sign) {
