@@ -297,6 +297,14 @@ export default {
     lose: [['Your pile is', 'taller than MINE...!?'], ['W-what IS this cat!?'], ['...Go check out downtown.', "Someone there is scarier than me:", '"Oyaoya Oyabun."']],
   },
 
+  renshu: {
+    open: [['Punch practice, nya!'], ['Land 5 punches (Z)', 'next to a leg', 'for 1 heart, nya.'], ['When one foot goes up,', 'punch the standing leg!', 'They wobble: 1 heart, nya.'], ['When "NOW!" appears,', 'hit that leg, nya.'], ['Baker, then Oyabun, then Yokozuna.', 'Quit from the pause menu, nya.']],
+    help1: '5 punches (Z) next to a leg = 1 heart',
+    help2: 'Foot up? Punch the standing leg = wobble',
+    now: 'NOW!',
+    hint: 'Charm them to meet the next one',
+  },
+
   yokozuna: {
     name: 'Dosukoi Yokozuna',
     open: [
@@ -351,7 +359,7 @@ export default {
   },
 
   area: { tutorial: 'Tutorial', kinjo: 'Neighborhood', machinaka: 'Downtown', nippon: 'Japan Trip' },
-  stage: { home: "Teramaru's House", jutaku: 'Homes', park: 'Park', shotengai: 'Shops', bossneko: 'Boss Cat', ekimae: 'Station', otera: 'Temple Street', hankagai: 'Night Town', oyabun: 'Oyaoya Oyabun', yukiguni: 'Snow Country', kuidaore: 'Food Street', umibe: 'Southern Beach', yokozuna: 'Dosukoi Yokozuna' },
+  stage: { home: "Teramaru's House", jutaku: 'Homes', park: 'Park', shotengai: 'Shops', bossneko: 'Boss Cat', ekimae: 'Station', otera: 'Temple Street', hankagai: 'Night Town', oyabun: 'Oyaoya Oyabun', yukiguni: 'Snow Country', kuidaore: 'Food Street', umibe: 'Southern Beach', yokozuna: 'Dosukoi Yokozuna', renshu: 'Punch Practice' },
 
   kind: {
     human: { winText: 'Smitten!', words: ['purr', 'pet pet'] },

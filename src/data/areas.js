@@ -225,6 +225,19 @@ AREAS.forEach((area, ai) => {
   });
 });
 
+// パンチの れんしゅう（?try=punch。ステージ選択には 出ない。game/renshu.js）
+STAGES.renshu = {
+  id: 'renshu',
+  boss: 'renshu',
+  practice: true,
+  map: DOHYO,
+  targets: {},
+  rules: { ...RULES, water: false, food: false, fever: false, scratch: false, onedari: false, timer: false },
+  area: AREAS[AREAS.length - 1],
+  areaNo: AREAS.length - 1,
+  get name() { return tr('stage.renshu'); },
+};
+
 export const FIRST_STAGE = 'home'; // 最初のステージ（チュートリアル）
 
 // 遊べるか（地図ができているか）

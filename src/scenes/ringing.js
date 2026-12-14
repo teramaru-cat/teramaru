@@ -14,7 +14,7 @@ import { Button, panel } from '../core/ui.js';
 import { UI } from '../art/palette.js';
 import { SPR } from '../art/sprites.js';
 import { drawLeg, drawGarment, box, E } from '../art/people.js';
-import { drawDohyoFloor, drawTsuppariHands } from '../art/dohyo.js';
+import { drawDohyoFloor, drawTsuppari } from '../art/dohyo.js';
 import { BAL } from '../data/balance.js';
 import { ITEMS, dropItem } from '../data/targets.js';
 import { Cat } from '../game/cat.js';
@@ -580,8 +580,7 @@ export class RingingScene {
     const D = this.dohyo;
     if (!D?.tsu) return;
     const k = D.tsu.state === 'warn' ? 0 : Math.min(1, (0.35 - D.tsu.t) / 0.12);
-    const y = Math.round(20 + k * (screen.H - 70));
-    drawTsuppariHands(ctx, D.tsu.x, y, this.def.look.skin, this.gx + (this.def.bodyX ?? 0) + this.bx); // 絵は art/dohyo.js（うでは 体の かたから）
+    drawTsuppari(ctx, D.tsu.x, k, this.def.look.skin, this.gx + (this.def.bodyX ?? 0) + this.bx, screen.H, this.t); // 絵は art/dohyo.js（うでは 体の かたから。手は とちゅうで 止まり、その 先は おす 風）
   }
 
   // 足ごとに、まわった角度を足していく（360°で1周）
@@ -868,7 +867,7 @@ export class RingingScene {
       drawHowTo(ctx, tr('tutorial.howToRing'), 44);
     } else if (this.phase === 'play' && this.pt < 3.5) {
       drawText(ctx, tr('ring.hint1'), W / 2, H - 22, { font: 'small', color: UI.ink, outline: UI.white, align: 'center' });
-      drawText(ctx, tr(this.dohyo ? 'yokozuna.hint' : 'ring.hint2'), W / 2, H - 12, { font: 'small', color: UI.ink, outline: UI.white, align: 'center' });
+      drawText(ctx, tr(this.play.boss?.practice ? 'renshu.hint' : this.dohyo ? 'yokozuna.hint' : 'ring.hint2'), W / 2, H - 12, { font: 'small', color: UI.ink, outline: UI.white, align: 'center' });
     } else if (this.phase === 'play' && this.pt < 7) {
       drawText(ctx, tr('ring.hint3'), W / 2, H - 12, { font: 'small', color: UI.ink, outline: UI.white, align: 'center' });
     }
@@ -884,6 +883,12 @@ export class RingingScene {
       this.punchBtn.draw(ctx, { pressed: this.punchBtn.isHeld() || this.punchT > BAL.punch.cool * 0.5 });
     }
     drawSticks(ctx);
+    // パンチの れんしゅう：やりかたと「いま！」
+    if (this.play.boss?.practice && this.phase === 'play') {
+      this.play.boss.drawRingHelp(ctx);
+      const now = this.legs.find((L) => !L.base.cane && !L.base.suitcase && this.canWobble(L));
+      if (now && Math.floor(this.t * 12) % 2) drawText(ctx, tr('renshu.now'), now.x, GROUND_Y - 58, { font: 'small', scale: 2, color: UI.red, outline: UI.white, align: 'center' });
+    }
     // よこづな戦：「てらまるパンチを おぼえた！」と セリフ
     if (this.dohyo) {
       this.play.boss?.drawBanner?.(ctx);

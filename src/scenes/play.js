@@ -26,6 +26,7 @@ import { Tutorial, drawHowTo } from '../game/tutorial.js';
 import { BossBattle } from '../game/boss.js';
 import { OyabunBattle } from '../game/oyabun.js';
 import { YokozunaBattle } from '../game/yokozuna.js';
+import { PunchPractice } from '../game/renshu.js';
 import { Finds } from '../game/finds.js';
 import { CatLovers } from '../game/catlover.js';
 import { Obachans } from '../game/obachan.js';
@@ -115,7 +116,7 @@ export class PlayScene {
     this.lastCam = { x: 0, y: 0 };
     this.tutorial = this.stage.tutorial ? new Tutorial(this) : null; // チュートリアルの流れ（game/tutorial.js）
     // ボス戦：ボスねこ（game/boss.js）・おやおやおやぶん（game/oyabun.js）
-    this.boss = this.stage.boss === 'oyabun' ? new OyabunBattle(this) : this.stage.boss === 'yokozuna' ? new YokozunaBattle(this) : this.stage.boss ? new BossBattle(this) : null;
+    this.boss = this.stage.boss === 'oyabun' ? new OyabunBattle(this) : this.stage.boss === 'yokozuna' ? new YokozunaBattle(this) : this.stage.boss === 'renshu' ? new PunchPractice(this) : this.stage.boss ? new BossBattle(this) : null;
     // そのステージで初めて出てくる しくみ の「あそびかた」（はじめて遊ぶときだけ。読んでいる間は時間が止まる）
     const seen = game.save.seenIntro ?? [];
     this.intro = this.stage.intro && !seen.includes(this.stage.id) ? { pages: this.stage.intro, i: 0, t: 0 } : null;
@@ -396,6 +397,7 @@ export class PlayScene {
 
   // アーカイブの ずかんに のせる（メロメロにした回数）。とちゅうで やめても のこるよう、すぐ保存
   recordMet(id) {
+    if (this.stage.practice) return; // パンチの れんしゅうは ずかんに のこさない
     const sv = this.game.save;
     const log = this.state.log;
     log.met[id] = (log.met[id] ?? 0) + 1;

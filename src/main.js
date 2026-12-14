@@ -66,7 +66,8 @@ async function boot() {
   const rc = document.getElementById('rotate-cat');
   if (rc) startRotateCat(rc);
   buildProps();
-  game.toTitle();
+  if (game.tryKamatte === 'punch') game.startPlay('renshu'); // ?try=punch：パンチの れんしゅう（game/renshu.js）
+  else game.toTitle();
 
   // Android など：最初のタップで全画面にして横向きに固定（できない端末では何もしない）
   const goFull = () => {
