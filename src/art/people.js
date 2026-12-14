@@ -109,6 +109,7 @@ function drawHead(R, look, y0, mood = 'smile') {
   }
   drawFace(R, look, y0, mood);
   if (look.bun) R(5, y0 - 2, 2, 2, H);
+  if (look.mage) { R(4, y0 - 2, 4, 1, H); R(5, y0 - 1, 2, 1, H); } // おすもうさんの まげ（大いちょう：頭の 上に よこ長に のる）
   if (look.bun && look.garment === 'kimono') R(7, y0 - 2, 1, 1, look.kanzashi ?? look.obi); // かんざし（おだんごの 横に 花）
   if (look.hat === 'chef') {
     R(2, y0 - 2, 8, 2, WHITE);
@@ -689,6 +690,7 @@ export function drawLeg(ctx, look, leg, x, y, lift, topY) {
     return;
   }
   if (look.type) { drawAnimalLeg(ctx, look, leg, x, y, lift); return; }
+  if (look.garment === 'sumo') { sumoLeg(ctx, look, x, y - lift, lift); return; }
   const fy = y - lift;
   if (lift > 0.5) {
     ctx.fillStyle = 'rgba(40,30,20,0.25)';
@@ -754,6 +756,7 @@ export function drawLeg(ctx, look, leg, x, y, lift, topY) {
 export function drawGarment(ctx, look, cx, bx, by = 0, ground = 112) {
   if (look.type) { drawAnimalBody(ctx, look, cx, bx, by, ground); return; }
   if (look.lounger) { loungerBody(ctx, look, cx + bx, ground + by); return; }
+  if (look.garment === 'sumo') { sumoBody(ctx, look, cx + bx); return; }
   const x = cx + bx;
   switch (look.garment) {
     case 'coat':
@@ -1341,4 +1344,162 @@ function loungerBody(ctx, look, x, gy) {
     box(ctx, x + fx - 10, st - 30, 20, 8, legs); // 足の ゆび（つま先が 上）
     box(ctx, x + fx - 10, st - 22, 20, 12, look.shoes ?? legs); // サンダルの うら
   }
+}
+
+// ---- おすもうさん（どすこい よこづな）----
+// look：garment 'sumo'・mawashi（まわしの 色）・tsuna（よこづなの つなの 色。なければ つな なし）・mage（まげ）
+// 街の 絵：はだかの 大きな 体。むねの 前で 腕を たらし、こしに つな（しめ なわ）と しで（白い 紙）、まわし、前に さがり（ひも）。足は はだし
+// 左半分を 書いて 左右 はんてん（いつも まん中）。s 肌  S 体の 線  t つな  m まわし  M さがり  p しで
+const SUMO_HALF = [
+  '....sssssss', // かた
+  '..sssssssss',
+  '.ssSsssssss', // うでと 体の さかい（S）
+  '.ssSsssssss',
+  'sssSsssssss', // おなか（うでの 外まで ふくらむ）
+  'sssSsssssss',
+  'sssSssssssS', // へそ
+  'sssSsssssss',
+  'ss.tttttttt', // つな（手は その よこ）
+  '..ttttttttt',
+  '..mmmmpmmmp', // まわし・しで（ジグザグ）
+  '..mmmmmpmmp',
+  '..mmmmpmmmm',
+  '..sssssmMmM', // もも・まわしの 前・さがり
+  '..sssss.MmM',
+  '..sssss.M.M',
+  '..sssss....',
+  '..sssss....',
+  '.ssssss....', // はだしの 足
+];
+// 大きさ：torso・leg は 足す 行（おなか・すね）、wide は 1列 ふとく
+export const SUMO_SIZE = { torso: 0, leg: 0, wide: 0 }; // 現実の 大きさ（背 190cm くらい）
+export const SUMO_BIG = { torso: 4, leg: 2, wide: 1 }; // よこづな：ボスらしく おやぶんと 同じ 背に（2026-12-14 ユーザー B）
+export function makeSumo(look, step = false, size = SUMO_SIZE) {
+  let half = SUMO_HALF.slice();
+  half.splice(5, 0, ...Array(size.torso).fill(half[4]));
+  const legRow = half.length - 2;
+  half.splice(legRow, 0, ...Array(size.leg).fill(half[legRow]));
+  if (size.wide) half = half.map((r) => r.slice(0, 4) + r[4].repeat(size.wide) + r.slice(4));
+  const hw = half[0].length;
+  const tsunaY = half.findIndex((r) => r.includes('t'));
+  // つなの ねじれ（ななめの 線）
+  half = half.map((r, y) => (r.includes('t') ? [...r].map((ch, x) => (ch === 't' && (x + y) % 3 === 0 ? 'T' : ch)).join('') : r));
+  const g = half.map((r) => [...(r + [...r].reverse().join(''))]);
+  if (step) {
+    // 向かって 左の 足を 1ドット 上げる（さがりは そのまま）
+    const legTop = half.findIndex((r) => r.includes('.M.M'));
+    const lw = half[half.length - 1].lastIndexOf('s');
+    for (let y = legTop; y < g.length; y++) for (let x = 0; x <= lw; x++) g[y][x] = g[y + 1]?.[x] ?? '.';
+  }
+  const TOP = 12;
+  const W = hw * 2 + 2;
+  const H = TOP + g.length + 2;
+  const [c, ctx] = makeCanvas(W, H);
+  const R0 = (x, y, w, h, col) => { ctx.fillStyle = col; ctx.fillRect(x + 1, y + 1, w, h); };
+  const pal = { s: look.skin, S: shade(look.skin, -0.14), t: look.tsuna, T: look.tsuna && shade(look.tsuna, -0.22), m: look.mawashi, M: shade(look.mawashi, 0.3), p: '#ffffff' };
+  if (!look.tsuna) for (const r of g) r.forEach((ch, x) => { if (ch === 't' || ch === 'T') r[x] = 's'; else if (ch === 'p') r[x] = 'm'; });
+  g.forEach((r, y) => r.forEach((ch, x) => { if (pal[ch]) R0(x, TOP + y, 1, 1, pal[ch]); }));
+  drawHead((x, y, w, h, col) => R0(x + hw - 6, y, w, h, col), look, 2);
+  outline(c, ctx);
+  c.tsunaY = tsunaY;
+  return c;
+}
+
+// てらまりんぐ画面：太い はだしの 足（ふとさは 28。下の ほうが 少し 細い）。足の 指は 線で わける
+function sumoLeg(ctx, look, x, fy, lift) {
+  if (lift > 0.5) {
+    ctx.fillStyle = 'rgba(40,30,20,0.25)';
+    ctx.fillRect(E(x) - 14, E(fy + lift) - 2, 28, 4);
+  }
+  box(ctx, x - 14, -4, 28, fy + 4 - 30, look.skin);
+  box(ctx, x - 12, fy - 32, 24, 24, look.skin); // すね（足首へ 少し 細く）
+  ctx.fillStyle = look.skin;
+  ctx.fillRect(E(x) - 12, E(fy) - 36, 24, 6); // もも と すねの つなぎめの ふちを けす
+  ctx.fillStyle = shade(look.skin, -0.14);
+  ctx.fillRect(E(x) + 10, -4, 2, E(fy) - 30); // 右がわの 線（ほかの 人の 足と 同じ）
+  box(ctx, x - 16, fy - 8, 32, 8, look.skin); // 足の こう
+  ctx.fillStyle = shade(look.skin, -0.25);
+  for (const dx of [-8, -2, 4]) ctx.fillRect(E(x) + dx, E(fy) - 4, 2, 4); // 足の 指
+}
+
+// てらまりんぐ画面：足の 上の おなかの 下・つな・しで・まわし・さがり（街の 絵を 細かく したもの）
+function sumoBody(ctx, look, x) {
+  const X = E(x);
+  box(ctx, X - 54, -4, 108, 10, look.skin); // おなかの 下
+  if (look.tsuna) {
+    // つな（太い なわ。ななめの ねじれ）
+    box(ctx, X - 56, 6, 112, 14, look.tsuna);
+    ctx.fillStyle = shade(look.tsuna, -0.22);
+    for (let i = -66; i < 0; i += 10) for (let k = 0; k < 7; k++) { const px = X + i + k * 2; if (px >= X - 56 && px < X) { ctx.fillRect(px, 18 - k * 2, 2, 2); ctx.fillRect(2 * X - px - 2, 18 - k * 2, 2, 2); } } // 左右 はんてん（街の 絵と 同じ）
+  }
+  // まわし（つなの 下。前は 足の あいだへ 細く）
+  const mt = look.tsuna ? 20 : 6;
+  box(ctx, X - 50, mt, 100, 30 - mt + 6, look.mawashi);
+  box(ctx, X - 12, 36, 24, 10, look.mawashi);
+  // さがり（ひも 5本。長さを 少し ちがえる）
+  const sg = shade(look.mawashi, 0.3);
+  [[-12, 30], [-6, 34], [0, 36], [6, 34], [12, 30]].forEach(([dx, len]) => box(ctx, X + dx - 1, 36, 2, len, sg));
+  if (look.tsuna) {
+    // しで（白い 紙。ジグザグに たれる）：5まい
+    for (const dx of [-36, -18, 18, 36]) shide(ctx, X + dx, 20, dx > 0);
+    ctx.fillStyle = INK; ctx.fillRect(X - 4, 18, 8, 16); ctx.fillStyle = '#ffffff'; ctx.fillRect(X - 2, 20, 4, 12); // まん中の しでは まっすぐ
+  }
+}
+const SHIDE = ['XX.', '.XX', 'XX.', '.XX']; // いなずまの 形（右がわの しでは 左右 はんてん）
+function shide(ctx, x, y, flip) {
+  // 2ドット ますで、まわりに ふち
+  const cells = [];
+  SHIDE.forEach((r, j) => [...r].forEach((ch, i) => { if (ch === 'X') cells.push([x - 2 + (flip ? 2 - i : i) * 2, y + j * 4]); }));
+  ctx.fillStyle = INK;
+  for (const [px, py] of cells) ctx.fillRect(px - 2, py - 2, 6, 8);
+  ctx.fillStyle = '#ffffff';
+  for (const [px, py] of cells) ctx.fillRect(px, py, 2, 4);
+}
+
+// ---- 観客（どすこい よこづな の 会場。ますせきに すわって 応援する）----
+// 街の 人の 絵の 上半分（頭・体は makePerson と 同じ）＋ ひざ。back：うしろ姿（土俵より 手前の 席）。cheer：両手を 上げて 応援
+// 絵の はばは 左右 2ドットずつ ひろい（上げた 腕の ぶん）。下の まん中が ざぶとんの 上
+export function makeSpectator(look, back = false, cheer = false) {
+  const PADX = 2;
+  const top = look.child ? 15 : 9;
+  const bot = look.child ? 19 : 17;
+  const W = PERSON_W + PADX * 2;
+  const H = bot + DY + 2 + 2;
+  const [c, ctx] = makeCanvas(W, H);
+  const R0 = (x, y, w, h, col) => { ctx.fillStyle = col; ctx.fillRect(x + 1 + PADX, y + 1, w, h); };
+  const R = (x, y, w, h, col) => R0(x, y + DY, w, h, col);
+  const lap = look.garment === 'skirt' ? look.skirt : look.garment === 'kimono' ? look.top : look.bottom ?? look.top;
+  const sleeve = shortSleeve(look) ? look.skin : look.top;
+  // ひざ（正面は 前に 出た ひざ、うしろ姿は こし）
+  if (back) R(2, bot, 8, 2, lap);
+  else R(1, bot, 10, 2, lap);
+  // 体
+  R(2, top, 8, bot - top, look.top);
+  if (cheer) {
+    // 両手を 上げる（かたから 頭の よこを 通って 上へ）
+    R(1, top, 1, 2, look.top); R(10, top, 1, 2, look.top);
+    for (const x of [-1, 12]) { R(x, top - 7, 1, 7, sleeve); R(x, top - 9, 1, 2, look.skin); }
+    R(0, top - 1, 1, 2, look.top); R(11, top - 1, 1, 2, look.top);
+  } else {
+    R(1, top + 1, 1, bot - top - 1, look.top);
+    R(10, top + 1, 1, bot - top - 1, look.top);
+    if (shortSleeve(look)) { R(1, top + 3, 1, bot - top - 3, look.skin); R(10, top + 3, 1, bot - top - 3, look.skin); }
+    R(1, bot - 1, 1, 1, look.skin); R(10, bot - 1, 1, 1, look.skin); // 手（ひざの 上）
+  }
+  if (!back) {
+    if (look.garment === 'apron' || look.garment === 'longApron') R(3, top + 2, 6, bot - top - 2, look.apron);
+    if (look.muffler) { R(2, top, 8, 1, look.muffler); R(7, top + 1, 2, 4, look.muffler); }
+    drawDeco(R, look, top, bot);
+  } else if (look.muffler) R(2, top, 8, 1, look.muffler);
+  // 頭
+  const y0 = top + DY - 10;
+  drawHead(R0, look, y0);
+  if (back) {
+    // うしろ頭：顔を 髪で おおう（耳と 首は 肌）
+    const H2 = look.hair;
+    R0(2, y0 + 3, 8, 5, H2); R0(3, y0 + 8, 6, 1, H2);
+    R0(1, y0 + 4, 1, 2, H2); R0(10, y0 + 4, 1, 2, H2);
+  }
+  outline(c, ctx);
+  return c;
 }

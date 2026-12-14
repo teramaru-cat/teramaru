@@ -3,6 +3,7 @@
 
 import { makeCanvas, fillCircle, fillEllipse } from '../core/renderer.js';
 import { makePerson } from './people.js';
+import { dohyoProp, tsuriyaneProp, masuProp } from './dohyo.js';
 import { TARGETS } from '../data/targets.js';
 import { drawText } from '../core/text.js';
 
@@ -1168,5 +1169,8 @@ export function buildProps() {
     standSign: standSign('#f070c0'),
     standSignB: standSign('#40d8f0'),
     streetLamp: streetLamp(),
+    dohyo: dohyoProp(), // 大相撲の 会場の 土俵（art/dohyo.js。x, y は 輪の まん中）
+    tsuriyane: tsuriyaneProp(), // 土俵の 上の つり屋根（x, y は 土俵と 同じ）
+    masu: masuProp('#7a3a8a'), // ますせき（24×17。ざぶとん 4まい）
   });
 }

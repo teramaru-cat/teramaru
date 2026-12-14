@@ -14,6 +14,7 @@ import { Button, panel } from '../core/ui.js';
 import { UI } from '../art/palette.js';
 import { SPR } from '../art/sprites.js';
 import { drawLeg, drawGarment, box, E } from '../art/people.js';
+import { drawDohyoFloor, drawTsuppariHands } from '../art/dohyo.js';
 import { BAL } from '../data/balance.js';
 import { ITEMS, dropItem } from '../data/targets.js';
 import { Cat } from '../game/cat.js';
@@ -502,23 +503,7 @@ export class RingingScene {
     const W = screen.W;
     const H = screen.H;
     const [rx, ry] = BAL.yokozuna.dohyo;
-    const cy = BAL.yokozuna.dohyoY;
-    const cx = this.gx;
-    ctx.fillStyle = '#e2d0a0';
-    ctx.fillRect(0, 0, W, H);
-    const row = (R1, R2, col) => {
-      ctx.fillStyle = col;
-      for (let y = -R2; y < R2; y += 2) {
-        const hw = Math.round(Math.sqrt(Math.max(0, 1 - ((y + 1) / R2) ** 2)) * R1 / 2) * 2;
-        ctx.fillRect(cx - hw, cy + y, hw * 2, 2);
-      }
-    };
-    row(rx + 8, ry + 6, '#3a2a20'); // たわらの 外の ふち
-    row(rx + 6, ry + 4, '#d8c070'); // たわら
-    row(rx, ry, '#3a2a20');
-    row(rx - 2, ry - 2, '#c89868'); // 土
-    ctx.fillStyle = '#f6f2ea';
-    for (const sx of [-1, 1]) ctx.fillRect(cx + sx * 40 - 1, cy + 30, 2, 12); // しきり線
+    drawDohyoFloor(ctx, this.gx, BAL.yokozuna.dohyoY, rx, ry, W, H); // 絵は art/dohyo.js（たわらの 外の ふちが この だ円）
   }
 
   // しこの 足もとの 赤い 輪・つっぱりの 列
@@ -549,10 +534,9 @@ export class RingingScene {
   drawTsuppari(ctx) {
     const D = this.dohyo;
     if (!D?.tsu) return;
-    const skin = this.def.look.skin;
     const k = D.tsu.state === 'warn' ? 0 : Math.min(1, (0.35 - D.tsu.t) / 0.12);
     const y = Math.round(20 + k * (screen.H - 70));
-    for (const dx of [-14, 14]) box(ctx, D.tsu.x + dx - 10, y, 20, 24, skin);
+    drawTsuppariHands(ctx, D.tsu.x, y, this.def.look.skin); // 絵は art/dohyo.js
   }
 
   // 足ごとに、まわった角度を足していく（360°で1周）

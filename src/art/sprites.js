@@ -3,7 +3,7 @@
 
 import { CAT } from './palette.js';
 import { makeCanvas } from '../core/renderer.js';
-import { makePerson, makeSunbather, makeCrouch, makeBigPerson, makeBigCrouch, BIG_PERSON, BIG_KOBUN, FOOD_ROWS, FOOD_ICON } from './people.js';
+import { makePerson, makeSunbather, makeCrouch, makeBigPerson, makeBigCrouch, makeSumo, SUMO_BIG, BIG_PERSON, BIG_KOBUN, FOOD_ROWS, FOOD_ICON } from './people.js';
 import { makePortrait, makeBigBack } from './portrait.js';
 import { TARGETS } from '../data/targets.js';
 import { ANIMAL_ROWS, ANIMAL_HD_ROWS } from './animals.js';
@@ -1545,6 +1545,7 @@ export function buildSprites() {
     // 大きい人（ドットの 大きさは 同じ。体と 足が 大きい）：おやおやおやぶん と こぶこぶこぶん
     const big = BIG_SIZE[id];
     if (big) SPR.people[id] = [makeBigPerson(t.look, false, big), makeBigPerson(t.look, true, big), makeBigCrouch(t.look, big), makeBigCrouch(t.look, big)];
+    if (t.look?.garment === 'sumo') { const s = makeSumo(t.look, false, SUMO_BIG); SPR.people[id] = [s, makeSumo(t.look, true, SUMO_BIG), s, s]; } // おすもうさん（どすこい よこづな）
     // かまって画面の大きい絵（細かいドット）：[立ち, しゃがみ]
     if (t.kind === 'human') SPR.peopleHD = { ...SPR.peopleHD, [id]: [makePortrait(t.look, 'stand'), makePortrait(t.look, t.look.cane ? 'backStand' : 'backSit', { petArm: true })] }; // なでなでは うしろ姿。杖の人は腰が悪いので立ったまま
     // 人のなでなで（アップ）の大きいうしろ姿（肩・背中・腕だけ写る。頭と胸から下は画面の外）

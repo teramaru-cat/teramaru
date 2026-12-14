@@ -443,7 +443,7 @@ export const TARGETS = {
     drops: null,
     motion: 'still',
     legs: [{ x: -30, y: 0, r: 13 }, { x: 30, y: 0, r: 13 }],
-    look: { skin: '#f0c8a8', hair: '#1a1a20', male: true, top: '#f0c8a8', bottom: '#2a2a3a', shorts: true, legs: '#f0c8a8', shoes: '#f0c8a8', garment: 'coat' },
+    look: { skin: '#f0c8a8', hair: '#1a1a20', male: true, mage: true, top: '#f0c8a8', bottom: '#2a2a3a', legs: '#f0c8a8', shoes: '#f0c8a8', garment: 'sumo', mawashi: '#2a2a3a', tsuna: '#f6f2ea' },
     fixed: true,
     dohyo: true,
     noFever: true,
