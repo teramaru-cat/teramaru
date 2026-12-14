@@ -105,13 +105,35 @@ const SIDE_TOP = [
 ];
 
 const SIDE_LEGS = {
-  idle: ['...owo.....owo..', '...owo.....owo..', '...owo.....owo..', '...owo.....owo..', '...ooo.....ooo..'],
-  a: ['...owo.....owo..', '..owo.......owo.', '..owo.......owo.', '.owo.........owo', '.oo...........oo'],
-  b: ['...owo.....owo..', '....owo...owo...', '....owo...owo...', '....owo...owo...', '....ooo...ooo...'],
+  idle: ['...owooooooowo..', '...owo.....owo..', '...owo.....owo..', '...owo.....owo..', '...ooo.....ooo..'],
+  a: ['...owooooooowo..', '..owo.......owo.', '..owo.......owo.', '.owo.........owo', '.oo...........oo'],
+  b: ['...owooooooowo..', '....owo...owo...', '....owo...owo...', '....owo...owo...', '....ooo...ooo...'],
 };
 
 const RIGHT_PAL = { ...CAT, H: CAT.b, F: CAT.b, E: CAT.e };
 const LEFT_PAL = { ...CAT, H: CAT.b, F: CAT.c, E: CAT.g };
+
+// パンチの コマ（てらまりんぐ画面）
+// 正面：向かって 左の 前足を むねから 顔の 高さまで 上げる（肉球の ピンクが 見える。足は むねの 前に かさなり、ねもとは むねに つながる）。16×18
+//   上げた 前足の うしろに かくれていた 後ろ足（n：奥の 足の 色）が 見える（上げているのは 1本だけ）
+// うしろ：見えている 足は 後ろ足なので そのまま。上げた 前足は 体の 前なので、頭の よこから 足先と うでの 外がわが 少し のぞく
+// ふちは 体と 外の さかいだけ（体の 中には ひかない）
+function punchFB(top, front) {
+  const legs = front ? ['...onoooooowo...', '...ono....owo...', '...ono....owo...', '...ono....owo...', '...ooo....ooo...'] : FB_LEGS.idle;
+  const g = [...top, ...legs].map((r) => [...r]);
+  const put = (x, y, rows) => rows.forEach((r, dy) => [...r].forEach((ch, dx) => { if (ch !== '.') g[y + dy][x + dx] = ch; }));
+  if (front) put(2, 5, ['.ooo.', 'owwwo', 'owpwo', 'owwwo', '.owo.', '.owo.']);
+  else put(0, 3, ['.oo', 'oww', 'oww', 'oww', '.ow', '.ow', '.ow', '..o']); // 足先と、体の かげから のぞく うで
+  return g.map((r) => r.join(''));
+}
+// よこ：前足を むねから 前へ つき出す。絵の はばを 左右 2ドットずつ ひろげる（まん中は かわらない。20×18）
+function punchSide(top) {
+  const legs = ['...owoooooooWo..', '...owo.....oWo..', '...owo.....oWo..', '...owo.....oWo..', '...ooo.....ooo..']; // おなかの 下は ふち。手前の 前足を 上げると 奥の 前足（W）が 見える
+  const g = [...top, ...legs].map((r) => [...('..' + r + '..')]);
+  const put = (x, y, rows) => rows.forEach((r, dy) => [...r].forEach((ch, dx) => { if (ch !== '.') g[y + dy][x + dx] = ch; }));
+  put(16, 9, ['.oo.', 'wwwo', 'wwwo', 'ooo.']);
+  return g.map((r) => r.join(''));
+}
 
 function frames(top, legs, pal, flip = false) {
   return ['idle', 'a', 'b'].map((k) => makeSprite([...top, ...legs[k]], pal, { flip }));
@@ -1335,6 +1357,13 @@ export function dressCat(items = []) {
     up: frames(back, FB_LEGS, P),
     right: frames(side, SIDE_LEGS, R),
     left: frames(side, SIDE_LEGS, L, true),
+  };
+  // てらまりんぐ画面の パンチ（前足を 上げて たたく）：4方向
+  SPR.catPunch = {
+    down: makeSprite(punchFB(front, true), { ...P, n: FAR_LEG }),
+    up: makeSprite(punchFB(back, false), { ...P, n: FAR_LEG }),
+    right: makeSprite(punchSide(side), { ...R, W: FAR_LEG }),
+    left: makeSprite(punchSide(side), { ...L, W: FAR_LEG }, { flip: true }),
   };
   const lying = dress('lying', LYING, items);
   SPR.catLying = makeSprite(lying, P);
