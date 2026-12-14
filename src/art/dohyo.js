@@ -62,16 +62,24 @@ const HAND = (() => {
   for (const [x, y] of add) g[y][x] = 'o';
   return g;
 })();
-export function drawTsuppariHands(ctx, x, y, skin) {
+// うでは 体（bodyX）の かたから まっすぐ のびて、手首で 手に つながる（足と まちがえないように 体から ななめに）
+export function drawTsuppariHands(ctx, x, y, skin, bodyX = x) {
   const X = E(x);
   const Y = E(y);
+  const arm = (sx, hx, w, col) => {
+    ctx.fillStyle = col;
+    for (let yy = -4; yy < Y + 18; yy += 2) {
+      const t = (yy + 4) / (Y + 22);
+      ctx.fillRect(E(sx + (hx - sx) * t) - w / 2, yy, w, 2);
+    }
+  };
   for (const side of [-1, 1]) {
     const hx = X + side * 16;
-    // うで（手の うしろ。画面の 上から）
-    ctx.fillStyle = INK;
-    ctx.fillRect(hx - 12, -4, 24, Y + 16);
-    ctx.fillStyle = skin;
-    ctx.fillRect(hx - 10, -4, 20, Y + 16);
+    const sx = E(bodyX) + side * 34; // かた（むねの 前から。左右の うでが 交わらない はば）
+    // うで（ふちを 先に。外がわに 線）
+    arm(sx, hx, 30, INK);
+    arm(sx, hx, 26, skin);
+    arm(sx + side * 10, hx + side * 10, 2, shade(skin, -0.14));
     HAND.forEach((r, j) => r.forEach((ch, i) => {
       if (ch === '.') return;
       const cx = side < 0 ? i : 15 - i; // 右の 手は はんてん（親ゆびは 内がわ）

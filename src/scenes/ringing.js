@@ -581,7 +581,7 @@ export class RingingScene {
     if (!D?.tsu) return;
     const k = D.tsu.state === 'warn' ? 0 : Math.min(1, (0.35 - D.tsu.t) / 0.12);
     const y = Math.round(20 + k * (screen.H - 70));
-    drawTsuppariHands(ctx, D.tsu.x, y, this.def.look.skin); // 絵は art/dohyo.js
+    drawTsuppariHands(ctx, D.tsu.x, y, this.def.look.skin, this.gx + (this.def.bodyX ?? 0) + this.bx); // 絵は art/dohyo.js（うでは 体の かたから）
   }
 
   // 足ごとに、まわった角度を足していく（360°で1周）
