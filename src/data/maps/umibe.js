@@ -1,7 +1,7 @@
 // 街の地図：みなみの うみべ（3-3。にっぽん たび）
 // 上に お店と 道路、その下は ひろい すなはま（D）、いちばん 下が 海（U。入れない）。
 // すなはまの 下の ほう（shore の r0〜r1）は なみうちぎわ：波が 満ちたり 引いたりして、水の ところは おそくなる（game/wave.js）。
-// 海の家・ヤシの木・シーサー・パラソル・かき氷の 屋台（絵は ヴィジュアル班）
+// 海の家・ヤシの木・パラソル（絵は ヴィジュアル班）。屋台と シーサーは なし（2026-12-14 ユーザー）
 // 地面：S=歩道 R=道路 D=すな U=海
 
 const T = 16;
@@ -30,8 +30,9 @@ export const UMIBE = {
     { c: 2, r: 0, w: 11, h: 4, kind: 'hospital', sign: 'hospital', wall: '#fafafa', roof: '#e07a5a' },
     { c: 16, r: 0, w: 8, h: 4, kind: 'shop', sign: 'kakigori', wall: '#f6f2ea', roof: '#e07a5a', awning: '#3a8ad0' },
     { c: 25, r: 0, w: 8, h: 4, kind: 'shop', sign: 'omiyage', wall: '#f0e4d0', roof: '#e07a5a', awning: '#f0a030' },
-    { c: 34, r: 0, w: 7, h: 4, kind: 'shop', sign: 'soba', wall: '#f6f2ea', roof: '#e07a5a', awning: '#2a5a8a' },
-    { c: 42, r: 0, w: 8, h: 4, kind: 'shop', sign: 'kakigori', wall: '#f6f2ea', roof: '#e07a5a', awning: '#f070a0' },
+    // 海の 町らしい お店（2026-12-14 ユーザー：そば屋・2けんめの かき氷屋の かわり）
+    { c: 34, r: 0, w: 7, h: 4, kind: 'shop', sign: 'surf', wall: '#e8f4f8', roof: '#3a8ad0', awning: '#f0c030' },
+    { c: 42, r: 0, w: 8, h: 4, kind: 'shop', sign: 'kaisen', wall: '#f6f2ea', roof: '#2a5a8a', awning: '#2a5a8a' },
     { c: 51, r: 0, w: 8, h: 4, kind: 'shop', sign: 'konbini', wall: '#f4f4f0', roof: '#3a6aa0', awning: '#3a8ad0' },
     // 海の家（すなはまに 3けん。2026-12-14 ユーザー：看板は「うみのいえ」。大きいので 左と 右で 別の ものを 売る）
     // stalls：左から じゅんに 売り場。shop＝前に 立つ お店の 人（targets.js の shop）、noren＝のれんに 書く もの（i18n の sign.<id>。絵は ヴィジュアル班）
@@ -63,13 +64,8 @@ export const UMIBE = {
     { type: 'bench', ...at(44, 11) },
     // ヤシの木（すなはまの 上の はし）
     ...[[3, 10], [11, 10], [26, 10], [40, 10], [49, 10], [56, 10]].map(([c, r]) => ({ type: 'palmTree', ...at(c, r) })),
-    // シーサー（すなはまへ わたる 横断歩道の 両がわに 1組。口 あけ・口 とじ）
-    { type: 'shisa', ...at(13, 9) },
-    { type: 'shisaB', ...at(16, 9) },
     // パラソル（すなはま）
     ...[[7, 19, ''], [15, 14, 'B'], [23, 19, 'C'], [39, 18, ''], [45, 14, 'B'], [55, 19, 'C']].map(([c, r, v]) => ({ type: 'parasol' + v, ...at(c, r) })),
-    // かき氷の 屋台（すなはま。かき氷屋さんが 前に 立つ）
-    { type: 'yataiKakigori', ...at(21, 13) },
     // 自転車
     { type: 'bicycle', ...at(33, 10) },
     { type: 'bicycle', ...at(35, 10) },

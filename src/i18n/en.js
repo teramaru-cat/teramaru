@@ -373,6 +373,7 @@ export default {
     sanshin: { name: 'Sanshin Player', words: ['strum, strum~', 'no worries~'] },
     yakisobaya: { name: 'Yakisoba Cook', words: ['sizzle sizzle~', 'one large!'] },
     karaageya: { name: 'Karaage Cook', words: ['fresh and crispy~', 'a frank, too?'] },
+    kaisenya: { name: 'Seafood Bowl Cook', words: ['fresh from the sea', 'lots of fish!'] },
     nomimonoya: { name: 'Drink Seller', words: ['ice-cold drinks~', 'one ramune!'] },
     sandalya: { name: 'Beach Hut Clerk', words: ['floats, sandals, all here!', 'hats too!'] },
     kakigoriya: { name: 'Shaved Ice Seller', words: ['nice and cool', 'lots of syrup'] },
@@ -401,7 +402,7 @@ export default {
   },
   item: {
     bread: 'Bread', onigiri: 'Rice Ball', candy: 'Candy', fish: 'Fish',
-    meat: 'Meat', tomato: 'Tomato', jerky: 'Jerky', crumbs: 'Crumbs', ekiben: 'Ekiben Lunch', dango: 'Dango', manju: 'Manju Bun', yakitori: 'Yakitori', yakiimo: 'Sweet Potato', amazake: 'Amazake', onsentamago: 'Onsen Egg', ramen: 'Ramen', oden: 'Oden', takoyaki: 'Takoyaki', okonomiyaki: 'Okonomiyaki', ame: 'Candy', kakigori: 'Strawberry Ice', kakigoriB: 'Melon Ice', kakigoriC: 'Blue Hawaii Ice', yakisoba: 'Yakisoba', karaage: 'Fried Chicken', frank: 'Frankfurter', ramune: 'Ramune Soda',
+    meat: 'Meat', tomato: 'Tomato', jerky: 'Jerky', crumbs: 'Crumbs', ekiben: 'Ekiben Lunch', dango: 'Dango', manju: 'Manju Bun', yakitori: 'Yakitori', yakiimo: 'Sweet Potato', amazake: 'Amazake', onsentamago: 'Onsen Egg', ramen: 'Ramen', oden: 'Oden', takoyaki: 'Takoyaki', okonomiyaki: 'Okonomiyaki', ame: 'Candy', kakigori: 'Strawberry Ice', kakigoriB: 'Melon Ice', kakigoriC: 'Blue Hawaii Ice', yakisoba: 'Yakisoba', karaage: 'Fried Chicken', frank: 'Frankfurter', ramune: 'Ramune Soda', kaisendon: 'Seafood Bowl',
   },
   sign: {
     bakery: 'BAKERY', fish: 'FISH', cafe: 'CAFE', books: 'BOOKS', flowers: 'FLOWERS', market: 'MARKET',
@@ -409,6 +410,6 @@ export default {
     konbini: 'MART', hotel: 'HOTEL', station: 'STATION',
     omiyage: 'GIFTS', dango: 'DANGO', senbei: 'CRACKERS', ocha: 'TEA',
     bar: 'BAR', karaoke: 'KARAOKE', izakaya: 'PUB', snack: 'SNACK', yakitori: 'YAKITORI', oden: 'ODEN', game: 'GAMES',
-    takoyaki: 'TAKOYAKI', okonomiyaki: 'OKONOMI', kushikatsu: 'KUSHIKATSU', udon: 'UDON', kakigori: 'SHAVED ICE', soba: 'SOBA', uminoie: 'BEACH HUT', yakisoba: 'YAKISOBA', karaage: 'KARAAGE', frank: 'FRANKS', ramune: 'RAMUNE', ukiwa: 'FLOATS', bisan: 'SANDALS', beer: 'BEER',
+    takoyaki: 'TAKOYAKI', okonomiyaki: 'OKONOMI', kushikatsu: 'KUSHIKATSU', udon: 'UDON', kakigori: 'SHAVED ICE', soba: 'SOBA', kaisen: 'SEAFOOD', surf: 'SURF SHOP', uminoie: 'BEACH HUT', yakisoba: 'YAKISOBA', karaage: 'KARAAGE', frank: 'FRANKS', ramune: 'RAMUNE', ukiwa: 'FLOATS', bisan: 'SANDALS', beer: 'BEER',
   },
 };

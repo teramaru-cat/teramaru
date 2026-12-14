@@ -700,6 +700,18 @@ export const TARGETS = {
     look: { skin: '#d8a070', hair: '#2a2a30', top: '#8ad0f0', aloha: { flower: '#f6f2ea', leaf: '#2a6ab0' }, apron: '#f6f2ea', apronLen: 'thigh', bottom: '#e8dcc0', shoes: '#3a2a20', garment: 'apron' },
     onedari: { base: 0.40, perTp: 0.010 },
   },
+  // かいせんどん屋さん：上の かいせんどんの お店の 前。かいせんどんを 落とす（見た目は かり）
+  kaisenya: {
+    kind: 'human',
+    durability: 4,
+    tp: 12,
+    drops: { item: 'kaisendon', count: 1 },
+    shop: 'kaisen',
+    motion: 'still',
+    legs: [{ x: -16, y: 0, r: 7 }, { x: 16, y: 0, r: 7 }],
+    look: { skin: '#e8b890', hair: '#2a2a30', hat: 'band', bandColor: '#f6f2ea', top: '#2a3a6a', happi: '#2a3a6a', bottom: '#2a2a30', shoes: '#3a2a20', garment: 'happi' },
+    onedari: { base: 0.35, perTp: 0.010 },
+  },
   // 海の家の お姉さん（id は sandalya のまま）：海の家（shop: 'sandal'。うきわ・ビーサン・ぼうし・すなあそびの どうぐなどを 売る）の 前。食べものは 売っていないので 落とすものは なし（そのぶん TP が 多い）
   sandalya: {
     kind: 'human',
@@ -873,6 +885,7 @@ export const ITEMS = {
   karaage: { fp: 3 }, // からあげ（海の家）
   frank: { fp: 3 }, // フランクフルト（海の家）
   ramune: { fp: 2 }, // ラムネ（海の家）
+  kaisendon: { fp: 6 }, // かいせんどん（かいせんどん屋さん。1こで おなか たっぷり）
 };
 
 // 落とす 食べものの id（drops.item が ならびなら i ばんめを じゅんばんに）
