@@ -136,7 +136,7 @@ export const AREAS = [
         // ここで初めて かいぬしさん（ライトで さがしている。てらされたら つれて かえられて おしまい）。
         // くろい スーツの 2人組が ときどき よこぎる（おやおやおやぶんの 前ぶれ）
         map: HANKAGAI,
-        targets: { salaryman: 5, ol: 2, olB: 2, yopparai: 3, yopparaiB: 3, yakitoriya: 2, traveler: 1, travelerC: 1 },
+        targets: { salaryman: 5, ol: 3, olB: 3, yopparai: 4, yopparaiB: 4, yakitoriya: 2, yobikomi: 3, mama: 2, traveler: 1, travelerC: 1 }, // 夜の 繁華街は 人が 多い。お店の 前で 声を かける いざかやの よびこみ・スナックの ママも（19 → 28人。2026-12-14 ユーザー）
         rules: { water: true, food: true, fever: true, strays: 3, catlover: 2, owners: 2, kuro: true },
         intro: ['yoru', 'owner'],
         unlock: { after: 'otera', score: 2500 },
@@ -166,7 +166,7 @@ export const AREAS = [
         // ゆきの きたぐに：一面の 雪の 町。スキーの人（ストックも 柱）・ゆきかきの おじさん・ふゆの りょこうの人。
         // ここで初めて こおり（上を 歩くと つるつる すべる）
         map: YUKIGUNI,
-        targets: { skier: 2, skierB: 2, yukikaki: 4, tabibito: 3, grandma: 2, yukiko: 2, yukikoB: 2, onsenkyaku: 2, onsenkyakuB: 2, amazakeya: 1, odenya: 1 }, // スキーの人は 8 → 4（2026-12-13 ユーザー：多すぎ）
+        targets: { skier: 2, skierB: 2, yukikaki: 3, tabibito: 2, grandma: 1, yukiko: 2, yukikoB: 2, onsenkyaku: 2, onsenkyakuB: 2, amazakeya: 1, odenya: 1 }, // スキーの人は 8 → 4（2026-12-13 ユーザー：多すぎ）。雪の 町は 人が すくなめ（23 → 20人。2026-12-14）
         rules: { water: true, food: true, fever: true, voice: true, strays: 2, catlover: 2 },
         intro: ['yuki'],
         unlock: { after: 'oyabun', win: true },
@@ -176,7 +176,7 @@ export const AREAS = [
         // くいだおれ どおり：食べものやさんが ならぶ 大どおりと 川。たこやき屋さん・お好み焼き屋さん・芸人さん。人が とても 多い。
         // ここで初めて あめちゃんの おばちゃん（近づくと あめちゃんを くれるが、おしゃべりで 少し 動けない。game/obachan.js）
         map: KUIDAORE,
-        targets: { salaryman: 3, ol: 2, olB: 2, traveler: 2, travelerC: 2, student: 2, studentB: 1, studentC: 1, family: 2, grandma: 2, takoyakiya: 2, okonomiyakiya: 2, geinin: 2, geininB: 2 },
+        targets: { salaryman: 4, ol: 2, olB: 2, traveler: 2, travelerC: 2, student: 2, studentB: 2, studentC: 2, family: 2, grandma: 2, takoyakiya: 2, okonomiyakiya: 2, geinin: 2, geininB: 2 }, // 大阪は いちばん 人が 多い（27 → 30人。2026-12-14）
         rules: { water: true, food: true, fever: true, voice: true, strays: 2, catlover: 2, obachan: 3 },
         intro: ['kuidaore'],
         unlock: { after: 'yukiguni', score: 3000 },
@@ -186,7 +186,7 @@ export const AREAS = [
         // みなみの うみべ：上に 道路と お店、その下は ひろい すなはま、いちばん 下が 海。
         // 海水浴の人・三線を ひく人・かき氷屋さん。ここで初めて なみうちぎわ（波が 満ちたり 引いたり。水の ところは おそくなる。game/wave.js）
         map: UMIBE,
-        targets: { kaisuiyoku: 2, kaisuiyokuB: 2, kaisuiyokuC: 2, kaisuiyokuD: 2, sanshin: 2, kakigoriya: 2, yakisobaya: 1, karaageya: 1, nomimonoya: 1, sandalya: 1, ramenya: 1, kaisenya: 1, traveler: 2, travelerC: 2, child: 3, family: 2, grandpa: 2, grandma: 2 },
+        targets: { kaisuiyoku: 2, kaisuiyokuB: 2, kaisuiyokuC: 2, kaisuiyokuD: 2, sanshin: 2, kakigoriya: 2, yakisobaya: 1, karaageya: 1, nomimonoya: 1, sandalya: 1, ramenya: 1, kaisenya: 1, child: 2, family: 2, grandma: 2 }, // 海は にぎやかだけど 多すぎない（31 → 24人。りょこうの人・おじいちゃんは なし。2026-12-14）
         rules: { water: true, food: true, fever: true, voice: true, strays: 2, catlover: 2, critters: 10 },
         intro: ['umibe'],
         unlock: { after: 'kuidaore', score: 3000 },
