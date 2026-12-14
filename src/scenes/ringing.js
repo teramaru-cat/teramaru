@@ -71,6 +71,7 @@ export class RingingScene {
     this.dohyo = this.def.dohyo ? { shiko: { state: 'wait', t: BAL.yokozuna.shikoFirst, leg: null }, tsu: null, tsuT: null, slide: { x: 0, y: 0 }, shake: 0 } : null;
     this.punchBtn = new Button('punch', tr('ring.punchBtn'), { pad: 6 });
     this.punchT = 0;
+    this.wobbleT = 0; // パンチで よろけている 秒数（ゆれて、足ぶみ・しこ・おやぶんの 足ぶみが 止まる）
     this.updateLegs(1 / 60);
   }
 
@@ -135,6 +136,7 @@ export class RingingScene {
       claimMove(p);
     }
     if (this.punchT > 0) this.punchT -= dt;
+    if (this.wobbleT > 0) this.wobbleT -= dt;
     if (input.hit(KEY.punch)) this.punch();
 
     let mv = moveVector(this.catScreen());
@@ -170,7 +172,7 @@ export class RingingScene {
     const t = this.t;
     let bx = 0;
     let by = 0;
-    if (this.dohyo?.shiko.state === 'wobble') bx = Math.round(Math.sin(t * 28) * 4); // パンチで よろける「おっとっと」
+    if (this.wobbleT > 0) bx = Math.round(Math.sin(t * 28) * 4); // パンチで よろける「おっとっと」
     if (def.motion === 'lively') {
       const sw = def.sway ?? { x: 20, y: 8, speed: 1 };
       bx = sw.x * Math.sin(t * 1.1 * sw.speed);
@@ -183,6 +185,7 @@ export class RingingScene {
       let dx = 0;
       const step = (k) => {
         if (L.base.cane || L.base.suitcase || (def.motion !== 'stomp' && def.motion !== 'lively')) return 0;
+        if (this.wobbleT > 0 && def.motion === 'stomp') return 0; // よろけている あいだは 足ぶみ しない
         const P = def.motion === 'lively' ? 0.7 : def.period;
         const ph = (t / P + k * 0.5) % 1;
         return ph < 0.3 ? Math.sin((ph / 0.3) * Math.PI) * (def.motion === 'lively' ? 6 : 8) : 0;
@@ -479,23 +482,65 @@ export class RingingScene {
       this.fx.add(new PopText(c.x, c.y - 40, tr('ring.punchMiss'), '#8a8a9a', 0.4));
       return;
     }
-    const dur = this.def.durability;
-    let add = P.heart;
-    const g = this.dohyo?.shiko;
-    if (g?.state === 'up' && g.leg !== L) {
-      g.state = 'wobble';
-      g.t = 0.6;
-      g.leg = null;
-      add = BAL.yokozuna.wobble;
-      this.fx.add(new PopText(L.x, GROUND_Y - 70, tr('yokozuna.wobble'), UI.orangeD, 1.0));
-    }
-    add = Math.min(add, dur - this.gauge);
-    if (add > 0.001) {
-      L.credit = (L.credit ?? 0) + add;
-      L.gotAt = this.t;
-      this.gauge = this.legs.reduce((s, l) => s + (l.credit ?? 0), 0);
-    }
     this.fx.add(new PopText(L.x + (Math.random() - 0.5) * 16, L.y - 30 - Math.random() * 10, tr('ring.punchHit'), UI.orangeD, 0.4));
+    // 足を 上げている あいだに 立っている 足を たたいた → よろける（ハート 1こ）
+    if (this.canWobble(L)) { this.startWobble(L); return; }
+    // ふつうは BAL.punch.per 回 たたくと ハート 1こ（足もとの 点が うまる）
+    L.punches = (L.punches ?? 0) + 1;
+    if (L.punches >= P.per) {
+      L.punches = 0;
+      this.addHeart(L, 1);
+    }
+  }
+
+  // ハートを たす（ゲージの のこりを こえない）
+  addHeart(L, n) {
+    const add = Math.min(n, this.def.durability - this.gauge);
+    if (add <= 0.001) return;
+    L.credit = (L.credit ?? 0) + add;
+    L.gotAt = this.t;
+    this.gauge = this.legs.reduce((s, l) => s + (l.credit ?? 0), 0);
+    audio.sfx('heart');
+  }
+
+  // よろけさせられるか：ほかの 足が 上がっていて、たたいた 足は 地面に ついている（足ぶみの 人・おやぶんの「おやおや！」・よこづなの しこ）
+  canWobble(L) {
+    if (this.wobbleT > 0) return false;
+    const g = this.dohyo?.shiko;
+    if (g) return g.state === 'up' && g.leg !== L;
+    if (this.big) return this.big.state === 'up' && this.big.leg !== L;
+    if (this.def.motion !== 'stomp' || L.lift > 0) return false;
+    return this.legs.some((o) => o !== L && !o.base.cane && !o.base.suitcase && o.lift > 1);
+  }
+
+  // 「おっとっと」：体が ゆれて、上げていた 足を 下ろす（ふまない）。しばらく 足ぶみ しない。ハート 1こ
+  startWobble(L) {
+    this.wobbleT = BAL.punch.wobble;
+    const g = this.dohyo?.shiko;
+    if (g) { g.state = 'wobble'; g.t = BAL.punch.wobble; g.leg = null; }
+    if (this.big?.state === 'up') {
+      this.big.state = 'wait';
+      this.big.leg = null;
+      this.big.t = BAL.oyabun.stompEvery[0] + Math.random() * (BAL.oyabun.stompEvery[1] - BAL.oyabun.stompEvery[0]);
+    }
+    for (const o of this.legs) o.lift = o.prevLift = 0;
+    this.addHeart(L, 1);
+    this.fx.add(new PopText(L.x, GROUND_Y - 70, tr('ring.wobble'), UI.orangeD, 1.0));
+  }
+
+  // パンチの 点（足もとの ハートの 下。たたくたびに 1つ うまる）
+  drawPunchDots(ctx, L) {
+    const n = L.punches ?? 0;
+    if (n <= 0) return;
+    const per = BAL.punch.per;
+    const y = Math.round(L.y + L.base.r * 0.9 + 24);
+    const x0 = Math.round(L.x - (per * 6 - 2) / 2);
+    for (let i = 0; i < per; i++) {
+      ctx.fillStyle = UI.ink;
+      ctx.fillRect(x0 + i * 6 - 1, y - 1, 6, 6);
+      ctx.fillStyle = i < n ? UI.orange : UI.cream;
+      ctx.fillRect(x0 + i * 6, y, 4, 4);
+    }
   }
 
   // 土俵（絵は かり。ヴィジュアル班）：まわりは 砂、まん中は 土の だ円、ふちに たわら、手前に しきり線
@@ -683,6 +728,7 @@ export class RingingScene {
     ctx.save();
     ctx.translate(0, sh);
     this.drawField(ctx);
+    if (this.dohyo) this.play.boss?.drawRingCrowd?.(ctx); // ますせきの 観客（手前の すみ）
     this.fx.draw(ctx);
     ctx.restore();
     this.drawHud(ctx);
@@ -732,6 +778,7 @@ export class RingingScene {
       }
     }
 
+    for (const L of this.legs) this.drawPunchDots(ctx, L);
     // 足とてらまるを奥から順に
     const look = this.def.look;
     // 家族：kid の足は子どもの見た目で、短い（上が低い）

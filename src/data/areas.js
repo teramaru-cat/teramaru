@@ -44,7 +44,7 @@ export const RULES = {
   critters: 0, // すなはまの カニ・ヤドカリの 数（半分ずつ。みなみの うみべ〜。ぶつかると 少し はじかれる。game/critters.js）
   obachan: 0, // あめちゃんの おばちゃんの 数（くいだおれ どおり〜。近づくと あめちゃんを くれるが、おしゃべりで 少し 動けない。game/obachan.js）
   voice: false, // てらまるボイス（まわりの 人を よびよせる。おやおやおやぶん戦で おぼえる。保存データの learned.voice）
-  punch: false, // てらまるパンチ（てらまりんぐ中に 足を れんだ。どすこい よこづな戦で おぼえる。保存データの learned.punch）
+  punch: true, // てらまるパンチ（てらまりんぐ中に 足を れんだ。どすこい よこづな戦で おぼえる。保存データの learned.punch。おぼえたら どこでも 使える。2026-12-14 ユーザー）
   timer: true, // 制限時間（90秒）。false なら時間なし・スコアなし（チュートリアル）
 };
 
@@ -201,7 +201,7 @@ export const AREAS = [
         // はじめての つっぱりを 見たあと てらまるパンチを おぼえる。お水・ご飯・ほかの猫は なし（ずっと 土俵の 上）
         map: DOHYO,
         targets: {},
-        rules: { water: false, food: false, fever: false, scratch: false, onedari: false, voice: false, punch: true },
+        rules: { water: false, food: false, fever: false, scratch: false, onedari: false, voice: false },
         intro: ['yokozuna'],
         unlock: { after: 'umibe', score: 3500 },
       },
