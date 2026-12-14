@@ -67,8 +67,8 @@ export class RingingScene {
     // おやぶんの 足ぶみ：wait（つぎまで）→ up（「おやおや！」足が 上がる）→ 下ろす
     this.big = this.def.bigStomp ? { state: 'wait', t: BAL.oyabun.stompFirst, leg: null } : null;
     this.outWait = 0; // おやぶんの 足ぶみで アウト：少し 見せてから 街へ
-    // よこづなの 土俵：しこ（wait → up「どすこい！」→ 下ろす。パンチで wobble）・つっぱり（warn → push）・すべり・ゆれ
-    this.dohyo = this.def.dohyo ? { shiko: { state: 'wait', t: BAL.yokozuna.shikoFirst, leg: null }, tsu: null, tsuT: null, slide: { x: 0, y: 0 }, shake: 0 } : null;
+    // よこづなの 土俵：しこ（wait → up「どすこい！」→ 下ろす。パンチで wobble）・つっぱり（warn → push）・すべり。画面は ゆらさない（酔う。2026-12-14 ユーザー）
+    this.dohyo = this.def.dohyo ? { shiko: { state: 'wait', t: BAL.yokozuna.shikoFirst, leg: null }, tsu: null, tsuT: null, slide: { x: 0, y: 0 } } : null;
     this.punchBtn = new Button('punch', tr('ring.punchBtn'), { pad: 6 });
     this.punchCharge = 0; // パンチの ゲージ（まわった 周の 数。BAL.punch.charge で いっぱい）
     this.special = null; // 必殺技の とちゅう
@@ -358,7 +358,6 @@ export class RingingScene {
       D.slide.y *= k;
       if (Math.hypot(D.slide.x, D.slide.y) < 4) D.slide.x = D.slide.y = 0;
     }
-    if (D.shake > 0) D.shake -= dt;
     if (this.outOfDohyo()) {
       this.result = 'oshidashi';
       this.outWait = Y.out;
@@ -413,7 +412,6 @@ export class RingingScene {
     g.state = 'wait';
     g.leg = null;
     g.t = this.shikoNext();
-    this.dohyo.shake = Y.shake[1];
     audio.sfx('hit');
     audio.buzz(30);
     this.fx.add(new PopText(L.x, GROUND_Y - 40, tr('yokozuna.zushin'), UI.orangeD, 0.8));
@@ -745,13 +743,9 @@ export class RingingScene {
       return;
     }
 
-    const sh = this.dohyo?.shake > 0 ? (Math.floor(this.t * 30) % 2 ? BAL.yokozuna.shake[0] : -BAL.yokozuna.shake[0]) : 0; // しこの ゆれ（小さく）
-    ctx.save();
-    ctx.translate(0, sh);
     this.drawField(ctx);
     if (this.dohyo) this.play.boss?.drawRingCrowd?.(ctx); // ますせきの 観客（手前の すみ）
     this.fx.draw(ctx);
-    ctx.restore();
     this.drawHud(ctx);
 
     let white = 0;
