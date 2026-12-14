@@ -887,6 +887,13 @@ export function makePortrait(look, pose = 'stand', opts = {}) {
     for (let y = hy + 1; y < hy + 9 && y < H - 1; y++) for (const x of [BX + 26, BX + 27, BX + 28]) g[y][x] = '9';
   }
   summerOver(g, look, back, 1);
+  if (look.camera && !back) {
+    // 首から さげた カメラ（ひもは かたから、カメラは むねの まん中）
+    const y0 = TOP + HEAD_H - 1, cx = BX + 15, CY = 11; // CY：カメラの 上の 行（首から 下へ）
+    // ひもは かたから カメラの 左右の はし（cx-5・cx+4）まで つなぐ
+    for (let i = 0; i <= CY; i++) { const k = Math.min(3, Math.floor((i * 3) / (CY - 1))); for (const sx of [cx - 8 + k, cx + 7 - k]) if (g[y0 + i]?.[sx] && g[y0 + i][sx] !== '.') g[y0 + i][sx] = '#'; }
+    ['..####....', '##########', '#!!!###!!#', '#!!#??#!!#', '#!!#??#!!#', '#!!!###!!#', '##########'].forEach((r, dy) => [...r].forEach((ch, dx) => { const yy = y0 + CY + dy, xx = cx - 5 + dx; if (ch !== '.' && g[yy]?.[xx] !== undefined) g[yy][xx] = ch; }));
+  }
   if (look.catShirt && !back) catFace(g, BX + 15, TOP + HEAD_H - 1 + (look.child ? 4 : 6));
   const handRow = body.hand + 1; // 手の行（体の上から）
   if (pose !== 'stand' && opts.petArm) {
@@ -983,7 +990,7 @@ export function makePortrait(look, pose = 'stand', opts = {}) {
     q: look.sailor, r: look.scarf, z: look.buttons, c: look.catShirt,
     w: look.blouse, d: shade(look.top, KIMONO_SEAM.shade), O: shade(look.top, KIMONO_SEAM.collarShade ?? -0.18), Q: look.obijime ?? look.top, l: shade(look.top, -0.3), // ブラウス・ジャケットの えり
     F: look.aloha?.flower, j: '#f0d040', V: look.aloha?.leaf,
-    '+': look.ukiwa, '=': WHITE, '#': '#2a1d17', '%': look.sanshin,
+    '+': look.ukiwa, '=': WHITE, '#': '#2a1d17', '%': look.sanshin, '!': look.camera, '?': '#6a7a9a',
     H: shade(look.hair, 0.35), I: '#4a2c20', J: '#9a6440',
     // ねこじゃらし（色は 街の 絵と 同じ）
     u: look.teaserStyle === 'feather' || look.teaserStyle === 'toy' ? '#b07a48' : '#5a8a3a',

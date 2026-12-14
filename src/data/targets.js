@@ -733,7 +733,7 @@ export const TARGETS = {
     motion: 'stomp',
     period: 1.8,
     legs: [{ x: -16, y: 0, r: 7 }, { x: 16, y: 0, r: 7 }],
-    look: { skin: '#e8b890', hair: '#2a2a30', hat: 'cap', capColor: '#3a8ad0', top: '#f6f2ea', bottom: '#3a5a8a', shoes: '#f6f2ea', garment: 'coat' },
+    look: { skin: '#e8b890', hair: '#2a2a30', male: true, hat: 'cap', capColor: '#3a8ad0', top: '#f6f2ea', shortSleeve: true, bottom: '#3a5a8a', shoes: '#f6f2ea', garment: 'coat', camera: '#3a3a42' },
     wander: 10,
     onedari: { base: 0.40, perTp: 0.010 },
   },
@@ -746,7 +746,7 @@ export const TARGETS = {
     motion: 'stomp',
     period: 1.8,
     legs: [{ x: -14, y: 0, r: 6 }, { x: 14, y: 0, r: 6 }],
-    look: { skin: '#f0c8a8', hair: '#5a3a2a', longHair: true, top: '#f0a0b0', bottom: '#f6f2ea', shoes: '#c84040', garment: 'coat' },
+    look: { skin: '#f0c8a8', hair: '#5a3a2a', longHair: true, hat: 'straw', capColor: '#e8c878', ribbonColor: '#d84040', top: '#f0d040', shortSleeve: true, skirt: '#f0d040', garment: 'skirt', legs: '#f0c8a8', shoes: '#f6f2ea', camera: '#3a3a42' },
     wander: 10,
     onedari: { base: 0.40, perTp: 0.010 },
   },
@@ -763,7 +763,7 @@ export const TARGETS = {
     canOnedari: false,
     motion: 'still',
     legs: [{ x: -32, y: 0, r: 4 }, { x: -26, y: -10, r: 4 }, { x: 26, y: -10, r: 4 }, { x: 32, y: 0, r: 4 }],
-    look: { skin: '#d8a070', hair: '#2a2a30', top: '#d8a070', bottom: '#e04040', shorts: true, shoes: '#f0c030', garment: 'coat', lounger: '#f6f2ea' },
+    look: { skin: '#d8a070', hair: '#2a2a30', male: true, top: '#d8a070', bottom: '#e04040', shorts: true, legs: '#d8a070', shoes: '#f0c030', garment: 'coat', lounger: '#f6f2ea', loungerStripe: '#3a8ad0', loungerFrame: '#b07a48', sunglasses: true, glasses: '#101014' },
   },
   // あめちゃんの おばちゃん：てらまりんぐの 相手では ない（game/obachan.js。街を うろうろして、近づくと あめちゃんを くれる）。ここは 見た目だけ
   obachan: {

@@ -245,6 +245,12 @@ function drawDeco(R, look, top, bot) {
     R(4, top + 3, 1, 1, INK);
     R(7, top + 3, 1, 1, INK);
   }
+  if (look.camera && !look.back) {
+    // 首から さげた カメラ：ひもは かたから むねへ、カメラは 4×3（まん中に レンズ）
+    R(3, top, 1, 1, CAM_STRAP); R(8, top, 1, 1, CAM_STRAP);
+    R(4, top + 1, 1, 1, CAM_STRAP); R(7, top + 1, 1, 1, CAM_STRAP);
+    if (bot - top >= 5) { R(4, top + 2, 4, 3, look.camera); R(5, top + 3, 2, 1, CAM_LENS); }
+  }
   if (look.aloha) {
     // アロハ：ひらいた えり と、花・葉っぱの がら
     const A = look.aloha;
@@ -319,6 +325,8 @@ function drawFace(R, look, y0, mood) {
   }
 }
 
+const CAM_STRAP = '#2a2a30';
+const CAM_LENS = '#2a2a30';
 export const PERSON_W = 14;
 export const PERSON_H = 29;
 const DY = 3; // 頭を大きくした分、体と足を下げる
@@ -667,6 +675,7 @@ export const LEG_W = { skin: 14, pants: 16 };
 
 // 1本の足（x, y は地面に着いている点。lift は持ち上がっている高さ）
 export function drawLeg(ctx, look, leg, x, y, lift, topY) {
+  if (look.lounger) { loungerLeg(ctx, look, leg, x, y); return; }
   if (leg.pair) {
     // 2本でひとまとまり（家族の1人の足）
     // lift が [左, 右] なら、1本ずつ上げる（子どもの足ぶみ）
@@ -738,6 +747,7 @@ export function drawLeg(ctx, look, leg, x, y, lift, topY) {
 // 足の上にかぶさる服のすそ（体ごと動くので bx でずらす）
 export function drawGarment(ctx, look, cx, bx, by = 0, ground = 112) {
   if (look.type) { drawAnimalBody(ctx, look, cx, bx, by, ground); return; }
+  if (look.lounger) { loungerBody(ctx, look, cx + bx, ground + by); return; }
   const x = cx + bx;
   switch (look.garment) {
     case 'coat':
@@ -1268,3 +1278,61 @@ export const FOOD_ICON = {
   rows: ['..c.c.c..', '.ccccccc.', 'ooooooooo', 'orrrrrrro', '.orrrrro.', '..ooooo..'],
   pal: { o: INK, c: '#b8783a', r: '#e05050' },
 };
+
+// ---- ビーチチェアに ねころぶ 人（sunbather） ----
+// 町の 絵も てらまりんぐも、ほかの 絵と 同じく 正面から 見る。チェアは 足が 手前（頭は 奥の せもたれ）。
+// look.lounger＝チェアの 布、loungerStripe＝しまの 色（なければ 1色）、loungerFrame＝わくと 足の 色。サングラスは ほかの 人と 同じ sunglasses と glasses
+const LOUNGER_FRAME = '#f6f2ea';
+const stripeCol = (look, i) => (look.loungerStripe && Math.floor(i / 2) % 2 ? look.loungerStripe : look.lounger);
+export function makeSunbather(look) {
+  const p = makePerson(look);
+  const px = p.getContext('2d');
+  const sx = 1 + PAD(look);
+  if (!look.sunglasses) for (const ex of [sx + 3, sx + 7]) { px.fillStyle = look.skin; px.fillRect(ex, 8, 2, 2); px.fillStyle = INK; px.fillRect(ex, 9, 2, 1); } // とじた 目
+  const fr = look.loungerFrame ?? LOUNGER_FRAME;
+  // チェアは 上から 見た 長い 四角（ベッドと 同じ）。上の 3分の1は せもたれ（おりめの 線で 分ける）。人は その 上に ねる
+  const PW = p.width, BW = 18, W = BW + 2, top = 3, H = PERSON_H + 6;
+  const [c, x] = makeCanvas(W, H);
+  const R = (xx, yy, w, h, col) => { x.fillStyle = col; x.fillRect(xx, yy, w, h); };
+  const cx0 = (W - BW) / 2, cb = H - 3; // 布の 左はし・下はし
+  R(cx0 - 1, top - 1, BW + 2, cb - top + 2, INK);
+  for (let i = 0; i < BW; i++) R(cx0 + i, top, 1, cb - top, stripeCol(look, i));
+  R(cx0 - 1, top + 11, BW + 2, 1, fr); // せもたれの おりめ（わく）
+  R(cx0 - 1, cb, BW + 2, 1, fr); // 足もとの わく
+  R(cx0 - 1, cb + 1, 2, 2, INK); R(cx0 + BW - 1, cb + 1, 2, 2, INK); // 手前の 足
+  x.drawImage(p, Math.round((W - PW) / 2), 0);
+  return c;
+}
+// てらまりんぐ画面（2倍）：足の ほうから 見る。手前に 座面の はしと 足の うら、奥に すね・半ズボン・おなか（頭は 画面の 上の 外）
+const LOUNGE_SEAT = 34; // 座面の 高さ（地面から。30cm ほど）
+function loungerLeg(ctx, look, leg, x, y) {
+  const gy = y - (leg.y ?? 0);
+  box(ctx, x - 3, gy - LOUNGE_SEAT, 6, y - (gy - LOUNGE_SEAT), (leg.y ?? 0) < 0 ? shade(look.loungerFrame ?? LOUNGER_FRAME, -0.25) : (look.loungerFrame ?? LOUNGER_FRAME));
+}
+// 台形（奥ほど せまい）：上 ty で はば tw、下 by で はば bw。2ドットの かいだん、ふちは 黒
+function trap(ctx, x, ty, tw, by, bw, col, col2) {
+  for (const pass of [0, 1]) for (let y = ty; y < by; y += 2) {
+    const w = E(tw + ((bw - tw) * (y - ty)) / Math.max(1, by - ty - 2));
+    const l = E(x - w / 2);
+    if (!pass) { ctx.fillStyle = INK; ctx.fillRect(l - 2, y - 2, w + 4, 6); continue; }
+    ctx.fillStyle = col; ctx.fillRect(l, y, w, 2);
+    if (col2) { ctx.fillStyle = col2; for (let k = 1; k < 9; k += 2) ctx.fillRect(l + E((w * k) / 9), y, E((w * (k + 1)) / 9) - E((w * k) / 9), 2); } // しま（9本。奥ほど 細い）
+  }
+}
+function loungerBody(ctx, look, x, gy) {
+  const st = gy - LOUNGE_SEAT; // 手前の 座面の 高さ
+  const fr = look.loungerFrame ?? LOUNGER_FRAME;
+  // 座面と せもたれ：手前は ひろく、奥へ せまく（画面の 上の 外まで）
+  trap(ctx, x, -8, 60, st - 6, 84, look.lounger, look.loungerStripe);
+  box(ctx, x - 44, st - 8, 88, 8, fr); // 手前の わく
+  // 人：奥から おなか → 半ズボン → すね（手前ほど 大きい）→ 足の うら
+  const legs = look.legs ?? look.skin;
+  trap(ctx, x, -8, 40, st - 58, 50, look.top);
+  trap(ctx, x, st - 60, 52, st - 42, 58, look.bottom);
+  ctx.fillStyle = shade(look.bottom, -0.15); ctx.fillRect(E(x), st - 60, 2, 18);
+  for (const fx of [-15, 15]) {
+    trap(ctx, x + fx, st - 42, 12, st - 26, 16, legs);
+    box(ctx, x + fx - 10, st - 30, 20, 8, legs); // 足の ゆび（つま先が 上）
+    box(ctx, x + fx - 10, st - 22, 20, 12, look.shoes ?? legs); // サンダルの うら
+  }
+}
