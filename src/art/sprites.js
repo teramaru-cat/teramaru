@@ -1513,6 +1513,28 @@ export function buildSprites() {
   SPR.food = {};
   for (const [k, f] of Object.entries(FOOD_ROWS)) SPR.food[k] = makeSprite(f.rows, f.pal);
   SPR.foodIcon = makeSprite(FOOD_ICON.rows, FOOD_ICON.pal);
+  // すなはまの 生きもの（うみべ）：[歩き1, 歩き2, かくれる]。右向き、足もとは 下の まん中
+  const pad = (rows) => { const w = rows[0].length + 2; return ['.'.repeat(w), ...rows.map((r) => `.${r}.`), '.'.repeat(w)]; };
+  const ring = (rows) => rows.map((r, y) => [...r].map((ch, x) => (ch === '.' && [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([dx, dy]) => 'CrRsSbw'.includes(rows[y + dy]?.[x + dx] ?? '.')) ? 'o' : ch)).join(''));
+  const crit = (rows, pal) => makeSprite(ring(pad(rows)), { o: '#2a2a30', w: '#ffffff', ...pal });
+  // カニ：ハサミを 上げて ひらく。目は 白（まわりは ふち）。足は こい 赤の 線
+  const KANI = { C: '#e85a40', r: '#d84030', R: '#a83024', l: '#a83024' };
+  const kaniTop = ['C.C.......C.C', 'CCC.w...w.CCC', '.C..r...r..C.', '.CrrrrrrrrrC.', '..rrrrrrrrr..', '...rRrrrRr...'];
+  const kani1 = crit([...kaniTop, '..l.l...l.l..', '.l..l...l..l.'], KANI);
+  const kani2 = crit([...kaniTop, '...l.l.l.l...', '..l..l.l..l..'], KANI);
+  // ヤドカリ：貝は 3しゅるい（A 白と 茶の まき貝／B ピンクの まき貝／C 青むらさきの まるい 貝）
+  const YADO = { r: '#e07040', C: '#c85030', l: '#b84a2a', b: '#4a3426' };
+  const cone = ['...s......', '..sSs.....', '.sssss.w..', '.SSSSS.r..', 'sssssssrr.', 'SSSSSSSrrC', '.sssss.rrC'];
+  const coneHide = ['...s......', '..sSs.....', '.sssss....', '.SSSSS....', 'sssssssb..', 'SSSSSSSb..', '.sssss....', '..........'];
+  const round = ['..sss.....', '.sSSss..w.', 'sSssSs..r.', 'sSsSssrrrC', '.sSSssrrrC'];
+  const roundHide = ['..sss.....', '.sSSss....', 'sSssSs....', 'sSsSssb...', '.sSSss....', '..........'];
+  const yado = (top, legs, hide, pal) => [crit([...top, legs[0]], pal), crit([...top, legs[1]], pal), crit(hide, pal)];
+  SPR.critter = {
+    kani: [kani1, kani2, kani1],
+    yadokari: yado(cone, ['....l.l.l.', '...l.l.l..'], coneHide, { ...YADO, s: '#f4ecdc', S: '#a8704a' }),
+    yadokariB: yado(cone, ['....l.l.l.', '...l.l.l..'], coneHide, { ...YADO, s: '#f6c0cc', S: '#c0607a' }),
+    yadokariC: yado(round, ['..ss..l.l.', '..ss.l.l..'], roundHide, { ...YADO, s: '#a8a8d8', S: '#5a5a98' }),
+  };
   SPR.finds = {};
   for (const [k, f] of Object.entries(FIND_ROWS)) SPR.finds[k] = makeSprite(f.rows, f.pal); // おとしもの
   SPR.people = {};

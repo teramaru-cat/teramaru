@@ -1172,6 +1172,81 @@ FOOD_ROWS.kakigori = kakigori('#e83a4a');
 FOOD_ROWS.kakigoriB = kakigori('#5ac040');
 FOOD_ROWS.kakigoriC = kakigori('#3a9ae8');
 
+// やきそば屋さん：やきそば（とうめいの パックに 山もり。青のりと 紅しょうが）
+FOOD_ROWS.yakisoba = {
+  rows: [
+    '...oooooo...',
+    '.oonbnbrnoo.',
+    'onbnbnnbgnbo',
+    'obnnbgnnbnno',
+    'oooooooooooo',
+    'owwwwwwwwwwo',
+    '.oooooooooo.',
+  ],
+  pal: { o: INK, n: '#c8843a', b: '#9a5a2a', r: '#e04050', g: '#4a9a3a', w: '#e8eef4' },
+};
+
+// とうもろこし屋さん：やきとうもろこし（よこに した 1本。くしに さして、しょうゆで こげ目）
+FOOD_ROWS.toumorokoshi = {
+  rows: [
+    '....oooooooo..',
+    'ooooyYyYyYyYo.',
+    'tttoYyYyYyYyYo',
+    'tttoyYyYyYyYyo',
+    'ooooYyYyYyYyo.',
+    '....oooooooo..',
+  ],
+  pal: { o: INK, y: '#f0c030', Y: '#b8701a', t: '#c8a070' },
+};
+
+// からあげ屋さん：からあげ（紙の カップに 3こ。1こずつ 黒で かこむ。つまようじ）
+FOOD_ROWS.karaage = {
+  rows: [
+    '....ooooo....',
+    '...obBbbbo.t.',
+    '..oobbbbboot.',
+    '.obBbooobBbo.',
+    'obbbbbobbbbbo',
+    'ooooooooooooo',
+    'owwrwwwwwrwwo',
+    '.owwwwwwwwwo.',
+    '..ooooooooo..',
+  ],
+  pal: { o: INK, t: '#e8d8a8', b: '#b86a2a', B: '#d88a3a', w: '#f6f2ea', r: '#e04040' },
+};
+
+// からあげ屋さん：フランクフルト（くしに さして、ケチャップと マスタード）
+FOOD_ROWS.frank = {
+  rows: [
+    '..oooooooooo..',
+    '.offrfyfrfyffo',
+    'toffrfyfrfyffo',
+    '.offffffffffo.',
+    '..oooooooooo..',
+  ],
+  pal: { o: INK, f: '#c8603a', r: '#e02a2a', y: '#f0d030', t: '#c8a070' },
+};
+
+// のみもの屋さん：ラムネ（たて長の 水色の ガラスの びん。くびに ビー玉、青い キャップ）
+FOOD_ROWS.ramune = {
+  rows: [
+    '.oooo.',
+    '.obbo.',
+    '.oggo.',
+    'oggWgo',
+    '.oggo.',
+    '.oggo.',
+    'oggggo',
+    'olgggo',
+    'olgggo',
+    'olgggo',
+    'olgggo',
+    'oggggo',
+    '.oooo.',
+  ],
+  pal: { o: INK, b: '#2a6ab0', g: '#9ad8ec', W: '#f6fbff', l: '#d8f2fa' },
+};
+
 // HUD の「ご飯」アイコン（猫のごはん皿）
 export const FOOD_ICON = {
   rows: ['..c.c.c..', '.ccccccc.', 'ooooooooo', 'orrrrrrro', '.orrrrro.', '..ooooo..'],

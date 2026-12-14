@@ -495,7 +495,136 @@ function drawTemple(x, b) {
   for (let xx = cx - bw / 2 + 2; xx < cx + bw / 2 - 1; xx += 3) x.fillRect(xx, py + h - 11, 1, 4);
 }
 
+// 海の家（すなはま）：トタンの 屋根、のき下に 看板、前は ひらいていて 中が 見える（木の 柱・板の ゆか）。
+// b.stalls：左から じゅんの 売り場（建物の はばを 等分）。それぞれ のれん（noren：売っている もの）と 店先（shop で かわる）を 描く。
+// 左右の はしには よしず（あしの すだれ）を 上から 下まで たらす
+function drawUminoie(x, b) {
+  const px = b.c * TILE, py = b.r * TILE, w = b.w * TILE, h = b.h * TILE;
+  const WOOD = b.wall, POST = '#8a6038', DARK = '#4a3426', DECK = '#b8885a';
+  const YOSHI = '#d0b070', YOSHI2 = '#a88848';
+  x.fillStyle = 'rgba(40,30,20,0.22)';
+  x.fillRect(px + 2, py + h, w, 3);
+  // トタンの 屋根（たての すじ）
+  const roofH = 20;
+  x.fillStyle = b.roof; x.fillRect(px, py, w, roofH);
+  x.fillStyle = shade(b.roof, -0.18);
+  for (let xx = 2; xx < w; xx += 4) x.fillRect(px + xx, py, 1, roofH);
+  x.fillStyle = shade(b.roof, 0.25); x.fillRect(px, py, w, 1);
+  x.fillStyle = shade(b.roof, -0.35); x.fillRect(px, py + roofH - 2, w, 2);
+  // のき（板）
+  const eaveY = py + roofH, eaveH = 9;
+  x.fillStyle = WOOD; x.fillRect(px, eaveY, w, eaveH);
+  x.fillStyle = shade(WOOD, -0.2); x.fillRect(px, eaveY + eaveH - 1, w, 1);
+  // 中（ひらいた 前）
+  const inY = eaveY + eaveH, deckY = py + h - 8;
+  x.fillStyle = DARK; x.fillRect(px, inY, w, deckY - inY);
+  x.fillStyle = shade(DARK, 0.15); x.fillRect(px, inY + 10, w, deckY - inY - 10); // おくの かべの 下
+  const stalls = b.stalls ?? [{ shop: b.sign, noren: [] }];
+  const sw = Math.floor(w / stalls.length);
+  stalls.forEach((st, i) => drawStall(x, st.shop, px + i * sw, sw, deckY));
+  // 板の ゆか（前の だん）
+  x.fillStyle = DECK; x.fillRect(px, deckY, w, 8);
+  x.fillStyle = shade(DECK, -0.2);
+  x.fillRect(px, deckY, w, 1);
+  for (let xx = 8; xx < w; xx += 12) x.fillRect(px + xx, deckY + 1, 1, 7);
+  x.fillStyle = shade(DECK, -0.35); x.fillRect(px, py + h - 1, w, 1);
+  // 柱（両はしと 売り場の さかい）
+  x.fillStyle = POST;
+  for (let i = 0; i <= stalls.length; i++) x.fillRect(Math.min(px + w - 3, px + i * sw - (i ? 1 : 0)), inY, 3, deckY - inY);
+  // よしず：左右の はしに 上から 下まで
+  const yoshi = (x0, y0, ww, hh) => {
+    x.fillStyle = YOSHI; x.fillRect(x0, y0, ww, hh);
+    x.fillStyle = YOSHI2;
+    for (let xx = 1; xx < ww; xx += 2) x.fillRect(x0 + xx, y0, 1, hh - (xx % 4 === 1 ? 0 : 1));
+    x.fillRect(x0, y0 + 2, ww, 1);
+  };
+  yoshi(px + 3, inY, 10, deckY - inY); yoshi(px + w - 13, inY, 10, deckY - inY);
+  // のれん：売り場ごとに、売っている ものを 1まいに 1つずつ（屋根の 色に 白い 字）。はばは 字に あわせ、売り場の まん中に そろえる
+  const NC = shade(b.roof, -0.1), NH = 13;
+  stalls.forEach((st, si) => {
+    const words = (st.noren ?? []).map((id) => tr(`sign.${id}`));
+    if (!words.length) return;
+    const tws = words.map((t) => textWidth(t, 'small'));
+    const room = sw - 6;
+    let pad = 6;
+    const sum = () => tws.reduce((a, t) => a + t + pad, 0) + (words.length - 1) * 2;
+    while (pad > 2 && sum() > room) pad--;
+    let nx = px + si * sw + Math.floor((sw - sum()) / 2);
+    words.forEach((t, i) => {
+      const nw = tws[i] + pad;
+      x.fillStyle = shade(NC, -0.35); x.fillRect(nx - 1, inY, nw + 2, NH + 1);
+      x.fillStyle = NC; x.fillRect(nx, inY, nw, NH);
+      x.fillStyle = shade(NC, -0.35);
+      for (let k = nx + 8; k < nx + nw - 4; k += 10) x.fillRect(k, inY + NH - 4, 1, 4); // きれめ
+      drawText(x, t, nx + Math.floor(pad / 2), inY + 3, { font: 'small', color: '#ffffff' });
+      nx += nw + 2;
+    });
+  });
+  // 看板（のきの まん中）
+  if (b.sign) {
+    const sign = tr(`sign.${b.sign}`);
+    const gw = textWidth(sign, 'small') + 8;
+    const sx = px + Math.floor((w - gw) / 2), sy = eaveY - 2;
+    x.fillStyle = '#3a2a20'; x.fillRect(sx, sy, gw, 11);
+    x.fillStyle = '#fff6e0'; x.fillRect(sx + 1, sy + 1, gw - 2, 9);
+    drawText(x, sign, sx + 4, sy + 2, { font: 'small', color: '#3a2a20' });
+  }
+}
+
+// 海の家の 売り場の 店先（sx から はば sw。のれんの 下に 見える ところ）
+//   yakisoba 鉄板／kakigori 氷けずり機と シロップ／karaage あげなべと からあげ・フランクフルト／nomimono 氷の たるに ラムネと ビールの ジョッキ
+//   ramen 大なべと どんぶり／sandal（ビーチグッズ）ビーサンの たなと バケツ・スコップ
+function drawStall(x, shop, sx, sw, deckY) {
+  const R = (xx, yy, ww, hh, col) => { x.fillStyle = col; x.fillRect(xx, yy, ww, hh); };
+  if (shop === 'sandal') {
+    R(sx + 5, deckY - 6, sw - 10, 6, '#8a6038');
+    const cols = ['#e04040', '#3a8ad0', '#f0c020', '#40a860', '#f070a0'];
+    let xx = sx + 8, i = 0;
+    for (; xx + 7 < sx + sw / 2 - 2; i++, xx += 8) { R(xx, deckY - 5, 3, 4, cols[i % 5]); R(xx + 4, deckY - 5, 3, 4, cols[i % 5]); R(xx + 1, deckY - 5, 1, 2, '#ffffff'); R(xx + 5, deckY - 5, 1, 2, '#ffffff'); }
+    for (const bc of ['#f0c020', '#3a8ad0']) { // バケツと スコップ
+      R(xx + 1, deckY - 8, 7, 7, bc); R(xx + 1, deckY - 8, 7, 1, shade(bc, -0.3));
+      R(xx + 2, deckY - 10, 5, 1, '#2a2a30'); R(xx + 1, deckY - 9, 1, 1, '#2a2a30'); R(xx + 7, deckY - 9, 1, 1, '#2a2a30');
+      R(xx + 9, deckY - 9, 1, 5, '#e04040'); R(xx + 8, deckY - 4, 3, 3, '#e04040');
+      xx += 13;
+    }
+    for (; xx + 7 < sx + sw - 6; i++, xx += 8) { R(xx, deckY - 5, 3, 4, cols[i % 5]); R(xx + 4, deckY - 5, 3, 4, cols[i % 5]); R(xx + 1, deckY - 5, 1, 2, '#ffffff'); R(xx + 5, deckY - 5, 1, 2, '#ffffff'); }
+    return;
+  }
+  // カウンター
+  const kx = sx + 8, kw = sw - 16;
+  R(kx, deckY - 9, kw, 9, '#c8b090');
+  R(kx, deckY - 9, kw, 1, shade('#c8b090', -0.25)); R(kx, deckY - 1, kw, 1, shade('#c8b090', -0.25));
+  const top = deckY - 9;
+  if (shop === 'yakisoba') {
+    R(kx + 4, top - 4, kw - 8, 4, '#5a5a62'); // 鉄板
+    for (let xx = kx + 7; xx < kx + kw - 8; xx += 3) R(xx, top - 5 + (xx % 2), 2, 2, '#b8743a'); // めん
+    for (let xx = kx + 10; xx < kx + kw - 8; xx += 14) R(xx, top - 4, 1, 1, '#40a860'); // キャベツ
+  } else if (shop === 'kakigori') {
+    // 氷けずり機（赤い 台に 氷）と シロップの びん 3本
+    R(kx + 6, top - 12, 10, 12, '#d84040'); R(kx + 8, top - 10, 6, 4, '#e8f6fc'); R(kx + 6, top - 12, 10, 1, shade('#d84040', -0.3));
+    let xx = kx + 22;
+    for (const c of ['#e83a4a', '#5ac040', '#3a9ae8']) { R(xx, top - 7, 4, 7, c); R(xx + 1, top - 9, 2, 2, '#f6f2ea'); xx += 7; }
+    for (; xx + 7 < kx + kw - 2; xx += 9) { R(xx, top - 4, 7, 4, '#a8d8f0'); R(xx + 1, top - 6, 5, 2, '#fbfdff'); } // かき氷の うつわ
+  } else if (shop === 'karaage') {
+    R(kx + 4, top - 5, 16, 5, '#5a5a62'); R(kx + 5, top - 5, 14, 2, '#e0b040'); // あげなべ
+    R(kx + 24, top - 3, Math.min(28, kw - 30), 3, '#d8d8d8'); // バット
+    for (let xx = kx + 25; xx < kx + 24 + Math.min(28, kw - 30) - 2; xx += 4) R(xx, top - 5 + (xx % 3 === 0 ? 0 : 1), 3, 2, '#b86a2a');
+    for (let xx = kx + kw - 6; xx > kx + 56 && xx > kx + kw - 22; xx -= 5) { R(xx, top - 8, 1, 8, '#c8a070'); R(xx - 1, top - 8, 3, 5, '#c8603a'); } // フランクフルト
+  } else if (shop === 'nomimono') {
+    // 氷の たる（ラムネの びん）と ビールの ジョッキ
+    R(kx + 4, top - 5, 20, 5, '#3a8ad0'); R(kx + 5, top - 5, 18, 1, '#e8f4fc');
+    for (let xx = kx + 6; xx < kx + 22; xx += 4) R(xx, top - 9, 2, 4, '#7ad0e8');
+    for (let xx = kx + 30; xx + 6 < kx + kw - 2; xx += 9) { R(xx, top - 7, 6, 7, '#f0b030'); R(xx, top - 8, 6, 2, '#fbfdff'); R(xx + 6, top - 5, 2, 3, '#e8e0c8'); }
+  } else if (shop === 'ramen') {
+    // 大なべ（ゆげ）と どんぶり
+    R(kx + 4, top - 8, 16, 8, '#8a8a92'); R(kx + 4, top - 8, 16, 1, '#b8b8c0');
+    R(kx + 8, top - 11, 1, 2, '#e8ecf4'); R(kx + 14, top - 12, 1, 2, '#e8ecf4');
+    for (let xx = kx + 26; xx + 8 < kx + kw - 2; xx += 11) { R(xx, top - 4, 8, 4, '#d84040'); R(xx + 1, top - 5, 6, 1, '#f0d070'); R(xx + 2, top - 3, 4, 1, '#f6f2ea'); }
+  }
+}
+
 function drawBuilding(x, b) {
+  if (b.kind === 'uminoie') { drawUminoie(x, b); return; }
   if (b.kind === 'home') { drawHome(x, b); return; }
   if (b.kind === 'station') { drawStation(x, b); return; }
   if (b.kind === 'temple' || b.kind === 'shrine') { drawTemple(x, b); return; }

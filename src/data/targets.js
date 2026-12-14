@@ -672,7 +672,7 @@ export const TARGETS = {
     motion: 'stomp',
     period: 1.3,
     legs: [{ x: -18, y: 0, r: 7 }, { x: 18, y: 0, r: 7 }],
-    look: { skin: '#d8a070', hair: '#2a2a30', hat: 'band', bandColor: '#f6f2ea', top: '#2a3a5a', shortSleeve: true, apron: '#e8dcc0', apronLen: 'thigh', bottom: '#e8dcc0', shoes: '#3a2a20', garment: 'apron' },
+    look: { skin: '#d8a070', hair: '#2a2a30', hat: 'band', bandColor: '#f6f2ea', top: '#f6f2ea', shortSleeve: true, apron: '#2a2a30', apronLen: 'thigh', bottom: '#3a3a42', shoes: '#3a2a20', garment: 'apron' },
     onedari: { base: 0.35, perTp: 0.010 },
   },
   // からあげ屋さん：海の家の からあげ・フランクフルトの 売り場の 前。からあげ 2こ・フランクフルト 1こを 落とす
@@ -685,7 +685,7 @@ export const TARGETS = {
     motion: 'stomp',
     period: 1.6,
     legs: [{ x: -16, y: 0, r: 7 }, { x: 16, y: 0, r: 7 }],
-    look: { skin: '#e0a878', hair: '#4a3a30', hat: 'cap', capColor: '#f0c030', top: '#f0c030', shortSleeve: true, apron: '#2a7a4a', apronLen: 'thigh', bottom: '#3a3a42', shoes: '#3a2a20', garment: 'apron' },
+    look: { skin: '#d8a070', hair: '#2a2a30', shoes: '#3a2a20', shortSleeve: true, hat: 'cap', capColor: '#f08030', top: '#f6f2ea', apron: '#e0a020', apronLen: 'thigh', bottom: '#3a3a42', garment: 'apron' },
     onedari: { base: 0.35, perTp: 0.010 },
   },
   // のみもの屋さん：海の家の ラムネ・ビールの 売り場の 前。ラムネを 落とす（ビールは 大人の のみもの。ねこには あげない）
@@ -697,7 +697,7 @@ export const TARGETS = {
     shop: 'nomimono',
     motion: 'still',
     legs: [{ x: -16, y: 0, r: 7 }, { x: 16, y: 0, r: 7 }],
-    look: { skin: '#e0a878', hair: '#2a2a30', hat: 'band', bandColor: '#3a8ad0', top: '#f6f2ea', shortSleeve: true, apron: '#3a8ad0', apronLen: 'thigh', bottom: '#3a3a42', shoes: '#3a2a20', garment: 'apron' },
+    look: { skin: '#d8a070', hair: '#2a2a30', top: '#8ad0f0', aloha: { flower: '#f6f2ea', leaf: '#2a6ab0' }, apron: '#f6f2ea', apronLen: 'thigh', bottom: '#e8dcc0', shoes: '#3a2a20', garment: 'apron' },
     onedari: { base: 0.40, perTp: 0.010 },
   },
   // 海の家の お姉さん（id は sandalya のまま）：海の家（shop: 'sandal'。うきわ・ビーサン・ぼうし・すなあそびの どうぐなどを 売る）の 前。食べものは 売っていないので 落とすものは なし（そのぶん TP が 多い）
@@ -709,7 +709,7 @@ export const TARGETS = {
     shop: 'sandal',
     motion: 'still',
     legs: [{ x: -14, y: 0, r: 6 }, { x: 14, y: 0, r: 6 }],
-    look: { skin: '#f0c0a0', hair: '#2a2a30', ponytail: true, top: '#40b0e0', shortSleeve: true, bottom: '#f6f2ea', shoes: '#f070a0', garment: 'coat' },
+    look: { skin: '#f0c8a0', hair: '#5a3a2a', longHair: true, hat: 'cap', capColor: '#3a8ad0', top: '#f08030', aloha: { flower: '#f8e070', leaf: '#2a7a4a' }, bottom: '#3a7ac8', shorts: true, legs: '#f0c8a0', shoes: '#f070a0', garment: 'coat' },
     onedari: { base: 0.40, perTp: 0.010 },
   },
   // あめちゃんの おばちゃん：てらまりんぐの 相手では ない（game/obachan.js。街を うろうろして、近づくと あめちゃんを くれる）。ここは 見た目だけ
