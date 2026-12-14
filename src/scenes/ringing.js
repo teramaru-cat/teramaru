@@ -838,13 +838,11 @@ export class RingingScene {
 
   drawCat(ctx) {
     const p = this.cat.drawPos(this.game.alpha);
-    const img = this.cat.sprite();
+    let img = this.cat.sprite();
     const Z = BAL.ring.zoom;
-    const w = img.width * Z;
-    const h = img.height * Z;
     let x = Math.round(p.x);
     let y = Math.round(p.y);
-    // 必殺技：たたく たびに 足の ほうへ とびこんで もどる（BAL.punch.hitAt の あと 0.12秒）
+    // 必殺技：たたく たびに 足の ほうへ とびこんで もどる（BAL.punch.hitAt の あと 0.12秒）。その あいだは 前足を 上げた コマ（SPR.catPunch。足の ほうを 向く）
     const S = this.special;
     if (S) {
       const k = BAL.punch.hitAt.map((a) => (S.t - a) / 0.12).find((u) => u >= 0 && u <= 1);
@@ -852,6 +850,8 @@ export class RingingScene {
         const dx = S.L.x - p.x;
         const dy = S.L.y - p.y;
         const d = Math.hypot(dx, dy) || 1;
+        const dir = Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'right' : 'left') : (dy > 0 ? 'down' : 'up');
+        img = SPR.catPunch?.[dir] ?? img;
         const reach = Math.max(0, Math.min(12, d - S.L.base.r - 6)) * Math.sin(k * Math.PI);
         x += Math.round((dx / d) * reach / 2) * 2;
         y += Math.round((dy / d) * reach / 2) * 2;
@@ -869,6 +869,8 @@ export class RingingScene {
       x += Math.floor(this.t * 30) % 2 ? 1 : -1;
       if (Math.floor(this.t * 12) % 2) ctx.globalAlpha = 0.6;
     }
+    const w = img.width * Z; // よこ向きの パンチの コマは はばが ひろい（まん中を そろえる）
+    const h = img.height * Z;
     ctx.drawImage(img, x - w / 2, y - h, w, h);
     ctx.globalAlpha = 1;
   }
