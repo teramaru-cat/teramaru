@@ -1,32 +1,46 @@
-// 街の地図：おまつりの どひょう（3-ボス どすこい よこづな）
-// 神社の けいだい（玉砂利）。上に 神社、下に 鳥居。まん中に 土俵（いまは 砂の 四角で かり。絵は ヴィジュアル班）。
+// 街の地図：すもうの かいじょう（3-ボス どすこい よこづな）
+// 館内。床は 板（F）、いちばん 上は かべ（X）。まん中に 土俵と つり屋根、まわりに ますせき（絵は ヴィジュアル班の art/dohyo.js）。
+// 土俵の まわり・左右の 花道（土俵の 高さ）・下の 通路は あけて、のこりに ますせきを すきまなく ならべる。
 // たたかいは はじめから てらまりんぐ画面の 中（game/yokozuna.js）。この 地図は ズームインの 前に 見えるだけ
-// 地面：J=玉砂利 D=砂 I=石だたみ
+// 地面：F=板の床 X=かべ
 
 const T = 16;
 const at = (c, r) => ({ x: c * T + 8, y: r * T + 8 });
+const COLS = 30;
+const ROWS = 18;
+const RING = at(15, 9); // 土俵の 輪の まん中（よこづなの 立つ ところ）
+
+// ますせき（24×17）を ならべる。x, y は prop の まん中
+const MASU = [];
+for (let y = 24; y < ROWS * T - 8; y += 17) {
+  for (let px = 4; px < COLS * T - 20; px += 24) {
+    const cx = px + 12;
+    const cy = y + 8;
+    if (Math.abs(cx - RING.x) < 96 && Math.abs(cy - RING.y) < 80) continue; // 土俵の まわり
+    if (Math.abs(cy - RING.y) < 14) continue; // 花道（左右）
+    if (cy > RING.y && Math.abs(cx - RING.x) < 26) continue; // 下の 通路
+    MASU.push({ x: px + 12, y: y + 8.5 });
+  }
+}
 
 export const DOHYO = {
-  cols: 30,
-  rows: 18,
+  cols: COLS,
+  rows: ROWS,
   seed: 63,
   paint(g) {
-    g.fill(0, 0, 29, 17, 'J');
-    g.fill(13, 5, 16, 17, 'I'); // 鳥居から 神社への 石だたみ
-    g.fill(11, 7, 18, 12, 'D'); // 土俵（かり）
+    g.fill(0, 0, COLS - 1, ROWS - 1, 'F');
+    g.fill(0, 0, COLS - 1, 0, 'X'); // かべ
   },
   crosswalks: [],
   centerLines: [],
-  buildings: [
-    { c: 11, r: 0, w: 8, h: 5, kind: 'shrine' },
-  ],
+  buildings: [],
   props: [
-    { type: 'torii', x: 15 * T, y: 16 * T + 4 },
-    ...[[9, 6], [20, 6], [9, 13], [20, 13]].map(([c, r]) => ({ type: 'tourou', ...at(c, r) })),
-    ...[[2, 2], [6, 1], [24, 1], [27, 3], [2, 9], [27, 10], [3, 15], [26, 15]].map(([c, r]) => ({ type: 'tree', ...at(c, r) })),
-    ...[12, 14, 16, 18].map((c) => ({ type: 'chochin', ...at(c, 6), y: 6 * T + 4 })),
+    ...MASU.map((m) => ({ type: 'masu', ...m })),
+    { type: 'dohyo', ...RING }, // 土俵（x, y は 輪の まん中）
+    { type: 'tsuriyane', ...RING }, // つり屋根（土俵と 同じ ところ）
   ],
-  yokozuna: at(15, 9), // よこづなの 立つ ところ（土俵の まん中）
+  masu: MASU, // ますせき（観客の 席。game/yokozuna.js）
+  yokozuna: RING,
   start: at(15, 11),
   hospital: at(15, 16),
 };
