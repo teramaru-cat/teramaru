@@ -1085,6 +1085,21 @@ FOOD_ROWS.manju = {
   pal: { o: INK, l: '#e0a868', b: '#c8864a' },
 };
 
+// デパートの マダム・しんし：おかしの はこ（こい ピンクの つつみ紙に 明るい 金の リボン）
+FOOD_ROWS.okashi = {
+  rows: [
+    '...oo..oo...',
+    '..oyyooyyo..',
+    '.ooooyyoooo.',
+    'oppppyyppppo',
+    'oyyyyyyyyyyo',
+    'oppppyyppppo',
+    'oppppyyppppo',
+    '.oooooooooo.',
+  ],
+  pal: { o: INK, p: '#e0708e', y: '#f6d860' },
+};
+
 // やきとり屋さん：やきとり（くしに 3つ）
 FOOD_ROWS.yakitori = {
   rows: [
