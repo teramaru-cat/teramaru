@@ -129,6 +129,8 @@ export default {
     recovered: 'げんきになった！',
     end: 'おしまい！',
     resting: 'びょういんで やすみちゅう',
+    restingRescue: '{name}が かいほうちゅう',
+    rescue: 'だいじょうぶ？',
     toilet: 'トイレ',
     tummy: 'おなか',
     nya: 'にゃ',
@@ -456,6 +458,8 @@ export default {
     tenin: { name: '店員さん', words: ['いらっしゃいませ', 'おにあいです'] },
     teninB: { name: 'くつ屋の 店員さん', words: ['いらっしゃいませ', 'ごゆっくり'] },
     uketsuke: { name: 'あんないの おねえさん', words: ['いらっしゃいませ', 'ようこそ'] },
+    mizuuri: { name: 'みずうりの おねえさん', words: ['おみず どうぞ', 'つめたいよ'] },
+    mizuuriB: { name: 'みずうりの おにいさん', words: ['おみず どうぞ', 'ごくごく どうぞ'] },
     // マネキンは てらまりんぐ画面で ばれないように 人の 名前（ばれたら「マネキンだったにゃ…」）
     mannequin: { name: 'おしゃれな おねえさん', words: ['……', '……'] },
     mannequinB: { name: 'スーツの おにいさん', words: ['……', '……'] },

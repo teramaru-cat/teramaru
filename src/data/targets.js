@@ -521,7 +521,39 @@ export const TARGETS = {
     motion: 'still',
     legs: [{ x: -14, y: 0, r: 6 }, { x: 14, y: 0, r: 6 }],
     look: { skin: '#f6d0b0', hair: '#3a2a24', bun: true, top: '#3a5a8a', skirt: '#3a5a8a', legs: '#f0cfae', shoes: '#101014', garment: 'skirt', blouse: '#f6f2ea', tightSkirt: true, pumps: true },
+    fixed: true, // 地図の fixedTargets（あんない カウンターの 前に いつも いる。たおれた てらまるを たすけて くれる）
+    leaves: false,
     onedari: { base: 0.35, perTp: 0.010 },
+  },
+  // 水うり：ウォーターサーバーの 横に 立つ（地図の fixedTargets）。てらまるが 近づくと 紙コップに 水を くんで、しゃがんで 床に おいて くれる（game/mizuuri.js）。
+  // てらまりんぐ できる（去らない）。見た目（サーバーの 色の ポロシャツ・サンバイザー）は ヴィジュアル班。いまは かり（2026-12-16 ユーザー）
+  mizuuri: {
+    kind: 'human',
+    durability: 2,
+    tp: 8,
+    drops: null,
+    motion: 'still',
+    legs: [{ x: -14, y: 0, r: 6 }, { x: 14, y: 0, r: 6 }],
+    look: { skin: '#f6d0b0', hair: '#3a2a24', bun: true, top: '#4a9ad0', skirt: '#2a3a5a', legs: '#f0cfae', shoes: '#f6f2ea', garment: 'skirt' },
+    mizuuri: true,
+    fixed: true,
+    canOnedari: false,
+    leaves: false,
+    onedari: { base: 0, perTp: 0 },
+  },
+  mizuuriB: {
+    kind: 'human',
+    durability: 2,
+    tp: 8,
+    drops: null,
+    motion: 'still',
+    legs: [{ x: -16, y: 0, r: 7 }, { x: 16, y: 0, r: 7 }],
+    look: { skin: '#f0c8a8', hair: '#2a2a30', male: true, top: '#4a9ad0', bottom: '#2a3a5a', shoes: '#f6f2ea', garment: 'coat' },
+    mizuuri: true,
+    fixed: true,
+    canOnedari: false,
+    leaves: false,
+    onedari: { base: 0, perTp: 0 },
   },
   // マネキン：お店の 前や 通路に 立っている。人 そっくりだけど てらまりんぐ しても ハートが たまらない。
   // 1しゅう まわると「マネキンだったにゃ…」で おしまい（そのぶん 時間が むだに なる）。一度 ばれたら もう てらまりんぐ しない。

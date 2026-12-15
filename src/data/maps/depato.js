@@ -63,8 +63,12 @@ export const DEPATO = {
     { type: 'litter', ...at(13, 24) },
     { type: 'litter', ...at(30, 24) },
   ],
-  // マネキン：お店の 前と 通路（ずっと 同じ ところ）
+  // マネキン：お店の 前と 通路（ずっと 同じ ところ）。水うり：ウォーターサーバーの 横（game/mizuuri.js）
   fixedTargets: [
+    { id: 'uketsuke', x: 22 * T, y: 21 * T + 12 }, // あんない カウンターの 前（いつも いる）
+    { id: 'mizuuri', x: 3 * T + 8 + 20, y: 23 * T + 8 },
+    { id: 'mizuuriB', x: 41 * T + 8 - 20, y: 23 * T + 8 },
+    { id: 'mizuuri', x: 22 * T + 8 + 20, y: 9 * T + 8 },
     { id: 'mannequin', ...at(3, 7) },
     { id: 'mannequinB', ...at(12, 7) },
     { id: 'mannequin', ...at(33, 7) },
@@ -72,6 +76,7 @@ export const DEPATO = {
     { id: 'mannequinB', ...at(7, 16) },
     { id: 'mannequin', ...at(36, 16) },
   ],
+  rescuer: 'uketsuke', // 病院は ないので、たおれたら あんないの おねえさんが たすけて くれる（play.js の faint。2026-12-16 ユーザー）
   start: at(22, 23),
   hospital: at(22, 24),
 };

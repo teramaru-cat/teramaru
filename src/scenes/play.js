@@ -16,6 +16,7 @@ import { Spawner } from '../game/target.js';
 import { Strays } from '../game/othercat.js';
 import { claimMove, moveVector, drawSticks } from '../game/control.js';
 import { Effects, PopText, Absorb, heartAbsorb } from '../game/effects.js';
+import { WaterSellers } from '../game/mizuuri.js';
 import { liveScore } from '../game/score.js';
 import { RingingScene } from './ringing.js';
 import { KamatteScene } from './kamatte.js';
@@ -104,6 +105,7 @@ export class PlayScene {
     this.finds = new Finds(this.stage.tutorial ? [] : this.spawner.spots, stageId, game.save.archive?.items ?? {}, this.cat);
     this.lovers = new CatLovers(this, this.spawner.spots, s); // ねこずきの人（まちなか〜。rules.catlover。はじめから 街に いる）
     this.obachans = new Obachans(this, this.spawner.spots, s); // あめちゃんの おばちゃん（くいだおれ どおり〜。rules.obachan）
+    this.mizuuri = new WaterSellers(this); // デパートの ウォーターサーバーの 売る人（紙コップで 水を くれる）
     this.owners = new Owners(this, this.spawner.spots, s); // ライトで さがしている かいぬしさん（rules.owners。みつかったら おしまい）
     this.kuro = new Kuro(this); // くろい スーツの 2人組（rules.kuro）
     this.night = this.town.stage.night ? new Night(this.town) : null; // 夜の ステージ
@@ -341,6 +343,7 @@ export class PlayScene {
     this.strays.update(dt, this.town, this.spawner.targets, this.cat);
     if (this.state.toilet > 0 && Math.random() < dt * (this.cat.moving ? 40 : 16)) this.addDashSpark();
 
+    this.mizuuri.update(dt);
     this.checkWater();
     this.checkScratch();
     this.checkLitter();
@@ -477,7 +480,8 @@ export class PlayScene {
 
   // 水飲み・噴水・池のふち。近づいたとき（はなれてから、また来たとき）に、ぺろぺろ飲む
   waterNear() {
-    return this.findProp(['water', 'fountain', 'waterServer'], 8) ?? (this.town.nearPond(this.cat.x, this.cat.y) ? 'pond' : null);
+    // デパートの ウォーターサーバーは そのままでは のめない（売る人が おいた 紙コップから）
+    return this.findProp(['water', 'fountain'], 8) ?? this.mizuuri.cupNear(this.cat) ?? (this.town.nearPond(this.cat.x, this.cat.y) ? 'pond' : null);
   }
 
   checkWater() {
@@ -507,6 +511,7 @@ export class PlayScene {
     const c = this.cat;
     this.faceTo(p);
     this.action = { kind: 'drink', t: 0, flavor, award: !flavor && this.t - this.state.lastDrink >= BAL.water.refill };
+    if (p?.type === 'paperCup') this.mizuuri.drunk(p); // 紙コップは のみおわったら なくなる
     this.fx.add(new PopText(c.x, c.y - 26, tr('play.drink'), '#2a70c0'));
     audio.sfx('drink');
   }
@@ -1017,7 +1022,14 @@ export class PlayScene {
       const F = BAL.faint;
       if (!a.moved && a.t >= F.fall + 0.4) {
         a.moved = true;
-        const h = this.town.stage.hospital;
+        // 病院の ない ところ（デパート）では、たすけて くれる 人（地図の rescuer）の 前で やすむ
+        const r = this.town.stage.rescuer && this.spawner.targets.find((t) => t.id === this.town.stage.rescuer);
+        const h = r ? { x: r.x, y: r.y + F.rescueY } : this.town.stage.hospital;
+        if (r) {
+          a.rescuer = r;
+          r.serveT = F.total; // しゃがんで 見て くれる（target.sprite）
+          this.fx.add(new PopText(r.x + 22, r.y - 30, tr('play.rescue'), UI.pink, 1.2));
+        }
         this.cat.x = this.cat.px = h.x;
         this.cat.y = this.cat.py = h.y;
         this.cat.dir = 'down';
@@ -1025,6 +1037,7 @@ export class PlayScene {
         st.thirst = 0;
       }
       if (a.t >= F.total) {
+        if (a.rescuer) a.rescuer.serveT = 0;
         this.action = null;
         this.fx.add(new PopText(this.cat.x, this.cat.y - 26, tr('play.recovered'), UI.orangeD));
         audio.sfx('recover');
@@ -1190,7 +1203,7 @@ export class PlayScene {
     else if (a.t >= F.fall + 0.4 && a.t < F.fall + 0.8) white = 1 - (a.t - F.fall - 0.4) / 0.4;
     if (a.t >= F.fall + 0.4) {
       const left = Math.max(0, Math.ceil(F.total - a.t));
-      const msg = tr('play.resting');
+      const msg = a.rescuer ? tr('play.restingRescue', { name: a.rescuer.def.name }) : tr('play.resting');
       const w = textWidth(msg, 'small') + 30;
       panel(ctx, Math.round(W / 2 - w / 2), 44, w, 14, UI.cream);
       drawText(ctx, msg, Math.round(W / 2 - w / 2) + 6, 47, { font: 'small', color: UI.ink });
@@ -1250,6 +1263,7 @@ export class PlayScene {
     things.push(...this.critters.things(ctx, cx, cy));
     things.push(...this.owners.things(ctx, cx, cy));
     things.push(...this.kuro.things(ctx, cx, cy));
+    things.push(...this.mizuuri.things(ctx, cx, cy));
     things.push({ y: this.cat.y, draw: () => this.drawCat(ctx, cx, cy) });
     this.drawZones(ctx, cx, cy);
     this.boss?.drawZone(ctx, cx, cy);

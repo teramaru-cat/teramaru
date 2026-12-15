@@ -129,7 +129,7 @@ export const AREAS = [
         // ここで初めて マネキン（人 そっくりだけど てらまりんぐ しても メロメロに ならない。1しゅうで ばれて 時間が むだに なる。2026-12-16 ユーザー）
         // まえの 2-2 おてらどおりは とうきょうの あさくさへ うつした。くろい スーツの こぶこぶこぶんの うわさも ここ
         map: DEPATO,
-        targets: { madam: 3, madamB: 3, shinshi: 3, tenin: 2, teninB: 1, uketsuke: 1, family: 2, olB: 2, grandma: 2 }, // マネキンは 地図の fixedTargets
+        targets: { madam: 3, madamB: 3, shinshi: 3, tenin: 2, teninB: 1, family: 2, olB: 2, grandma: 2 }, // マネキン・水うり・あんないの おねえさんは 地図の fixedTargets
         rules: { water: true, food: true, fever: true, strays: 2, catlover: 3 },
         intro: ['depato', 'kobunUwasa'],
         unlock: { after: 'ekimae', score: 2500 },

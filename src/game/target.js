@@ -112,6 +112,7 @@ export class Target {
   sprite() {
     const fr = SPR.people[this.id];
     if (this.state === 'sat') return fr[3] ?? fr[2] ?? fr[0]; // メロメロで すわりこんだ（こぶこぶこぶん）
+    if (this.serveT > 0) return fr[2] ?? fr[0]; // しゃがんで 紙コップを おく（デパートの 水うり。game/mizuuri.js）
     return this.moving ? fr[Math.floor(this.t * 6) % 2] : fr[0];
   }
 
