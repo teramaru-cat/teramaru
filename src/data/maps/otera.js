@@ -48,11 +48,11 @@ export const OTERA = {
   props: [
     // 山門（宝蔵門。参道を またぐ。くぐれる）と 神社の 鳥居
     { type: 'sanmon', x: 30 * T, y: 12 * T + 12 },
-    // かみなりもん（参道の 入り口。くぐれる）。alt は 絵が できるまでの かわり
-    { type: 'kaminarimon', alt: 'sanmon', x: 30 * T, y: 25 * T + 12 },
+    // かみなりもん（参道の 入り口。くぐれる）
+    { type: 'kaminarimon', x: 30 * T, y: 25 * T + 12 },
     // 五重塔（本堂の 左）と 常香炉（本堂の 前。けむりは コマ切りかえ）
-    { type: 'gojunoto', alt: 'tree', x: 17 * T + 8, y: 8 * T + 8 },
-    { type: 'jokoro', alt: 'tourou', x: 30 * T, y: 10 * T + 8 },
+    { type: 'gojunoto', x: 17 * T + 8, y: 8 * T + 8 },
+    { type: 'jokoro', x: 30 * T, y: 10 * T + 8 },
     { type: 'torii', x: 9 * T + 8, y: 8 * T + 4 },
     // 灯ろう（参道の 両がわ）
     ...[[25, 9], [34, 9]].map(([c, r]) => ({ type: 'tourou', ...at(c, r) })),

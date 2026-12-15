@@ -905,7 +905,7 @@ export class PlayScene {
 
   // あさくさの 観光客が てらまるの 写真を とった（フラッシュは なし）
   onPhoto(t) {
-    this.fx.add(new PopText(t.x, t.y - 40, tr('play.photo'), UI.ink, 0.9));
+    this.fx.add(new PopText(t.x, t.y - 52, tr('play.photo'), UI.ink, 0.9));
   }
 
   // あめちゃんの おばちゃんが てらまるに 気づいた

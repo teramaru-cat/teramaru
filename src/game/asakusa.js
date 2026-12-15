@@ -88,7 +88,8 @@ export class Asakusa {
     const r = this.r;
     const B = BAL.rickshaw;
     const d = PROPS.jinrikisha;
-    const hx = Math.round(r.x + r.dir * B.hand) - cx; // かじ棒の はし
+    const s = this.shafu();
+    const hx = Math.round(r.x + r.dir * (s?.rest ? -B.restBack : B.hand)) - cx; // かじ棒の はし（休む ときは 人力車を おろして 車夫さんの うしろへ）
     const gy = Math.round(r.y) - cy;
     if (d?.img) {
       const img = d.frames ? d.frames[Math.floor(r.anim * 8) % d.frames.length] : d.img;
