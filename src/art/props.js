@@ -4,6 +4,7 @@
 import { makeCanvas, fillCircle, fillEllipse } from '../core/renderer.js';
 import { makePerson } from './people.js';
 import { dohyoProp, tsuriyaneProp, masuProp } from './dohyo.js';
+import { escalatorProp, waterServerProp, pillarProp } from './depato.js';
 import { TARGETS } from '../data/targets.js';
 import { drawText } from '../core/text.js';
 
@@ -1172,5 +1173,8 @@ export function buildProps() {
     dohyo: dohyoProp(), // 大相撲の 会場の 土俵（art/dohyo.js。x, y は 輪の まん中）
     tsuriyane: tsuriyaneProp(), // 土俵の 上の つり屋根（x, y は 土俵と 同じ）
     masu: masuProp('#7a3a8a'), // ますせき（24×17。ざぶとん 4まい）
+    escalator: escalatorProp(), // デパートの エスカレーター（art/depato.js）
+    waterServer: waterServerProp(), // デパートの ウォーターサーバー（水のみ）
+    pillar: pillarProp(), // デパートの はしら（下に 麻ひも。爪とぎ）
   });
 }

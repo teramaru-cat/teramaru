@@ -2,6 +2,7 @@
 
 import { STAGES } from '../data/areas.js';
 import { PROPS } from '../art/props.js';
+import { drawDepatoFloor, drawBoutique, drawIsland, drawAnnai } from '../art/depato.js';
 import { makeCanvas, shade } from '../core/renderer.js';
 import { drawText, textWidth } from '../core/text.js';
 import { makeRng } from '../core/rng.js';
@@ -166,7 +167,8 @@ export class Town {
           x.fillRect(gx + 4, gy + 1, 1, 2);
         }
         // 家の中：床板・タイル・じゅうたん・壁
-        if (this.grid[r][col] === 'F') {
+        if (this.grid[r][col] === 'M') drawDepatoFloor(x, px, py, col, r); // デパートの 石の 床（art/depato.js）
+        else if (this.grid[r][col] === 'F') {
           // 板の床：横長の板が、段ごとに半分ずれて並ぶ（決まったパターン）
           x.fillStyle = t.base;
           x.fillRect(px, py, TILE, TILE); // 点々を消して、のっぺりした板に
@@ -680,6 +682,10 @@ function drawBuilding(x, b) {
   if (b.kind === 'home') { drawHome(x, b); return; }
   if (b.kind === 'station') { drawStation(x, b); return; }
   if (b.kind === 'temple' || b.kind === 'shrine') { drawTemple(x, b); return; }
+  // デパートの 中（art/depato.js）
+  if (b.kind === 'boutique') { drawBoutique(x, b, b.c * TILE, b.r * TILE, b.w * TILE, b.h * TILE); return; }
+  if (b.kind === 'island') { drawIsland(x, b, b.c * TILE, b.r * TILE, b.w * TILE, b.h * TILE); return; }
+  if (b.kind === 'annai') { drawAnnai(x, b, b.c * TILE, b.r * TILE, b.w * TILE, b.h * TILE); return; }
   const px = b.c * TILE;
   const py = b.r * TILE;
   const w = b.w * TILE;

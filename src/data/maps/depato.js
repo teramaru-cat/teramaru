@@ -3,7 +3,7 @@
 // まん中に エスカレーター（ぶつかる）、その 左右に しまの お店（コスメの カウンター・ほうせきの ショーケース）。
 // 下の まん中に 入り口と あんない カウンター、左下に 休けい スペース（ベンチと ウォーターサーバー）。
 // お店の 前や 通路に マネキン（fixedTargets。人 そっくりだけど てらまりんぐ しても メロメロに ならない）。
-// 絵（お店の 中・エスカレーター・ウォーターサーバー・マネキン）は ヴィジュアル班。いまは ある 絵で かり
+// 絵は ヴィジュアル班（art/depato.js：床・お店・エスカレーター・ウォーターサーバー・はしら）。人は まだ かり
 // 地面：M=石の床 X=かべ
 
 const T = 16;
@@ -28,22 +28,21 @@ export const DEPATO = {
   centerLines: [],
   buildings: [
     // 上の かべぞいの お店（前は 6だんめ）
-    { c: 1, r: 1, w: 7, h: 5, kind: 'shop', sign: 'fuku', ...BRAND, awning: '#2a2a32' },
-    { c: 8, r: 1, w: 7, h: 5, kind: 'shop', sign: 'bag', ...BRAND, awning: '#8a6a3a' },
-    { c: 15, r: 1, w: 7, h: 5, kind: 'shop', sign: 'cosme', ...BRAND, awning: '#d88aa0' },
-    { c: 22, r: 1, w: 7, h: 5, kind: 'shop', sign: 'hoseki', ...BRAND, awning: '#3a5a8a' },
-    { c: 29, r: 1, w: 7, h: 5, kind: 'shop', sign: 'kutsu', ...BRAND, awning: '#6a3a3a' },
-    { c: 36, r: 1, w: 7, h: 5, kind: 'shop', sign: 'tokei', ...BRAND, awning: '#4a4a52' },
+    { c: 1, r: 1, w: 7, h: 5, kind: 'boutique', sign: 'fuku', ...BRAND, awning: '#2a2a32' },
+    { c: 8, r: 1, w: 7, h: 5, kind: 'boutique', sign: 'bag', ...BRAND, awning: '#8a6a3a' },
+    { c: 15, r: 1, w: 7, h: 5, kind: 'boutique', sign: 'cosme', ...BRAND, awning: '#d88aa0' },
+    { c: 22, r: 1, w: 7, h: 5, kind: 'boutique', sign: 'hoseki', ...BRAND, awning: '#3a5a8a' },
+    { c: 29, r: 1, w: 7, h: 5, kind: 'boutique', sign: 'kutsu', ...BRAND, awning: '#6a3a3a' },
+    { c: 36, r: 1, w: 7, h: 5, kind: 'boutique', sign: 'tokei', ...BRAND, awning: '#4a4a52' },
     // しまの お店（前は 15だんめ）
-    { c: 5, r: 11, w: 8, h: 4, kind: 'shop', sign: 'cosme', ...BRAND, awning: '#e8a8b8' },
-    { c: 31, r: 11, w: 8, h: 4, kind: 'shop', sign: 'hoseki', ...BRAND, awning: '#3a5a8a' },
+    { c: 5, r: 11, w: 8, h: 4, kind: 'island', sign: 'cosme', ...BRAND, awning: '#e8a8b8' },
+    { c: 31, r: 11, w: 8, h: 4, kind: 'island', sign: 'hoseki', ...BRAND, awning: '#3a5a8a' },
     // あんない カウンター（入り口の 上）
-    { c: 19, r: 19, w: 6, h: 2, kind: 'shop', sign: 'annai', ...BRAND, awning: '#3a5a8a' },
+    { c: 19, r: 19, w: 6, h: 2, kind: 'annai', sign: 'annai', ...BRAND, awning: '#3a5a8a' },
   ],
   props: [
-    // エスカレーター（かり：カウンター。ヴィジュアル班が escalator を 作ったら おきかえる）
-    { type: 'counter', x: 20 * T + 8, y: 13 * T + 12 },
-    { type: 'counter', x: 23 * T + 8, y: 13 * T + 12 },
+    // エスカレーター（横から 見た 形。左下から 右上へ のぼる。ぶつかる）
+    { type: 'escalator', x: 22 * T, y: 15 * T + 12 },
     // かざりの 植木ばち
     ...[[1, 8], [42, 8], [14, 11], [29, 11], [1, 18], [42, 18], [17, 23], [26, 23]].map(([c, r]) => ({ type: 'flowerpot', ...at(c, r) })),
     // 休けい スペース（左下・右下）
@@ -51,13 +50,13 @@ export const DEPATO = {
     { type: 'bench', ...at(9, 21) },
     { type: 'bench', ...at(35, 21) },
     { type: 'bench', ...at(39, 21) },
-    // 水のみ（かり：水ざら。ウォーターサーバーに おきかえる）
-    { type: 'water', ...at(3, 23) },
-    { type: 'water', ...at(41, 23) },
-    { type: 'water', ...at(22, 9) },
-    // 爪とぎ（かり：電柱。館内の はしら などに おきかえる）
-    { type: 'scratch', ...at(15, 17), y: 17 * T + 12 },
-    { type: 'scratch', ...at(28, 17), y: 17 * T + 12 },
+    // 水のみ（ウォーターサーバー。手前の 水ざらで のむ）
+    { type: 'waterServer', ...at(3, 23) },
+    { type: 'waterServer', ...at(41, 23) },
+    { type: 'waterServer', ...at(22, 9) },
+    // 爪とぎ（白い 石の はしら。下に 麻ひも）
+    { type: 'pillar', ...at(15, 17), y: 17 * T + 12 },
+    { type: 'pillar', ...at(28, 17), y: 17 * T + 12 },
     // 猫砂
     { type: 'litter', ...at(1, 13) },
     { type: 'litter', ...at(42, 13) },
