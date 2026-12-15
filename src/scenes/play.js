@@ -477,7 +477,7 @@ export class PlayScene {
 
   // 水飲み・噴水・池のふち。近づいたとき（はなれてから、また来たとき）に、ぺろぺろ飲む
   waterNear() {
-    return this.findProp(['water', 'fountain'], 8) ?? (this.town.nearPond(this.cat.x, this.cat.y) ? 'pond' : null);
+    return this.findProp(['water', 'fountain', 'waterServer'], 8) ?? (this.town.nearPond(this.cat.x, this.cat.y) ? 'pond' : null);
   }
 
   checkWater() {
@@ -525,7 +525,7 @@ export class PlayScene {
     const enteredLitter = litter && !this.atLitter;
     this.atLitter = !!litter;
     if (enteredLitter && this.flavorReady('litter')) { this.startToilet(true); return; }
-    const pole = !R.scratch && this.findProp(['scratch', 'catTower'], 6);
+    const pole = !R.scratch && this.findProp(['scratch', 'catTower', 'pillar'], 6);
     const enteredPole = pole && !this.atPole;
     this.atPole = !!pole;
     if (enteredPole && this.flavorReady('scratch')) this.startScratch(true);
@@ -794,7 +794,7 @@ export class PlayScene {
     if (!this.rules.scratch) return;
     const st = this.state;
     if (st.scratch > 0 || this.t - st.lastScratch < BAL.scratch.again) return;
-    const p = this.findProp(['scratch'], 6);
+    const p = this.findProp(['scratch', 'pillar'], 6);
     if (p) this.startScratch(false);
   }
 

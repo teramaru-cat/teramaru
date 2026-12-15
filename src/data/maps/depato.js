@@ -36,7 +36,7 @@ export const DEPATO = {
     { c: 36, r: 1, w: 7, h: 5, kind: 'shop', sign: 'tokei', ...BRAND, awning: '#4a4a52' },
     // しまの お店（前は 15だんめ）
     { c: 5, r: 11, w: 8, h: 4, kind: 'shop', sign: 'cosme', ...BRAND, awning: '#e8a8b8' },
-    { c: 31, r: 11, w: 8, h: 4, kind: 'shop', sign: 'fuku', ...BRAND, awning: '#2a2a32' },
+    { c: 31, r: 11, w: 8, h: 4, kind: 'shop', sign: 'hoseki', ...BRAND, awning: '#3a5a8a' },
     // あんない カウンター（入り口の 上）
     { c: 19, r: 19, w: 6, h: 2, kind: 'shop', sign: 'annai', ...BRAND, awning: '#3a5a8a' },
   ],
