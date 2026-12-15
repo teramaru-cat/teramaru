@@ -22,6 +22,7 @@ import { JUTAKU } from './maps/jutaku.js';
 import { AKICHI } from './maps/akichi.js';
 import { EKIMAE } from './maps/ekimae.js';
 import { OTERA } from './maps/otera.js';
+import { DEPATO } from './maps/depato.js';
 import { HANKAGAI } from './maps/hankagai.js';
 import { HIROBA } from './maps/hiroba.js';
 import { YUKIGUNI } from './maps/yukiguni.js';
@@ -124,12 +125,13 @@ export const AREAS = [
       },
       {
         id: 'depato',
-        // デパート（高級）：服の 売り場に マネキン（人そっくりだけど てらまりんぐしても メロメロに ならない。だまされる）（これから。2026-12-16 ユーザー）
-        // まえの 2-2 おてらどおりは とうきょうの あさくさへ うつした
-        map: null,
-        targets: {},
+        // デパート（高級）：ブランドの お店・エスカレーター・あんない カウンター。マダム・しんし・店員さん・あんないの おねえさん。
+        // ここで初めて マネキン（人 そっくりだけど てらまりんぐ しても メロメロに ならない。1しゅうで ばれて 時間が むだに なる。2026-12-16 ユーザー）
+        // まえの 2-2 おてらどおりは とうきょうの あさくさへ うつした。くろい スーツの こぶこぶこぶんの うわさも ここ
+        map: DEPATO,
+        targets: { madam: 3, madamB: 3, shinshi: 3, tenin: 2, teninB: 1, uketsuke: 1, family: 2, olB: 2, grandma: 2 }, // マネキンは 地図の fixedTargets
         rules: { water: true, food: true, fever: true, strays: 2, catlover: 3 },
-        intro: ['depato'],
+        intro: ['depato', 'kobunUwasa'],
         unlock: { after: 'ekimae', score: 2500 },
       },
       {
@@ -141,7 +143,7 @@ export const AREAS = [
         targets: { salaryman: 5, ol: 3, olB: 3, yopparai: 4, yopparaiB: 4, yakitoriya: 2, yobikomi: 3, mama: 2, traveler: 1, travelerC: 1 }, // 夜の 繁華街は 人が 多い。お店の 前で 声を かける いざかやの よびこみ・スナックの ママも（19 → 28人。2026-12-14 ユーザー）
         rules: { water: true, food: true, fever: true, strays: 3, catlover: 2, owners: 2, kuro: true },
         intro: ['yoru', 'owner'],
-        unlock: { after: 'ekimae', score: 2500 }, // デパートが できたら { after: 'depato', score: 2500 } に する（前が じゅんびちゅうだと 条件が とんで 最初から 開くため）
+        unlock: { after: 'depato', score: 2500 },
       },
       {
         id: 'oyabun',

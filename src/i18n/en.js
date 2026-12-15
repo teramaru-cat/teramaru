@@ -85,6 +85,7 @@ export default {
   },
 
   play: {
+    mannequin: 'Mannequin...',
     loverCome: 'Kitty~!',
     loverTired: 'Huff, huff... too fast...',
     ownerHuh: 'Hm?',
@@ -144,6 +145,7 @@ export default {
   },
 
   ring: {
+    mannequin: 'It was a mannequin, nya...',
     lap: ['rub', 'rub rub', 'purr'],
     stomp: 'Watch your step!',
     bump: 'Bonk!',
@@ -270,7 +272,8 @@ export default {
     kuidaore: ['Food Street! So many people, nya!', 'The candy lady gives you candy if she catches you', 'but she talks a lot, so you are stuck for a while, nya.'],
     yuki: ['We warped up north, nya!', 'Everything is white... Ice is slippery, nya.', 'You can use Teramaru Voice (V) too, nya.'],
     otera: ['We made it to Asakusa in Tokyo, nya!', 'The temple is always lively, nya.', 'You can use Teramaru Voice (V) too, nya.'],
-    depato: ['This is a fancy department store, nya.', 'But lately, the Kobukobu Kobun in black', 'have been seen around here, nya...'],
+    depato: ['This is a fancy department store, nya.', 'Some mannequins look just like people.', "Don't get fooled, nya!"],
+    kobunUwasa: ['But lately, the Kobukobu Kobun in black', 'have been seen around town, nya...'],
     nextKey: 'OK: next',
     nextTouch: 'Tap: next',
   },
@@ -434,6 +437,14 @@ export default {
     odenya: { name: 'Oden Stall Guy', words: ['warm up, pal', 'the radish is good'] },
     yobikomi: { name: 'Izakaya Barker', words: ['come on in!', 'one drink?'] },
     mama: { name: 'Snack Bar Mama', words: ['oh, welcome', 'what a cute guest'] },
+    madam: { name: 'Madam', words: ['Oh, how cute', 'Come home with me?'] },
+    madamB: { name: 'Silver-Haired Madam', words: ['How lovely', 'There, there'] },
+    shinshi: { name: 'Gentleman', words: ['Hmm', 'A refined cat'] },
+    tenin: { name: 'Clerk', words: ['Welcome', 'It suits you'] },
+    teninB: { name: 'Shoe Clerk', words: ['Welcome', 'Take your time'] },
+    uketsuke: { name: 'Info Desk Clerk', words: ['Welcome', 'Hello there'] },
+    mannequin: { name: 'Stylish Lady', words: ['...', '...'] },
+    mannequinB: { name: 'Man in a Suit', words: ['...', '...'] },
     kurofuku: { name: 'Kobukobu Kobun', winText: 'Kobu~n...', words: ['kobu kobu', 'kobu~n'] },
     kurofukuB: { name: 'Kobun in a Red Tie', winText: 'Kobu~n...', words: ['kobu kobu', 'kobu~n'] },
     oyabun: { name: 'Oyaoya Oyabun', winText: 'Oyaoya~', words: ['oyaoya', 'there there'] },
@@ -460,6 +471,7 @@ export default {
   },
   sign: {
     bakery: 'BAKERY', fish: 'FISH', cafe: 'CAFE', books: 'BOOKS', flowers: 'FLOWERS', market: 'MARKET',
+    fuku: 'CLOTHES', bag: 'BAGS', cosme: 'COSMETICS', hoseki: 'JEWELRY', kutsu: 'SHOES', tokei: 'WATCHES', annai: 'INFO',
     hospital: 'HOSPITAL', ramen: 'RAMEN', pharmacy: 'PHARMACY', kiosk: 'KIOSK',
     konbini: 'MART', hotel: 'HOTEL', station: 'STATION',
     omiyage: 'GIFTS', dango: 'DANGO', senbei: 'CRACKERS', ocha: 'TEA',

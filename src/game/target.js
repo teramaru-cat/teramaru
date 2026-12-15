@@ -107,7 +107,7 @@ export class Target {
     this.wdir = { x: dx / d, y: dy / d };
   }
 
-  canRing() { return this.state === 'idle' && this.cooldown <= 0 && !this.charmed && !this.bossHold; }
+  canRing() { return this.state === 'idle' && this.cooldown <= 0 && !this.charmed && !this.bossHold && !this.revealed; } // revealed：マネキンと わかった
 
   sprite() {
     const fr = SPR.people[this.id];
@@ -230,7 +230,7 @@ export class Spawner {
     for (let r = 0; r < town.rows; r++) {
       for (let c = 0; c < town.cols; c++) {
         const g = town.grid[r][c];
-        if (g !== 'S' && g !== 'P' && g !== 'G' && g !== 'Y' && g !== 'D') continue; // Y：雪 D：すな（すなはま）
+        if (g !== 'S' && g !== 'P' && g !== 'G' && g !== 'Y' && g !== 'D' && g !== 'M') continue; // Y：雪 D：すな（すなはま） M：デパートの 床
         const x = c * TILE + TILE / 2;
         const y = r * TILE + TILE - 2;
         if (!town.blocked(x, y, FOOT_W + 4, FOOT_H + 4) && !inCrowdOut(town, x, y)) this.spots.push({ x, y });

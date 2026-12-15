@@ -148,7 +148,7 @@ export class RingingScene {
     if (this.big && this.updateBig(dt)) return;
     if (this.dohyo && this.updateDohyo(dt)) return;
     this.countLaps();
-    this.countPasses();
+    if (!this.def.mannequin) this.countPasses(); // マネキンは くぐっても TP なし
 
     const dur = this.def.durability;
     if (this.gauge >= dur - 1e-6) { this.startWin(); return; } // ハートがそろったら成功
@@ -614,6 +614,7 @@ export class RingingScene {
         if (Math.abs(L.acc) >= TAU) {
           L.acc -= Math.sign(L.acc) * TAU;
           L.laps++;
+          if (this.def.mannequin) { this.revealMannequin(); return; } // マネキン：1しゅうで ばれる（ハートは たまらない）
           if (this.play.punchOn() && this.punchCharge < BAL.punch.charge) {
             this.punchCharge++;
             if (this.punchCharge === BAL.punch.charge) { audio.sfx('yes'); this.fx.add(new PopText(this.cat.x, this.cat.y - 56, tr('ring.punchReady'), UI.red, 1.2)); }
@@ -663,6 +664,15 @@ export class RingingScene {
   }
 
   catCenter() { return { x: this.cat.x, y: this.cat.y - 16 }; }
+
+  // マネキンだった：ハートは なしで「マネキンだったにゃ…」→ 少し まって 街へ（デパート。targets.js の mannequin）
+  revealMannequin() {
+    if (this.result) return;
+    this.result = 'mannequin';
+    this.outWait = BAL.ring.mannequinWait;
+    audio.sfx('lose');
+    this.fx.add(new PopText(this.cat.x, this.cat.y - 50, tr('ring.mannequin'), UI.orangeD, BAL.ring.mannequinWait));
+  }
 
   startWin() {
     this.setPhase('win');

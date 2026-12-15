@@ -28,6 +28,8 @@ const GROUND = {
   K: { base: '#efe6d2', line: '#d6cab0', dot: ['#f4ecdc'] }, // 台所のタイル
   C: { base: '#d88a8a', line: '#c07070', dot: ['#e09a9a', '#cc7e7e'] }, // じゅうたん
   X: { base: '#e8dcc4', line: '#8a6a4a', dot: ['#e0d2b8'] }, // 壁（入れない）
+  // デパートの 中（かり。ヴィジュアル班）
+  M: { base: '#ece6dc', line: '#d8d0c2', dot: ['#f4f0e8', '#e2dace'] }, // つるつるの 石の床
 };
 const SOLID_GROUND = ['W', 'X', 'U'];
 

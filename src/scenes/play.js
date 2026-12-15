@@ -370,12 +370,20 @@ export class PlayScene {
     const t = this.spawner.touching(this.cat, (x) => this.guarded(x));
     if (t) {
       const mult = this.takeScratchBonus(t);
-      if (this.state.toilet > 0 && !t.def.noFever) this.autoRing(t, mult); // おやぶんには フィーバーが きかない
+      if (t.def.mannequin && this.state.toilet > 0) this.revealMannequin(t); // フィーバー中は さわっただけで マネキンと わかる
+      else if (this.state.toilet > 0 && !t.def.noFever) this.autoRing(t, mult); // おやぶんには フィーバーが きかない
       else {
         t.held = true; // てらまりんぐ中の相手（ボスねこが とらない）
         this.game.scenes.push(new RingingScene(this.game, this, t, mult));
       }
     }
+  }
+
+  // マネキンだと わかった：もう てらまりんぐ しない（target.canRing）。街でも ことばを 出す
+  revealMannequin(t) {
+    if (t.revealed) return;
+    t.revealed = true;
+    this.fx.add(new PopText(t.x, t.y - 40, tr('play.mannequin'), UI.orangeD, 1.4));
   }
 
   // ボス戦から、その 相手の てらまりんぐを はじめる（よこづな戦：セリフの あと すぐ）
@@ -1085,6 +1093,7 @@ export class PlayScene {
   // てらまりんぐが終わったとき（RingingScene から呼ばれる）
   onRingingEnd(target, won, result) {
     target.held = false;
+    if (result === 'mannequin') this.revealMannequin(target);
     if (won) this.charmAway(target);
     if (result === 'stomped') this.boss?.onStomped?.(); // おやぶんの 足ぶみで ふまれそうに なりすぎた → アウト
     if (result === 'oshidashi') this.boss?.onOut?.(); // よこづなの 土俵から 出た → まけ

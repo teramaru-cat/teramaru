@@ -85,6 +85,7 @@ export default {
   },
 
   play: {
+    mannequin: 'マネキン…',
     loverCome: 'ねこちゃ〜ん！',
     loverTired: 'はぁ はぁ… おいつけない…',
     ownerHuh: 'ん？',
@@ -144,6 +145,7 @@ export default {
   },
 
   ring: {
+    mannequin: 'マネキンだったにゃ…',
     lap: ['すりっ', 'すりすり', 'ゴロゴロ'],
     stomp: 'ふまれそう！',
     bump: 'ぶつかった！',
@@ -273,7 +275,8 @@ export default {
     kuidaore: ['くいだおれ どおりに ついたにゃ！ 人が いっぱい', 'あめちゃんの おばちゃんに つかまると あめちゃんを もらえる', 'でも おしゃべりが ながくて しばらく うごけないにゃ'],
     yuki: ['ワープで きたの くにへ きたにゃ！', 'いちめん まっしろ… こおりの うえは つるつる すべるにゃ', 'てらまるボイス（V）も つかえるにゃ'],
     otera: ['とうきょうの あさくさに ついたにゃ！', 'おてらの まえは いつも にぎやかにゃ', 'てらまるボイス（V）も つかえるにゃ'],
-    depato: ['ここは こうきゅうな デパートにゃ', 'でも さいきん くろい スーツの こぶこぶこぶんが', 'うろうろ してるって うわさにゃ…'],
+    depato: ['ここは こうきゅうな デパートにゃ', 'にんげん そっくりの マネキンも いるにゃ', 'だまされないように きを つけるにゃ'],
+    kobunUwasa: ['でも さいきん くろい スーツの こぶこぶこぶんが', 'まちを うろうろ してるって うわさにゃ…'],
     nextKey: 'けってい で つぎへ',
     nextTouch: 'タップで つぎへ',
   },
@@ -447,6 +450,15 @@ export default {
     odenya: { name: 'おでん屋台の おやじ', words: ['あったまって いきな', 'だいこん しみてるぜ'] },
     yobikomi: { name: 'いざかやの よびこみ', words: ['いらっしゃい！', 'いっぱい どう？'] },
     mama: { name: 'スナックの ママ', words: ['あら いらっしゃい', 'かわいい おきゃくさん'] },
+    madam: { name: 'マダム', words: ['あら かわいい', 'おうちに くる？'] },
+    madamB: { name: 'ぎんぱつの マダム', words: ['まあ すてき', 'よしよし'] },
+    shinshi: { name: 'しんし', words: ['ほう', 'じょうひんな ねこだ'] },
+    tenin: { name: '店員さん', words: ['いらっしゃいませ', 'おにあいです'] },
+    teninB: { name: 'くつ屋の 店員さん', words: ['いらっしゃいませ', 'ごゆっくり'] },
+    uketsuke: { name: 'あんないの おねえさん', words: ['いらっしゃいませ', 'ようこそ'] },
+    // マネキンは てらまりんぐ画面で ばれないように 人の 名前（ばれたら「マネキンだったにゃ…」）
+    mannequin: { name: 'おしゃれな おねえさん', words: ['……', '……'] },
+    mannequinB: { name: 'スーツの おにいさん', words: ['……', '……'] },
     kurofuku: { name: 'こぶこぶこぶん', winText: 'こぶ〜ん…', words: ['こぶこぶ', 'こぶ〜ん'] },
     kurofukuB: { name: 'あかい ネクタイの こぶこぶこぶん', winText: 'こぶ〜ん…', words: ['こぶこぶ', 'こぶ〜ん'] },
     oyabun: { name: 'おやおやおやぶん', winText: 'おやおや〜', words: ['おやおや', 'よしよし'] },
@@ -477,6 +489,7 @@ export default {
     bakery: 'パン', fish: 'さかな', cafe: 'カフェ', books: 'ほん', flowers: 'はな', market: 'スーパー',
     hospital: 'びょういん', ramen: 'ラーメン', pharmacy: 'くすり', kiosk: 'ばいてん',
     konbini: 'コンビニ', hotel: 'ホテル', station: 'えき',
+    fuku: 'ふく', bag: 'バッグ', cosme: 'コスメ', hoseki: 'ほうせき', kutsu: 'くつ', tokei: 'とけい', annai: 'あんない',
     omiyage: 'おみやげ', dango: 'だんご', senbei: 'せんべい', ocha: 'おちゃ',
     bar: 'バー', karaoke: 'カラオケ', izakaya: 'いざかや', snack: 'スナック', yakitori: 'やきとり', oden: 'おでん', game: 'ゲーム',
     takoyaki: 'たこやき', okonomiyaki: 'おこのみやき', kushikatsu: 'くしかつ', udon: 'うどん', kakigori: 'かきごおり', soba: 'そば', kaisen: 'うおいちば', surf: 'サーフショップ', uminoie: 'うみのいえ', yakisoba: 'やきそば', karaage: 'からあげ', frank: 'フランクフルト', ramune: 'ラムネ', ukiwa: 'うきわ', bisan: 'ビーサン', beer: 'ビール',
