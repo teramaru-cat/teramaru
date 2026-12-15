@@ -5,6 +5,7 @@
 import { makeCanvas, shade } from '../core/renderer.js';
 import { UI } from './palette.js';
 import { drawAnimalLeg, drawAnimalBody } from './animals.js';
+import { SHAFT } from './asakusa.js';
 
 export const INK = '#2a1d17';
 // エプロンの 長さ（look.apronLen）：hip＝こしまで | thigh＝ももの まん中 | knee＝ひざの 少し 下 | shin＝長ぐつの 上まで | feet＝足もとまで。
@@ -406,10 +407,16 @@ export function makeShafuRun(look, stride) {
     R(4, 6, 25, B); R(13, 15, 25, B);
     R(2, 5, 26, F); R(14, 15, 26, B);
     R(14, 17, 27, F);
+    // 走る ときは 前へ かたむく（頭を 2ドット・むねを 1ドット 前へ）
+    for (const [y0, y1, dx] of [[3, 12, 2], [13, 16, 1]]) {
+      const im = ctx.getImageData(0, y0, 20 - dx, y1 - y0 + 1);
+      ctx.clearRect(0, y0, 20, y1 - y0 + 1);
+      ctx.putImageData(im, dx, y0);
+    }
   }
   outline(c, ctx);
   // 手前の かじ棒（体の 前を 通る。人力車の 絵の かじ棒と 同じ 高さで つながる）と 横木。手は その 上から にぎる
-  ctx.fillStyle = '#3a2a24';
+  ctx.fillStyle = SHAFT;
   for (let x = 0; x <= 15; x++) ctx.fillRect(x, 10 + Math.floor((x + 7) / 3), 1, 2);
   ctx.fillRect(16, 16, 2, 4);
   ctx.fillStyle = S;

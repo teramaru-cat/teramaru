@@ -3,6 +3,7 @@
 import { STAGES } from '../data/areas.js';
 import { PROPS } from '../art/props.js';
 import { drawDepatoFloor, drawBoutique, drawIsland, drawAnnai } from '../art/depato.js';
+import { drawNakamise } from '../art/asakusa.js';
 import { makeCanvas, shade } from '../core/renderer.js';
 import { drawText, textWidth } from '../core/text.js';
 import { makeRng } from '../core/rng.js';
@@ -686,6 +687,7 @@ function drawBuilding(x, b) {
   // デパートの 中（art/depato.js）
   if (b.kind === 'boutique') { drawBoutique(x, b, b.c * TILE, b.r * TILE, b.w * TILE, b.h * TILE); return; }
   if (b.kind === 'island') { drawIsland(x, b, b.c * TILE, b.r * TILE, b.w * TILE, b.h * TILE); return; }
+  if (b.kind === 'nakamise') { drawNakamise(x, b, b.c * TILE, b.r * TILE, b.w * TILE, b.h * TILE); return; } // あさくさの なかみせ（art/asakusa.js）
   if (b.kind === 'annai') { drawAnnai(x, b, b.c * TILE, b.r * TILE, b.w * TILE, b.h * TILE); return; }
   const px = b.c * TILE;
   const py = b.r * TILE;
