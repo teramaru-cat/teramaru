@@ -500,7 +500,7 @@ export default {
     bakery: 'パン', fish: 'さかな', cafe: 'カフェ', books: 'ほん', flowers: 'はな', market: 'スーパー',
     hospital: 'びょういん', ramen: 'ラーメン', pharmacy: 'くすり', kiosk: 'ばいてん',
     konbini: 'コンビニ', hotel: 'ホテル', station: 'えき',
-    fuku: 'ニャネル', bag: 'ニャルメス', cosme: 'ディオーニャ', hoseki: 'ニャファニー', kutsu: 'フェラニャモ', tokei: 'ニャレックス', cosmeB: 'ニャンコーム', hosekiB: 'ニャルティエ', annai: 'あんない', // デパートの お店は ブランドの ねこ もじり（2026-12-16 ユーザー。名前だけ。ロゴや 色は まねない）
+    fuku: 'ニャネル', bag: 'ニャルメス', cosme: 'ディオーニャ', hoseki: 'ニャファニー', kutsu: 'フェラニャモ', tokei: 'ニャレックス', cosmeB: 'ニャンコム', hosekiB: 'ニャルティエ', annai: 'あんない', // デパートの お店は ブランドの ねこ もじり（2026-12-16 ユーザー。名前だけ。ロゴや 色は まねない）
     omiyage: 'おみやげ', dango: 'だんご', senbei: 'せんべい', ocha: 'おちゃ', ningyoyaki: '人形焼き', melonpan: 'メロンパン',
     bar: 'バー', karaoke: 'カラオケ', izakaya: 'いざかや', snack: 'スナック', yakitori: 'やきとり', oden: 'おでん', game: 'ゲーム',
     takoyaki: 'たこやき', okonomiyaki: 'おこのみやき', kushikatsu: 'くしかつ', udon: 'うどん', kakigori: 'かきごおり', soba: 'そば', kaisen: 'うおいちば', surf: 'サーフショップ', uminoie: 'うみのいえ', yakisoba: 'やきそば', karaage: 'からあげ', frank: 'フランクフルト', ramune: 'ラムネ', ukiwa: 'うきわ', bisan: 'ビーサン', beer: 'ビール',
