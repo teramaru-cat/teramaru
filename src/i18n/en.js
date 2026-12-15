@@ -482,7 +482,7 @@ export default {
   },
   sign: {
     bakery: 'BAKERY', fish: 'FISH', cafe: 'CAFE', books: 'BOOKS', flowers: 'FLOWERS', market: 'MARKET',
-    fuku: 'CLOTHES', bag: 'BAGS', cosme: 'COSMETICS', hoseki: 'JEWELRY', kutsu: 'SHOES', tokei: 'WATCHES', annai: 'INFO',
+    fuku: 'NYANEL', bag: 'NYERMES', cosme: 'DIONYA', hoseki: 'NYAFFANY', kutsu: 'FERRANYAMO', tokei: 'NYOLEX', annai: 'INFO',
     hospital: 'HOSPITAL', ramen: 'RAMEN', pharmacy: 'PHARMACY', kiosk: 'KIOSK',
     konbini: 'MART', hotel: 'HOTEL', station: 'STATION',
     omiyage: 'GIFTS', dango: 'DANGO', senbei: 'CRACKERS', ocha: 'TEA', ningyoyaki: 'NINGYO', melonpan: 'MELONPAN',
