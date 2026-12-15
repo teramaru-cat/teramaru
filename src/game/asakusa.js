@@ -92,11 +92,12 @@ export class Asakusa {
     const hx = Math.round(r.x + r.dir * (s?.rest ? -B.restBack : B.hand)) - cx; // かじ棒の はし（休む ときは 人力車を おろして 車夫さんの うしろへ）
     const gy = Math.round(r.y) - cy;
     if (d?.img) {
-      const img = d.frames ? d.frames[Math.floor(r.anim * 8) % d.frames.length] : d.img;
+      const v = r.moving && d.ride ? d.ride : d; // 走って いる ときは お客さんを のせた 絵（ride。絵が 上に 高いぶん oy も 大きい）
+      const img = v.frames ? v.frames[Math.floor(r.anim * 8) % v.frames.length] : v.img;
       ctx.save();
       ctx.translate(hx, 0);
       if (r.dir < 0) ctx.scale(-1, 1);
-      ctx.drawImage(img, -d.ox, gy - d.oy);
+      ctx.drawImage(img, -v.ox, gy - v.oy);
       ctx.restore();
       return;
     }

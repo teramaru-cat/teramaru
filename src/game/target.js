@@ -98,6 +98,7 @@ export class Target {
 
   leave(fromX, fromY) {
     // ランドマーク（ベンチなど）は去らずに、しばらく休むだけ
+    if (this.def.once) { this.done = true; return; } // 1回 メロメロに したら おわり（あさくさの 風神・雷神。その場に のこる）
     if (!this.def.leaves) { this.cooldown = BAL.town.landmarkRest; return; }
     this.state = 'leaving';
     this.leaveT = 0;
@@ -107,7 +108,7 @@ export class Target {
     this.wdir = { x: dx / d, y: dy / d };
   }
 
-  canRing() { return this.state === 'idle' && this.cooldown <= 0 && !this.charmed && !this.bossHold && !this.revealed && !this.busy; } // revealed：マネキンと わかった。busy：人力車を ひいて 走って いる（game/asakusa.js）
+  canRing() { return this.state === 'idle' && this.cooldown <= 0 && !this.charmed && !this.bossHold && !this.revealed && !this.busy && !this.done; } // revealed：マネキンと わかった。busy：人力車を ひいて 走って いる（game/asakusa.js）
 
   sprite() {
     const fr = SPR.people[this.id];
@@ -242,6 +243,12 @@ export class Spawner {
     // 建物に stalls が あれば、はばを その数で 等分して、左から じゅんに それぞれの shop の 前（海の家：看板は うみのいえ、左と 右で 別の お店）
     this.shopSpots = {};
     for (const b of town.stage.buildings) {
+      // 横を むいた お店（あさくさの なかみせ face: east | west）：店先の 横の 1マス（参道の はし）
+      if (b.sign && (b.face === 'east' || b.face === 'west')) {
+        const x = b.face === 'east' ? (b.c + b.w) * TILE + TILE / 2 : b.c * TILE - TILE / 2;
+        (this.shopSpots[b.sign] ??= []).push({ x, y: (b.r + b.h) * TILE - 4 });
+        continue;
+      }
       const y0 = (b.r + b.h) * TILE;
       const parts = b.stalls ?? (b.sign ? [{ shop: b.sign }] : []);
       parts.forEach((p, i) => {

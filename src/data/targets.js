@@ -1034,6 +1034,41 @@ export const TARGETS = {
     wander: 10,
     onedari: { base: 0.40, perTp: 0.010 },
   },
+  // 風神・雷神（あさくさ）：かみなりもんの 左右の 部屋の 像（地図の fixedTargets）。うごかない。てらまりんぐ できる（ハート 5つ）。
+  //   1回 メロメロに すると おわり（once：その場に のこって もう てらまりんぐ しない）。ご飯は 持っていない、おねだりも なし。
+  //   門の 絵より 手前に 描く（sortAfter）。絵は ヴィジュアル班（SPR.people.fujin・raijin と かまっての 大きい 絵）。look は かり
+  raijin: {
+    kind: 'human',
+    durability: 5,
+    tp: 24,
+    drops: null,
+    motion: 'still',
+    legs: [{ x: -18, y: 0, r: 8 }, { x: 18, y: 0, r: 8 }],
+    look: { skin: '#d84a3a', hair: '#2a2a30', top: '#e8c040', bottom: '#e8c040', shoes: '#2a2a30', garment: 'coat' },
+    fixed: true,
+    once: true,
+    sortAfter: 8,
+    leaves: false,
+    canOnedari: false,
+    scratchBonus: false,
+    onedari: { base: 0, perTp: 0 },
+  },
+  fujin: {
+    kind: 'human',
+    durability: 5,
+    tp: 24,
+    drops: null,
+    motion: 'still',
+    legs: [{ x: -18, y: 0, r: 8 }, { x: 18, y: 0, r: 8 }],
+    look: { skin: '#5aa06a', hair: '#2a2a30', top: '#e8c040', bottom: '#e8c040', shoes: '#2a2a30', garment: 'coat' },
+    fixed: true,
+    once: true,
+    sortAfter: 8,
+    leaves: false,
+    canOnedari: false,
+    scratchBonus: false,
+    onedari: { base: 0, perTp: 0 },
+  },
   // 車夫さん（あさくさ）：人力車を ひいて 道路を 行ったり 来たり（game/asakusa.js。地図の fixedTargets と rickshaw）。
   //   走っている あいだは てらまりんぐ できず、ぶつかると はじかれる。かみなりもんの 前で 止まって いる ときだけ てらまりんぐ できる。
   //   メロメロに すると 人力車を おろして しばらく 休む（その場で。SPR.people.shafu[2]）→ また 走りだす。look は かり

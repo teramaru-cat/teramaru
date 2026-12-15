@@ -422,6 +422,8 @@ export default {
     melonpanya: { name: 'メロンパン屋さん', words: ['サクサクだよ', 'いい においでしょ'] },
     kankokyaku: { name: '外国からの 観光客', words: ['キュート！', 'ワンモア フォト！'] },
     kankokyakuB: { name: '外国からの 観光客', words: ['ワオ！', 'ニャンコ〜'] },
+    raijin: { name: '雷神さま', winText: 'ゴロゴロ…', words: ['ゴロゴロ', 'ゴロ〜ン'] },
+    fujin: { name: '風神さま', winText: 'そよそよ〜…', words: ['そよそよ', 'ふわ〜'] },
     shafu: { name: '車夫さん', words: ['ひとやすみ', 'のって いくかい？'] },
     yopparai: { name: 'よっぱらいの 会社員', words: ['ういっく', 'ねこちゃ〜ん'] },
     yopparaiB: { name: 'メガネの よっぱらい', words: ['ういっく', 'もう 一けん…'] },
@@ -501,7 +503,7 @@ export default {
     hospital: 'びょういん', ramen: 'ラーメン', pharmacy: 'くすり', kiosk: 'ばいてん',
     konbini: 'コンビニ', hotel: 'ホテル', station: 'えき',
     fuku: 'ニャネル', bag: 'ニャルメス', cosme: 'ディオーニャ', hoseki: 'ニャファニー', kutsu: 'オニツカ ニャイガー', tokei: 'ニャレックス', cosmeB: 'ニャンコム', hosekiB: 'ニャルティエ', annai: 'あんない', // デパートの お店は ブランドの ねこ もじり（2026-12-16 ユーザー。名前だけ。ロゴや 色は まねない）
-    omiyage: 'おみやげ', dango: 'だんご', senbei: 'せんべい', ocha: 'おちゃ', ningyoyaki: '人形焼き', melonpan: 'メロンパン',
+    omiyage: 'おみやげ', dango: 'だんご', senbei: 'せんべい', ocha: 'おちゃ', ningyoyaki: '人形焼き', melonpan: 'メロンパン', okoshi: '雷おこし', agemanju: '揚げまん', tenugui: 'てぬぐい', sensu: 'せんす', kimono: 'きもの',
     bar: 'バー', karaoke: 'カラオケ', izakaya: 'いざかや', snack: 'スナック', yakitori: 'やきとり', oden: 'おでん', game: 'ゲーム',
     takoyaki: 'たこやき', okonomiyaki: 'おこのみやき', kushikatsu: 'くしかつ', udon: 'うどん', kakigori: 'かきごおり', soba: 'そば', kaisen: 'うおいちば', surf: 'サーフショップ', uminoie: 'うみのいえ', yakisoba: 'やきそば', karaage: 'からあげ', frank: 'フランクフルト', ramune: 'ラムネ', ukiwa: 'うきわ', bisan: 'ビーサン', beer: 'ビール',
   },

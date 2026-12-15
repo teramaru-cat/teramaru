@@ -30,15 +30,19 @@ export const OTERA = {
   buildings: [
     { c: 22, r: 0, w: 16, h: 8, kind: 'temple' }, // 本堂
     { c: 6, r: 1, w: 7, h: 5, kind: 'shrine' }, // 神社
-    // なかみせ（参道の 両がわ。2れつ）
-    { c: 13, r: 13, w: 7, h: 5, kind: 'shop', sign: 'omiyage', wall: '#f2e8d4', roof: '#4a4a52', awning: '#7a4a9a' },
-    { c: 20, r: 13, w: 7, h: 5, kind: 'shop', sign: 'dango', wall: '#f2e8d4', roof: '#4a4a52', awning: '#d86a8a' },
-    { c: 33, r: 13, w: 7, h: 5, kind: 'shop', sign: 'senbei', wall: '#f2e8d4', roof: '#4a4a52', awning: '#c87a3a' },
-    { c: 40, r: 13, w: 7, h: 5, kind: 'shop', sign: 'ocha', wall: '#f2e8d4', roof: '#4a4a52', awning: '#3a8a5a' },
-    { c: 13, r: 19, w: 7, h: 5, kind: 'shop', sign: 'melonpan', wall: '#f2e8d4', roof: '#4a4a52', awning: '#e8a040' },
-    { c: 20, r: 19, w: 7, h: 5, kind: 'shop', sign: 'omiyage', wall: '#f2e8d4', roof: '#4a4a52', awning: '#3a5a9a' },
-    { c: 33, r: 19, w: 7, h: 5, kind: 'shop', sign: 'dango', wall: '#f2e8d4', roof: '#4a4a52', awning: '#d86a8a' },
-    { c: 40, r: 19, w: 7, h: 5, kind: 'shop', sign: 'ningyoyaki', wall: '#f2e8d4', roof: '#4a4a52', awning: '#c8402a' },
+    // なかみせ（ほんものの ならび方。2026-12-16 ユーザー 案A）：参道の 両がわに 4×3 の お店を すき間なく つなげ、どれも 参道を むく（face。絵は art/asakusa.js）。
+    // お店の 人は 参道の はし（店先の 前）に 立つ（target.js の shopSpots）。看板は たて書きで 4字まで
+    ...[['ningyoyaki', '#c8402a'], ['okoshi', '#e0a030'], ['senbei', '#c87a3a'], ['omiyage', '#7a4a9a']].map(([sign, awning], i) => ({ c: 23, r: 13 + i * 3, w: 4, h: 3, kind: 'nakamise', face: 'east', sign, awning })),
+    ...[['agemanju', '#8a5a3a'], ['dango', '#d86a8a'], ['tenugui', '#3a5a9a'], ['sensu', '#3a8a5a']].map(([sign, awning], i) => ({ c: 33, r: 13 + i * 3, w: 4, h: 3, kind: 'nakamise', face: 'west', sign, awning })),
+    // その 外がわの お店（南を むく）
+    { c: 14, r: 13, w: 4, h: 3, kind: 'nakamise', sign: 'kimono', awning: '#d86a8a' },
+    { c: 18, r: 13, w: 4, h: 3, kind: 'nakamise', sign: 'ocha', awning: '#3a8a5a' },
+    { c: 38, r: 13, w: 4, h: 3, kind: 'nakamise', sign: 'senbei', awning: '#c87a3a' },
+    { c: 42, r: 13, w: 4, h: 3, kind: 'nakamise', sign: 'omiyage', awning: '#3a5a9a' },
+    { c: 14, r: 19, w: 4, h: 3, kind: 'nakamise', sign: 'omiyage', awning: '#7a4a9a' },
+    { c: 18, r: 19, w: 4, h: 3, kind: 'nakamise', sign: 'melonpan', awning: '#e8a040' },
+    { c: 38, r: 19, w: 4, h: 3, kind: 'nakamise', sign: 'dango', awning: '#d86a8a' },
+    { c: 42, r: 19, w: 4, h: 3, kind: 'nakamise', sign: 'ocha', awning: '#3a8a5a' },
     // 道路の 下
     { c: 2, r: 29, w: 11, h: 4, kind: 'hospital', sign: 'hospital', wall: '#fafafa', roof: '#8fb8c8' },
     { c: 16, r: 29, w: 8, h: 4, kind: 'shop', sign: 'konbini', wall: '#f4f4f0', roof: '#5a8a5a', awning: '#3aa060' },
@@ -93,6 +97,9 @@ export const OTERA = {
     // 常香炉の まわりで けむりを あびている 人
     { id: 'grandma', x: 30 * T - 28, y: 10 * T + 10 },
     { id: 'kankokyakuB', x: 30 * T + 28, y: 10 * T + 10 },
+    // かみなりもんの 左右の 部屋の 像（てらまりんぐ できる。1回 メロメロに したら おわり）。門の 絵の 部屋は 空
+    { id: 'raijin', x: 30 * T - 35, y: 25 * T + 5 },
+    { id: 'fujin', x: 30 * T + 35, y: 25 * T + 5 },
   ],
   start: at(30, 19), // かみなりもん（21〜25だんめ）に かくれない ところ
   hospital: at(7, 33),

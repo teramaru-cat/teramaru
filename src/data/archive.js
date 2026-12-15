@@ -9,7 +9,7 @@ export const ZUKAN = [
   'greengrocer', 'fishmonger', 'butcher', 'baker', // しょうてんがい
   'ol', 'olB', 'student', 'studentB', 'studentC', 'traveler', 'travelerC', // えきまえ
   'madam', 'madamB', 'shinshi', 'tenin', 'teninB', 'uketsuke', 'mizuuri', 'mizuuriB', // デパート（マネキンは のせない）
-  'monk', 'kimono', 'kimonoB', 'dangoya', 'omiyageya', 'ningyoyakiya', 'melonpanya', 'kankokyaku', 'kankokyakuB', 'shafu', // あさくさ（まえの おてらどおり）
+  'monk', 'kimono', 'kimonoB', 'dangoya', 'omiyageya', 'ningyoyakiya', 'melonpanya', 'kankokyaku', 'kankokyakuB', 'shafu', 'raijin', 'fujin', // あさくさ（まえの おてらどおり）
   'yopparai', 'yopparaiB', 'yakitoriya', // よるの はんかがい
   'ramenya', 'odenya', 'yobikomi', 'mama', 'kurofuku', 'kurofukuB', 'oyabun', // おやおやおやぶん（まよなかの ひろば）
   'yokozuna', // どすこい よこづな（すもうの かいじょう）
