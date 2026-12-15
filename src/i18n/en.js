@@ -269,7 +269,8 @@ export default {
     umibe: ['The southern beach! So warm, nya!', 'The waves come in and go out, nya.', 'You move slowly in the waves, so be careful, nya.', 'Bump into a crab and you get bounced back, nya.'],
     kuidaore: ['Food Street! So many people, nya!', 'The candy lady gives you candy if she catches you', 'but she talks a lot, so you are stuck for a while, nya.'],
     yuki: ['We warped up north, nya!', 'Everything is white... Ice is slippery, nya.', 'You can use Teramaru Voice (V) too, nya.'],
-    otera: ['Temple Street is always lively, nya.', 'But lately, the Kobukobu Kobun in black', 'have been seen around here, nya...'],
+    otera: ['We made it to Asakusa in Tokyo, nya!', 'The temple is always lively, nya.', 'You can use Teramaru Voice (V) too, nya.'],
+    depato: ['This is a fancy department store, nya.', 'But lately, the Kobukobu Kobun in black', 'have been seen around here, nya...'],
     nextKey: 'OK: next',
     nextTouch: 'Tap: next',
   },
@@ -362,7 +363,7 @@ export default {
   },
 
   area: { tutorial: 'Tutorial', kinjo: 'Neighborhood', machinaka: 'Downtown', tokyo: 'Tokyo', nippon: 'Japan Trip' },
-  stage: { home: "Teramaru's House", jutaku: 'Homes', park: 'Park', shotengai: 'Shops', bossneko: 'Boss Cat', ekimae: 'Station', otera: 'Temple Street', hankagai: 'Night Town', oyabun: 'Oyaoya Oyabun', harajuku: 'Harajuku', ueno: 'Ueno', akihabara: 'Akihabara', yukiguni: 'Snow Country', kuidaore: 'Food Street', umibe: 'Southern Beach', yokozuna: 'Dosukoi Yokozuna', renshu: 'Punch Practice' },
+  stage: { home: "Teramaru's House", jutaku: 'Homes', park: 'Park', shotengai: 'Shops', bossneko: 'Boss Cat', ekimae: 'Station', otera: 'Asakusa', depato: 'Department Store', hankagai: 'Night Town', oyabun: 'Oyaoya Oyabun', ueno: 'Ueno', akihabara: 'Akihabara', yukiguni: 'Snow Country', kuidaore: 'Food Street', umibe: 'Southern Beach', yokozuna: 'Dosukoi Yokozuna', renshu: 'Punch Practice' },
 
   kind: {
     human: { winText: 'Smitten!', words: ['purr', 'pet pet'] },

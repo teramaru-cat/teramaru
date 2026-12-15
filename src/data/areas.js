@@ -123,13 +123,13 @@ export const AREAS = [
         unlock: { after: 'bossneko', win: true },
       },
       {
-        id: 'otera',
-        // おてらどおり：お寺の けいだいと、参道の なかみせ（おみやげ屋さん）。
-        // きものの 観光客（立っているだけ）・お坊さん・だんご屋さん・おみやげ屋さん・鳩。ねこずきの人は 3人に ふえる
-        map: OTERA,
-        targets: { kimono: 3, kimonoB: 3, monk: 2, dangoya: 2, omiyageya: 2, pigeons: 3, traveler: 1, travelerC: 1, grandma: 2, grandpa: 2 },
+        id: 'depato',
+        // デパート（高級）：服の 売り場に マネキン（人そっくりだけど てらまりんぐしても メロメロに ならない。だまされる）（これから。2026-12-16 ユーザー）
+        // まえの 2-2 おてらどおりは とうきょうの あさくさへ うつした
+        map: null,
+        targets: {},
         rules: { water: true, food: true, fever: true, strays: 2, catlover: 3 },
-        intro: ['otera'],
+        intro: ['depato'],
         unlock: { after: 'ekimae', score: 2500 },
       },
       {
@@ -141,7 +141,7 @@ export const AREAS = [
         targets: { salaryman: 5, ol: 3, olB: 3, yopparai: 4, yopparaiB: 4, yakitoriya: 2, yobikomi: 3, mama: 2, traveler: 1, travelerC: 1 }, // 夜の 繁華街は 人が 多い。お店の 前で 声を かける いざかやの よびこみ・スナックの ママも（19 → 28人。2026-12-14 ユーザー）
         rules: { water: true, food: true, fever: true, strays: 3, catlover: 2, owners: 2, kuro: true },
         intro: ['yoru', 'owner'],
-        unlock: { after: 'otera', score: 2500 },
+        unlock: { after: 'ekimae', score: 2500 }, // デパートが できたら { after: 'depato', score: 2500 } に する（前が じゅんびちゅうだと 条件が とんで 最初から 開くため）
       },
       {
         id: 'oyabun',
@@ -160,15 +160,18 @@ export const AREAS = [
   },
   {
     // とうきょう：おやおやおやぶんに 勝ったあと、ウィルニャが「ファクタ」に 気づいて はじめての ワープで 来る（まちなかは 歩いて 行ける 町のまま）。
-    // ワープで 来るので 順番に 意味は ない。さいごの ボスは 国技館の「どすこい よこづな」（勝つと てらまるパンチを おぼえる）
+    // あさくさ（まちなかから うつした おてらどおり）・うえの・あきはばら。ワープで 来るので 順番に 意味は ない。さいごの ボスは 国技館の「どすこい よこづな」（勝つと てらまるパンチを おぼえる）
     id: 'tokyo',
     stages: [
       {
-        id: 'harajuku',
-        // はらじゅく：細い 通りに 人が ぎゅうぎゅう。おしゃれな 若い人・クレープを 持った人・観光客（これから）
-        map: null,
-        targets: {},
-        rules: { water: true, food: true, fever: true, voice: true, strays: 2, catlover: 2 },
+        id: 'otera',
+        // あさくさ（id は まえの おてらどおりの まま。保存データの ため）：お寺の けいだいと、参道の なかみせ（おみやげ屋さん）。
+        // まちなかの 2-2 から うつした（2026-12-16 ユーザー）。かみなりもん・人力車などは これから
+        // きものの 観光客（立っているだけ）・お坊さん・だんご屋さん・おみやげ屋さん・鳩。ねこずきの人は 3人に ふえる
+        map: OTERA,
+        targets: { kimono: 3, kimonoB: 3, monk: 2, dangoya: 2, omiyageya: 2, pigeons: 3, traveler: 1, travelerC: 1, grandma: 2, grandpa: 2 },
+        rules: { water: true, food: true, fever: true, voice: true, strays: 2, catlover: 3 },
+        intro: ['otera'],
         unlock: { after: 'oyabun', win: true },
       },
       {
@@ -177,7 +180,7 @@ export const AREAS = [
         map: null,
         targets: {},
         rules: { water: true, food: true, fever: true, voice: true, strays: 2, catlover: 2 },
-        unlock: { after: 'harajuku', score: 3000 },
+        unlock: { after: 'otera', score: 3000 },
       },
       {
         id: 'akihabara',
@@ -198,7 +201,7 @@ export const AREAS = [
         targets: {},
         rules: { water: false, food: false, fever: false, scratch: false, onedari: false, voice: false },
         intro: ['yokozuna'],
-        unlock: { after: 'oyabun', win: true }, // とうきょうの 3ステージが できたら { after: 'akihabara', score: 3000 } に する（前が じゅんびちゅうだと 条件が とんで 最初から 開くため）
+        unlock: { after: 'otera', score: 3000 }, // うえの・あきはばらが できたら { after: 'akihabara', score: 3000 } に する（前が じゅんびちゅうだと 条件が とんで 最初から 開くため）
       },
     ],
   },

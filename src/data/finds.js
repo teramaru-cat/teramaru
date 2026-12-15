@@ -13,7 +13,7 @@ export const FINDS = [
   { id: 'hane', stages: ['park', 'bossneko', 'otera'] },
   { id: 'pin', stages: ['shotengai', 'jutaku', 'ekimae', 'otera', 'hankagai', 'yukiguni'] },
   { id: 'kippu', stages: ['ekimae'] }, // きっぷ（えきまえ だけ）
-  { id: 'omamori', stages: ['otera'] }, // おまもり（おてらどおり だけ）
+  { id: 'omamori', stages: ['otera'] }, // おまもり（あさくさ だけ）
 ];
 
 export const FINDS_PER_PLAY = 2;
