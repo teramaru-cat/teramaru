@@ -183,7 +183,8 @@ export class YokozunaBattle {
     this.throwZabuton();
     this.say(tr('yokozuna.win'), () => {
       if (!this.punchLearned) this.teachPunch(); // つっぱりを 見ないで 勝った（ほぼ ない）ときも おぼえる
-      this.finish(true);
+      if (this.dialog) { const d = this.dialog; const prev = d.done; d.done = () => { prev?.(); this.say(tr('yokozuna.after'), () => this.finish(true), 'voice'); }; return; }
+      this.say(tr('yokozuna.after'), () => this.finish(true), 'voice'); // ウィルニャ：つぎは にっぽん たびへ
     });
   }
 

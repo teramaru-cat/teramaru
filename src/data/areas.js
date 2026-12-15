@@ -7,7 +7,7 @@
 //   id      … 半角の名前（保存データのベストスコアなどに使う。あとから変えない）
 //   名前    … src/i18n/<言語>.js の stage.<id>（エリアは area.<id>）
 //   map     … 街の地図（src/data/maps/）。まだ作っていないステージは null（「じゅんびちゅう」になる）
-//   boss    … ボス戦なら true（ボスねこ）か 'oyabun'（おやおやおやぶん）
+//   boss    … ボス戦なら true（ボスねこ）か 'oyabun'（おやおやおやぶん）か 'yokozuna'（どすこい よこづな）
 //   tutorial… チュートリアルなら true（時間なし。流れは src/game/tutorial.js。おわったら結果発表なしでステージ選択へ）
 //   targets … 出てくるターゲットと人数 { id: 人数 }（id は src/data/targets.js）
 //   rules   … 使えるしくみ（下の RULES を土台に、ちがうところだけ書く）
@@ -159,8 +159,52 @@ export const AREAS = [
     ],
   },
   {
-    // にっぽん たび：おやおやおやぶんに もらった きっぷで、日本の いろいろな 土地へ。旅らしい 明るい ふんいき。
-    // さいごの ボスは 土俵の 上の「どすこい よこづな」（勝つと てらまるパンチを おぼえる）
+    // とうきょう：おやおやおやぶんに 勝ったあと、ウィルニャが「ファクタ」に 気づいて はじめての ワープで 来る（まちなかは 歩いて 行ける 町のまま）。
+    // ワープで 来るので 順番に 意味は ない。さいごの ボスは 国技館の「どすこい よこづな」（勝つと てらまるパンチを おぼえる）
+    id: 'tokyo',
+    stages: [
+      {
+        id: 'harajuku',
+        // はらじゅく：細い 通りに 人が ぎゅうぎゅう。おしゃれな 若い人・クレープを 持った人・観光客（これから）
+        map: null,
+        targets: {},
+        rules: { water: true, food: true, fever: true, voice: true, strays: 2, catlover: 2 },
+        unlock: { after: 'oyabun', win: true },
+      },
+      {
+        id: 'ueno',
+        // うえの：公園と 動物園の 前。パンダを 見に きた 家族・美術館の 人・鳩・屋台（これから）
+        map: null,
+        targets: {},
+        rules: { water: true, food: true, fever: true, voice: true, strays: 2, catlover: 2 },
+        unlock: { after: 'harajuku', score: 3000 },
+      },
+      {
+        id: 'akihabara',
+        // あきはばら：電気街の 看板・ゲームの 通り・ロボットの 店（あとの ロボット エリアの 前ぶれ）（これから）
+        map: null,
+        targets: {},
+        rules: { water: true, food: true, fever: true, voice: true, strays: 2, catlover: 2 },
+        unlock: { after: 'ueno', score: 3000 },
+      },
+      {
+        id: 'yokozuna',
+        boss: 'yokozuna',
+        // どすこい よこづな（game/yokozuna.js）：スカイツリーで 少し あそんで「のぼろう」→ 上から 国技館が 見えて「ファクタの けはい」→ ワープ（これから）。
+        //：すもうの かいじょうで 大きな おすもうさんと。はじめの セリフの あと すぐ てらまりんぐ画面（土俵）。
+        // 土俵から 出たら「おしだし」で まけ（1回で。2026-12-14 ユーザー）。しこで すべる。ハートが 半分で ほんき（つっぱり）。
+        // はじめての つっぱりを 見たあと てらまるパンチを おぼえる。お水・ご飯・ほかの猫は なし（ずっと 土俵の 上）
+        map: DOHYO,
+        targets: {},
+        rules: { water: false, food: false, fever: false, scratch: false, onedari: false, voice: false },
+        intro: ['yokozuna'],
+        unlock: { after: 'oyabun', win: true }, // とうきょうの 3ステージが できたら { after: 'akihabara', score: 3000 } に する（前が じゅんびちゅうだと 条件が とんで 最初から 開くため）
+      },
+    ],
+  },
+  {
+    // にっぽん たび：ワープで 日本の いろいろな 土地へ（沖縄・大阪・北海道・京都）。旅らしい 明るい ふんいき。
+    // さいごの ボスは 富士山の コノハナノサクヤヒメ（これから。ゴロニャンを おぼえる）
     id: 'nippon',
     stages: [
       {
@@ -171,7 +215,7 @@ export const AREAS = [
         targets: { skier: 2, skierB: 2, yukikaki: 3, tabibito: 2, grandma: 1, yukiko: 2, yukikoB: 2, onsenkyaku: 2, onsenkyakuB: 2, amazakeya: 1, odenya: 1 }, // スキーの人は 8 → 4（2026-12-13 ユーザー：多すぎ）。雪の 町は 人が すくなめ（23 → 20人。2026-12-14）
         rules: { water: true, food: true, fever: true, voice: true, strays: 2, catlover: 2 },
         intro: ['yuki'],
-        unlock: { after: 'oyabun', win: true },
+        unlock: { after: 'yokozuna', win: true },
       },
       {
         id: 'kuidaore',
@@ -192,18 +236,6 @@ export const AREAS = [
         rules: { water: true, food: true, fever: true, voice: true, strays: 2, catlover: 2, critters: 10 },
         intro: ['umibe'],
         unlock: { after: 'kuidaore', score: 3000 },
-      },
-      {
-        id: 'yokozuna',
-        boss: 'yokozuna',
-        // どすこい よこづな（game/yokozuna.js）：すもうの かいじょうで 大きな おすもうさんと。はじめの セリフの あと すぐ てらまりんぐ画面（土俵）。
-        // 土俵から 出たら「おしだし」で まけ（1回で。2026-12-14 ユーザー）。しこで すべる。ハートが 半分で ほんき（つっぱり）。
-        // はじめての つっぱりを 見たあと てらまるパンチを おぼえる。お水・ご飯・ほかの猫は なし（ずっと 土俵の 上）
-        map: DOHYO,
-        targets: {},
-        rules: { water: false, food: false, fever: false, scratch: false, onedari: false, voice: false },
-        intro: ['yokozuna'],
-        unlock: { after: 'umibe', score: 3500 },
       },
     ],
   },

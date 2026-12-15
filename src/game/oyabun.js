@@ -203,7 +203,8 @@ export class OyabunBattle {
     if (t === this.boss) {
       t.charmed = true;
       audio.sfx('best');
-      this.say(tr('oyabun.win'), () => this.finish(true));
+      // おやぶんの セリフ → ウィルニャ（ファクタ・ワープ）
+      this.dialog = { pages: [...tr('oyabun.win').map((lines) => ({ lines, who: 'oyabun' })), ...tr('oyabun.facta').map((lines) => ({ lines, who: 'voice' }))], i: 0, t: 0, done: () => this.finish(true) };
       return;
     }
     if (this.kobun.includes(t)) {
