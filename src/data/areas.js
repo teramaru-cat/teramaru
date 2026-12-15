@@ -168,10 +168,10 @@ export const AREAS = [
       {
         id: 'otera',
         // あさくさ（id は まえの おてらどおりの まま。保存データの ため）：お寺の けいだいと、参道の なかみせ（おみやげ屋さん）。
-        // まちなかの 2-2 から うつした（2026-12-16 ユーザー）。かみなりもん・人力車などは これから
-        // きものの 観光客（立っているだけ）・お坊さん・だんご屋さん・おみやげ屋さん・鳩。ねこずきの人は 3人に ふえる
+        // まちなかの 2-2 から うつした（2026-12-16 ユーザー）。かみなりもん・人力車（game/asakusa.js）・五重塔・常香炉
+        // きものの 観光客（立っているだけ）・お坊さん・だんご屋さん・おみやげ屋さん・人形焼き屋さん・メロンパン屋さん・外国からの 観光客（写真を とる）・鳩。ねこずきの人は 3人
         map: OTERA,
-        targets: { kimono: 3, kimonoB: 3, monk: 2, dangoya: 2, omiyageya: 2, pigeons: 3, traveler: 1, travelerC: 1, grandma: 2, grandpa: 2 },
+        targets: { kimono: 3, kimonoB: 3, monk: 2, dangoya: 2, omiyageya: 2, ningyoyakiya: 1, melonpanya: 1, kankokyaku: 2, kankokyakuB: 1, pigeons: 3, traveler: 1, grandma: 2, grandpa: 2 },
         rules: { water: true, food: true, fever: true, voice: true, strays: 2, catlover: 3 },
         intro: ['otera'],
         unlock: { after: 'oyabun', win: true },

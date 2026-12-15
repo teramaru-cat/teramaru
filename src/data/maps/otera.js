@@ -1,7 +1,8 @@
 // 街の地図：あさくさ（3-1。まえの おてらどおり）
 // 上は お寺の けいだい（玉砂利）。まん中に 本堂、左に 小さな 神社と 鳥居、右に 池（ふちで 水が のめる）。
-// 本堂から 下へ 石だたみの 参道。とちゅうに 山門。参道の 両がわに おみやげ屋さんが ならぶ（なかみせ）。
-// いちばん下を 道路が 横切り、その下に 病院と お店。
+// ほんものと 同じ ならび：道路 → かみなりもん → なかみせ（参道の 両がわの お店）→ 山門（宝蔵門）→ 常香炉 → 本堂。本堂の 左に 五重塔。
+// いちばん下を 道路が 横切り、人力車が 行ったり 来たり する（rickshaw。game/asakusa.js）。その下に 病院と お店。
+// 2026-12-16 ユーザー：かみなりもん・人力車・五重塔と 常香炉・外国からの 観光客・人形焼き・メロンパン を 入れる
 // 地面：S=歩道 R=道路 G=芝生 J=玉砂利 I=石だたみ W=池
 
 const T = 16;
@@ -34,10 +35,10 @@ export const OTERA = {
     { c: 20, r: 13, w: 7, h: 5, kind: 'shop', sign: 'dango', wall: '#f2e8d4', roof: '#4a4a52', awning: '#d86a8a' },
     { c: 33, r: 13, w: 7, h: 5, kind: 'shop', sign: 'senbei', wall: '#f2e8d4', roof: '#4a4a52', awning: '#c87a3a' },
     { c: 40, r: 13, w: 7, h: 5, kind: 'shop', sign: 'ocha', wall: '#f2e8d4', roof: '#4a4a52', awning: '#3a8a5a' },
-    { c: 13, r: 19, w: 7, h: 5, kind: 'shop', sign: 'ocha', wall: '#f2e8d4', roof: '#4a4a52', awning: '#3a8a5a' },
+    { c: 13, r: 19, w: 7, h: 5, kind: 'shop', sign: 'melonpan', wall: '#f2e8d4', roof: '#4a4a52', awning: '#e8a040' },
     { c: 20, r: 19, w: 7, h: 5, kind: 'shop', sign: 'omiyage', wall: '#f2e8d4', roof: '#4a4a52', awning: '#3a5a9a' },
     { c: 33, r: 19, w: 7, h: 5, kind: 'shop', sign: 'dango', wall: '#f2e8d4', roof: '#4a4a52', awning: '#d86a8a' },
-    { c: 40, r: 19, w: 7, h: 5, kind: 'shop', sign: 'omiyage', wall: '#f2e8d4', roof: '#4a4a52', awning: '#7a4a9a' },
+    { c: 40, r: 19, w: 7, h: 5, kind: 'shop', sign: 'ningyoyaki', wall: '#f2e8d4', roof: '#4a4a52', awning: '#c8402a' },
     // 道路の 下
     { c: 2, r: 29, w: 11, h: 4, kind: 'hospital', sign: 'hospital', wall: '#fafafa', roof: '#8fb8c8' },
     { c: 16, r: 29, w: 8, h: 4, kind: 'shop', sign: 'konbini', wall: '#f4f4f0', roof: '#5a8a5a', awning: '#3aa060' },
@@ -45,16 +46,21 @@ export const OTERA = {
     { c: 47, r: 29, w: 10, h: 4, kind: 'apart', sign: 'hotel', wall: '#dcd8e8', roof: '#6a6a8a' },
   ],
   props: [
-    // 山門（参道を またぐ。くぐれる）と 神社の 鳥居
+    // 山門（宝蔵門。参道を またぐ。くぐれる）と 神社の 鳥居
     { type: 'sanmon', x: 30 * T, y: 12 * T + 12 },
+    // かみなりもん（参道の 入り口。くぐれる）。alt は 絵が できるまでの かわり
+    { type: 'kaminarimon', alt: 'sanmon', x: 30 * T, y: 25 * T + 12 },
+    // 五重塔（本堂の 左）と 常香炉（本堂の 前。けむりは コマ切りかえ）
+    { type: 'gojunoto', alt: 'tree', x: 17 * T + 8, y: 8 * T + 8 },
+    { type: 'jokoro', alt: 'tourou', x: 30 * T, y: 10 * T + 8 },
     { type: 'torii', x: 9 * T + 8, y: 8 * T + 4 },
     // 灯ろう（参道の 両がわ）
-    ...[[25, 9], [34, 9], [27, 25], [32, 25]].map(([c, r]) => ({ type: 'tourou', ...at(c, r) })),
+    ...[[25, 9], [34, 9]].map(([c, r]) => ({ type: 'tourou', ...at(c, r) })),
     ...[[7, 7], [11, 7]].map(([c, r]) => ({ type: 'tourou', ...at(c, r) })),
     // けいだいの 木
-    ...[[3, 1], [15, 2], [18, 6], [41, 1], [53, 2], [53, 9], [16, 10], [42, 10], [5, 10]].map(([c, r]) => ({ type: 'tree', ...at(c, r) })),
+    ...[[3, 1], [14, 2], [41, 1], [53, 2], [53, 9], [16, 10], [42, 10], [5, 10]].map(([c, r]) => ({ type: 'tree', ...at(c, r) })),
     // 参道の そばの ベンチ（みせの 前）
-    { type: 'bench', ...at(19, 9) },
+    { type: 'bench', ...at(22, 10) },
     { type: 'bench', ...at(40, 9) },
     // 爪とぎ（電柱）
     { type: 'scratch', ...at(11, 12), y: 12 * T + 12 },
@@ -80,6 +86,14 @@ export const OTERA = {
     { type: 'bicycle', ...at(26, 32) },
     { type: 'bicycle', ...at(34, 32) },
   ],
-  start: at(30, 24),
+  // 人力車（車夫さんは fixedTargets の shafu）：道路の まん中を x0〜x1 で 行ったり 来たり、かみなりもんの 前 stopX で 止まる
+  rickshaw: { y: 27 * T + 10, x0: 4 * T, x1: 56 * T, stopX: 30 * T + 40 },
+  fixedTargets: [
+    { id: 'shafu', x: 4 * T, y: 27 * T + 10 },
+    // 常香炉の まわりで けむりを あびている 人
+    { id: 'grandma', x: 30 * T - 28, y: 10 * T + 10 },
+    { id: 'kankokyakuB', x: 30 * T + 28, y: 10 * T + 10 },
+  ],
+  start: at(30, 23),
   hospital: at(7, 33),
 };

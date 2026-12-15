@@ -95,6 +95,8 @@ export default {
     ice: 'つるっ！',
     wave: 'ちゃぷ',
     kani: 'チョキン！',
+    rickshaw: 'ガラガラッ！', // あさくさの 人力車に ぶつかった
+    photo: 'パシャ！', // あさくさの 観光客が 写真を とった
     yadokari: 'コツン！',
     obachanCome: 'あら〜 ねこちゃん！',
     obachanTalk: ['あめちゃん あげよか', 'どっから きたん？', 'かいらしい かおして〜', 'ほな これも もってき'],
@@ -276,7 +278,7 @@ export default {
     umibe: ['みなみの うみべに ついたにゃ！ あったか〜い', 'なみが みちたり ひいたり するにゃ', 'なみに はいると おそくなるから きをつけるにゃ', 'カニや ヤドカリに ぶつかると はじかれるにゃ'],
     kuidaore: ['くいだおれ どおりに ついたにゃ！ 人が いっぱい', 'あめちゃんの おばちゃんに つかまると あめちゃんを もらえる', 'でも おしゃべりが ながくて しばらく うごけないにゃ'],
     yuki: ['ワープで きたの くにへ きたにゃ！', 'いちめん まっしろ… こおりの うえは つるつる すべるにゃ', 'てらまるボイス（V）も つかえるにゃ'],
-    otera: ['とうきょうの あさくさに ついたにゃ！', 'おてらの まえは いつも にぎやかにゃ', 'てらまるボイス（V）も つかえるにゃ'],
+    otera: ['とうきょうの あさくさに ついたにゃ！', 'かみなりもんの まえは いつも にぎやかにゃ', 'じんりきしゃは はしって いる ときに ぶつかると はじかれるにゃ', 'かみなりもんの まえで とまって いる ときに てらまりんぐ するにゃ', 'てらまるボイス（V）も つかえるにゃ'],
     depato: ['ここは こうきゅうな デパートにゃ', 'にんげん そっくりの マネキンも いるにゃ', 'だまされないように きを つけるにゃ'],
     kobunUwasa: ['でも さいきん くろい スーツの こぶこぶこぶんが', 'まちを うろうろ してるって うわさにゃ…'],
     nextKey: 'けってい で つぎへ',
@@ -416,6 +418,11 @@ export default {
     kimonoB: { name: 'あおい きものの人' },
     dangoya: { name: 'だんご屋さん' },
     omiyageya: { name: 'おみやげ屋さん' },
+    ningyoyakiya: { name: '人形焼き屋さん', words: ['やきたてだよ', 'あったかいよ'] },
+    melonpanya: { name: 'メロンパン屋さん', words: ['サクサクだよ', 'いい においでしょ'] },
+    kankokyaku: { name: '外国からの 観光客', words: ['キュート！', 'ワンモア フォト！'] },
+    kankokyakuB: { name: '外国からの 観光客', words: ['ワオ！', 'ニャンコ〜'] },
+    shafu: { name: '車夫さん', words: ['ひとやすみ', 'のって いくかい？'] },
     yopparai: { name: 'よっぱらいの 会社員', words: ['ういっく', 'ねこちゃ〜ん'] },
     yopparaiB: { name: 'メガネの よっぱらい', words: ['ういっく', 'もう 一けん…'] },
     yakitoriya: { name: 'やきとり屋さん' },
@@ -486,7 +493,7 @@ export default {
   },
   item: {
     bread: '食パン', onigiri: 'おにぎり', candy: 'お菓子', fish: 'おさかな',
-    meat: 'ほねつき肉', tomato: 'トマト', jerky: 'ジャーキー', crumbs: 'パンくず', ekiben: 'えきべん', dango: 'おだんご', manju: 'おまんじゅう', okashi: 'おかしの はこ', yakitori: 'やきとり', yakiimo: 'やきいも', amazake: 'あまざけ', onsentamago: 'おんせんたまご', ramen: 'ラーメン', oden: 'おでん', takoyaki: 'たこやき', okonomiyaki: 'おこのみやき', ame: 'あめちゃん', kakigori: 'いちごの かきごおり', kakigoriB: 'メロンの かきごおり', kakigoriC: 'ブルーハワイの かきごおり', yakisoba: 'やきそば', karaage: 'からあげ', frank: 'フランクフルト', ramune: 'ラムネ', kaisendon: 'かいせんどん',
+    meat: 'ほねつき肉', tomato: 'トマト', jerky: 'ジャーキー', crumbs: 'パンくず', ekiben: 'えきべん', dango: 'おだんご', manju: 'おまんじゅう', okashi: 'おかしの はこ', ningyoyaki: '人形焼き', melonpan: 'メロンパン', yakitori: 'やきとり', yakiimo: 'やきいも', amazake: 'あまざけ', onsentamago: 'おんせんたまご', ramen: 'ラーメン', oden: 'おでん', takoyaki: 'たこやき', okonomiyaki: 'おこのみやき', ame: 'あめちゃん', kakigori: 'いちごの かきごおり', kakigoriB: 'メロンの かきごおり', kakigoriC: 'ブルーハワイの かきごおり', yakisoba: 'やきそば', karaage: 'からあげ', frank: 'フランクフルト', ramune: 'ラムネ', kaisendon: 'かいせんどん',
   },
   // 街の看板
   sign: {
@@ -494,7 +501,7 @@ export default {
     hospital: 'びょういん', ramen: 'ラーメン', pharmacy: 'くすり', kiosk: 'ばいてん',
     konbini: 'コンビニ', hotel: 'ホテル', station: 'えき',
     fuku: 'ふく', bag: 'バッグ', cosme: 'コスメ', hoseki: 'ほうせき', kutsu: 'くつ', tokei: 'とけい', annai: 'あんない',
-    omiyage: 'おみやげ', dango: 'だんご', senbei: 'せんべい', ocha: 'おちゃ',
+    omiyage: 'おみやげ', dango: 'だんご', senbei: 'せんべい', ocha: 'おちゃ', ningyoyaki: '人形焼き', melonpan: 'メロンパン',
     bar: 'バー', karaoke: 'カラオケ', izakaya: 'いざかや', snack: 'スナック', yakitori: 'やきとり', oden: 'おでん', game: 'ゲーム',
     takoyaki: 'たこやき', okonomiyaki: 'おこのみやき', kushikatsu: 'くしかつ', udon: 'うどん', kakigori: 'かきごおり', soba: 'そば', kaisen: 'うおいちば', surf: 'サーフショップ', uminoie: 'うみのいえ', yakisoba: 'やきそば', karaage: 'からあげ', frank: 'フランクフルト', ramune: 'ラムネ', ukiwa: 'うきわ', bisan: 'ビーサン', beer: 'ビール',
   },

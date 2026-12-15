@@ -980,6 +980,77 @@ export const TARGETS = {
     look: { skin: '#e8b890', hair: '#2a2a30', hat: 'band', bandColor: '#f6f2ea', top: '#3a4a6a', apron: '#d86a8a', bottom: '#3a4a6a', shoes: '#3a2a20', garment: 'apron' },
     onedari: { base: 0.35, perTp: 0.010 },
   },
+  // 人形焼き屋さん（あさくさ）：なかみせの 人形焼きの お店の 前に 立つ。人形焼きを 落とす（look は かり。ヴィジュアル班）
+  ningyoyakiya: {
+    kind: 'human',
+    durability: 3,
+    tp: 9,
+    drops: { item: 'ningyoyaki', count: 4 },
+    shop: 'ningyoyaki',
+    motion: 'stomp',
+    period: 2.0,
+    legs: [{ x: -18, y: 0, r: 7 }, { x: 18, y: 0, r: 7 }],
+    look: { skin: '#f0c8a0', hair: '#3a2a24', hat: 'band', bandColor: '#f6f2ea', top: '#6a3a2a', apron: '#c8402a', bottom: '#3a2a24', shoes: '#3a2a20', garment: 'apron' },
+    onedari: { base: 0.35, perTp: 0.010 },
+  },
+  // メロンパン屋さん（あさくさ）：なかみせの メロンパンの お店の 前に 立つ。メロンパンを 落とす（look は かり）
+  melonpanya: {
+    kind: 'human',
+    durability: 3,
+    tp: 10,
+    drops: { item: 'melonpan', count: 3 },
+    shop: 'melonpan',
+    motion: 'stomp',
+    period: 2.4,
+    legs: [{ x: -16, y: 0, r: 7 }, { x: 16, y: 0, r: 7 }],
+    look: { skin: '#f6d0b0', hair: '#5a3a28', ponytail: true, hat: 'kerchief', capColor: '#a8c858', top: '#f6f2ea', apron: '#e8a040', bottom: '#5a4a3a', shoes: '#3a2a20', garment: 'apron' },
+    onedari: { base: 0.35, perTp: 0.010 },
+  },
+  // 外国からの 観光客（あさくさ）：キャップと リュック、首から カメラ。てらまるを 見つけると カメラを かまえて「パシャ！」（game/asakusa.js。フラッシュは なし）。
+  //   photo：写真を とる 人（SPR.people[id][2] が カメラを かまえる コマ）。人形焼きを 落とす。look は かり（ヴィジュアル班）
+  kankokyaku: {
+    kind: 'human',
+    durability: 3,
+    tp: 11,
+    drops: { item: 'ningyoyaki', count: 2 },
+    motion: 'stomp',
+    period: 1.8,
+    legs: [{ x: -16, y: 0, r: 7 }, { x: 16, y: 0, r: 7 }],
+    look: { skin: '#f2d2b8', hair: '#c89a50', male: true, hat: 'cap', capColor: '#d84040', top: '#3a9a6a', shortSleeve: true, bottom: '#c8b48a', shorts: true, legs: '#f2d2b8', shoes: '#f6f2ea', garment: 'coat', camera: '#3a3a42' },
+    photo: true,
+    wander: 10,
+    onedari: { base: 0.40, perTp: 0.010 },
+  },
+  kankokyakuB: {
+    kind: 'human',
+    durability: 3,
+    tp: 11,
+    drops: { item: 'melonpan', count: 2 },
+    motion: 'stomp',
+    period: 1.8,
+    legs: [{ x: -14, y: 0, r: 6 }, { x: 14, y: 0, r: 6 }],
+    look: { skin: '#8a5a3a', hair: '#2a2a30', longHair: true, hat: 'cap', capColor: '#3a6ac8', top: '#f0d040', shortSleeve: true, bottom: '#3a5a8a', legs: '#8a5a3a', shoes: '#f6f2ea', garment: 'coat', camera: '#3a3a42' },
+    photo: true,
+    wander: 10,
+    onedari: { base: 0.40, perTp: 0.010 },
+  },
+  // 車夫さん（あさくさ）：人力車を ひいて 道路を 行ったり 来たり（game/asakusa.js。地図の fixedTargets と rickshaw）。
+  //   走っている あいだは てらまりんぐ できず、ぶつかると はじかれる。かみなりもんの 前で 止まって いる ときだけ てらまりんぐ できる。
+  //   メロメロに すると 人力車を おろして しばらく 休む（その場で。SPR.people.shafu[2]）→ また 走りだす。look は かり
+  shafu: {
+    kind: 'human',
+    durability: 3,
+    tp: 14,
+    drops: null,
+    motion: 'still',
+    legs: [{ x: -16, y: 0, r: 7 }, { x: 16, y: 0, r: 7 }],
+    look: { skin: '#d8a070', hair: '#2a2a30', hat: 'band', bandColor: '#f6f2ea', top: '#2a2a36', shortSleeve: true, bottom: '#2a2a36', shoes: '#2a2a30', garment: 'coat' },
+    fixed: true,
+    rickshaw: true,
+    leaves: false,
+    canOnedari: false,
+    onedari: { base: 0, perTp: 0 },
+  },
   // てらまるの飼い主（チュートリアルの家だけ）。家の中をゆっくり歩く。メロメロにしても去らない
   ownerA: {
     kind: 'human',
@@ -1094,6 +1165,8 @@ export const ITEMS = {
   ramune: { fp: 2 }, // ラムネ（海の家）
   kaisendon: { fp: 6 }, // かいせんどん（魚市場の おじさん。1こで おなか たっぷり）
   okashi: { fp: 3 }, // おかしの はこ（デパートの マダム・しんし）
+  ningyoyaki: { fp: 2 }, // 人形焼き（あさくさの 人形焼き屋さん・観光客）
+  melonpan: { fp: 3 }, // メロンパン（あさくさの メロンパン屋さん・観光客）
 };
 
 // 落とす 食べものの id（drops.item が ならびなら i ばんめを じゅんばんに）

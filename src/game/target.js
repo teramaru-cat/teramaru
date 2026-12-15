@@ -107,12 +107,13 @@ export class Target {
     this.wdir = { x: dx / d, y: dy / d };
   }
 
-  canRing() { return this.state === 'idle' && this.cooldown <= 0 && !this.charmed && !this.bossHold && !this.revealed; } // revealed：マネキンと わかった
+  canRing() { return this.state === 'idle' && this.cooldown <= 0 && !this.charmed && !this.bossHold && !this.revealed && !this.busy; } // revealed：マネキンと わかった。busy：人力車を ひいて 走って いる（game/asakusa.js）
 
   sprite() {
     const fr = SPR.people[this.id];
     if (this.state === 'sat') return fr[3] ?? fr[2] ?? fr[0]; // メロメロで すわりこんだ（こぶこぶこぶん）
-    if (this.serveT > 0) return fr[2] ?? fr[0]; // しゃがんで 紙コップを おく（デパートの 水うり。game/mizuuri.js）
+    if (this.rest) return fr[2] ?? fr[0]; // メロメロで 人力車を おろして 休む（あさくさの 車夫さん。game/asakusa.js）
+    if (this.serveT > 0) return fr[2] ?? fr[0]; // カメラを かまえる（あさくさの 観光客）も この コマ。しゃがんで 紙コップを おく（デパートの 水うり。game/mizuuri.js）
     return this.moving ? fr[Math.floor(this.t * 6) % 2] : fr[0];
   }
 

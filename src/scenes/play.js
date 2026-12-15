@@ -17,6 +17,7 @@ import { Strays } from '../game/othercat.js';
 import { claimMove, moveVector, drawSticks } from '../game/control.js';
 import { Effects, PopText, Absorb, heartAbsorb } from '../game/effects.js';
 import { WaterSellers } from '../game/mizuuri.js';
+import { Asakusa } from '../game/asakusa.js';
 import { liveScore } from '../game/score.js';
 import { RingingScene } from './ringing.js';
 import { KamatteScene } from './kamatte.js';
@@ -105,6 +106,7 @@ export class PlayScene {
     this.finds = new Finds(this.stage.tutorial ? [] : this.spawner.spots, stageId, game.save.archive?.items ?? {}, this.cat);
     this.lovers = new CatLovers(this, this.spawner.spots, s); // ねこずきの人（まちなか〜。rules.catlover。はじめから 街に いる）
     this.obachans = new Obachans(this, this.spawner.spots, s); // あめちゃんの おばちゃん（くいだおれ どおり〜。rules.obachan）
+    this.asakusa = new Asakusa(this); // あさくさの 人力車と 観光客の 写真
     this.mizuuri = new WaterSellers(this); // デパートの ウォーターサーバーの 売る人（紙コップで 水を くれる）
     this.owners = new Owners(this, this.spawner.spots, s); // ライトで さがしている かいぬしさん（rules.owners。みつかったら おしまい）
     this.kuro = new Kuro(this); // くろい スーツの 2人組（rules.kuro）
@@ -304,6 +306,7 @@ export class PlayScene {
       this.spawner.update(dt, this.cat);
       this.strays.update(dt, this.town, this.spawner.targets, this.cat);
       this.critters.update(dt, this.cat, this.town, false);
+      if (!['drink', 'scratch', 'toilet', 'found'].includes(this.action?.kind)) this.asakusa.update(dt, false);
       // ねこずきの人は 時間が 進んでいる間だけ 動く（水飲み・爪とぎ・トイレの 動きの間は かたまる）
       if (!['drink', 'scratch', 'toilet', 'found'].includes(this.action?.kind)) {
         this.lovers.update(dt, this.cat, this.town, this.view(), false);
@@ -338,6 +341,9 @@ export class PlayScene {
     // カニ・ヤドカリに ぶつかったら 少し はじかれる
     const critter = this.critters.update(dt, this.cat, this.town, true);
     if (critter) { this.startKnock(critter); return; }
+    // あさくさの 人力車に ぶつかったら はじかれる
+    const cart = this.asakusa.update(dt, true);
+    if (cart) { this.startKnock(cart, tr('play.rickshaw')); return; }
     this.followCamera(dt);
     this.spawner.update(dt, this.cat);
     this.strays.update(dt, this.town, this.spawner.targets, this.cat);
@@ -886,15 +892,20 @@ export class PlayScene {
   }
 
   // カニ・ヤドカリに ぶつかった：はんたいがわへ 少し はじかれる（その間は 動かせない）
-  startKnock(k) {
+  startKnock(k, text) {
     const C = BAL.critter;
     const dx = this.cat.x - k.x;
     const dy = this.cat.y - k.y;
     const d = Math.hypot(dx, dy) || 1;
     this.action = { kind: 'knock', t: 0, vx: (dx / d) * C.knock, vy: (dy / d) * C.knock };
     this.cat.stop();
-    this.fx.add(new PopText(this.cat.x, this.cat.y - 30, tr(k.kind === 'kani' ? 'play.kani' : 'play.yadokari'), UI.red, 0.8));
+    this.fx.add(new PopText(this.cat.x, this.cat.y - 30, text ?? tr(k.kind === 'kani' ? 'play.kani' : 'play.yadokari'), UI.red, 0.8));
     audio.sfx('poke');
+  }
+
+  // あさくさの 観光客が てらまるの 写真を とった（フラッシュは なし）
+  onPhoto(t) {
+    this.fx.add(new PopText(t.x, t.y - 40, tr('play.photo'), UI.ink, 0.9));
   }
 
   // あめちゃんの おばちゃんが てらまるに 気づいた
@@ -1264,6 +1275,7 @@ export class PlayScene {
     things.push(...this.owners.things(ctx, cx, cy));
     things.push(...this.kuro.things(ctx, cx, cy));
     things.push(...this.mizuuri.things(ctx, cx, cy));
+    things.push(...this.asakusa.things(ctx, cx, cy));
     things.push({ y: this.cat.y, draw: () => this.drawCat(ctx, cx, cy) });
     this.drawZones(ctx, cx, cy);
     this.boss?.drawZone(ctx, cx, cy);
@@ -1491,7 +1503,8 @@ export class PlayScene {
     const x = Math.round(p.x - d.ox) - cx;
     const y = Math.round(p.y - d.oy) - cy;
     if (x > screen.W || y > screen.H || x + d.img.width < 0 || y + d.img.height < 0) return;
-    ctx.drawImage(d.img, x, y);
+    const img = d.frames ? d.frames[Math.floor(this.t / 0.3) % d.frames.length] : d.img; // コマ切りかえ（あさくさの 常香炉の けむり）
+    ctx.drawImage(img, x, y);
   }
 
   drawCat(ctx, cx, cy) {

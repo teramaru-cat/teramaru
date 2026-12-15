@@ -64,7 +64,8 @@ export class Town {
       if (b.kind === 'home') { this.homes.push(homeShape(b)); continue; }
       for (let r = b.r; r < b.r + b.h; r++) for (let c = b.c; c < b.c + b.w; c++) this.solid[r][c] = true;
     }
-    this.props = stage.props.map((p) => ({ ...p, def: PROPS[p.type] }));
+    // alt：絵が まだ ない 小物の かわり（ヴィジュアル班の 絵が できたら つかわれなく なる）
+    this.props = stage.props.filter((p) => PROPS[p.type] ?? PROPS[p.alt]).map((p) => ({ ...p, def: PROPS[p.type] ?? PROPS[p.alt] }));
     this.image = this.render();
   }
 
