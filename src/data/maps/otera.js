@@ -94,6 +94,6 @@ export const OTERA = {
     { id: 'grandma', x: 30 * T - 28, y: 10 * T + 10 },
     { id: 'kankokyakuB', x: 30 * T + 28, y: 10 * T + 10 },
   ],
-  start: at(30, 23),
+  start: at(30, 19), // かみなりもん（21〜25だんめ）に かくれない ところ
   hospital: at(7, 33),
 };
