@@ -98,8 +98,8 @@ export const OTERA = {
     { id: 'grandma', x: 30 * T - 28, y: 10 * T + 10 },
     { id: 'kankokyakuB', x: 30 * T + 28, y: 10 * T + 10 },
     // かみなりもんの 左右の 部屋の 像（てらまりんぐ できる。1回 メロメロに したら おわり）。門の 絵の 部屋は 空
-    { id: 'raijin', x: 30 * T - 35, y: 25 * T + 5 },
-    { id: 'fujin', x: 30 * T + 35, y: 25 * T + 5 },
+    { id: 'raijin', x: 30 * T - 32, y: 25 * T + 5 },
+    { id: 'fujin', x: 30 * T + 32, y: 25 * T + 5 },
   ],
   start: at(30, 19), // かみなりもん（21〜25だんめ）に かくれない ところ
   hospital: at(7, 33),
