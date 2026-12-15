@@ -331,7 +331,7 @@ function drawFace(R, look, y0, mood) {
         const sh = EYE_SHAPES[look.eyes ?? 'dot'];
         const right = ex === 7;
         for (const [dx, dy] of sh.town) R(ex + (right ? 1 - dx : dx), y0 + 5 + dy, 1, 1, INK);
-        if (sh.hi && !look.doll) R(ex, y0 + 5, 1, 1, '#ffffff'); // マネキン（doll）は 目に 光が ない
+        if (sh.hi) R(ex, y0 + 5, 1, 1, '#ffffff');
       }
     }
   }
@@ -394,8 +394,14 @@ export function makePerson(look, step = false) {
     R(7, ly, 2, 23 - ly, look.legs);
     if (look.socks) { R(3, 22 - lift, 2, 1, look.socks); R(7, 22, 2, 1, look.socks); }
     // パンプス（つま先の 細い くつ）は 3ドット
-    R(look.pumps ? 3 : 2, 23 - lift, look.pumps ? 3 : 4, 1, look.shoes);
-    R(6, 23, look.pumps ? 3 : 4, 1, look.shoes);
+    if (look.doll && look.pumps) {
+      // マネキン：つま先を 外へ 1ドット ずらして、左右の くつの あいだに 支えの 棒を 通す
+      R(2, 23, 3, 1, look.shoes);
+      R(7, 23, 3, 1, look.shoes);
+    } else {
+      R(look.pumps ? 3 : 2, 23 - lift, look.pumps ? 3 : 4, 1, look.shoes);
+      R(6, 23, look.pumps ? 3 : 4, 1, look.shoes);
+    }
   } else if (look.shorts) {
     // 半ズボン（大人）：ひざの 上まで。下は 肌の 足（2本に わける）と サンダル
     R(3, 17, 3, 2, look.bottom);
@@ -413,6 +419,13 @@ export function makePerson(look, step = false) {
     }
     R(2, 23 - lift, 4, 1, look.shoes);
     R(6, 23, 4, 1, look.shoes);
+  }
+
+  // マネキンの 台座：足の 下に まるい 台と 支えの 棒
+  if (look.doll) {
+    R(1, 24, 10, 1, MANNEQUIN_STAND);
+    // 支えの 棒：スカートの 人は 足の あいだに 見える（ズボンの 人は 足の うしろで 見えない）
+    if (look.garment === 'skirt') R(5, 20, 2, 4, MANNEQUIN_STAND);
   }
 
   // 体
@@ -585,6 +598,7 @@ export const isFemale = (look) => !look.child && !look.male && (look.garment ===
 //        なければ 女の人は together、ほかは wide
 // arms：'knee'（両手を ひざの 上）| 'pet'（向かって右の 腕を のばして となりの てらまるの 頭を なでる。絵の はばを 左右 2ドット ひろげる）| なし（前の 形）
 const CUP_WATER = '#8cc8ec';
+export const MANNEQUIN_STAND = '#8e8e98'; // マネキンの 台座
 const CARE_KIT = '#fbf8f0'; // 看病の 救急箱
 // arms：'pet'（右手を のばして なでる）| 'knee'（両手 ひざ）| 'cup'（右手で 紙コップを 床に おく）| 'care'（看病：手を そろえ、ひざの 前に 救急箱）
 export function makeCrouch(look, style, arms) {

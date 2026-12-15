@@ -8,7 +8,7 @@
 // 最後にまわりへ1ドットのふち（INK）を付ける。
 
 import { makeCanvas, shade } from '../core/renderer.js';
-import { KIMONO_SEAM, KIMONO_OBI, apronLen, SAILOR, shortTop, EYE_SHAPES, LASH, TANZEN_COLLAR } from './people.js';
+import { KIMONO_SEAM, KIMONO_OBI, apronLen, SAILOR, shortTop, EYE_SHAPES, LASH, TANZEN_COLLAR, MANNEQUIN_STAND } from './people.js';
 export { KIMONO_OBI };
 
 const INK = '#2a1d17';
@@ -776,7 +776,7 @@ function drawFace(g, x0, y0, look, happy) {
     const sh = EYE_SHAPES[look.eyes ?? 'dot'];
     for (const ex of [8, 16]) {
       for (const [dx, dy] of sh.big) P(ex + (ex === 16 ? 1 - dx : dx), 14 + dy, 'o');
-      if (sh.hi && !look.doll) P(ex, 14, 'E'); // マネキン（doll）は 目に 光が ない
+      if (sh.hi) P(ex, 14, 'E');
       if (isFemale(look) && !look.glasses && (look.eyes ?? 'dot') === 'dot') for (const [dx, dy] of LASH) P(ex + (ex === 16 ? 1 - dx : dx), 14 + dy, 'o');
     }
   }
@@ -909,7 +909,8 @@ export function makePortrait(look, pose = 'stand', opts = {}) {
   const W = 34;
   const BX = 2; // 体の左はし
   const HX = BX + 2; // 頭の左はし
-  const H = TOP + HEAD_H + body.length + 1;
+  const stand = look.doll && !back && pose === 'stand'; // マネキンの 台座（街の 絵と 同じ）
+  const H = TOP + HEAD_H + body.length + 1 + (stand ? 2 : 0);
   const g = Array.from({ length: H }, () => Array(W).fill('.'));
   const put = (rows, x0, y0) => rows.forEach((r, y) => [...r].forEach((ch, x) => {
     if (ch !== '.' && g[y0 + y] && x0 + x >= 0 && x0 + x < W) g[y0 + y][x0 + x] = ch;
@@ -994,6 +995,16 @@ export function makePortrait(look, pose = 'stand', opts = {}) {
     for (const [x, y] of ring) if (g[TOP + y]?.[HX + x] === 'h') g[TOP + y][HX + x] = 'H';
   }
 
+  if (stand) {
+    // 足の 下に まるい 台（くつの はばより 左右 2ドット ひろい・2段）と 支えの 棒
+    const fy = TOP + HEAD_H - 1 + body.length - 1;
+    const xs = g[fy].map((ch, x) => (ch !== '.' ? x : -1)).filter((x) => x >= 0);
+    for (const y of [fy + 1, fy + 2]) for (let x = xs[0] - 2; x <= xs[xs.length - 1] + 2; x++) g[y][x] = '~';
+    // 支えの 棒（スカートの 人だけ。足の あいだの まん中を 上へ。ズボンの 人は 足の うしろで 見えない）
+    const mid = BX + 15;
+    if (look.garment === 'skirt') for (const x of [mid - 2, mid - 1, mid, mid + 1]) for (let y = fy; y > TOP && g[y][x] === '.'; y--) g[y][x] = '~';
+  }
+
   // 杖（向かって右の手に）
   if (look.cane) {
     const cx = BX + 29;
@@ -1032,7 +1043,7 @@ export function makePortrait(look, pose = 'stand', opts = {}) {
     A: look.apron, T: look.bandColor && shade(look.bandColor, -0.3), K: look.skirt,
     1: look.muffler, 2: look.goggles, 5: '#f6faff', 4: look.lining ?? '#e8dcc8', 3: look.capColor && shade(look.capColor, -0.2), L: look.legs ?? look.skin, S: look.socks ?? WHITE, C: look.capColor, D: look.bandColor ?? WHITE, Z: look.hairTie ?? '#e07a8a', e: look.happi, 6: look.hanten, 7: look.gloves, 8: look.tanzen, R: shade(look.top, -0.12), 0: look.tanzenCollar ?? TANZEN_COLLAR, 9: look.towel ?? WHITE, g: look.inner ?? '#2a2a30', x: look.obi, i: look.obi && shade(look.obi, -0.25), y: look.kimono,
     E: '#ffffff', k: CHEEK, m: MOUTH, M: look.mustache, G: look.glasses, X: look.cane,
-    P: look.pearl, '@': look.vest, $: look.dog, '&': look.dogEar ?? look.dog, // パール・ベスト・だっこした 犬（耳）
+    '~': MANNEQUIN_STAND, P: look.pearl, '@': look.vest, $: look.dog, '&': look.dogEar ?? look.dog, // パール・ベスト・だっこした 犬（耳）
     Y: look.ribbonColor ?? '#d84040', N: look.catEars, p: '#f0a0b0',
     q: look.sailor, r: look.scarf, z: look.buttons, c: look.catShirt,
     w: look.blouse, d: shade(look.top, KIMONO_SEAM.shade), O: shade(look.top, KIMONO_SEAM.collarShade ?? -0.18), Q: look.obijime ?? look.top, l: shade(look.top, -0.3), // ブラウス・ジャケットの えり
