@@ -56,22 +56,14 @@ export function kaminarimonProp() {
   // はり（赤）と のきの 下の 白い かべ
   o(0, 17, W, 5, RED);
   o(2, 22, W - 4, 2, '#e8dcc8');
-  // 左右の 部屋（x 0〜28 と 68〜96）。ほんものと 同じく 向かって 左に 雷神（赤・せなかに たいこの 輪）、右に 風神（緑・頭の 上に 風の ふくろ）
-  for (const [rx, god] of [[0, 'raijin'], [68, 'fujin']]) {
-    o(rx + 1, 24, 4, 42, RED); // 外の 柱
-    o(rx + 23, 24, 4, 42, RED); // 内の 柱
-    o(rx + 5, 24, 18, 4, RED); // 部屋の 上の はり
-    o(rx + 5, 60, 18, 6, '#8a867e'); // 石の 台
-    o(rx + 5, 28, 18, 32, '#4a3a34'); // 部屋の 中（暗い）
-    const body = god === 'fujin' ? '#4a9a6a' : '#d8503a';
-    if (god === 'fujin') { o(rx + 6, 29, 16, 4, '#f0f0e8'); o(rx + 6, 33, 2, 3, '#f0f0e8'); o(rx + 20, 33, 2, 3, '#f0f0e8'); }
-    else { x.fillStyle = INK; for (const dx of [6, 10, 14, 18]) fillCircle(x, rx + 1 + dx + 1, 31, 2); x.fillStyle = GOLD; for (const dx of [6, 10, 14, 18]) fillCircle(x, rx + 1 + dx + 1, 31, 1); }
-    o(rx + 11, 33, 6, 6, body);
-    o(rx + 12, 35, 1, 1, INK); o(rx + 15, 35, 1, 1, INK); // 目
-    o(rx + 8, 39, 12, 10, body);
-    o(rx + 6, 40, 2, 6, body); o(rx + 20, 40, 2, 6, body); // うで
-    o(rx + 9, 45, 10, 4, '#e8c860'); // こしぬの
-    o(rx + 10, 49, 3, 11, body); o(rx + 15, 49, 3, 11, body);
+  // 左右の 部屋（x 0〜32 と 64〜96。中は はば 22）。ほんものと 同じく 向かって 左に 雷神、右に 風神の 像が 立つ。
+  //   像は てらまりんぐ できる 相手（targets.js の raijin・fujin。絵は makeDeity）なので、門の 絵の 部屋は 空。像の 足もとは 部屋の まん中（門の まん中から ±32）
+  for (const rx of [0, 64]) {
+    o(rx + 1, 24, 4, 42, RED); // 柱
+    o(rx + 27, 24, 4, 42, RED);
+    o(rx + 5, 60, 22, 6, '#8a867e'); // 石の 台
+    o(rx + 5, 24, 22, 36, '#4a3a34'); // 部屋の 中（暗い）
+    o(rx + 5, 24, 22, 1, '#3a2a24');
   }
   // まん中の 大ちょうちん（上下に 黒い 金具）
   const lx = 48, top = 24, lh = 36, lw = 28;
@@ -333,4 +325,92 @@ export function drawNakamise(x, b, px, py, w, h) {
     R(bx, 6, 8, bh, NK.board);
     chars.forEach((ch, i) => drawText(x, ch, (flip ? px + w - bx - 8 : px + bx) + 0, py + 8 + i * 8, { font: 'small', color: NK.in }));
   }
+}
+
+// ---- 風神・雷神（かみなりもんの 左右の 部屋の 像。てらまりんぐ できる 相手） ----
+// raijin（雷神）：赤い はだ、せなかに たいこの 輪、両手に ばち。fujin（風神）：緑の はだ、頭の 上に 風の ふくろ（両手で もつ）
+// どちらも はねた 髪、こわすぎない 顔（まゆを つりあげて 口を あけて 笑う）、虎の 毛皮の こしまき、足を ひらいて ふんばる
+// S：1ドットの 大きさの わりあい（街の 絵 1、かまっての 大きい 絵 2.5。形は 同じで、大きい 絵は こまかく なる）
+const DEITY = {
+  raijin: { skin: '#d8503a', skinD: '#b83a2a' },
+  fujin: { skin: '#4a9a6a', skinD: '#3a7a52' },
+};
+const TIGER = '#e8b030', TIGER_S = '#3a2a24', HAIR = '#2a2a30', DRUM = '#d8b048', DRUM_C = '#c8402a', RING = '#6a3a20', BAG = '#f0ece0', BAG_D = '#c8c0a8', BACHI = '#e0c890';
+function drawDeity(x, kind, S, W, H) {
+  const D = DEITY[kind];
+  const cx = W / 2; // まん中
+  const fy = H - 2; // 足の 下の 行
+  const v = (n) => Math.round(n * S);
+  const R = (X, Y, w, h, col) => { x.fillStyle = col; x.fillRect(Math.round(cx + X * S), Math.round(fy - (33 - Y) * S), Math.max(1, v(w)), Math.max(1, v(h))); };
+  const C = (X, Y, r, col) => { x.fillStyle = col; fillCircle(x, Math.round(cx + X * S), Math.round(fy - (33 - Y) * S), Math.max(1, Math.round(r * S))); };
+  // 弧（まん中 X0,Y0・はんけい r・ふとさ t。角度は 度）
+  const arc = (X0, Y0, r, a0, a1, t, col) => {
+    for (let a = a0; a <= a1; a += 1.5 / S) for (let k = 0; k < t; k += 0.5) {
+      const rr = r - k, th = (a * Math.PI) / 180;
+      R(X0 + Math.cos(th) * rr - 0.5, Y0 + Math.sin(th) * rr - 0.5, 1, 1, col);
+    }
+  };
+  // 座標は 街の 絵の ドット（まん中が 0、y は 上が 0〜下が 33）
+  if (kind === 'raijin') {
+    // せなかの たいこの 輪（頭の うしろを 半円に）
+    arc(0, 13, 10, 195, 345, 1.6, RING);
+    for (let i = 0; i < 7; i++) { const th = ((200 + i * 23.3) * Math.PI) / 180; const dx = Math.cos(th) * 9.2, dy = 13 + Math.sin(th) * 9.2; C(dx, dy, 2, DRUM); C(dx, dy, 0.9, DRUM_C); }
+  } else {
+    // 風の ふくろ（頭の 上を 弧に。両はしは 手から 下へ たれる）
+    arc(0, 11, 9.5, 185, 355, 3, BAG);
+    arc(0, 11, 9.5, 185, 355, 0.6, BAG_D);
+    R(-11, 11, 2, 5, BAG); R(9, 11, 2, 5, BAG);
+    R(-1, 0, 2, 2, BAG_D); // むすび目
+  }
+  // うで（上げる。ひじは 外へ）
+  const armY = kind === 'raijin' ? 11 : 8;
+  for (const sgn of [-1, 1]) {
+    R(sgn > 0 ? 4 : -6, 15, 2, 2, D.skin); // かた
+    R(sgn > 0 ? 6 : -8, 13, 2, 3, D.skin); // 上うで
+    R(sgn > 0 ? 7 : -9, armY, 2, 13 - armY, D.skin); // ひじから 先
+    R(sgn > 0 ? 7 : -9, armY - 1, 2, 2, D.skinD); // 手
+    if (kind === 'raijin') { R(sgn > 0 ? 9 : -10, armY - 3, 1, 3, BACHI); R(sgn > 0 ? 10 : -11, armY - 4, 1, 1, BACHI); } // ばち
+  }
+  // 髪（はねる）
+  R(-5, 4, 10, 4, HAIR);
+  for (const [X, Y] of [[-5, 3], [-3, 2], [-1, 2.5], [1, 2], [3, 3], [-6, 5], [5, 5]]) R(X, Y, 1.5, 2, HAIR);
+  // 顔
+  R(-4, 7, 8, 7, D.skin); R(-5, 8, 10, 5, D.skin);
+  R(-5, 7, 1, 2, HAIR); R(4, 7, 1, 2, HAIR);
+  // まゆ（つりあがる）・目（白目に 黒目、光）・口（あけて 笑う。白い 歯）
+  R(-4, 8, 2, 1, TIGER_S); R(2, 8, 2, 1, TIGER_S); R(-2, 9, 1, 1, TIGER_S); R(1, 9, 1, 1, TIGER_S);
+  R(-4, 9, 3, 2, '#fbf8f0'); R(1, 9, 3, 2, '#fbf8f0');
+  R(-3, 9, 2, 2, INK); R(1, 9, 2, 2, INK);
+  if (S >= 2) { R(-3, 9, 0.5, 0.5, '#ffffff'); R(1, 9, 0.5, 0.5, '#ffffff'); }
+  R(-2, 11.5, 4, 1.5, '#7a2a2a'); R(-1.5, 11.5, 3, 0.6, '#fbf8f0');
+  // 体（はだかの むね）
+  R(-4, 14, 8, 8, D.skin);
+  R(-3, 17, 2, 0.5, D.skinD); R(1, 17, 2, 0.5, D.skinD); // むねの すじ
+  // 天衣（かたに かけた 細い 布。うしろで ゆれる）
+  R(-5, 14, 10, 1, kind === 'raijin' ? '#3a8a5a' : '#c8402a');
+  // 虎の こしまき
+  R(-5, 22, 10, 3, TIGER);
+  for (const X of [-4, -1, 2]) R(X, 22, 1, 2, TIGER_S);
+  // 足（ひらいて ふんばる）
+  R(-4, 25, 2, 3, D.skin); R(2, 25, 2, 3, D.skin);
+  R(-5, 28, 2, 3, D.skin); R(3, 28, 2, 3, D.skin);
+  R(-7, 31, 4, 1, D.skinD); R(3, 31, 4, 1, D.skinD);
+}
+// 街の 絵（はば 26・高さ 34。足もとは 下の まん中）
+export function makeDeity(kind) {
+  const [c, x] = makeCanvas(26, 34);
+  drawDeity(x, kind, 1, 26, 34);
+  return outline(c);
+}
+// かまっての 大きい 絵（同じ 形を こまかく）
+export function makeDeityBig(kind) {
+  const S = 2.5, W = Math.round(26 * S), H = Math.round(34 * S);
+  const [c, x] = makeCanvas(W, H);
+  drawDeity(x, kind, S, W, H);
+  outline(c);
+  c.hd = true;
+  c.standing = true;
+  c.shoulder = { x: Math.round(W / 2 - 5 * S), y: Math.round(H - 2 - 18 * S) };
+  c.hand = { x: Math.round(W / 2 - 8 * S), y: Math.round(H - 2 - 24 * S) };
+  return c;
 }

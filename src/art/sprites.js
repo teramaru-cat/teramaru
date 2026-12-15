@@ -3,6 +3,7 @@
 
 import { CAT } from './palette.js';
 import { makeCanvas } from '../core/renderer.js';
+import { makeDeity, makeDeityBig } from './asakusa.js';
 import { makePerson, makeShafuRun, makeSunbather, makeCrouch, makeBigPerson, makeBigCrouch, makeSumo, SUMO_BIG, BIG_PERSON, BIG_KOBUN, FOOD_ROWS, FOOD_ICON } from './people.js';
 import { makePortrait, makeBigBack } from './portrait.js';
 import { TARGETS } from '../data/targets.js';
@@ -1589,6 +1590,13 @@ export function buildSprites() {
     if (t.kind === 'human') SPR.peopleHD = { ...SPR.peopleHD, [id]: [makePortrait(t.look, 'stand'), makePortrait(t.look, t.look.cane ? 'backStand' : 'backSit', { petArm: true })] }; // なでなでは うしろ姿。杖の人は腰が悪いので立ったまま
     // 人のなでなで（アップ）の大きいうしろ姿（肩・背中・腕だけ写る。頭と胸から下は画面の外）
     if (t.kind === 'human') SPR.peopleBig = { ...SPR.peopleBig, [id]: makeBigBack(t.look, 'stand', 2.2, { petArm: true }) };
+    if (t.look?.deity) {
+      // かみなりもんの 風神・雷神の 像（art/asakusa.js）：うごかない。街の 絵も 大きい 絵も 1まいだけ
+      const d = makeDeity(t.look.deity), big = makeDeityBig(t.look.deity);
+      SPR.people[id] = [d, d, d, d];
+      SPR.peopleHD = { ...SPR.peopleHD, [id]: [big, big] };
+      SPR.peopleBig = { ...SPR.peopleBig, [id]: big };
+    }
     else if (ANIMAL_ROWS[id]) SPR.people[id] = ANIMAL_ROWS[id].frames.map((rows) => makeSprite(rows, ANIMAL_ROWS[id].pal));
     // かまって画面の 大きい絵（細かいドット。そのまま 1倍で 出す）
     if (ANIMAL_HD_ROWS[id]) SPR.animalsHD = { ...SPR.animalsHD, [id]: ANIMAL_HD_ROWS[id].frames.map((rows) => Object.assign(makeSprite(rows, ANIMAL_HD_ROWS[id].pal), { hd: true })) };

@@ -902,6 +902,7 @@ export function drawGarment(ctx, look, cx, bx, by = 0, ground = 112) {
   switch (look.garment) {
     case 'coat':
       box(ctx, x - 34, -4, 68, look.longCoat ? 58 : 30, look.top); // 冬の 長い コートは ひざの 上まで
+      if (look.deity) for (const sx of [-28, -12, 4, 20]) box(ctx, x + sx, -4, 4, 20, '#3a2a24'); // 風神・雷神の 虎の 毛皮の こしまき（しま）
       if (look.aloha) {
         // アロハの がら（2ドットで 花と葉っぱ）
         const fl = (fx, fy) => {
