@@ -558,8 +558,10 @@ export const isFemale = (look) => !look.child && !look.male && (look.garment ===
 // style：'wide'（ひざを左右にひらく。男の人・子ども）| 'together'（ひざをそろえて まっすぐ）| 'side'（ひざをそろえて 横へ流す）
 //        なければ 女の人は together、ほかは wide
 // arms：'knee'（両手を ひざの 上）| 'pet'（向かって右の 腕を のばして となりの てらまるの 頭を なでる。絵の はばを 左右 2ドット ひろげる）| なし（前の 形）
+const CUP_WATER = '#8cc8ec';
+// arms：'pet'（右手を のばして なでる）| 'knee'（両手 ひざ）| 'cup'（右手で 紙コップを 床に おく）
 export function makeCrouch(look, style, arms) {
-  const pad = Math.max(PAD(look), arms === 'pet' ? 2 : 0);
+  const pad = Math.max(PAD(look), arms === 'pet' ? 2 : arms === 'cup' ? 3 : 0);
   const [c, ctx] = makeCanvas(PERSON_W + pad * 2, PERSON_H);
   const R0 = (x, y, w, h, col) => { ctx.fillStyle = col; ctx.fillRect(x + 1 + pad, y + 1, w, h); };
   const R = (x, y, w, h, col) => R0(x, y + DY, w, h, col);
@@ -633,11 +635,18 @@ export function makeCrouch(look, style, arms) {
     R(10, top + 1, 1, 2, look.top);
     R(11, top, 1, 2, shortSleeve(look) ? look.skin : look.top);
     R(12, top - 2, 2, 2, look.skin); // 手（てらまるの 頭の 上）
+  } else if (arms === 'cup') {
+    // 向かって右の 腕を 下へ のばして、水の 入った 紙コップを 足もとの 床に おく（ウォーターサーバーを 売る 人）
+    R(10, top + 1, 1, 3, look.top);
+    R(11, top + 3, 1, 4, shortSleeve(look) ? look.skin : look.top);
+    R(11, top + 7, 2, 2, look.skin); // 手
+    R(12, bot + 1, 3, 1, CUP_WATER); // 紙コップ（上から 水が 見える）
+    R(12, bot + 2, 3, 2, WHITE);
   } else {
     sleeve(10, top + 1, bot); // 右腕は ひざの 上
     R(10, bot, 1, 1, look.skin);
   }
-  if (arms === 'pet' || arms === 'knee') {
+  if (arms === 'pet' || arms === 'knee' || arms === 'cup') {
     sleeve(1, top + 1, bot); // 左腕も ひざの 上
     R(1, bot, 1, 1, look.skin);
   }

@@ -4,7 +4,7 @@
 import { makeCanvas, fillCircle, fillEllipse } from '../core/renderer.js';
 import { makePerson } from './people.js';
 import { dohyoProp, tsuriyaneProp, masuProp } from './dohyo.js';
-import { escalatorProp, waterServerProp, pillarProp } from './depato.js';
+import { escalatorProp, waterServerProp, pillarProp, paperCupProp } from './depato.js';
 import { TARGETS } from '../data/targets.js';
 import { drawText } from '../core/text.js';
 
@@ -1176,5 +1176,6 @@ export function buildProps() {
     escalator: escalatorProp(), // デパートの エスカレーター（art/depato.js）
     waterServer: waterServerProp(), // デパートの ウォーターサーバー（水のみ）
     pillar: pillarProp(), // デパートの はしら（下に 麻ひも。爪とぎ）
+    paperCup: paperCupProp(), // 水の 入った 紙コップ（ウォーターサーバーを 売る 人が 床に おく）
   });
 }

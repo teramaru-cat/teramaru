@@ -1576,6 +1576,7 @@ export function buildSprites() {
   for (const [id, t] of Object.entries(TARGETS)) {
     // 街の絵：[立ち, あるき, しゃがんで なでる（腕を のばす）, ただ しゃがむ（両手 ひざ）]
     if (t.kind === 'human') SPR.people[id] = [makePerson(t.look), makePerson(t.look, true), makeCrouch(t.look, undefined, 'pet'), makeCrouch(t.look, undefined, 'knee')];
+    if (t.look?.cupCrouch) SPR.people[id][2] = makeCrouch(t.look, 'together', 'cup'); // 水うり：足を そろえて しゃがみ、右手で 紙コップを 床に おく（左へは 絵ごと はんてん）
     if (t.look?.lounger) { const s = makeSunbather(t.look); SPR.people[id] = [s, s, s, s]; } // ビーチチェアに ねころぶ 人（うごかない）
     // 大きい人（ドットの 大きさは 同じ。体と 足が 大きい）：おやおやおやぶん と こぶこぶこぶん
     const big = BIG_SIZE[id];

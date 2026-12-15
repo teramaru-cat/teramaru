@@ -254,25 +254,23 @@ export function escalatorProp() {
   for (const X0 of [30, 56]) for (let i = 0; i < 6; i++) { const X = X0 + i; rect(x, X, stepY(X) - 12 + i, 1, 1, '#ffffff'); }
   return { img: c, ox: Math.floor(W / 2), oy: H - 1, solid: { w: W - 8, h: 12 } };
 }
-// ---- ウォーターサーバー（白い 体に 青い ボトル。水の 口は 赤と 青）と、手前の 足もとに ねこ用の 水ざら ----
-// x, y は サーバーの 足もと（ぶつかる）。水ざらは その すぐ 手前で、ここに さわると 水を のむ（reach）
+// ---- ウォーターサーバー（白い 体に 青い ボトル。水の 口は 赤と 青）。よこに 売る 人が 立つ ----
 export function waterServerProp() {
-  const W = 14, H = 34;
+  const W = 10, H = 24; // ボトルまで 約130cm（人は 160cm で 29ドット）
   const [c, x] = makeCanvas(W, H);
-  put(x, 2, 0, [
+  put(x, 0, 0, [
     '..oooooo..', '.obbbbbbo.', '.oBbbbbbo.', '.oBbbbbbo.', '.obbbbbbo.', '..obbbbo..',
     'oooooooooo', 'owwwwwwwwo', 'owwwwwwwwo', 'owggggggwo', 'owgrggblwo', 'owgrggblwo', 'owggggggwo', 'owggggggwo', 'owttttttwo',
-    ...Array(14).fill('owwwwwwwwo'), 'oooooooooo',
+    ...Array(8).fill('owwwwwwwwo'), 'oooooooooo',
   ], { o: INK, b: '#8cc8ec', B: '#d8f0fa', w: WHITE, g: '#c8c4bc', r: '#d85a5a', l: '#4a8ad0', t: '#8a8e98' });
-  put(x, 1, H - 6, [
-    '.oooooooooo.',
-    'oaaaaaaaaaao',
-    'oaBBBaaaaaao',
-    '.owwwwwwwwo.',
-    '..owwwwwwo..',
-    '...oooooo...',
-  ], { o: INK, a: '#3a8ad0', B: '#9ad4f4', w: WHITE });
-  return { img: c, ox: 7, oy: 29, solid: { w: 10, h: 4 }, reach: { dy: 2, rx: 9, ry: 5 } };
+  return { img: c, ox: 5, oy: H - 1, solid: { w: 10, h: 4 } };
+}
+
+// ---- 紙コップ（売る 人が 水を 入れて 床に おく。上から 水が 見える） ----
+export function paperCupProp() {
+  const [c, x] = makeCanvas(5, 5);
+  put(x, 0, 0, ['.ooo.', 'obbbo', 'owwwo', 'owwwo', '.ooo.'], { o: INK, b: '#8cc8ec', w: WHITE });
+  return { img: c, ox: 2, oy: 4, solid: null };
 }
 
 // ---- はしら（白い 石の 四角い はしら。下に 麻ひもを まいて 爪とぎ） ----
