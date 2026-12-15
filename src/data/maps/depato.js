@@ -34,9 +34,9 @@ export const DEPATO = {
     { c: 22, r: 1, w: 7, h: 5, kind: 'boutique', sign: 'hoseki', ...BRAND, awning: '#3a5a8a' },
     { c: 29, r: 1, w: 7, h: 5, kind: 'boutique', sign: 'kutsu', ...BRAND, awning: '#6a3a3a' },
     { c: 36, r: 1, w: 7, h: 5, kind: 'boutique', sign: 'tokei', ...BRAND, awning: '#4a4a52' },
-    // しまの お店（前は 15だんめ）
-    { c: 5, r: 11, w: 8, h: 4, kind: 'island', sign: 'cosme', ...BRAND, awning: '#e8a8b8' },
-    { c: 31, r: 11, w: 8, h: 4, kind: 'island', sign: 'hoseki', ...BRAND, awning: '#3a5a8a' },
+    // しまの お店（前は 15だんめ）。かべぞいとは べつの お店（brand：看板の 名前 sign.<brand>。sign は しなものの しゅるい）
+    { c: 5, r: 11, w: 8, h: 4, kind: 'island', sign: 'cosme', brand: 'cosmeB', ...BRAND, awning: '#b8a0d0' },
+    { c: 31, r: 11, w: 8, h: 4, kind: 'island', sign: 'hoseki', brand: 'hosekiB', ...BRAND, awning: '#2f5a4a' },
     // あんない カウンター（入り口の 上）
     { c: 19, r: 19, w: 6, h: 2, kind: 'annai', sign: 'annai', ...BRAND, awning: '#3a5a8a' },
   ],

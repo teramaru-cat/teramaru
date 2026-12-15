@@ -160,7 +160,7 @@ export function drawIsland(x, b, px, py, w, h) {
   const bw = w - 32, bx = px + 16, bh = 34;
   rect(x, bx, py, bw, bh, brand);
   rect(x, bx, py + 13, bw, 1, GOLD);
-  if (b.sign) signText(x, b.sign, px + Math.floor(w / 2), py + 3, brand);
+  if (b.sign) signText(x, b.brand ?? b.sign, px + Math.floor(w / 2), py + 3, brand); // brand：かべぞいとは べつの お店の 名前
   rect(x, bx + 3, py + 15, bw - 6, bh - 15, b.sign === 'hoseki' ? '#2a3050' : '#f8f0de');
   if (b.sign === 'hoseki') {
     // ネックレスを 3つ かける
