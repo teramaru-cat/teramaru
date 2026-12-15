@@ -254,6 +254,16 @@ const GOODS = {
   melonpan: (R, x, y) => { R(x + 1, y, 3, 1, '#f0dc80'); R(x, y + 1, 5, 2, '#f0dc80'); R(x + 2, y + 1, 1, 1, '#d0b050'); R(x, y + 2, 5, 1, '#d89848'); },
   ocha: (R, x, y) => { R(x, y, 3, 4, '#3a7a4a'); R(x, y, 3, 1, '#2a5a36'); R(x + 1, y + 2, 1, 1, '#e8dcc8'); },
   omiyage: (R, x, y, i) => { const c = ['#d84040', '#3a6ac8', '#e8c040', '#3a9a6a'][i % 4]; R(x, y, 4, 3, c); R(x, y + 1, 4, 1, '#fbf6e8'); },
+  // 雷おこし：四角い うす茶の おこし（つぶつぶ）
+  okoshi: (R, x, y) => { R(x, y, 5, 3, '#e0c088'); R(x + 1, y, 1, 1, '#c09858'); R(x + 3, y + 1, 1, 1, '#c09858'); R(x + 1, y + 2, 1, 1, '#c09858'); },
+  // 揚げまん：茶色い まるい まんじゅう（上が こんがり）
+  agemanju: (R, x, y) => { R(x + 1, y, 2, 1, '#8a5428'); R(x, y + 1, 4, 2, '#b07438'); R(x + 1, y + 1, 1, 1, '#d09a58'); },
+  // てぬぐい：たたんだ 色ぬの（白い すじ）
+  tenugui: (R, x, y, i) => { const c = ['#3a5a9a', '#d86a8a', '#3a8a5a', '#e8a040'][i % 4]; R(x, y, 4, 4, c); R(x, y + 1, 4, 1, '#fbf6e8'); R(x, y + 3, 4, 1, '#fbf6e8'); },
+  // せんす：ひらいた おうぎ（上が ひろい。下に 黒い かなめ）
+  sensu: (R, x, y, i) => { const c = ['#d84040', '#e8c040', '#3a6ac8', '#d86a8a'][i % 4]; R(x, y, 5, 1, c); R(x + 1, y + 1, 3, 1, c); R(x + 2, y + 1, 1, 1, '#fbf6e8'); R(x + 2, y + 2, 1, 2, '#3a2a24'); },
+  // きもの：たたんだ きもの（えりの 白い V と 帯の 色）
+  kimono: (R, x, y, i) => { const c = ['#d86a8a', '#3a5a9a', '#8a5ab0', '#3a8a7a'][i % 4]; R(x, y, 5, 4, c); R(x + 1, y, 1, 2, '#fbf6e8'); R(x + 3, y, 1, 2, '#fbf6e8'); R(x + 2, y + 2, 1, 1, '#fbf6e8'); R(x, y + 3, 5, 1, '#e8c860'); },
 };
 function shopSign(b) { return b.sign ? tr(`sign.${b.sign}`) : ''; }
 export function drawNakamise(x, b, px, py, w, h) {
@@ -310,7 +320,13 @@ export function drawNakamise(x, b, px, py, w, h) {
   R(rw + 18, 4, 3, 5, NK.lamp); R(rw + 18, 6, 3, 1, NK.redD);
   // 看板（のきから 南へ むけて さげる たての 白い 板。字は たて書き）
   const s = shopSign(b);
-  if (s) {
+  if (s && /^[\x00-\x7f]*$/.test(s)) {
+    // 英語などの 横書きの ことば：のきの 上に 横長の 板（屋根に かかって よい）。字は 左右 はんてん しない
+    const tw = textWidth(s, 'small'), bw = tw + 6, bx = rw + 12 - bw; // 右はしを 店先に そろえる
+    R(bx - 1, 1, bw + 2, 12, NK.eave);
+    R(bx, 2, bw, 10, NK.board);
+    drawText(x, s, (flip ? px + w - bx - bw : px + bx) + 3, py + 3, { font: 'small', color: NK.in });
+  } else if (s) {
     const chars = [...s].slice(0, 4);
     const bx = rw - 6, bh = chars.length * 8 + 4;
     R(bx - 1, 5, 10, bh + 2, NK.eave);
