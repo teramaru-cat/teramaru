@@ -520,7 +520,7 @@ export const TARGETS = {
     shop: 'annai',
     motion: 'still',
     legs: [{ x: -14, y: 0, r: 6 }, { x: 14, y: 0, r: 6 }],
-    look: { skin: '#f6d0b0', hair: '#3a2a24', bun: true, hat: 'pillbox', capColor: '#3a5a8a', top: '#3a5a8a', skirt: '#3a5a8a', legs: '#f0cfae', shoes: '#101014', garment: 'skirt', blouse: '#f6f2ea', tightSkirt: true, pumps: true, neckScarf: true, scarf: '#e8b040' },
+    look: { skin: '#f6d0b0', hair: '#3a2a24', bun: true, hat: 'pillbox', capColor: '#3a5a8a', top: '#3a5a8a', skirt: '#3a5a8a', legs: '#f0cfae', shoes: '#101014', garment: 'skirt', blouse: '#f6f2ea', tightSkirt: true, pumps: true, neckScarf: true, scarf: '#e8b040', careCrouch: true },
     fixed: true, // 地図の fixedTargets（あんない カウンターの 前に いつも いる。たおれた てらまるを たすけて くれる）
     leaves: false,
     onedari: { base: 0.35, perTp: 0.010 },

@@ -585,7 +585,8 @@ export const isFemale = (look) => !look.child && !look.male && (look.garment ===
 //        なければ 女の人は together、ほかは wide
 // arms：'knee'（両手を ひざの 上）| 'pet'（向かって右の 腕を のばして となりの てらまるの 頭を なでる。絵の はばを 左右 2ドット ひろげる）| なし（前の 形）
 const CUP_WATER = '#8cc8ec';
-// arms：'pet'（右手を のばして なでる）| 'knee'（両手 ひざ）| 'cup'（右手で 紙コップを 床に おく）
+const CARE_KIT = '#fbf8f0'; // 看病の 救急箱
+// arms：'pet'（右手を のばして なでる）| 'knee'（両手 ひざ）| 'cup'（右手で 紙コップを 床に おく）| 'care'（看病：手を そろえ、ひざの 前に 救急箱）
 export function makeCrouch(look, style, arms) {
   const pad = Math.max(PAD(look), arms === 'pet' ? 2 : arms === 'cup' ? 3 : 0);
   const [c, ctx] = makeCanvas(PERSON_W + pad * 2, PERSON_H);
@@ -668,6 +669,10 @@ export function makeCrouch(look, style, arms) {
     R(11, top + 7, 2, 2, look.skin); // 手
     R(12, bot + 1, 3, 1, CUP_WATER); // 紙コップ（上から 水が 見える）
     R(12, bot + 2, 3, 2, WHITE);
+  } else if (arms === 'care') {
+    // 看病（あんないの おねえさん）：両うでを ひじで 内がわへ まげて、手を ひざの 前に。足もとに 救急箱
+    R(10, top + 1, 1, 5, look.top); R(1, top + 1, 1, 5, look.top);
+    R(2, top + 5, 1, 2, look.top); R(9, top + 5, 1, 2, look.top);
   } else {
     sleeve(10, top + 1, bot); // 右腕は ひざの 上
     R(10, bot, 1, 1, look.skin);
@@ -684,6 +689,12 @@ export function makeCrouch(look, style, arms) {
   if (look.garment === 'apron' || look.garment === 'longApron') R(3, top + 2, 6, bot - top, look.apron);
   if (look.cane) R(12, 14, 1, 10, look.cane);
   drawDeco(R, look, top, bot);
+  if (arms === 'care') {
+    // 看病の 手と もちもの（服の かざりより 上に）
+    R(2, bot, 8, 5, CARE_KIT); // ひざの 前に 救急箱（白に 赤い 十字）
+    R(5, bot + 1, 2, 3, '#d84848'); R(4, bot + 2, 4, 1, '#d84848');
+    R(3, bot - 1, 2, 1, look.skin); R(7, bot - 1, 2, 1, look.skin); // 手は ひざの 前で そろえて 見まもる
+  }
 
   // 頭（にっこり口をあけて笑う）
   drawHead(R0, look, top + DY - 10, 'happy');
