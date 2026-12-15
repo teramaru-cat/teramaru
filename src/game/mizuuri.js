@@ -1,24 +1,48 @@
 // デパートの ウォーターサーバーの 売る人（targets.js の mizuuri。地図の fixedTargets で サーバーの 横に 立つ）。
 // てらまるが 近づくと、紙コップに 水を くんで しゃがみ、床に おいて くれる → てらまるは その 紙コップから のむ（play.waterNear）。
-// 紙コップは しばらく のこって、のんだら すぐ なくなる。売る人は てらまりんぐ も できる（去らない）。2026-12-16 ユーザー
+// 紙コップは しばらく のこって、のんだら すぐ なくなる。売る人は てらまりんぐ も できる。2026-12-16 ユーザー
+// メロメロに すると ほかの 人と おなじように 去っていき、しばらく して もとの ところに また 立つ（BAL.mizuuri.back）
 // 絵：売る人の look と 紙コップ（小物 paperCup）は ヴィジュアル班
 
 import { BAL } from '../data/balance.js';
+import { TARGETS } from '../data/targets.js';
 import { PROPS } from '../art/props.js';
 import { audio } from '../core/audio.js';
+import { Target } from './target.js';
+
+const TARGETS_MIZUURI = (id) => !!TARGETS[id]?.mizuuri;
 
 export class WaterSellers {
   constructor(play) {
     this.play = play;
     this.cups = [];
+    // 売る人の もとの 場所（いなく なったら back 秒 あとに もどってくる）
+    this.homes = (play.town.stage.fixedTargets ?? []).filter((f) => TARGETS_MIZUURI(f.id)).map((f) => ({ ...f, away: 0 }));
   }
 
-  sellers() { return this.play.spawner.targets.filter((t) => t.def.mizuuri); }
+  sellers() {
+    const list = this.play.spawner.targets.filter((t) => t.def.mizuuri);
+    for (const t of list) t.home ??= this.homes.find((h) => h.x === t.x && h.y === t.y); // 地図から 出た さいしょの 人
+    return list;
+  }
 
   update(dt) {
     const B = BAL.mizuuri;
     const c = this.play.cat;
+    const list = this.play.spawner.targets;
+    for (const h of this.homes) {
+      if (list.some((t) => t.home === h && t.state !== 'gone')) { h.away = 0; continue; }
+      h.away += dt;
+      if (h.away < B.back) continue;
+      if (Math.hypot(c.x - h.x, c.y - h.y) < B.near) continue; // てらまるの 目の まえには あらわれない
+      const t = new Target(h.id, h.x, h.y);
+      t.flip = false;
+      t.home = h;
+      list.push(t);
+      h.away = 0;
+    }
     for (const t of this.sellers()) {
+      if (t.state !== 'idle') continue; // メロメロで 去っていく ところ
       if (t.serveCool > 0) t.serveCool -= dt;
       if (t.serveT > 0) {
         t.serveT -= dt;

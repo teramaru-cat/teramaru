@@ -16,8 +16,8 @@ export const BAL = {
     refill: 3, // 前に飲んでからこの秒数以上たっていないと、ご飯ポイントは付かない（その場で連打できないように）
     drink: 1.0, // ぺろぺろ飲む動きの秒数（この間は時間が止まる）
   },
-  // デパートの 水うり（game/mizuuri.js）：near この きょりで しゃがむ・crouch しゃがむ 秒・side/front 紙コップの 位置（売る人から）・life のこる 秒・fade きえる まえの ちかちか・again つぎに くむまで・reach のめる きょり
-  mizuuri: { near: 56, crouch: 0.7, side: 14, front: 14, life: 8, fade: 1.2, again: 2, reach: 11 },
+  // デパートの 水うり（game/mizuuri.js）：near この きょりで しゃがむ・crouch しゃがむ 秒・side/front 紙コップの 位置（売る人から）・life のこる 秒・fade きえる まえの ちかちか・again つぎに くむまで・reach のめる きょり・back メロメロで 去ってから もどるまで
+  mizuuri: { near: 56, crouch: 0.7, side: 14, front: 14, life: 8, fade: 1.2, again: 2, reach: 11, back: 10 }, // back：メロメロで 去ってから もどるまで（秒）
   faint: { total: 5, fall: 1.0, rescueY: 22 }, // 倒れてから復帰までの合計秒数、その場で倒れている秒数
   scratch: { motion: 1, window: 8, mult: 2, again: 4 }, // 爪とぎの動き（秒。動きの間は時間が止まる）、そのあと人に触れればいい秒数、TPの倍率、次に爪とぎできるまで
   toilet: { feverTummy: 0.5, motion: 1.5, buff: 10, speed: 1.5, reach: 9 }, // 猫砂でカキカキする秒数（この間は時間が止まる）、フィーバーの秒数・速さ、猫砂に届く距離

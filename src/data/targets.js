@@ -526,7 +526,7 @@ export const TARGETS = {
     onedari: { base: 0.35, perTp: 0.010 },
   },
   // 水うり：ウォーターサーバーの 横に 立つ（地図の fixedTargets）。てらまるが 近づくと 紙コップに 水を くんで、しゃがんで 床に おいて くれる（game/mizuuri.js）。
-  // てらまりんぐ できる（去らない）。見た目（サーバーの 色の ポロシャツ・サンバイザー）は ヴィジュアル班。いまは かり（2026-12-16 ユーザー）
+  // てらまりんぐ できる（メロメロに すると 去って、10秒 あとに また 立つ。game/mizuuri.js）。見た目（サーバーの 色の ポロシャツ・サンバイザー）は ヴィジュアル班。いまは かり（2026-12-16 ユーザー）
   mizuuri: {
     kind: 'human',
     durability: 2,
@@ -538,7 +538,6 @@ export const TARGETS = {
     mizuuri: true,
     fixed: true,
     canOnedari: false,
-    leaves: false,
     onedari: { base: 0, perTp: 0 },
   },
   mizuuriB: {
@@ -552,7 +551,6 @@ export const TARGETS = {
     mizuuri: true,
     fixed: true,
     canOnedari: false,
-    leaves: false,
     onedari: { base: 0, perTp: 0 },
   },
   // マネキン：お店の 前や 通路に 立っている。人 そっくりだけど てらまりんぐ しても ハートが たまらない。
