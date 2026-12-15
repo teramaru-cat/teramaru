@@ -934,11 +934,19 @@ export function makePortrait(look, pose = 'stand', opts = {}) {
     for (let y = hy + 1; y < hy + 9 && y < H - 1; y++) for (const x of [BX + 26, BX + 27, BX + 28]) g[y][x] = '9';
   }
   summerOver(g, look, back, 1);
+  if (look.backpack && !back) {
+    // リュック（街の 絵と 同じ）：かたの ベルト 2本は 首の よこから むねを 下り、あばらの 下で 細い ひもに なって わきの 下へ
+    const y0 = TOP + HEAD_H - 1;
+    const set = (x, y) => { if (g[y]?.[x] && !'.o'.includes(g[y][x])) g[y][x] = 'U'; };
+    const sy = y0 + Math.round(body.hand * 0.65); // ベルトの 下の はし（街の 絵と 同じ わりあい：体の 上から 6わりくらい）
+    for (let y = y0; y < sy; y++) for (const sx of [BX + 8, BX + 9, BX + 10, BX + 19, BX + 20, BX + 21]) set(sx, y); // かたの ベルト（3ドット）
+    for (let i = 0; i < 4; i++) for (const k of [0, 1]) { set(BX + 8 - i + k, sy + i); set(BX + 21 + i - k, sy + i); } // 下の ひも（2ドット）
+  }
   if (look.camera && !back) {
     // 首から さげた カメラ（ひもは かたから、カメラは むねの まん中）
     const y0 = TOP + HEAD_H - 1, cx = BX + 15, CY = 11; // CY：カメラの 上の 行（首から 下へ）
     // ひもは かたから カメラの 左右の はし（cx-5・cx+4）まで つなぐ
-    for (let i = 0; i <= CY; i++) { const k = Math.min(3, Math.floor((i * 3) / (CY - 1))); for (const sx of [cx - 8 + k, cx + 7 - k]) if (g[y0 + i]?.[sx] && g[y0 + i][sx] !== '.') g[y0 + i][sx] = '#'; }
+    for (let i = 0; i <= CY; i++) { const k = Math.min(3, Math.floor((i * 3) / (CY - 1))); for (const sx of [cx - 8 + k, cx + 7 - k]) if (g[y0 + i]?.[sx] && !'.U'.includes(g[y0 + i][sx])) g[y0 + i][sx] = '#'; } // リュックの ベルトの ところは ベルトを 見せる
     ['..####....', '##########', '#!!!###!!#', '#!!#??#!!#', '#!!#??#!!#', '#!!!###!!#', '##########'].forEach((r, dy) => [...r].forEach((ch, dx) => { const yy = y0 + CY + dy, xx = cx - 5 + dx; if (ch !== '.' && g[yy]?.[xx] !== undefined) g[yy][xx] = ch; }));
   }
   if (look.catShirt && !back) catFace(g, BX + 15, TOP + HEAD_H - 1 + (look.child ? 4 : 6));
@@ -1043,7 +1051,7 @@ export function makePortrait(look, pose = 'stand', opts = {}) {
     A: look.apron, T: look.bandColor && shade(look.bandColor, -0.3), K: look.skirt,
     1: look.muffler, 2: look.goggles, 5: '#f6faff', 4: look.lining ?? '#e8dcc8', 3: look.capColor && shade(look.capColor, -0.2), L: look.legs ?? look.skin, S: look.socks ?? WHITE, C: look.capColor, D: look.bandColor ?? WHITE, Z: look.hairTie ?? '#e07a8a', e: look.happi, 6: look.hanten, 7: look.gloves, 8: look.tanzen, R: shade(look.top, -0.12), 0: look.tanzenCollar ?? TANZEN_COLLAR, 9: look.towel ?? WHITE, g: look.inner ?? '#2a2a30', x: look.obi, i: look.obi && shade(look.obi, -0.25), y: look.kimono,
     E: '#ffffff', k: CHEEK, m: MOUTH, M: look.mustache, G: look.glasses, X: look.cane,
-    '~': MANNEQUIN_STAND, P: look.pearl, '@': look.vest, $: look.dog, '&': look.dogEar ?? look.dog, // パール・ベスト・だっこした 犬（耳）
+    U: look.backpack, '~': MANNEQUIN_STAND, P: look.pearl, '@': look.vest, $: look.dog, '&': look.dogEar ?? look.dog, // パール・ベスト・だっこした 犬（耳）
     Y: look.ribbonColor ?? '#d84040', N: look.catEars, p: '#f0a0b0',
     q: look.sailor, r: look.scarf, z: look.buttons, c: look.catShirt,
     w: look.blouse, d: shade(look.top, KIMONO_SEAM.shade), O: shade(look.top, KIMONO_SEAM.collarShade ?? -0.18), Q: look.obijime ?? look.top, l: shade(look.top, -0.3), // ブラウス・ジャケットの えり

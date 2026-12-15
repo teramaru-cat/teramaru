@@ -3,7 +3,7 @@
 
 import { CAT } from './palette.js';
 import { makeCanvas } from '../core/renderer.js';
-import { makePerson, makeSunbather, makeCrouch, makeBigPerson, makeBigCrouch, makeSumo, SUMO_BIG, BIG_PERSON, BIG_KOBUN, FOOD_ROWS, FOOD_ICON } from './people.js';
+import { makePerson, makeShafuRun, makeSunbather, makeCrouch, makeBigPerson, makeBigCrouch, makeSumo, SUMO_BIG, BIG_PERSON, BIG_KOBUN, FOOD_ROWS, FOOD_ICON } from './people.js';
 import { makePortrait, makeBigBack } from './portrait.js';
 import { TARGETS } from '../data/targets.js';
 import { ANIMAL_ROWS, ANIMAL_HD_ROWS } from './animals.js';
@@ -1576,6 +1576,8 @@ export function buildSprites() {
   for (const [id, t] of Object.entries(TARGETS)) {
     // 街の絵：[立ち, あるき, しゃがんで なでる（腕を のばす）, ただ しゃがむ（両手 ひざ）]
     if (t.kind === 'human') SPR.people[id] = [makePerson(t.look), makePerson(t.look, true), makeCrouch(t.look, undefined, 'pet'), makeCrouch(t.look, undefined, 'knee')];
+    if (t.look?.shafu) { const w = makePerson(t.look, false, 'wipe'); SPR.people[id] = [makeShafuRun(t.look, false), makeShafuRun(t.look, true), w, w]; } // あさくさの 車夫さん：横むきで 人力車を ひいて 走る。休む ときは 前を 向いて あせを ふく
+    if (t.look?.photoPose) SPR.people[id][2] = makePerson(t.look, false, 'photo'); // あさくさの 観光客：カメラを かまえる
     if (t.look?.careCrouch) SPR.people[id][2] = makeCrouch(t.look, 'together', 'care'); // あんないの おねえさん：たおれた てらまるを 看病（手を そろえ、ひざの 前に 救急箱）
     if (t.look?.cupCrouch) SPR.people[id][2] = makeCrouch(t.look, 'together', 'cup'); // 水うり：足を そろえて しゃがみ、右手で 紙コップを 床に おく（左へは 絵ごと はんてん）
     if (t.look?.lounger) { const s = makeSunbather(t.look); SPR.people[id] = [s, s, s, s]; } // ビーチチェアに ねころぶ 人（うごかない）

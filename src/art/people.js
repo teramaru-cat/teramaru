@@ -247,7 +247,13 @@ function drawDeco(R, look, top, bot) {
     R(4, top + 3, 1, 1, INK);
     R(7, top + 3, 1, 1, INK);
   }
-  if (look.camera && !look.back) {
+  if (look.backpack && !look.back) {
+    // リュック（前から 見た ところ）：かたの ベルトは 首の よこから むねを まっすぐ 下り、
+    //   あばらの 下で 細い ひもに なって わきの 下へ（リュックの 下の かどに つながる）
+    R(3, top, 1, 5, look.backpack); R(8, top, 1, 5, look.backpack);
+    R(2, top + 5, 1, 1, look.backpack); R(9, top + 5, 1, 1, look.backpack); // 下の ひも（わきの 下へ）
+  }
+  if (look.camera && !look.back && !look.photo) {
     // 首から さげた カメラ：ひもは かたから むねへ、カメラは 4×3（まん中に レンズ）
     R(3, top, 1, 1, CAM_STRAP); R(8, top, 1, 1, CAM_STRAP);
     R(4, top + 1, 1, 1, CAM_STRAP); R(7, top + 1, 1, 1, CAM_STRAP);
@@ -362,7 +368,58 @@ const DY = 3; // 頭を大きくした分、体と足を下げる
 // ねこじゃらしを持つ人は、絵のはばを 左右に 2ドットずつ ひろげる（まん中は かわらない）
 const PAD = (look) => (look.teaser || look.sanshin ? 2 : 0); // 三線の さおも 体の 外へ 出る
 
-export function makePerson(look, step = false) {
+// あさくさの 車夫さん：横から 見た 右むき（人力車と 同じ 向き）。両手を 前に 出して かじ棒の 横木を にぎる
+// 絵の はば 20（足もとは まん中 x=10）。手は 足もとの 8ドット 前・地面から 9ドット（人力車の 横木の 高さ）
+// stride：false＝足を そろえて 立つ（止まって いる とき）・true＝大きく ふみ出す。走る ときは 2つを かわりばんこ
+export function makeShafuRun(look, stride) {
+  const [c, ctx] = makeCanvas(20, PERSON_H);
+  const R = (x0, x1, y, col) => { ctx.fillStyle = col; ctx.fillRect(x0, y, x1 - x0 + 1, 1); };
+  const H = look.hair, S = look.skin, T = look.top, B = look.bottom, F = look.shoes, band = look.bandColor ?? WHITE;
+  // 頭（まえの 絵と 同じ 高さ・同じ 大きさ。顔は 右、うしろ頭は 髪）
+  R(8, 12, 3, H);
+  R(7, 14, 4, H);
+  R(6, 14, 5, band); R(4, 5, 5, band); R(4, 4, 6, band); // はちまき（うしろで むすんで はしが たれる）
+  R(6, 10, 6, H); R(11, 14, 6, S);
+  R(6, 9, 7, H); R(10, 15, 7, S);
+  R(6, 8, 8, H); R(9, 15, 8, S);
+  R(6, 7, 9, H); R(8, 16, 9, S); // はな
+  R(7, 7, 10, H); R(8, 15, 10, S);
+  R(9, 15, 11, S);
+  R(10, 13, 12, S); // あご・首
+  R(13, 13, 8, INK); R(13, 13, 9, INK); // 目（横顔は 1つ）
+  R(12, 12, 10, CHEEK);
+  R(14, 15, 11, MOUTH);
+  // 体（はっぴ）
+  for (let y = 13; y <= 20; y++) R(8, 12, y, T);
+  // うで：そでから 前へ ななめに 下がり、手は 横木の 高さ
+  R(10, 12, 14, T); R(10, 12, 15, T);
+  R(12, 14, 16, S); R(14, 15, 17, S); R(15, 16, 18, S);
+  // 足（黒い ももひき）と 足袋
+  if (!stride) {
+    for (let y = 21; y <= 26; y++) R(8, 11, y, B);
+    R(8, 13, 27, F);
+  } else {
+    R(8, 12, 21, B);
+    R(7, 9, 22, B); R(11, 13, 22, B);
+    R(6, 8, 23, B); R(12, 14, 23, B);
+    R(5, 7, 24, B); R(13, 14, 24, B);
+    R(4, 6, 25, B); R(13, 15, 25, B);
+    R(2, 5, 26, F); R(14, 15, 26, B);
+    R(14, 17, 27, F);
+  }
+  outline(c, ctx);
+  // 手前の かじ棒（体の 前を 通る。人力車の 絵の かじ棒と 同じ 高さで つながる）と 横木。手は その 上から にぎる
+  ctx.fillStyle = '#3a2a24';
+  for (let x = 0; x <= 15; x++) ctx.fillRect(x, 10 + Math.floor((x + 7) / 3), 1, 2);
+  ctx.fillRect(16, 16, 2, 4);
+  ctx.fillStyle = S;
+  ctx.fillRect(16, 17, 2, 2);
+  return c;
+}
+
+// pose：'wipe'（向かって 右の 手を 上げて、白い タオルで おでこの あせを ふく。あさくさの 車夫さんが 休む コマ）
+//       'photo'（両手で カメラを 顔の 前に かまえる。あさくさの 観光客）
+export function makePerson(look, step = false, pose = null) {
   const [c, ctx] = makeCanvas(PERSON_W + PAD(look) * 2, PERSON_H);
   const R0 = (x, y, w, h, col) => { ctx.fillStyle = col; ctx.fillRect(x + 1 + PAD(look), y + 1, w, h); };
   const R = (x, y, w, h, col) => R0(x, y + DY, w, h, col); // 体と足
@@ -434,10 +491,13 @@ export function makePerson(look, step = false) {
   R(2, top, 8, bot - top, look.top);
   const armEnd = look.dog ? top + 6 : bot - 1; // 犬を だっこ：腕は ひじで 内がわへ まがる（手は 下に たれない）
   R(1, top + 1, 1, armEnd - top - 1, look.top);
-  R(10, top + 1, 1, armEnd - top - 1, look.top);
-  if (!look.dog) { R(1, bot - 1, 1, 1, look.skin); R(10, bot - 1, 1, 1, look.skin); }
+  const up = pose === 'wipe' || pose === 'photo'; // 向かって 右の うでを 上げる
+  const upL = pose === 'photo'; // 左の うでも 上げる
+  if (upL) look = { ...look, photo: true };
+  if (!up) R(10, top + 1, 1, armEnd - top - 1, look.top);
+  if (!look.dog) { if (!upL) R(1, bot - 1, 1, 1, look.skin); if (!up) R(10, bot - 1, 1, 1, look.skin); }
   if (sailorLong(look)) R(2, 16, 8, 5, look.skirt); // セーラー服：上の 服は 腰まで、スカートは ひざの 下まで
-  if (shortSleeve(look)) { R(1, top + 3, 1, bot - top - 4, look.skin); R(10, top + 3, 1, bot - top - 4, look.skin); } // 半そで
+  if (shortSleeve(look)) { if (!upL) R(1, top + 3, 1, bot - top - 4, look.skin); if (!up) R(10, top + 3, 1, bot - top - 4, look.skin); } // 半そで
   if (look.garment === 'kimono') { R(0, top + 3, 1, 4, look.top); R(11, top + 3, 1, 4, look.top); } // たもと（そでが 下に たれる）
   if (look.tie) {
     R(4, top, 1, 1, WHITE);
@@ -463,6 +523,20 @@ export function makePerson(look, step = false) {
 
   // 頭（首が体のいちばん上に付く）
   drawHead(R0, look, top + DY - 10);
+  if (pose === 'wipe') {
+    // 右の うでを 上げる：かたから 外へ 出て、ひじから 先が 頭の 横を 上へ。手の 白い タオルが おでこに
+    R(10, top, 2, 2, look.top);
+    R(11, top - 5, 1, 5, look.skin);
+    R(8, top - 7, 4, 2, WHITE);
+  }
+  if (pose === 'photo') {
+    // 両うでを 上げて、顔の 前で カメラを かまえる（カメラが 目を かくす。レンズは まん中）
+    R(1, top, 1, 2, look.top); R(10, top, 1, 2, look.top);
+    R(1, top - 4, 1, 4, look.skin); R(10, top - 4, 1, 4, look.skin);
+    R(2, top - 5, 8, 3, look.camera);
+    R(5, top - 5, 2, 2, '#6a7a9a'); // レンズ
+    R(2, top - 5, 1, 2, look.skin); R(9, top - 5, 1, 2, look.skin); // 手
+  }
   if (look.sanshin) {
     // 三線（さんしん）：胴（へびの 皮の 白）を 向かって 左の こしに、さおは 右上へ ななめに 長く（かたの 上まで）
     const D = '#2a1d17';
@@ -1112,6 +1186,37 @@ FOOD_ROWS.okashi = {
     '.oooooooooo.',
   ],
   pal: { o: INK, p: '#e0708e', y: '#f6d860' },
+};
+
+// 人形焼き屋さん：人形焼き（あさくさの ちょうちんの 形。こがね色に やけた カステラ、上下は こげ色、ちょうちんの ほね）
+FOOD_ROWS.ningyoyaki = {
+  rows: [
+    '...ooooo...',
+    '..obbbbbo..',
+    '.olllllllo.',
+    'olkkkkkkklo',
+    'olllllllllo',
+    'olkkkkkkklo',
+    '.olllllllo.',
+    '..obbbbbo..',
+    '...ooooo...',
+  ],
+  pal: { o: INK, l: '#e8b060', k: '#c88040', b: '#a8683a' },
+};
+
+// メロンパン屋さん：メロンパン（まるい ドーム。上は あみ目の クッキー生地、下は こんがり）
+FOOD_ROWS.melonpan = {
+  rows: [
+    '....oooo....',
+    '..ooyxxyoo..',
+    '.oyxyyyyxyo.',
+    'oxyyxyyxyyxo',
+    'oyyxyyyyxyyo',
+    'oyxyyxxyyxyo',
+    'obbbbbbbbbbo',
+    '.oooooooooo.',
+  ],
+  pal: { o: INK, y: '#f0dc80', x: '#d0b050', b: '#d89848' },
 };
 
 // やきとり屋さん：やきとり（くしに 3つ）
