@@ -257,6 +257,8 @@ const OVER = {
     ]),
   },
   band: { y: 7, rows: mirror(['..DDDDDDDDDDD', '..DDDDDDDDDDD']) },
+  // あんないの おねえさんの 小さい まるい ぼうし（頭の 上に のせる。街の 絵と 同じ 形）
+  pillbox: { y: -3, rows: mirror(['........CCCCC', '.......CCCCCC', '......CCCCCCC']) },
   // むぎわら帽子（つばが広い。リボンは Y）
   straw: {
     y: -4,
@@ -588,6 +590,50 @@ function decorate(rows, look, child) {
       for (let y = top; y < top + 4; y++) set(14 - (4 - (y - top)), y, 'W');
     }
   }
+  if (!child && !look.back) {
+    if (look.vest) {
+      // 三つぞろい（街の 絵と 同じ）：上着の 前の あき（V）から ベスト（@）。えりの 線（l）
+      for (let y = top; y < top + 12; y++) {
+        const L = 8 + Math.floor((y - top) / 2);
+        for (let x = L; x <= 14; x++) if (g[y]?.[x] === 't') g[y][x] = '@';
+        set(L - 1, y, 'l');
+      }
+    }
+    if (look.neckScarf) {
+      // せいふくの スカーフ（街の 絵と 同じ）：首に まいて 前で むすび、はしが 2本 たれる
+      ['......rrrrr', '.......rrrr', '.........rr', '.......rr..', '.......rr..', '......rr...'].forEach((r, dy) => [...r].forEach((ch, dx) => { if (ch === 'r') set(4 + dx, top + dy, 'r'); }));
+    }
+    if (look.pearl) {
+      // パールの ネックレス（街の 絵と 同じ U の 形）：白い 玉を 1つおきに
+      for (const [x, y] of [[7, 0], [8, 2], [9, 4], [11, 5], [13, 6]]) set(x, top + y, 'P');
+    }
+    if (look.dog) {
+      // 小さい 犬を だっこ（街の 絵と 同じ）：むねの 前に 犬の 顔（たれ耳 &）、その 下で ひじから 先を 内がわへ まげた 両手が ささえる
+      const D = [
+        '..........$$$$$',
+        '........$$$$$$$',
+        '......&&$$$$$$$',
+        '.....&&&&$$$$$$',
+        '.....&&&&$$$$$$',
+        '.....&&&&$oo$$$',
+        '.....&&&&$oo$$$',
+        '......&&&$$$$$$',
+        '.......&$$$$$$o',
+        '........$$$$$$$',
+        '..tttttssss$$$$',
+        '..tttttssss$$$$',
+        '..tttttssss$$$$',
+      ];
+      const dy0 = top + 3;
+      // ひじから 下の 腕と 手を けす（腕と 体の さかいの 線は 体の 色に）
+      for (let y = dy0 + 10; y < g.length; y++) {
+        if (g[y].includes('B') || g[y].includes('K') || g[y].includes('L') || g[y].includes('f')) break;
+        for (let x = 0; x <= 4; x++) if ('tso'.includes(g[y][x])) g[y][x] = '.';
+        if (g[y][5] === 'o' || g[y][5] === 's') g[y][5] = 't';
+      }
+      D.forEach((r, dy) => [...r].forEach((ch, dx) => { if (ch !== '.' && g[dy0 + dy]?.[dx] !== undefined) g[dy0 + dy][dx] = ch; }));
+    }
+  }
   if (shortTop(look)) {
     // セーラー服：上の 服は 腰まで（スカートを 5段 上から）、スカートは ひざの 下まで（足の 上 3段も スカート）
     const sk = g.findIndex((r) => r.includes('K'));
@@ -730,7 +776,7 @@ function drawFace(g, x0, y0, look, happy) {
     const sh = EYE_SHAPES[look.eyes ?? 'dot'];
     for (const ex of [8, 16]) {
       for (const [dx, dy] of sh.big) P(ex + (ex === 16 ? 1 - dx : dx), 14 + dy, 'o');
-      if (sh.hi) P(ex, 14, 'E');
+      if (sh.hi && !look.doll) P(ex, 14, 'E'); // マネキン（doll）は 目に 光が ない
       if (isFemale(look) && !look.glasses && (look.eyes ?? 'dot') === 'dot') for (const [dx, dy] of LASH) P(ex + (ex === 16 ? 1 - dx : dx), 14 + dy, 'o');
     }
   }
@@ -738,7 +784,7 @@ function drawFace(g, x0, y0, look, happy) {
     for (const x of [4, 5, 6, 19, 20, 21]) P(x, 18, 'k'); // ほっぺ（よこに 長く）
     for (const [x, y] of [[12, 19], [13, 19]]) P(x, y, 'm'); // 小さい口
   } else {
-    for (const x of [5, 6, 19, 20]) P(x, 18, 'k');
+    if (!look.doll) for (const x of [5, 6, 19, 20]) P(x, 18, 'k');
     for (const [x, y] of [[11, 19], [12, 20], [13, 20], [14, 19]]) P(x, y, 'm');
   }
   if (look.mustache) {
@@ -986,6 +1032,7 @@ export function makePortrait(look, pose = 'stand', opts = {}) {
     A: look.apron, T: look.bandColor && shade(look.bandColor, -0.3), K: look.skirt,
     1: look.muffler, 2: look.goggles, 5: '#f6faff', 4: look.lining ?? '#e8dcc8', 3: look.capColor && shade(look.capColor, -0.2), L: look.legs ?? look.skin, S: look.socks ?? WHITE, C: look.capColor, D: look.bandColor ?? WHITE, Z: look.hairTie ?? '#e07a8a', e: look.happi, 6: look.hanten, 7: look.gloves, 8: look.tanzen, R: shade(look.top, -0.12), 0: look.tanzenCollar ?? TANZEN_COLLAR, 9: look.towel ?? WHITE, g: look.inner ?? '#2a2a30', x: look.obi, i: look.obi && shade(look.obi, -0.25), y: look.kimono,
     E: '#ffffff', k: CHEEK, m: MOUTH, M: look.mustache, G: look.glasses, X: look.cane,
+    P: look.pearl, '@': look.vest, $: look.dog, '&': look.dogEar ?? look.dog, // パール・ベスト・だっこした 犬（耳）
     Y: look.ribbonColor ?? '#d84040', N: look.catEars, p: '#f0a0b0',
     q: look.sailor, r: look.scarf, z: look.buttons, c: look.catShirt,
     w: look.blouse, d: shade(look.top, KIMONO_SEAM.shade), O: shade(look.top, KIMONO_SEAM.collarShade ?? -0.18), Q: look.obijime ?? look.top, l: shade(look.top, -0.3), // ブラウス・ジャケットの えり
@@ -1228,6 +1275,7 @@ export function makeBigBack(look, pose = 'sit', scale = 1.4, opts = {}) {
     rows(headY - headR + 1, [headR - 0.5], 'o');
   }
   if (look.hat === 'band') rows(headY - R(3), [headR, headR], 'D');
+  if (look.hat === 'pillbox') ell(cx, headY - headR - R(0.5), R(7), R(2.5), 'C'); // あんないの おねえさんの 小さい ぼうし
   if (look.hat === 'kerchief') {
     // 三角きん（前の 絵と 同じ）：頭の 上を おおい、三角の 先が うしろ頭に たれる
     ell(cx, headY, headR + 0.5, headR + 1, 'C', headY - R(1));

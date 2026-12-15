@@ -120,6 +120,7 @@ function drawHead(R, look, y0, mood = 'smile') {
     R(1, y0 + 2, 10, 1, look.capColor);
   }
   if (look.hat === 'band') R(1, y0 + 2, 10, 1, look.bandColor ?? WHITE);
+  if (look.hat === 'pillbox') { R(4, y0 - 2, 4, 1, look.capColor); R(3, y0 - 1, 6, 1, look.capColor); } // あんないの おねえさんの 小さい まるい ぼうし（頭の 上に のせる）
   if (look.hat === 'kerchief') {
     // 三角きん：髪の 上を ぴったり おおい、おでこの 上で おわる（前髪は 見えない）
     const C = look.capColor;
@@ -261,6 +262,32 @@ function drawDeco(R, look, top, bot) {
     for (const [x, y] of [[2, 2], [8, 1], [5, 4], [3, 6], [9, 5], [7, 7]]) if (top + y < bot) R(x, top + y, 1, 1, A.flower);
     for (const [x, y] of [[3, 2], [8, 2], [6, 4], [2, 6], [9, 4], [8, 7]]) if (top + y < bot) R(x, top + y, 1, 1, A.leaf);
   }
+  if (look.vest) {
+    // 三つぞろい：上着の 前の あきから ベストが のぞく（まん中は シャツと ネクタイ）
+    R(3, top, 1, 4, look.vest); R(8, top, 1, 4, look.vest);
+    R(4, top + 1, 1, 3, look.vest); R(7, top + 1, 1, 3, look.vest);
+  }
+  if (look.neckScarf) {
+    // せいふくの スカーフ：首に まいて、前で むすぶ（はしが 2本 たれる）
+    R(4, top, 4, 1, look.scarf); R(5, top + 1, 2, 1, look.scarf);
+    R(4, top + 2, 1, 1, look.scarf); R(7, top + 2, 1, 1, look.scarf);
+  }
+  if (look.pearl) {
+    // パールの ネックレス：首もとに U の 形に 白い 玉
+    for (const [x, y] of [[3, 0], [4, 1], [5, 2], [6, 2], [7, 1], [8, 0]]) R(x, top + y, 1, 1, look.pearl);
+  }
+  if (look.dog) {
+    // 小さい 犬を だっこ：むねの 前に 犬の 顔（たれ耳・目・はな）、その 下で 両手が ささえる
+    const D = look.dog, Ear = look.dogEar ?? D;
+    R(4, top + 1, 4, 1, D); // まるい 頭
+    R(3, top + 2, 6, 3, D);
+    R(3, top + 2, 1, 2, Ear); R(8, top + 2, 1, 2, Ear); // たれ耳（ねこと ちがって 下へ たれる）
+    R(4, top + 3, 1, 1, INK); R(7, top + 3, 1, 1, INK);
+    R(5, top + 4, 2, 1, INK);
+    R(1, top + 5, 2, 1, look.top); R(9, top + 5, 2, 1, look.top); // ひじから 先を 内がわへ
+    R(3, top + 5, 1, 1, look.skin); R(8, top + 5, 1, 1, look.skin); // 手
+    R(4, top + 5, 4, 1, D);
+  }
 }
 
 // ねこじゃらし（ふちを付けたあとに描く）。x0 は絵の左の すき間（PAD）。手は 向かって右（x=10、行は bot-1）
@@ -304,12 +331,11 @@ function drawFace(R, look, y0, mood) {
         const sh = EYE_SHAPES[look.eyes ?? 'dot'];
         const right = ex === 7;
         for (const [dx, dy] of sh.town) R(ex + (right ? 1 - dx : dx), y0 + 5 + dy, 1, 1, INK);
-        if (sh.hi) R(ex, y0 + 5, 1, 1, '#ffffff');
+        if (sh.hi && !look.doll) R(ex, y0 + 5, 1, 1, '#ffffff'); // マネキン（doll）は 目に 光が ない
       }
     }
   }
-  R(2, y0 + 7, 1, 1, CHEEK);
-  R(9, y0 + 7, 1, 1, CHEEK);
+  if (!look.doll) { R(2, y0 + 7, 1, 1, CHEEK); R(9, y0 + 7, 1, 1, CHEEK); } // マネキンは ほっぺも ない
   R(5, y0 + 8, 2, 1, MOUTH); // 口（笑顔は目であらわす）
   if (look.mustache) R(4, y0 + 7, 4, 1, look.mustache); // 口ひげ
   // メガネ：目のまわりに丸いふち（左右の四角の角を落とす）
@@ -393,10 +419,10 @@ export function makePerson(look, step = false) {
   const top = look.child ? 15 : 9; // 子どもは体が短くて、背が低い
   const bot = look.child ? 19 : 17;
   R(2, top, 8, bot - top, look.top);
-  R(1, top + 1, 1, bot - top - 2, look.top);
-  R(10, top + 1, 1, bot - top - 2, look.top);
-  R(1, bot - 1, 1, 1, look.skin);
-  R(10, bot - 1, 1, 1, look.skin);
+  const armEnd = look.dog ? top + 6 : bot - 1; // 犬を だっこ：腕は ひじで 内がわへ まがる（手は 下に たれない）
+  R(1, top + 1, 1, armEnd - top - 1, look.top);
+  R(10, top + 1, 1, armEnd - top - 1, look.top);
+  if (!look.dog) { R(1, bot - 1, 1, 1, look.skin); R(10, bot - 1, 1, 1, look.skin); }
   if (sailorLong(look)) R(2, 16, 8, 5, look.skirt); // セーラー服：上の 服は 腰まで、スカートは ひざの 下まで
   if (shortSleeve(look)) { R(1, top + 3, 1, bot - top - 4, look.skin); R(10, top + 3, 1, bot - top - 4, look.skin); } // 半そで
   if (look.garment === 'kimono') { R(0, top + 3, 1, 4, look.top); R(11, top + 3, 1, 4, look.top); } // たもと（そでが 下に たれる）
