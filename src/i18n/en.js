@@ -471,7 +471,7 @@ export default {
   },
   item: {
     bread: 'Bread', onigiri: 'Rice Ball', candy: 'Candy', fish: 'Fish',
-    meat: 'Meat', tomato: 'Tomato', jerky: 'Jerky', crumbs: 'Crumbs', ekiben: 'Ekiben Lunch', dango: 'Dango', manju: 'Manju Bun', yakitori: 'Yakitori', yakiimo: 'Sweet Potato', amazake: 'Amazake', onsentamago: 'Onsen Egg', ramen: 'Ramen', oden: 'Oden', takoyaki: 'Takoyaki', okonomiyaki: 'Okonomiyaki', ame: 'Candy', kakigori: 'Strawberry Ice', kakigoriB: 'Melon Ice', kakigoriC: 'Blue Hawaii Ice', yakisoba: 'Yakisoba', karaage: 'Fried Chicken', frank: 'Frankfurter', ramune: 'Ramune Soda', kaisendon: 'Seafood Bowl',
+    meat: 'Meat', tomato: 'Tomato', jerky: 'Jerky', crumbs: 'Crumbs', ekiben: 'Ekiben Lunch', dango: 'Dango', okashi: 'Gift Box of Sweets', manju: 'Manju Bun', yakitori: 'Yakitori', yakiimo: 'Sweet Potato', amazake: 'Amazake', onsentamago: 'Onsen Egg', ramen: 'Ramen', oden: 'Oden', takoyaki: 'Takoyaki', okonomiyaki: 'Okonomiyaki', ame: 'Candy', kakigori: 'Strawberry Ice', kakigoriB: 'Melon Ice', kakigoriC: 'Blue Hawaii Ice', yakisoba: 'Yakisoba', karaage: 'Fried Chicken', frank: 'Frankfurter', ramune: 'Ramune Soda', kaisendon: 'Seafood Bowl',
   },
   sign: {
     bakery: 'BAKERY', fish: 'FISH', cafe: 'CAFE', books: 'BOOKS', flowers: 'FLOWERS', market: 'MARKET',

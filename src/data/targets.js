@@ -458,7 +458,7 @@ export const TARGETS = {
     kind: 'human',
     durability: 3,
     tp: 14,
-    drops: { item: 'manju', count: 3 },
+    drops: { item: 'okashi', count: 3 },
     motion: 'still',
     legs: [{ x: -14, y: 0, r: 6 }, { x: 14, y: 0, r: 6 }],
     look: { skin: '#f6d6bc', hair: '#5a3a30', bun: true, hat: 'straw', capColor: '#f6f2ea', ribbonColor: '#b85a7a', top: '#b85a7a', skirt: '#b85a7a', legs: '#f0cfae', shoes: '#f6f2ea', garment: 'skirt', tightSkirt: true, pumps: true, pearl: '#fbf8f0', dog: '#f6f2ea', dogEar: '#e0cfb4' },
@@ -469,7 +469,7 @@ export const TARGETS = {
     kind: 'human',
     durability: 3,
     tp: 14,
-    drops: { item: 'manju', count: 3 },
+    drops: { item: 'okashi', count: 3 },
     motion: 'still',
     legs: [{ x: -14, y: 0, r: 6 }, { x: 14, y: 0, r: 6 }],
     look: { skin: '#f2c9a0', hair: '#c8c0c8', bun: true, hat: 'straw', capColor: '#2a2a3a', ribbonColor: '#f6f2ea', top: '#5a6aa0', skirt: '#5a6aa0', legs: '#f0cfae', shoes: '#2a1d17', garment: 'skirt', tightSkirt: true, pumps: true, pearl: '#fbf8f0', dog: '#c89060', dogEar: '#8a5a3a' },
@@ -481,7 +481,7 @@ export const TARGETS = {
     kind: 'human',
     durability: 3,
     tp: 12,
-    drops: { item: 'manju', count: 2 },
+    drops: { item: 'okashi', count: 2 },
     motion: 'still',
     legs: [{ x: -16, y: 0, r: 7 }, { x: 16, y: 0, r: 7 }],
     look: { skin: '#f0c8a8', hair: '#8a8a90', male: true, mustache: '#8a8a90', top: '#4a3a34', vest: '#8a7458', tie: '#8a2a3a', bottom: '#4a3a34', shoes: '#2a1d17', garment: 'coat' },
@@ -1093,6 +1093,7 @@ export const ITEMS = {
   frank: { fp: 3 }, // フランクフルト（海の家）
   ramune: { fp: 2 }, // ラムネ（海の家）
   kaisendon: { fp: 6 }, // かいせんどん（魚市場の おじさん。1こで おなか たっぷり）
+  okashi: { fp: 3 }, // おかしの はこ（デパートの マダム・しんし）
 };
 
 // 落とす 食べものの id（drops.item が ならびなら i ばんめを じゅんばんに）
