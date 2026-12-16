@@ -183,7 +183,9 @@ export const AREAS = [
         // 動物（ゾウ・キリン・カバ・ハシビロコウ・ゴリラ・トラ・ホッキョクグマ）・飼育員さん・絵を かく 人は 地図の fixedTargets。
         // 動物園に 来た 家族・子ども・遠足の 学生・おでかけの 人・観光客・鳩。不忍池の スワンボート（game/ueno.js）
         map: UENO,
-        targets: { family: 3, child: 2, student: 2, studentB: 1, shinshi: 1, madam: 1, grandma: 1, grandpa: 1, kankokyaku: 1, pigeons: 3 },
+        targets: { family: 3, child: 2, student: 2, studentB: 1, shinshi: 1, madam: 1, grandma: 1, grandpa: 1, kankokyaku: 1, baitenya: 1, pigeons: 3 },
+        // 動物園らしい たべもの（2026-12-16 ユーザー）：パンダまんと ソフトクリーム。西園の ばいてんの 人は 両方を まぜて くれる
+        drops: { family: { item: 'softcream', count: 3 }, child: { item: 'softcream', count: 2 }, studentB: { item: 'pandaman', count: 2 }, kankokyaku: { item: 'pandaman', count: 2 }, madam: { item: 'pandaman', count: 3 } },
         rules: { water: true, food: true, fever: true, voice: true, strays: 2, catlover: 2 },
         intro: ['ueno'],
         unlock: { after: 'otera', score: 3000 },

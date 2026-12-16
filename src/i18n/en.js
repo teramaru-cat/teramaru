@@ -422,6 +422,7 @@ export default {
     tora: { name: 'Tiger', winText: 'Rrrowr...', words: ['Purrr', 'Grrr~'] },
     shirokuma: { name: 'Polar Bear', winText: 'Hmmf~...', words: ['Fluffy', 'Splash~'] },
     shiikuin: { name: 'Zookeeper', words: ['Feeding time!', 'Not inside the pen~'] },
+    baitenya: { name: 'Kiosk Clerk', words: ['Soft serve?', 'Panda buns here!'] },
     gaka: { name: 'Painter', words: ['What a model', 'Hold still, please'] },
     yopparai: { name: 'Tipsy Salaryman', words: ['Hic!', 'Kitty~'] },
     yopparaiB: { name: 'Tipsy Guy in Glasses', words: ['Hic!', 'One more round...'] },
@@ -491,7 +492,7 @@ export default {
   },
   item: {
     bread: 'Bread', onigiri: 'Rice Ball', candy: 'Candy', fish: 'Fish',
-    meat: 'Meat', tomato: 'Tomato', jerky: 'Jerky', crumbs: 'Crumbs', ekiben: 'Ekiben Lunch', dango: 'Dango', okashi: 'Gift Box of Sweets', ningyoyaki: 'Ningyo-yaki', melonpan: 'Melon Bread', manju: 'Manju Bun', yakitori: 'Yakitori', yakiimo: 'Sweet Potato', amazake: 'Amazake', onsentamago: 'Onsen Egg', ramen: 'Ramen', oden: 'Oden', takoyaki: 'Takoyaki', okonomiyaki: 'Okonomiyaki', ame: 'Candy', kakigori: 'Strawberry Ice', kakigoriB: 'Melon Ice', kakigoriC: 'Blue Hawaii Ice', yakisoba: 'Yakisoba', karaage: 'Fried Chicken', frank: 'Frankfurter', ramune: 'Ramune Soda', kaisendon: 'Seafood Bowl',
+    meat: 'Meat', tomato: 'Tomato', jerky: 'Jerky', crumbs: 'Crumbs', ekiben: 'Ekiben Lunch', dango: 'Dango', okashi: 'Gift Box of Sweets', ningyoyaki: 'Ningyo-yaki', melonpan: 'Melon Bread', pandaman: 'Panda Bun', softcream: 'Soft Serve', manju: 'Manju Bun', yakitori: 'Yakitori', yakiimo: 'Sweet Potato', amazake: 'Amazake', onsentamago: 'Onsen Egg', ramen: 'Ramen', oden: 'Oden', takoyaki: 'Takoyaki', okonomiyaki: 'Okonomiyaki', ame: 'Candy', kakigori: 'Strawberry Ice', kakigoriB: 'Melon Ice', kakigoriC: 'Blue Hawaii Ice', yakisoba: 'Yakisoba', karaage: 'Fried Chicken', frank: 'Frankfurter', ramune: 'Ramune Soda', kaisendon: 'Seafood Bowl',
   },
   sign: {
     bakery: 'BAKERY', fish: 'FISH', cafe: 'CAFE', books: 'BOOKS', flowers: 'FLOWERS', market: 'MARKET',

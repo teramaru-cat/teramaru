@@ -693,7 +693,7 @@ export class RingingScene {
       }));
     }
     // ご飯：近くに軽く散らばって、ハートと一緒に吸い込まれる（1個 +2）
-    const drop = play.rules.food ? this.def.drops : null; // ご飯のしくみがあるステージだけ
+    const drop = play.rules.food ? play.stage.drops?.[this.target.id] ?? this.def.drops : null; // ご飯のしくみがあるステージだけ（stage.drops：その ステージだけの おとしもの）
     if (drop) {
       for (let i = 0; i < drop.count; i++) {
         const item = dropItem(drop, i);

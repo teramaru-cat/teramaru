@@ -435,6 +435,7 @@ export default {
     tora: { name: 'トラ', winText: 'ガオ〜ン…', words: ['ゴロゴロ', 'ガウ〜'] },
     shirokuma: { name: 'ホッキョクグマ', winText: 'グフ〜…', words: ['もふもふ', 'ザブ〜ン'] },
     shiikuin: { name: '飼育員さん', words: ['ごはんの 時間だよ', 'さくの 中は だめだよ〜'] },
+    baitenya: { name: 'ばいてんの 人', words: ['ソフト いかが〜', 'パンダまん あるよ'] },
     gaka: { name: '絵を かく 人', words: ['いい モデルだ', 'ちょっと うごかないで'] },
     yopparai: { name: 'よっぱらいの 会社員', words: ['ういっく', 'ねこちゃ〜ん'] },
     yopparaiB: { name: 'メガネの よっぱらい', words: ['ういっく', 'もう 一けん…'] },
@@ -506,7 +507,7 @@ export default {
   },
   item: {
     bread: '食パン', onigiri: 'おにぎり', candy: 'お菓子', fish: 'おさかな',
-    meat: 'ほねつき肉', tomato: 'トマト', jerky: 'ジャーキー', crumbs: 'パンくず', ekiben: 'えきべん', dango: 'おだんご', manju: 'おまんじゅう', okashi: 'おかしの はこ', ningyoyaki: '人形焼き', melonpan: 'メロンパン', yakitori: 'やきとり', yakiimo: 'やきいも', amazake: 'あまざけ', onsentamago: 'おんせんたまご', ramen: 'ラーメン', oden: 'おでん', takoyaki: 'たこやき', okonomiyaki: 'おこのみやき', ame: 'あめちゃん', kakigori: 'いちごの かきごおり', kakigoriB: 'メロンの かきごおり', kakigoriC: 'ブルーハワイの かきごおり', yakisoba: 'やきそば', karaage: 'からあげ', frank: 'フランクフルト', ramune: 'ラムネ', kaisendon: 'かいせんどん',
+    meat: 'ほねつき肉', tomato: 'トマト', jerky: 'ジャーキー', crumbs: 'パンくず', ekiben: 'えきべん', dango: 'おだんご', manju: 'おまんじゅう', okashi: 'おかしの はこ', ningyoyaki: '人形焼き', melonpan: 'メロンパン', pandaman: 'パンダまん', softcream: 'ソフトクリーム', yakitori: 'やきとり', yakiimo: 'やきいも', amazake: 'あまざけ', onsentamago: 'おんせんたまご', ramen: 'ラーメン', oden: 'おでん', takoyaki: 'たこやき', okonomiyaki: 'おこのみやき', ame: 'あめちゃん', kakigori: 'いちごの かきごおり', kakigoriB: 'メロンの かきごおり', kakigoriC: 'ブルーハワイの かきごおり', yakisoba: 'やきそば', karaage: 'からあげ', frank: 'フランクフルト', ramune: 'ラムネ', kaisendon: 'かいせんどん',
   },
   // 街の看板
   sign: {

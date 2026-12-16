@@ -1096,7 +1096,7 @@ export class PlayScene {
       const v = Math.floor(tp / n) + (i < tp % n ? 1 : 0);
       this.fx.add(heartAbsorb(target.x + (Math.random() - 0.5) * 12, target.y - 16, getCat, () => { if (v > 0) this.addTp(v); }));
     }
-    const drop = this.rules.food ? target.def.drops : null; // ご飯を落とすのは、ご飯のしくみがあるステージだけ
+    const drop = this.rules.food ? this.stage.drops?.[target.id] ?? target.def.drops : null; // ご飯を落とすのは、ご飯のしくみがあるステージだけ。stage.drops：その ステージだけの おとしもの（うえのの 家族は ソフトクリーム など）
     if (drop) {
       for (let i = 0; i < drop.count; i++) {
         const item = dropItem(drop, i);
