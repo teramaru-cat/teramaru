@@ -1215,7 +1215,7 @@ export const TARGETS = {
     leaves: false,
     onedari: { base: 0.45, perTp: 0.01 },
   },
-  // うえのの 西園の ばいてんの 人：お店（sign kiosk）の 前に 立つ。パンダまんと ソフトクリームを まぜて くれる。look は かり
+  // うえのの 西園の ばいてんの 人：お店（sign kiosk）の 前に 立つ。パンダまんと ソフトクリームを まぜて くれる
   baitenya: {
     kind: 'human',
     durability: 3,
@@ -1224,7 +1224,7 @@ export const TARGETS = {
     motion: 'stomp',
     period: 1.8,
     legs: [{ x: -16, y: 0, r: 7 }, { x: 16, y: 0, r: 7 }],
-    look: { skin: '#f2c9a0', hair: '#4a3020', hat: 'cap', capColor: '#e8a040', top: '#f6f2ea', bottom: '#4a4a5a', shoes: '#2a2a2a', garment: 'coat', apron: '#e8a040' },
+    look: { skin: '#f2c9a0', hair: '#4a3020', ponytail: true, hat: 'cap', capColor: '#e8a040', top: '#f6f2ea', apron: '#e8a040', apronLen: 'thigh', bottom: '#3a3a4a', shoes: '#f6f2ea', garment: 'apron' }, // お店の ひさしと 同じ オレンジの ぼうしと エプロン（ヴィジュアル班）
     shop: 'kiosk',
     onedari: { base: 0.5, perTp: 0.01 },
   },
