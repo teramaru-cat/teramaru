@@ -2,6 +2,8 @@
 
 import { STAGES } from '../data/areas.js';
 import { PROPS } from '../art/props.js';
+import { SPR } from '../art/sprites.js';
+import { TARGETS } from '../data/targets.js';
 import { drawDepatoFloor, drawBoutique, drawIsland, drawAnnai } from '../art/depato.js';
 import { drawNakamise } from '../art/asakusa.js';
 import { makeCanvas, shade } from '../core/renderer.js';
@@ -69,6 +71,22 @@ export class Town {
     this.props = stage.props.filter((p) => PROPS[p.type] ?? PROPS[p.alt]).map((p) => ({ ...p, def: PROPS[p.type] ?? PROPS[p.alt] }));
     this.makePens(stage.pens ?? []);
     this.image = this.render();
+  }
+
+  // ステージ選択の 小さい 絵：地面と 建物に 小物（門・塔・木…）と 動かない 像（風神・雷神）を のせた 1まい（作るのは 1回だけ）
+  get preview() {
+    if (this._preview) return this._preview;
+    const [c, x] = makeCanvas(this.w, this.h);
+    x.drawImage(this.image, 0, 0);
+    const things = this.props.map((p) => ({ y: p.def.under ? -Infinity : p.y, img: p.def.frames?.[0] ?? p.def.img, x: p.x - p.def.ox, top: p.y - p.def.oy }));
+    for (const t of this.stage.fixedTargets ?? []) {
+      const def = TARGETS[t.id];
+      const img = def?.look?.deity && SPR.people[t.id]?.[0];
+      if (img) things.push({ y: t.y + (def.sortAfter ?? 0), img, x: t.x - img.width / 2, top: t.y - img.height });
+    }
+    things.sort((a, b) => a.y - b.y);
+    for (const t of things) x.drawImage(t.img, Math.round(t.x), Math.round(t.top));
+    return (this._preview = c);
   }
 
   // 動物園の さく（うえの。地図の pens）：まわりを すき間の ない さくで かこむ。

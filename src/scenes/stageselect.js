@@ -164,7 +164,7 @@ export class StageSelectScene {
       const town = getTown(b.id);
       ctx.save();
       ctx.imageSmoothingEnabled = true; // 縮めるときだけなめらかに
-      ctx.drawImage(town.image, x + 6, iy, iw, ih);
+      ctx.drawImage(town.preview, x + 6, iy, iw, ih); // 小物も のせた 絵（town.js）
       ctx.restore();
       if (focused) {
         const img = SPR.cat.down[Math.floor(this.t * 4) % 2 ? 1 : 2];
