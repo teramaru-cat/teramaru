@@ -21,6 +21,16 @@ function inCrowdOut(town, x, y) {
   return ((x - o.x) / z.rx) ** 2 + ((y - o.y) / z.ry) ** 2 < 1;
 }
 
+// その 場所に 立てるか：ぶつからない・おやぶんの まわりでない・さく（うえのの 動物園）の 決まり。
+// さくの 動物（pen）は その さくの 中だけ、ほかの 人は どの さくにも 入らない
+function canStand(t, town, x, y) {
+  if (town.blocked(x, y, FOOT_W, FOOT_H) || inCrowdOut(town, x, y)) return false;
+  if (!town.pens.length) return true;
+  const hw = FOOT_W / 2 + 1;
+  if (t.pen) { const p = t.pen; return x - hw > p.x0 && x + hw < p.x1 && y - FOOT_H > p.y0 && y < p.y1; }
+  return !town.pens.some((p) => x + hw > p.x0 && x - hw < p.x1 && y > p.y0 && y - FOOT_H < p.y1);
+}
+
 export class Target {
   constructor(id, x, y) {
     this.id = id;
@@ -55,9 +65,9 @@ export class Target {
         const st = Math.min(d, BAL.voice.speed * dt);
         const nx = this.x + (dx / d) * st;
         const ny = this.y + (dy / d) * st;
-        if (!town.blocked(nx, ny, FOOT_W, FOOT_H)) { this.x = nx; this.y = ny; this.moving = true; }
-        else if (!town.blocked(nx, this.y, FOOT_W, FOOT_H)) { this.x = nx; this.moving = true; }
-        else if (!town.blocked(this.x, ny, FOOT_W, FOOT_H)) { this.y = ny; this.moving = true; }
+        if (canStand(this, town, nx, ny)) { this.x = nx; this.y = ny; this.moving = true; }
+        else if (canStand(this, town, nx, this.y)) { this.x = nx; this.moving = true; }
+        else if (canStand(this, town, this.x, ny)) { this.y = ny; this.moving = true; }
         if (Math.abs(dx) > 1) this.flip = dx < 0;
       }
       return;
@@ -68,7 +78,7 @@ export class Target {
       this.moving = true;
       const nx = this.x + this.wdir.x * 28 * dt;
       const ny = this.y + this.wdir.y * 28 * dt;
-      if (!town.blocked(nx, ny, FOOT_W, FOOT_H)) { this.x = nx; this.y = ny; }
+      if (canStand(this, town, nx, ny)) { this.x = nx; this.y = ny; }
       if (this.leaveT > 1.6) this.state = 'gone';
       return;
     }
@@ -84,7 +94,7 @@ export class Target {
       if (this.wdir.x || this.wdir.y) {
         const nx = this.x + this.wdir.x * sp * dt;
         const ny = this.y + this.wdir.y * sp * dt;
-        if (!town.blocked(nx, ny, FOOT_W, FOOT_H) && !inCrowdOut(town, nx, ny)) {
+        if (canStand(this, town, nx, ny)) {
           this.x = nx;
           this.y = ny;
           this.moving = true;
@@ -224,7 +234,13 @@ export class Spawner {
     this.quota = Object.fromEntries(Object.entries(STAGES[stageId].targets).filter(([id]) => SPR.people[id] && !TARGETS[id].fixed));
     this.ids = Object.keys(this.quota);
     // 決まった場所にずっといるターゲット（ベンチなど）
-    this.fixed = (town.stage.fixedTargets ?? []).map((f) => { const t = new Target(f.id, f.x, f.y); t.flip = false; return t; });
+    // pen：その 動物の さく（うえのの 動物園。地図の pens の id）。絵が まだ ない 相手は 出さない
+    this.fixed = (town.stage.fixedTargets ?? []).filter((f) => SPR.people[f.id]).map((f) => {
+      const t = new Target(f.id, f.x, f.y);
+      t.flip = false;
+      if (f.pen) t.pen = town.pens.find((p) => p.id === f.pen) ?? null;
+      return t;
+    });
     this.targets = [];
     this.waiting = 0; // 補充待ちの数
     this.timers = [];
@@ -236,7 +252,7 @@ export class Spawner {
         if (g !== 'S' && g !== 'P' && g !== 'G' && g !== 'Y' && g !== 'D' && g !== 'M') continue; // Y：雪 D：すな（すなはま） M：デパートの 床
         const x = c * TILE + TILE / 2;
         const y = r * TILE + TILE - 2;
-        if (!town.blocked(x, y, FOOT_W + 4, FOOT_H + 4) && !inCrowdOut(town, x, y)) this.spots.push({ x, y });
+        if (!town.blocked(x, y, FOOT_W + 4, FOOT_H + 4) && !inCrowdOut(town, x, y) && !town.penAt(x, y)) this.spots.push({ x, y }); // さくの 中には 出ない
       }
     }
     // お店の人（targets.js の shop）は、その看板の お店の 前（すぐ下の 1マス）に 出る。

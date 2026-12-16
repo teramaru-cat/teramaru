@@ -67,8 +67,32 @@ export class Town {
     }
     // alt：絵が まだ ない 小物の かわり（ヴィジュアル班の 絵が できたら つかわれなく なる）
     this.props = stage.props.filter((p) => PROPS[p.type] ?? PROPS[p.alt]).map((p) => ({ ...p, def: PROPS[p.type] ?? PROPS[p.alt] }));
+    this.makePens(stage.pens ?? []);
     this.image = this.render();
   }
+
+  // 動物園の さく（うえの。地図の pens）：まわりを さくで かこむ。gap の 辺の まん中に すき間が あって、てらまるは そこから 中に 入れる。
+  // 中の 動物は さくの 外に 出ない、人は 中に 入らない（target.js の canStand）
+  makePens(pens) {
+    const F = 4; // さくの あつさ（当たり）
+    const GAP = 16; // すき間の はば（てらまるの 足元は はば 10）
+    this.pens = pens.map((p) => ({ ...p, x0: p.c * TILE, y0: p.r * TILE, x1: (p.c + p.w) * TILE, y1: (p.r + p.h) * TILE }));
+    this.fences = [];
+    for (const p of this.pens) {
+      const mx = (p.x0 + p.x1) / 2;
+      const my = (p.y0 + p.y1) / 2;
+      const h = (y, side) => (p.gap === side
+        ? [{ x0: p.x0, x1: mx - GAP / 2, y0: y, y1: y + F }, { x0: mx + GAP / 2, x1: p.x1, y0: y, y1: y + F }]
+        : [{ x0: p.x0, x1: p.x1, y0: y, y1: y + F }]);
+      const v = (x, side) => (p.gap === side
+        ? [{ x0: x, x1: x + F, y0: p.y0, y1: my - GAP / 2 }, { x0: x, x1: x + F, y0: my + GAP / 2, y1: p.y1 }]
+        : [{ x0: x, x1: x + F, y0: p.y0, y1: p.y1 }]);
+      for (const s of [...h(p.y0, 'n'), ...h(p.y1 - F, 's'), ...v(p.x0, 'w'), ...v(p.x1 - F, 'e')]) this.fences.push({ ...s, pen: p });
+    }
+  }
+
+  // 足元の 点が どの さくの 中か（なければ null）
+  penAt(x, y) { return this.pens.find((p) => x > p.x0 && x < p.x1 && y > p.y0 && y < p.y1) ?? null; }
 
   // 足元の箱（中心 x, 下端 y）が通れないところに重なるか
   blocked(x, y, w, h) {
@@ -82,6 +106,7 @@ export class Town {
     const r1 = Math.floor((y - 0.01) / TILE);
     for (let r = r0; r <= r1; r++) for (let c = c0; c <= c1; c++) if (this.solid[r]?.[c]) return true;
     for (const hm of this.homes) if (hm.hits(left, right, top, y)) return true;
+    for (const f of this.fences) if (right > f.x0 && left < f.x1 && y > f.y0 && top < f.y1) return true;
     for (const p of this.props) {
       const s = p.def.solid;
       if (!s) continue;

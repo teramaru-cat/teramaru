@@ -18,6 +18,7 @@ import { claimMove, moveVector, drawSticks } from '../game/control.js';
 import { Effects, PopText, Absorb, heartAbsorb } from '../game/effects.js';
 import { WaterSellers } from '../game/mizuuri.js';
 import { Asakusa } from '../game/asakusa.js';
+import { Ueno } from '../game/ueno.js';
 import { liveScore } from '../game/score.js';
 import { RingingScene } from './ringing.js';
 import { KamatteScene } from './kamatte.js';
@@ -107,6 +108,7 @@ export class PlayScene {
     this.lovers = new CatLovers(this, this.spawner.spots, s); // ねこずきの人（まちなか〜。rules.catlover。はじめから 街に いる）
     this.obachans = new Obachans(this, this.spawner.spots, s); // あめちゃんの おばちゃん（くいだおれ どおり〜。rules.obachan）
     this.asakusa = new Asakusa(this); // あさくさの 人力車と 観光客の 写真
+    this.ueno = new Ueno(this); // うえのの 動物園の さくと 不忍池の スワンボート
     this.mizuuri = new WaterSellers(this); // デパートの ウォーターサーバーの 売る人（紙コップで 水を くれる）
     this.owners = new Owners(this, this.spawner.spots, s); // ライトで さがしている かいぬしさん（rules.owners。みつかったら おしまい）
     this.kuro = new Kuro(this); // くろい スーツの 2人組（rules.kuro）
@@ -307,6 +309,7 @@ export class PlayScene {
       this.strays.update(dt, this.town, this.spawner.targets, this.cat);
       this.critters.update(dt, this.cat, this.town, false);
       if (!['drink', 'scratch', 'toilet', 'found'].includes(this.action?.kind)) this.asakusa.update(dt, false);
+      this.ueno.update(dt);
       // ねこずきの人は 時間が 進んでいる間だけ 動く（水飲み・爪とぎ・トイレの 動きの間は かたまる）
       if (!['drink', 'scratch', 'toilet', 'found'].includes(this.action?.kind)) {
         this.lovers.update(dt, this.cat, this.town, this.view(), false);
@@ -344,6 +347,7 @@ export class PlayScene {
     // あさくさの 人力車に ぶつかったら はじかれる
     const cart = this.asakusa.update(dt, true);
     if (cart) { this.startKnock(cart, tr('play.rickshaw')); return; }
+    this.ueno.update(dt);
     this.followCamera(dt);
     this.spawner.update(dt, this.cat);
     this.strays.update(dt, this.town, this.spawner.targets, this.cat);
@@ -1276,6 +1280,7 @@ export class PlayScene {
     things.push(...this.kuro.things(ctx, cx, cy));
     things.push(...this.mizuuri.things(ctx, cx, cy));
     things.push(...this.asakusa.things(ctx, cx, cy));
+    things.push(...this.ueno.things(ctx, cx, cy));
     things.push({ y: this.cat.y, draw: () => this.drawCat(ctx, cx, cy) });
     this.drawZones(ctx, cx, cy);
     this.boss?.drawZone(ctx, cx, cy);
