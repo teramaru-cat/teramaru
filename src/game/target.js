@@ -27,8 +27,21 @@ function canStand(t, town, x, y) {
   if (town.blocked(x, y, FOOT_W, FOOT_H) || inCrowdOut(town, x, y)) return false;
   if (!town.pens.length) return true;
   const hw = FOOT_W / 2 + 1;
-  if (t.pen) { const p = t.pen; return x - hw > p.x0 && x + hw < p.x1 && y - FOOT_H > p.y0 && y < p.y1; }
+  if (t.pen) return inPenWhole(t, x, y);
   return !town.pens.some((p) => x + hw > p.x0 && x - hw < p.x1 && y > p.y0 && y - FOOT_H < p.y1);
+}
+
+// さくの 動物は 絵 ぜんぶ（はば・頭の 先まで）が さくの 内がわに おさまる ところだけ（2026-12-16 ユーザー）。
+// F は さくの あつさ（town.js の makePens）。上の 辺は 頭が さくの 根もとより 下に くる（絵が 上へ はみ出さない）
+const PEN_F = 4;
+function penBox(t) {
+  const img = SPR.people[t.id]?.[0];
+  return { hw: Math.max(FOOT_W / 2 + 1, Math.ceil((img?.width ?? 0) / 2)), ht: Math.max(FOOT_H, (img?.height ?? 0) + 1) };
+}
+function inPenWhole(t, x, y) {
+  const p = t.pen;
+  const { hw, ht } = penBox(t);
+  return x - hw >= p.x0 + PEN_F && x + hw <= p.x1 - PEN_F && y - ht >= p.y0 + PEN_F && y <= p.y1 - PEN_F - 1;
 }
 
 export class Target {
@@ -226,6 +239,20 @@ export class Target {
   }
 }
 
+// さくの 動物を、地図の 場所に いちばん 近くて 絵 ぜんぶが さくに おさまる ところへ（木や 池に かさならない）
+function placeInPen(t, town) {
+  if (canStand(t, town, t.x, t.y)) return;
+  const p = t.pen;
+  let best = null;
+  for (let y = p.y0; y <= p.y1; y += 2) {
+    for (let x = p.x0; x <= p.x1; x += 2) {
+      const d = Math.hypot(x - t.x, y - t.y);
+      if ((!best || d < best.d) && canStand(t, town, x, y)) best = { x, y, d };
+    }
+  }
+  if (best) { t.x = best.x; t.y = best.y; }
+}
+
 // ターゲットの出し入れ
 export class Spawner {
   constructor(town, stageId) {
@@ -238,7 +265,10 @@ export class Spawner {
     this.fixed = (town.stage.fixedTargets ?? []).filter((f) => SPR.people[f.id]).map((f) => {
       const t = new Target(f.id, f.x, f.y);
       t.flip = false;
-      if (f.pen) t.pen = town.pens.find((p) => p.id === f.pen) ?? null;
+      if (f.pen) {
+        t.pen = town.pens.find((p) => p.id === f.pen) ?? null;
+        if (t.pen) placeInPen(t, town);
+      }
       return t;
     });
     this.targets = [];
