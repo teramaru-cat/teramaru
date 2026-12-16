@@ -141,9 +141,11 @@ export class CatLovers {
     }
   }
 
-  // かべに ぶつかったら、横・たてだけでも 進む（slide：false なら そのまま 止まる）
+  // かべに ぶつかったら、横・たてだけでも 進む（slide：false なら そのまま 止まる）。
+  // よける 向きは その 成分の ぶんだけ（ほとんど まっすぐ 向こうなら よけずに 止まる。さくの むこうの てらまるの 前で 左右に ブレないように）
   walk(l, vx, vy, step, town, slide = true) {
-    const tries = slide ? [[vx, vy], [Math.sign(vx), 0], [0, Math.sign(vy)]] : [[vx, vy]];
+    const side = (v) => (Math.abs(v) < 0.3 ? 0 : v);
+    const tries = slide ? [[vx, vy], [side(vx), 0], [0, side(vy)]] : [[vx, vy]];
     for (const [ax, ay] of tries) {
       if (!ax && !ay) continue;
       const nx = l.x + ax * step;
