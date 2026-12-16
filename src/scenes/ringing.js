@@ -904,7 +904,7 @@ export class RingingScene {
     } else if (this.phase === 'play' && this.pt < 3.5) {
       drawText(ctx, tr('ring.hint1'), W / 2, H - 22, { font: 'small', color: UI.ink, outline: UI.white, align: 'center' });
       drawText(ctx, tr(this.play.boss?.practice ? 'renshu.hint' : this.dohyo ? 'yokozuna.hint' : 'ring.hint2'), W / 2, H - 12, { font: 'small', color: UI.ink, outline: UI.white, align: 'center' });
-    } else if (this.phase === 'play' && this.pt < 7) {
+    } else if (this.phase === 'play' && this.pt < 7 && this.legs.length > 1) { // 輪が 1つだけの 相手（ハシビロコウ）は「あいだ」が ない
       drawText(ctx, tr('ring.hint3'), W / 2, H - 12, { font: 'small', color: UI.ink, outline: UI.white, align: 'center' });
     }
     // メロメロにできたときだけ（時間切れ・お水切れ・途中でやめたときは出さない）

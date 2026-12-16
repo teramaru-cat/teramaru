@@ -820,7 +820,7 @@ export function drawLeg(ctx, look, leg, x, y, lift, topY) {
   // posts：ねこが あいだを 通れない 足を 1つの 輪に まとめたもの（[dx, dy]）。奥から 1本ずつ かく
   if (leg.posts) {
     // lift が 配列なら 1本ずつ（posts と 同じ じゅん）
-    leg.posts.map((p, k) => [p, k]).sort((a, b) => a[0][1] - b[0][1]).forEach(([[dx, dy], k]) => drawLeg(ctx, look, { ...leg, posts: null, y: (leg.y ?? 0) + dy }, x + dx, y + dy, Array.isArray(lift) ? lift[k] : lift, topY));
+    leg.posts.map((p, k) => [p, k]).sort((a, b) => a[0][1] - b[0][1]).forEach(([[dx, dy], k]) => drawLeg(ctx, look, { ...leg, posts: null, x: (leg.x ?? 0) + dx, y: (leg.y ?? 0) + dy }, x + dx, y + dy, Array.isArray(lift) ? lift[k] : lift, topY));
     return;
   }
   if (look.lounger) { loungerLeg(ctx, look, leg, x, y); return; }

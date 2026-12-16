@@ -1136,14 +1136,14 @@ export const TARGETS = {
     canOnedari: false,
     onedari: { base: 0, perTp: 0 },
   },
-  // ハシビロコウ：うごかない 鳥（じっと こっちを 見る）。足が ほそくて 近いので 回るのが むずかしい
+  // ハシビロコウ：うごかない 鳥（じっと こっちを 見る）。足は ほそくて 近いので 2本で 1つの 輪
   hashibirokou: {
     kind: 'animal',
     durability: 4,
     tp: 22,
     drops: null,
     motion: 'still',
-    legs: [{ x: -7, y: 0, r: 4 }, { x: 7, y: 0, r: 4 }],
+    legs: [{ x: 0, y: 0, r: 11, posts: [[-7, 0], [7, 0]] }], // 2本の 足は 近くて あいだを 通れないので 1つの 輪（2026-12-16 ユーザー）
     look: { type: 'hashibirokou' },
     faces: 'right',
     fixed: true,
