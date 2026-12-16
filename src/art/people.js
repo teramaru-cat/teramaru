@@ -1470,23 +1470,21 @@ FOOD_ROWS.kaisendon = {
   pal: { o: INK, M: '#d83a4a', S: '#f08a50', i: '#f05a20', I: '#c83010', y: '#f8d040', g: '#40a050', B: '#f6f2ea', L: '#3a6ab0' },
 };
 
-// うえの・学生・観光客・マダム・ばいてん：パンダまん（上野動物園の 売店の パンダの 中華まん。すこし ななめから 見た 丸い ドーム・黒い 耳・垂れ目の 黒い もようと 白い 点・鼻と 口・背中の 黒い 帯）
+// うえの・学生・観光客・マダム・ばいてん：パンダまん（上野動物園の 売店の パンダの 中華まん。すこし ななめから 見た 丸い ドーム（手のひらに のる 大きさ：おにぎりより すこし 大きい）・黒い 耳・すこし 垂れた 黒い もようの 中に 白い 点・鼻と 口・背中の 黒い 帯）
 FOOD_ROWS.pandaman = {
   rows: [
-    '....oo......oo.......',
-    '...obboooooobbo......',
-    '..obbbbwwwwbbbbooo...',
-    '..owbbwwwwwwwwbbbwo..',
-    '.owwwwwwwwwwwwwbbbwo.',
-    'owwwwbbwwwbbwwwbbbbwo',
-    'owwwbebwwwbebwwwbbbwo',
-    'owwbbbbwwwbbbbwwbbbwo',
-    'owwbbbwwkwwbbbwwbbbwo',
-    'owwbbwwkwkwwbbwwbbbwo',
-    'owwwwwwwwwwwwwwwbbbwo',
-    '.owwwwwwwwwwwwwwbbwo.',
-    '..oowwwwwwwwwwwbboo..',
-    '....ooooooooooooo....',
+    '...oo.....oo......',
+    '..obbooooobbo.....',
+    '..obbbwwwwbbboo...',
+    '..obbwwwwwwwwbbo..',
+    '.owbbbwwwbbbwbbbo.',
+    'owbbebwwwbebbwbbwo',
+    'owbbbwwwwwbbbwbbwo',
+    'owbbwwwkwwwbbwbbwo',
+    'owwwwwkwkwwwwwbbwo',
+    '.owwwwwwwwwwwbbwo.',
+    '..oowwwwwwwwwboo..',
+    '....oooooooooo....',
   ],
   pal: { o: INK, b: '#2e2a30', w: '#f6eedc', e: '#ffffff', k: '#2e2a30' },
 };
