@@ -4,6 +4,7 @@
 
 import { box, E } from './people.js'; // 関数は描くときに使う（読み込みが循環しても大丈夫）
 import { shade } from '../core/renderer.js';
+import { isZooType, drawZooLeg, drawZooBody } from './zoo.js'; // うえのの 動物園の 動物
 
 const INK = '#2a1d17';
 
@@ -288,6 +289,7 @@ export const ANIMAL_HD_ROWS = {
 
 // 1本の足。y は地面に着いている点、lift は持ち上がっている高さ、gy は体の地面（ゆれ込み）
 export function drawAnimalLeg(ctx, look, leg, x, y, lift) {
+  if (isZooType(look.type)) { drawZooLeg(ctx, box, look.type, leg, x, y, lift); return; }
   const fy = y - lift;
   const gy = y - (leg.y ?? 0); // 体の基準の地面
   if (lift > 0.5) {
@@ -313,6 +315,7 @@ export function drawAnimalLeg(ctx, look, leg, x, y, lift) {
 export function drawAnimalBody(ctx, look, cx, bx, by, GROUND) {
   const x = cx + bx;
   const gy = GROUND + by;
+  if (isZooType(look.type)) { drawZooBody(ctx, look.type, x, gy); return; }
   const t = performance.now() / 1000;
   if (look.type === 'dog') {
     // 小型の犬（てらまるより少し大きいくらい）

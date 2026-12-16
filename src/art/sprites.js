@@ -8,6 +8,7 @@ import { makePerson, makeShafuRun, makeSunbather, makeCrouch, makeBigPerson, mak
 import { makePortrait, makeBigBack } from './portrait.js';
 import { TARGETS } from '../data/targets.js';
 import { ANIMAL_ROWS, ANIMAL_HD_ROWS } from './animals.js';
+import { ZOO, makeZooAnimal, makeZooAnimalHD } from './zoo.js';
 import { bossSprites } from './bosscat.js';
 import { dress, wearPal, itemRows } from './wear.js';
 import { FIND_ROWS } from './finds.js';
@@ -1365,6 +1366,14 @@ export function dressCat(items = []) {
     right: frames(side, SIDE_LEGS, R),
     left: frames(side, SIDE_LEGS, L, true),
   };
+  // さくを すり ぬける 細い てらまる（うえの。play の action 'squeeze'）：[コマa, コマb]
+  //   頭（顔）は そのまま。体だけ 細く 長く のびる（正面・うしろは 体が はば 4 で たてに 長く、横は 胴が 長く うすく）。a・b で 足を 交互に
+  SPR.catThin = {
+    down: thinFB(front, P, THIN_HEAD.front),
+    up: thinFB(back, P, THIN_HEAD.back),
+    right: thinSide(side, R),
+    left: thinSide(side, L, true),
+  };
   // てらまりんぐ画面の パンチ（前足を 上げて たたく）：4方向
   SPR.catPunch = {
     down: makeSprite(punchFB(front, true), { ...P, n: FAR_LEG }),
@@ -1389,6 +1398,48 @@ export function dressCat(items = []) {
     walk: Object.fromEntries(Object.entries(CAT_BIG_WALK).map(([id, fr]) => [id, fr.map((rows) => makeSprite(id === 'real' ? dress('bigSide', rows, items) : rows, { ...B, W: FAR_LEG }))])), // 歩く（real が いまの絵。首輪・リボンも のる）
     back: [makeSprite(dress('bigBack', CAT_BIG_BACK_A, items), B), makeSprite(dress('bigBack', CAT_BIG_BACK_B, items), B)],
   };
+}
+
+// 細い てらまる（正面・うしろ）：頭も 体も 細く（はば 8）、たてに 長く のびる。顔は 目の まわりを 白く して、目を 目の 色の 横線に くずす（ぎゅっと つぶる。向かって 左は 茶、右は 黄緑。2026-12-16 ユーザー E）。
+//   胴は まん中の 4つだけ 残して 2行 足す。足は 細い 胴の 下に 2本
+const THIN_HEAD = {
+  front: [
+    '.....o....o.....',
+    '....obo..obo....',
+    '....opcoocbo....',
+    '....obcwwcbo....',
+    '....obwwwwbo....',
+    '....oeewwggo....',
+    '....owwppwwo....',
+    '....owwwwwwo....',
+    '.....owwwwo.....',
+  ],
+  back: [
+    '.....o....o.....',
+    '....oco..obo....',
+    '....occoobbo....',
+    '....occcbbbo....',
+    '....occcbbbo....',
+    '....occcbbbo....',
+    '....occccbbo....',
+    '....owccbbwo....',
+    '.....occbbo.....',
+  ],
+};
+const THIN_FB_LEGS = {
+  a: ['.....owoowo.....', '.....owoowo.....', '.....owoooo.....', '.....ooo........'],
+  b: ['.....owoowo.....', '.....owoowo.....', '.....oooowo.....', '........ooo.....'],
+};
+function thinFB(top, pal, head) {
+  const body = top.slice(9).map((r) => `.....o${r[4]}${r[7]}${r[8]}${r[11]}o.....`);
+  const rows = [...head, ...body, ...body.slice(-2)];
+  return ['a', 'b'].map((k) => makeSprite([...rows, ...THIN_FB_LEGS[k]], pal));
+}
+// 細い てらまる（横）：高さは ふだんと 同じ（体の 高さは 正面・うしろでも かわらない）。胴の まん中に 4れつ 足して 前後に 長く のびる。目は よこに ほそく（ぎゅっと つぶる）
+function thinSide(top, pal, flip = false) {
+  const wide = (r) => r.slice(0, 7) + r[7].repeat(4) + r.slice(7);
+  const rows = top.map((r) => r.replace('FE', 'EE')).map(wide);
+  return ['a', 'b'].map((k) => makeSprite([...rows, ...SIDE_LEGS[k].map(wide)], pal, { flip }));
 }
 
 // 大きい 正面の 目を とじる（7行目の 目と 光は 毛の色、8行目は ふちの 色の 線）
@@ -1596,6 +1647,11 @@ export function buildSprites() {
       SPR.people[id] = [d, d, d, d];
       SPR.peopleHD = { ...SPR.peopleHD, [id]: [big, big] };
       SPR.peopleBig = { ...SPR.peopleBig, [id]: big };
+    }
+    else if (ZOO[t.look?.type]) {
+      // うえのの 動物園の 動物（art/zoo.js）：街は [ふだん, 歩く]、かまっては [ふだん, なでなで]
+      SPR.people[id] = makeZooAnimal(t.look.type);
+      SPR.animalsHD = { ...SPR.animalsHD, [id]: makeZooAnimalHD(t.look.type) };
     }
     else if (ANIMAL_ROWS[id]) SPR.people[id] = ANIMAL_ROWS[id].frames.map((rows) => makeSprite(rows, ANIMAL_ROWS[id].pal));
     // かまって画面の 大きい絵（細かいドット。そのまま 1倍で 出す）

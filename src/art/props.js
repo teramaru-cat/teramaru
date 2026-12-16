@@ -6,6 +6,7 @@ import { makePerson } from './people.js';
 import { dohyoProp, tsuriyaneProp, masuProp } from './dohyo.js';
 import { escalatorProp, waterServerProp, pillarProp, paperCupProp } from './depato.js';
 import { kaminarimonProp, gojunotoProp, jokoroProp, jinrikishaProp } from './asakusa.js';
+import { zooFenceProp, zoomonProp, swanBoatProp, boatDockProp } from './ueno.js';
 import { TARGETS } from '../data/targets.js';
 import { drawText } from '../core/text.js';
 
@@ -1174,6 +1175,10 @@ export function buildProps() {
     dohyo: dohyoProp(), // 大相撲の 会場の 土俵（art/dohyo.js。x, y は 輪の まん中）
     tsuriyane: tsuriyaneProp(), // 土俵の 上の つり屋根（x, y は 土俵と 同じ）
     masu: masuProp('#7a3a8a'), // ますせき（24×17。ざぶとん 4まい）
+    zooFence: zooFenceProp(), // うえのの 動物園の さく（drawH・drawV。game/ueno.js）・表門（看板）・スワンボート（2コマ）・ボート乗り場（art/ueno.js）
+    zoomon: zoomonProp(),
+    swanBoat: swanBoatProp(),
+    boatDock: boatDockProp(),
     kaminarimon: kaminarimonProp(), // あさくさの かみなりもん・五重塔・常香炉（けむり 3コマ）・人力車（車輪 2コマ）（art/asakusa.js）
     gojunoto: gojunotoProp(),
     jokoro: jokoroProp(),
