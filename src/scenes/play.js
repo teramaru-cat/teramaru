@@ -912,8 +912,9 @@ export class PlayScene {
   }
 
   // うえのの 動物園の さくを 細く なって すり ぬける（game/ueno.js）
-  startSqueeze(to) {
-    this.action = { kind: 'squeeze', t: 0, from: { x: this.cat.x, y: this.cat.y }, to, dir: this.cat.dir };
+  // まず 柱と 柱の あいだの まん中（via）へ 横に よって、それから 向こうがわ（to）へ
+  startSqueeze({ to, via }) {
+    this.action = { kind: 'squeeze', t: 0, from: { x: this.cat.x, y: this.cat.y }, via, to, dir: this.cat.dir };
     this.cat.stop();
     this.fx.add(new PopText(this.cat.x, this.cat.y - 30, tr('play.squeeze'), UI.ink, 0.8));
   }
@@ -1015,10 +1016,12 @@ export class PlayScene {
     } else if (a.kind === 'squeeze') {
       // さくの 柱の あいだを にゅるっと とおる（まっすぐ 動く）
       const k = Math.min(1, a.t / BAL.zooFence.squeeze);
+      const K = 0.25; // はじめの 1/4 で あいだの まん中へ よる
+      const [p, q, u] = k < K ? [a.from, a.via, k / K] : [a.via, a.to, (k - K) / (1 - K)];
       this.cat.px = this.cat.x;
       this.cat.py = this.cat.y;
-      this.cat.x = a.from.x + (a.to.x - a.from.x) * k;
-      this.cat.y = a.from.y + (a.to.y - a.from.y) * k;
+      this.cat.x = p.x + (q.x - p.x) * u;
+      this.cat.y = p.y + (q.y - p.y) * u;
       this.cat.dir = a.dir;
       this.followCamera(dt);
       if (k >= 1) this.action = null;

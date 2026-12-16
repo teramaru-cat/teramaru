@@ -30,7 +30,7 @@ export class Ueno {
     if (this.push < BAL.zooFence.push) return null;
     this.push = 0;
     this.pushKey = null;
-    return hit.to;
+    return { to: hit.to, via: hit.via };
   }
 
   update(dt) {
@@ -137,11 +137,22 @@ function fenceAhead(town, cat, mv) {
     const horiz = f.side === 'n' || f.side === 's';
     if (horiz !== vert) continue;
     if (!(px + W / 2 > f.x0 && px - W / 2 < f.x1 && py > f.y0 && py - H < f.y1)) continue;
-    const to = vert
-      ? { x: cat.x, y: sy > 0 ? f.y1 + H + 1 : f.y0 - 1 }
-      : { x: sx > 0 ? f.x1 + W / 2 + 1 : f.x0 - W / 2 - 1, y: cat.y };
-    if (town.blocked(to.x, to.y, W, H)) return null;
-    return { f, to };
+    // 柱と 柱の あいだの まん中を 通る（2026-12-16 ユーザー）。柱は さくの はしから 3 + 8k に はば 2（art/ueno.js）なので、あいだの まん中は はしから 8 の 倍数。
+    // 横の さくは x を、たての さくは 足元の y を そこに よせる。近い ほうから ためして、向こうがわが ふさがって いない ところ
+    const along = vert ? cat.x : cat.y;
+    const a0 = vert ? f.x0 : f.y0;
+    const a1 = vert ? f.x1 : f.y1;
+    const k0 = Math.round((along - a0) / 8);
+    for (const k of [k0, k0 + 1, k0 - 1]) {
+      const a = a0 + k * 8;
+      if (a < a0 + 8 || a > a1 - 8 || Math.abs(a - along) > 8) continue;
+      const to = vert
+        ? { x: a, y: sy > 0 ? f.y1 + H + 1 : f.y0 - 1 }
+        : { x: sx > 0 ? f.x1 + W / 2 + 1 : f.x0 - W / 2 - 1, y: a };
+      if (town.blocked(to.x, to.y, W, H)) continue;
+      return { f, to, via: vert ? { x: a, y: cat.y } : { x: cat.x, y: a } };
+    }
+    return null;
   }
   return null;
 }
