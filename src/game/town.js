@@ -71,25 +71,17 @@ export class Town {
     this.image = this.render();
   }
 
-  // 動物園の さく（うえの。地図の pens）：まわりを さくで かこむ。gap の 辺の まん中に すき間が あって、てらまるは そこから 中に 入れる。
-  // 中の 動物は さくの 外に 出ない、人は 中に 入らない（target.js の canStand）
+  // 動物園の さく（うえの。地図の pens）：まわりを すき間の ない さくで かこむ。
+  // 中の 動物は さくの 外に 出ない、人は 中に 入らない（target.js の canStand）。てらまるは 細く なって すり ぬける（game/ueno.js。2026-12-16 ユーザー）
   makePens(pens) {
     const F = 4; // さくの あつさ（当たり）
-    const GAP = 12; // すき間の はば（てらまるの 足元は はば 10。人は 通れず、てらまるが なんとか 通れる。2026-12-16 ユーザー）
     this.pens = pens.map((p) => ({ ...p, x0: p.c * TILE, y0: p.r * TILE, x1: (p.c + p.w) * TILE, y1: (p.r + p.h) * TILE }));
     this.fences = [];
     for (const p of this.pens) {
-      const mx = (p.x0 + p.x1) / 2;
-      const my = (p.y0 + p.y1) / 2;
-      p.gapFrom = p.gap === 'n' || p.gap === 's' ? mx - GAP / 2 : my - GAP / 2; // すき間の はしから はし（絵で 柱を ぬく ところ）
-      p.gapTo = p.gapFrom + GAP;
-      const h = (y, side) => (p.gap === side
-        ? [{ x0: p.x0, x1: mx - GAP / 2, y0: y, y1: y + F }, { x0: mx + GAP / 2, x1: p.x1, y0: y, y1: y + F }]
-        : [{ x0: p.x0, x1: p.x1, y0: y, y1: y + F }]);
-      const v = (x, side) => (p.gap === side
-        ? [{ x0: x, x1: x + F, y0: p.y0, y1: my - GAP / 2 }, { x0: x, x1: x + F, y0: my + GAP / 2, y1: p.y1 }]
-        : [{ x0: x, x1: x + F, y0: p.y0, y1: p.y1 }]);
-      for (const s of [...h(p.y0, 'n'), ...h(p.y1 - F, 's'), ...v(p.x0, 'w'), ...v(p.x1 - F, 'e')]) this.fences.push({ ...s, pen: p });
+      this.fences.push({ x0: p.x0, x1: p.x1, y0: p.y0, y1: p.y0 + F, pen: p, side: 'n' });
+      this.fences.push({ x0: p.x0, x1: p.x1, y0: p.y1 - F, y1: p.y1, pen: p, side: 's' });
+      this.fences.push({ x0: p.x0, x1: p.x0 + F, y0: p.y0, y1: p.y1, pen: p, side: 'w' });
+      this.fences.push({ x0: p.x1 - F, x1: p.x1, y0: p.y0, y1: p.y1, pen: p, side: 'e' });
     }
   }
 

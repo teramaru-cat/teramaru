@@ -95,6 +95,7 @@ export default {
     ice: 'Whoa!',
     wave: 'Splash',
     kani: 'Snip!',
+    squeeze: 'Squish!',
     rickshaw: 'Rattle!',
     photo: 'Click!',
     yadokari: 'Bonk!',

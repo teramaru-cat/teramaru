@@ -121,6 +121,8 @@ export const BAL = {
     placeDist: 80, // スタート地点から この はなれたところに 置く
   },
   // あさくさの 人力車（game/asakusa.js）
+  // うえのの 動物園の さく：push 秒 おしつづけると 細く なって squeeze 秒で 向こうがわへ すり ぬける（game/ueno.js）
+  zooFence: { push: 0.3, squeeze: 0.6 },
   rickshaw: {
     speed: 64, // 走る 速さ
     stop: 6, // かみなりもんの 前で 止まる 秒数（この あいだだけ 車夫さんを てらまりんぐ できる）

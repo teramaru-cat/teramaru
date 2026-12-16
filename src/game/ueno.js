@@ -1,10 +1,12 @@
 // うえのの しかけ（3-2。2026-12-16 ユーザー）
 // ・動物園の さく（地図の pens。当たりは game/town.js の makePens、動物と 人の 決まりは target.js の canStand）を 描く。
-//   すき間の ところは 柱と 柱の あいだが 広い（上の よこ木は つながる）。手前（下）の 辺は 動物や てらまるより 手前に、ほかの 辺は 奥に 描かれる（y で ならべる）
+//   すき間は ない。てらまるが さくに むかって BAL.zooFence.push 秒 おしつづけると、細く なって 向こうがわへ すり ぬける
+//   （play の action 'squeeze'。てらまるは 細い。2026-12-16 ユーザー）。人と 動物は 通れない。手前（下）の 辺は 動物や てらまるより 手前に、ほかの 辺は 奥に 描かれる（y で ならべる）
 // ・不忍池の スワンボート（地図の boats）：池の 上を 行ったり 来たり。はしで 少し 止まって 向きを かえる。当たりは なし（池の 上なので）
 // 絵は ヴィジュアル班（PROPS.swanBoat の frames、PROPS.zooFence の drawH(ctx, x0, 下端y, w, gap)・drawV(ctx, x, 上y, h, gap)。gap は すき間の [から, まで]（その 辺の はしからの ドット）か null）。ない ときは かりの 絵
 
 import { PROPS } from '../art/props.js';
+import { BAL } from '../data/balance.js';
 
 const POST = '#4a5a48';
 const RAIL = '#6a7a66';
@@ -14,6 +16,21 @@ export class Ueno {
   constructor(play) {
     this.play = play;
     this.boats = (play.town.stage.boats ?? []).map((b, i) => ({ ...b, x: i % 2 ? b.x1 : b.x0, dir: i % 2 ? -1 : 1, wait: 0, t: 0 }));
+    this.push = 0; // さくに おしつけて いる 時間
+    this.pushKey = null;
+  }
+
+  // てらまるが 入力の 向きに さくを おして いるか。push 秒 つづいたら すり ぬけた 先の 場所を かえす（play が action 'squeeze' に する）
+  squeeze(dt, cat, mv) {
+    const town = this.play.town;
+    const hit = town.fences.length ? fenceAhead(town, cat, mv) : null;
+    const key = hit && `${town.fences.indexOf(hit.f)}:${hit.to.x > cat.x ? 1 : hit.to.x < cat.x ? -1 : 0}:${hit.to.y > cat.y ? 1 : -1}`;
+    if (!hit || key !== this.pushKey) { this.push = 0; this.pushKey = key; if (!hit) return null; }
+    this.push += dt;
+    if (this.push < BAL.zooFence.push) return null;
+    this.push = 0;
+    this.pushKey = null;
+    return hit.to;
   }
 
   update(dt) {
@@ -33,7 +50,7 @@ export class Ueno {
     // すき間の ところも よこ木は つながって いて、柱と 柱の あいだが そこだけ 広い（てらまるが 通れる はば）
     for (const p of this.play.town.pens) {
       const F = 4;
-      const gh = (side) => (p.gap === side ? [p.gapFrom, p.gapTo] : null);
+      const gh = () => null; // すき間は ない（絵の 関数には null を わたす）
       out.push({ y: p.y0 + F, draw: () => drawFenceH(ctx, p.x0, p.x1, p.y0 + F, gh('n'), cx, cy) });
       out.push({ y: p.y1, draw: () => drawFenceH(ctx, p.x0, p.x1, p.y1, gh('s'), cx, cy) });
       for (const [x, side] of [[p.x0, 'w'], [p.x1 - F, 'e']]) {
@@ -103,4 +120,28 @@ function drawFenceV(ctx, fx, Y0, Y1, gap, cx, cy) {
   } else ctx.fillRect(x + 1, top - FENCE_H + 4, 2, h);
   ctx.fillStyle = RAIL;
   ctx.fillRect(x, top - FENCE_H + 4, 4, 2);
+}
+
+// 入力の 向きの すぐ 先に さくが あれば、その さくと、こえた 向こうがわの 足元の 場所。
+// 横の さくは 上下に、たての さくは 左右に だけ こえる。向こうがわが ふさがって いれば null
+function fenceAhead(town, cat, mv) {
+  const len = Math.hypot(mv.x, mv.y);
+  if (len < 0.3) return null;
+  const { footW: W, footH: H } = BAL.cat;
+  const vert = Math.abs(mv.y) > Math.abs(mv.x);
+  const sx = vert ? 0 : Math.sign(mv.x);
+  const sy = vert ? Math.sign(mv.y) : 0;
+  const px = cat.x + sx * 3;
+  const py = cat.y + sy * 3;
+  for (const f of town.fences) {
+    const horiz = f.side === 'n' || f.side === 's';
+    if (horiz !== vert) continue;
+    if (!(px + W / 2 > f.x0 && px - W / 2 < f.x1 && py > f.y0 && py - H < f.y1)) continue;
+    const to = vert
+      ? { x: cat.x, y: sy > 0 ? f.y1 + H + 1 : f.y0 - 1 }
+      : { x: sx > 0 ? f.x1 + W / 2 + 1 : f.x0 - W / 2 - 1, y: cat.y };
+    if (town.blocked(to.x, to.y, W, H)) return null;
+    return { f, to };
+  }
+  return null;
 }

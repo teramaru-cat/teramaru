@@ -331,7 +331,11 @@ export class PlayScene {
     const wet = this.waves.wet(this.cat.x, this.cat.y);
     if (wet && !this.wet) this.fx.add(new PopText(this.cat.x, this.cat.y - 30, tr('play.wave'), '#2a7ab0', 0.8));
     this.wet = wet;
-    this.cat.update(dt, moveVector(this.catScreen()), this.town, this.speedMul(), this.turnRate(), onIce ? BAL.ice : null);
+    const mv = moveVector(this.catScreen());
+    this.cat.update(dt, mv, this.town, this.speedMul(), this.turnRate(), onIce ? BAL.ice : null);
+    // うえのの さく：おしつづけると 細く なって すり ぬける
+    const through = this.ueno.squeeze(dt, this.cat, mv);
+    if (through) { this.startSqueeze(through); return; }
     // ニガテゾーンには入れない：押し戻されて「シャー！」
     const pushed = this.strays.repel(this.cat, this.town);
     if (pushed | (this.boss?.repel(this.cat, this.town) ?? false)) {
@@ -907,6 +911,13 @@ export class PlayScene {
     audio.sfx('poke');
   }
 
+  // うえのの 動物園の さくを 細く なって すり ぬける（game/ueno.js）
+  startSqueeze(to) {
+    this.action = { kind: 'squeeze', t: 0, from: { x: this.cat.x, y: this.cat.y }, to, dir: this.cat.dir };
+    this.cat.stop();
+    this.fx.add(new PopText(this.cat.x, this.cat.y - 30, tr('play.squeeze'), UI.ink, 0.8));
+  }
+
   // あさくさの 観光客が てらまるの 写真を とった（フラッシュは なし）
   onPhoto(t) {
     this.fx.add(new PopText(t.x, t.y - 52, tr('play.photo'), UI.ink, 0.9));
@@ -1001,6 +1012,16 @@ export class PlayScene {
     } else if (a.kind === 'found') {
       // かいぬしさんに みつかった → おしまい
       if (a.t >= BAL.owners.found) { this.action = null; this.startEnding('play.ownerEnd'); }
+    } else if (a.kind === 'squeeze') {
+      // さくの 柱の あいだを にゅるっと とおる（まっすぐ 動く）
+      const k = Math.min(1, a.t / BAL.zooFence.squeeze);
+      this.cat.px = this.cat.x;
+      this.cat.py = this.cat.y;
+      this.cat.x = a.from.x + (a.to.x - a.from.x) * k;
+      this.cat.y = a.from.y + (a.to.y - a.from.y) * k;
+      this.cat.dir = a.dir;
+      this.followCamera(dt);
+      if (k >= 1) this.action = null;
     } else if (a.kind === 'knock') {
       // はじかれて すべる（だんだん おそく）。かべが あれば そこで 止まる
       const C = BAL.critter;
@@ -1544,6 +1565,7 @@ export class PlayScene {
     if (a?.kind === 'drink') img = SPR.cat[this.cat.dir][0];
     if (a?.kind === 'scratch') img = SPR.cat[this.cat.dir][step(10)]; // 柱に向かって、前足でバリバリ
     if (a?.kind === 'toilet') img = SPR.cat.down[step(8)]; // 前足で砂をカキカキ
+    if (a?.kind === 'squeeze') img = SPR.catThin?.[a.dir]?.[step(8) - 1] ?? SPR.cat[a.dir][step(8)]; // さくを すり ぬける 細い てらまる（絵は ヴィジュアル班。ない あいだは ふつうの 歩き）
     // 太ると横に広がる
     const w = img.width + this.tummyLevel() * 2;
     let h = img.height;
