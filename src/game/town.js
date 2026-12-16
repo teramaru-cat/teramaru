@@ -75,12 +75,14 @@ export class Town {
   // 中の 動物は さくの 外に 出ない、人は 中に 入らない（target.js の canStand）
   makePens(pens) {
     const F = 4; // さくの あつさ（当たり）
-    const GAP = 16; // すき間の はば（てらまるの 足元は はば 10）
+    const GAP = 14; // すき間の はば（てらまるの 足元は はば 10。柱と 柱の あいだが ここだけ 広い。2026-12-16 ユーザー）
     this.pens = pens.map((p) => ({ ...p, x0: p.c * TILE, y0: p.r * TILE, x1: (p.c + p.w) * TILE, y1: (p.r + p.h) * TILE }));
     this.fences = [];
     for (const p of this.pens) {
       const mx = (p.x0 + p.x1) / 2;
       const my = (p.y0 + p.y1) / 2;
+      p.gapFrom = p.gap === 'n' || p.gap === 's' ? mx - GAP / 2 : my - GAP / 2; // すき間の はしから はし（絵で 柱を ぬく ところ）
+      p.gapTo = p.gapFrom + GAP;
       const h = (y, side) => (p.gap === side
         ? [{ x0: p.x0, x1: mx - GAP / 2, y0: y, y1: y + F }, { x0: mx + GAP / 2, x1: p.x1, y0: y, y1: y + F }]
         : [{ x0: p.x0, x1: p.x1, y0: y, y1: y + F }]);

@@ -1,8 +1,8 @@
 // うえのの しかけ（3-2。2026-12-16 ユーザー）
 // ・動物園の さく（地図の pens。当たりは game/town.js の makePens、動物と 人の 決まりは target.js の canStand）を 描く。
-//   すき間の ところは 柱が ない。手前（下）の 辺は 動物や てらまるより 手前に、ほかの 辺は 奥に 描かれる（y で ならべる）
+//   すき間の ところは 柱と 柱の あいだが 広い（上の よこ木は つながる）。手前（下）の 辺は 動物や てらまるより 手前に、ほかの 辺は 奥に 描かれる（y で ならべる）
 // ・不忍池の スワンボート（地図の boats）：池の 上を 行ったり 来たり。はしで 少し 止まって 向きを かえる。当たりは なし（池の 上なので）
-// 絵は ヴィジュアル班（PROPS.swanBoat の frames、PROPS.zooFence）。ない ときは かりの 絵
+// 絵は ヴィジュアル班（PROPS.swanBoat の frames、PROPS.zooFence の drawH(ctx, x0, 下端y, w, gap)・drawV(ctx, x, 上y, h, gap)。gap は すき間の [から, まで]（その 辺の はしからの ドット）か null）。ない ときは かりの 絵
 
 import { PROPS } from '../art/props.js';
 
@@ -29,10 +29,19 @@ export class Ueno {
   things(ctx, cx, cy) {
     const out = [];
     for (const b of this.boats) out.push({ y: b.y, draw: () => this.drawBoat(ctx, b, cx, cy) });
-    // さく：横の 辺は 1本ずつ、たての 辺は 1マスずつ（手前と 奥の 重なりを y で きめる）
-    for (const f of this.play.town.fences) {
-      if (f.x1 - f.x0 >= f.y1 - f.y0) out.push({ y: f.y1, draw: () => drawFenceH(ctx, f, cx, cy) });
-      else for (let y = f.y0; y < f.y1; y += 16) { const y1 = Math.min(f.y1, y + 16); out.push({ y: y1, draw: () => drawFenceV(ctx, f.x0, y, y1, cx, cy) }); }
+    // さく：横の 辺は 1本ずつ、たての 辺は 1マスずつ（手前と 奥の 重なりを y で きめる）。
+    // すき間の ところも よこ木は つながって いて、柱と 柱の あいだが そこだけ 広い（てらまるが 通れる はば）
+    for (const p of this.play.town.pens) {
+      const F = 4;
+      const gh = (side) => (p.gap === side ? [p.gapFrom, p.gapTo] : null);
+      out.push({ y: p.y0 + F, draw: () => drawFenceH(ctx, p.x0, p.x1, p.y0 + F, gh('n'), cx, cy) });
+      out.push({ y: p.y1, draw: () => drawFenceH(ctx, p.x0, p.x1, p.y1, gh('s'), cx, cy) });
+      for (const [x, side] of [[p.x0, 'w'], [p.x1 - F, 'e']]) {
+        for (let y = p.y0; y < p.y1; y += 16) {
+          const y1 = Math.min(p.y1, y + 16);
+          out.push({ y: y1, draw: () => drawFenceV(ctx, x, y, y1, gh(side), cx, cy) });
+        }
+      }
     }
     return out;
   }
@@ -62,29 +71,36 @@ export class Ueno {
   }
 }
 
-// 横の さく：下の はしが f.y1。柱は 4ドット おき、上と まん中に よこ木
-function drawFenceH(ctx, f, cx, cy) {
+// 横の さく：下の はしが yb。柱は 4ドット おき、上と まん中に よこ木。gap [から, まで] の あいだは 柱を ぬく
+function drawFenceH(ctx, X0, X1, YB, gap, cx, cy) {
   const z = PROPS.zooFence;
-  const x0 = Math.round(f.x0) - cx;
-  const w = Math.round(f.x1 - f.x0);
-  const yb = Math.round(f.y1) - cy;
-  if (z?.drawH) { z.drawH(ctx, x0, yb, w); return; }
+  const x0 = Math.round(X0) - cx;
+  const w = Math.round(X1 - X0);
+  const yb = Math.round(YB) - cy;
+  const g = gap && [Math.round(gap[0] - X0), Math.round(gap[1] - X0)];
+  if (z?.drawH) { z.drawH(ctx, x0, yb, w, g); return; }
   ctx.fillStyle = POST;
-  for (let x = 0; x < w; x += 4) ctx.fillRect(x0 + x + 1, yb - FENCE_H, 2, FENCE_H);
+  for (let x = 0; x < w; x += 4) if (!g || x + 3 <= g[0] || x + 1 >= g[1]) ctx.fillRect(x0 + x + 1, yb - FENCE_H, 2, FENCE_H);
   ctx.fillStyle = RAIL;
   ctx.fillRect(x0, yb - FENCE_H, w, 2);
-  ctx.fillRect(x0, yb - 6, w, 1);
+  // まん中の よこ木は すき間で きれる（てらまるが くぐる ところ）
+  if (g) { ctx.fillRect(x0, yb - 6, g[0], 1); ctx.fillRect(x0 + g[1], yb - 6, w - g[1], 1); }
+  else ctx.fillRect(x0, yb - 6, w, 1);
 }
 
-// たての さく（1マスぶん）：よこから 見た 柱が かさなって 見える
-function drawFenceV(ctx, fx, y0, y1, cx, cy) {
+// たての さく（1マスぶん）：よこから 見た 柱が かさなって 見える。gap の ところは 柱を ぬく
+function drawFenceV(ctx, fx, Y0, Y1, gap, cx, cy) {
   const z = PROPS.zooFence;
   const x = Math.round(fx) - cx;
-  const top = Math.round(y0) - cy;
-  const h = Math.round(y1 - y0);
-  if (z?.drawV) { z.drawV(ctx, x, top, h); return; }
+  const top = Math.round(Y0) - cy;
+  const h = Math.round(Y1 - Y0);
+  const g = gap && [Math.round(gap[0] - Y0), Math.round(gap[1] - Y0)];
+  if (z?.drawV) { z.drawV(ctx, x, top, h, g); return; }
   ctx.fillStyle = POST;
-  ctx.fillRect(x + 1, top - FENCE_H + 4, 2, h);
+  if (g && g[0] < h && g[1] > 0) {
+    if (g[0] > 0) ctx.fillRect(x + 1, top - FENCE_H + 4, 2, g[0]);
+    if (g[1] < h) ctx.fillRect(x + 1, top - FENCE_H + 4 + g[1], 2, h - g[1]);
+  } else ctx.fillRect(x + 1, top - FENCE_H + 4, 2, h);
   ctx.fillStyle = RAIL;
   ctx.fillRect(x, top - FENCE_H + 4, 4, 2);
 }

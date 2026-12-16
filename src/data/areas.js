@@ -181,7 +181,7 @@ export const AREAS = [
         id: 'ueno',
         // うえの：上野動物園が メイン（パンダは もう いない。2026-12-16 ユーザー）。てらまるは さくの すき間から 中に 入って 動物に てらまりんぐ（1回ずつ）。
         // 動物（ゾウ・キリン・カバ・ハシビロコウ・ゴリラ・トラ・ホッキョクグマ）・飼育員さん・絵を かく 人は 地図の fixedTargets。
-        // 動物園に 来た 家族・子ども・遠足の 学生・美術館の 人・観光客・鳩。不忍池の スワンボート（game/ueno.js）
+        // 動物園に 来た 家族・子ども・遠足の 学生・おでかけの 人・観光客・鳩。不忍池の スワンボート（game/ueno.js）
         map: UENO,
         targets: { family: 3, child: 2, student: 2, studentB: 1, shinshi: 1, madam: 1, grandma: 1, grandpa: 1, kankokyaku: 1, pigeons: 3 },
         rules: { water: true, food: true, fever: true, voice: true, strays: 2, catlover: 2 },

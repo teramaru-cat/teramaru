@@ -495,9 +495,9 @@ export default {
   sign: {
     bakery: 'BAKERY', fish: 'FISH', cafe: 'CAFE', books: 'BOOKS', flowers: 'FLOWERS', market: 'MARKET',
     fuku: 'NYANEL', bag: 'NYERMES', cosme: 'DIONYA', hoseki: 'NYAFFANY', kutsu: 'ONITSUKA NYAIGER', tokei: 'NYOLEX', cosmeB: 'NYANCOM', hosekiB: 'NYARTIER', annai: 'INFO',
-    hospital: 'HOSPITAL', ramen: 'RAMEN', pharmacy: 'PHARMACY', kiosk: 'KIOSK',
+    hospital: 'HOSPITAL', doubutsubyouin: 'ANIMAL HOSPITAL', ramen: 'RAMEN', pharmacy: 'PHARMACY', kiosk: 'KIOSK',
     konbini: 'MART', hotel: 'HOTEL', station: 'STATION',
-    omiyage: 'GIFTS', dango: 'DANGO', senbei: 'CRACKERS', ocha: 'TEA', ningyoyaki: 'NINGYO', melonpan: 'MELONPAN', bijutsukan: 'MUSEUM', okoshi: 'OKOSHI', agemanju: 'MANJU', tenugui: 'TOWEL', sensu: 'FANS', kimono: 'KIMONO',
+    omiyage: 'GIFTS', dango: 'DANGO', senbei: 'CRACKERS', ocha: 'TEA', ningyoyaki: 'NINGYO', melonpan: 'MELONPAN', okoshi: 'OKOSHI', agemanju: 'MANJU', tenugui: 'TOWEL', sensu: 'FANS', kimono: 'KIMONO',
     bar: 'BAR', karaoke: 'KARAOKE', izakaya: 'PUB', snack: 'SNACK', yakitori: 'YAKITORI', oden: 'ODEN', game: 'GAMES',
     takoyaki: 'TAKOYAKI', okonomiyaki: 'OKONOMI', kushikatsu: 'KUSHIKATSU', udon: 'UDON', kakigori: 'SHAVED ICE', soba: 'SOBA', kaisen: 'FISH MARKET', surf: 'SURF SHOP', uminoie: 'BEACH HUT', yakisoba: 'YAKISOBA', karaage: 'KARAAGE', frank: 'FRANKS', ramune: 'RAMUNE', ukiwa: 'FLOATS', bisan: 'SANDALS', beer: 'BEER',
   },

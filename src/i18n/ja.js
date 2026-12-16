@@ -510,10 +510,10 @@ export default {
   // 街の看板
   sign: {
     bakery: 'パン', fish: 'さかな', cafe: 'カフェ', books: 'ほん', flowers: 'はな', market: 'スーパー',
-    hospital: 'びょういん', ramen: 'ラーメン', pharmacy: 'くすり', kiosk: 'ばいてん',
+    hospital: 'びょういん', doubutsubyouin: 'どうぶつびょういん', ramen: 'ラーメン', pharmacy: 'くすり', kiosk: 'ばいてん',
     konbini: 'コンビニ', hotel: 'ホテル', station: 'えき',
     fuku: 'ニャネル', bag: 'ニャルメス', cosme: 'ディオーニャ', hoseki: 'ニャファニー', kutsu: 'オニツカ ニャイガー', tokei: 'ニャレックス', cosmeB: 'ニャンコム', hosekiB: 'ニャルティエ', annai: 'あんない', // デパートの お店は ブランドの ねこ もじり（2026-12-16 ユーザー。名前だけ。ロゴや 色は まねない）
-    omiyage: 'おみやげ', dango: 'だんご', senbei: 'せんべい', ocha: 'おちゃ', ningyoyaki: '人形焼き', melonpan: 'メロンパン', bijutsukan: '美術館', okoshi: '雷おこし', agemanju: '揚げまん', tenugui: 'てぬぐい', sensu: 'せんす', kimono: 'きもの',
+    omiyage: 'おみやげ', dango: 'だんご', senbei: 'せんべい', ocha: 'おちゃ', ningyoyaki: '人形焼き', melonpan: 'メロンパン', okoshi: '雷おこし', agemanju: '揚げまん', tenugui: 'てぬぐい', sensu: 'せんす', kimono: 'きもの',
     bar: 'バー', karaoke: 'カラオケ', izakaya: 'いざかや', snack: 'スナック', yakitori: 'やきとり', oden: 'おでん', game: 'ゲーム',
     takoyaki: 'たこやき', okonomiyaki: 'おこのみやき', kushikatsu: 'くしかつ', udon: 'うどん', kakigori: 'かきごおり', soba: 'そば', kaisen: 'うおいちば', surf: 'サーフショップ', uminoie: 'うみのいえ', yakisoba: 'やきそば', karaage: 'からあげ', frank: 'フランクフルト', ramune: 'ラムネ', ukiwa: 'うきわ', bisan: 'ビーサン', beer: 'ビール',
   },
