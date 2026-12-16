@@ -1200,12 +1200,12 @@ export const TARGETS = {
     canOnedari: false,
     onedari: { base: 0, perTp: 0 },
   },
-  // 飼育員さん：動物園の 中の 道を ゆっくり 歩く（fixed。去らずに 休む）。動物の ご飯の さかなを くれる。look は かり
+  // 飼育員さん：動物園の 中の 道を ゆっくり 歩く（fixed。去らずに 休む）。動物の ご飯の お肉を くれる（2026-12-16 ユーザー）。look は かり
   shiikuin: {
     kind: 'human',
     durability: 3,
     tp: 12,
-    drops: { item: 'fish', count: 3 },
+    drops: { item: 'meat', count: 3 },
     motion: 'stomp',
     period: 1.8,
     legs: [{ x: -18, y: 0, r: 7 }, { x: 18, y: 0, r: 7 }],
