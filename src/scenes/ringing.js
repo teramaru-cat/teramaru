@@ -544,15 +544,17 @@ export class RingingScene {
     const full = this.punchCharge >= P.charge;
     this.punchBtn.label = tr('ring.punchBtn') + (input.lastDevice === 'keyboard' ? ' Z' : ''); // キーボードの ときは キーも 出す
     this.punchBtn.draw(ctx, { pressed: this.punchBtn.isHeld(), lit: full && Math.floor(this.t * 4) % 2 === 0 });
+    // ゲージは 1本：P.charge 周で いっぱい（区切ると「2回 うてる」と まちがえるので 区切らない。2026-12-20 ユーザー）。
+    // 今 まわって いる とちゅうの ぶんも 少しずつ のびる
     const b = this.punchBtn;
-    const segW = Math.floor((b.w - 2 * (P.charge - 1)) / P.charge);
-    for (let i = 0; i < P.charge; i++) {
-      const x = b.x + i * (segW + 2);
-      ctx.fillStyle = UI.ink;
-      ctx.fillRect(x, b.y - 7, segW, 5);
-      ctx.fillStyle = i < this.punchCharge ? (full ? UI.red : UI.orange) : UI.cream;
-      ctx.fillRect(x + 1, b.y - 6, segW - 2, 3);
-    }
+    const part = full ? 0 : Math.min(0.99, Math.max(0, ...this.legs.map((L) => Math.abs(L.acc ?? 0) / TAU)));
+    const k = Math.min(1, (this.punchCharge + part) / P.charge);
+    ctx.fillStyle = UI.ink;
+    ctx.fillRect(b.x, b.y - 7, b.w, 5);
+    ctx.fillStyle = UI.cream;
+    ctx.fillRect(b.x + 1, b.y - 6, b.w - 2, 3);
+    ctx.fillStyle = full ? UI.red : UI.orange;
+    ctx.fillRect(b.x + 1, b.y - 6, Math.round((b.w - 2) * k), 3);
   }
 
   // 土俵（絵は かり。ヴィジュアル班）：まわりは 砂、まん中は 土の だ円、ふちに たわら、手前に しきり線
@@ -618,6 +620,7 @@ export class RingingScene {
           if (this.play.punchOn() && this.punchCharge < BAL.punch.charge) {
             this.punchCharge++;
             if (this.punchCharge === BAL.punch.charge) { audio.sfx('yes'); this.fx.add(new PopText(this.cat.x, this.cat.y - 56, tr('ring.punchReady'), UI.red, 1.2)); }
+            else this.fx.add(new PopText(this.cat.x, this.cat.y - 56, tr('ring.punchCharge', { n: BAL.punch.charge - this.punchCharge }), UI.orangeD, 1.0)); // とちゅう：あと 何しゅうで 1回 うてるか
           }
           audio.sfx('lap', this.legs.reduce((s, l) => s + l.laps, 0));
           // 1周でハート1つ。ハートはその足の足元に出す（足元のハートの合計＝左上のゲージ）。
