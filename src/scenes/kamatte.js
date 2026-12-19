@@ -12,6 +12,7 @@ import { shortSleeve } from '../art/people.js';
 import { SPR } from '../art/sprites.js';
 import { drawDigits, digitsWidth } from '../art/digits.js';
 import { BAL } from '../data/balance.js';
+import { TARGETS } from '../data/targets.js';
 import { claimMove, moveVector, drawSticks } from '../game/control.js';
 import { Effects, PopText, heartAbsorb } from '../game/effects.js';
 import { tr } from '../i18n/index.js';
@@ -159,7 +160,8 @@ const PH = 124;
 // おいかけっこで にげる 人の 足の いちばん 上（だれでも 同じ）：いちばん 背の 高い 人（おやぶん）でも 頭が 枠の 上で 切れない 高さに、少し 余白を たす
 let CHASE_TOP = 0;
 function chaseTop() {
-  if (!CHASE_TOP) CHASE_TOP = Math.max(44, ...Object.values(SPR.people).flat().map((f) => f.height * 2)) + 4;
+  // かまって（おねだり）できる 相手だけで くらべる。うえのの 動物（キリン など）は 背が 高すぎて、入れると 人が 枠の 下へ 出て 見えなくなった（2026-12-20）
+  if (!CHASE_TOP) CHASE_TOP = Math.min(PH - 8, Math.max(44, ...Object.entries(SPR.people).filter(([id]) => TARGETS[id]?.canOnedari !== false).flatMap(([, f]) => f).map((f) => f.height * 2)) + 4);
   return CHASE_TOP;
 }
 const TITLE = (kind) => tr(`kamatte.${kind}`);
