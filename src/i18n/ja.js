@@ -155,7 +155,6 @@ export default {
     stomp: 'ふまれそう！',
     bump: 'ぶつかった！',
     pass: 'くぐった！ +{n}TP',
-    eight: '8のじ！ +{n}TP',
     scratchMult: 'つめとぎ TP×{n}',
     hint1: 'あしのまわりを ぐるぐる まわろう',
     hint2: 'はしから でると やめる',

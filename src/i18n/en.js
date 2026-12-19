@@ -155,7 +155,6 @@ export default {
     stomp: 'Watch your step!',
     bump: 'Bonk!',
     pass: 'Through! +{n}TP',
-    eight: 'Figure 8! +{n}TP',
     scratchMult: 'Claws TP×{n}',
     hint1: 'Circle around the legs',
     hint2: 'Leave the screen to stop',

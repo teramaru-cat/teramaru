@@ -474,7 +474,7 @@ export class RingingScene {
     const P = BAL.punch;
     const c = this.cat;
     if (this.punchCharge < P.charge) {
-      this.fx.add(new PopText(c.x, c.y - 40, tr('ring.punchCharge', { n: P.charge - this.punchCharge }), '#8a8a9a', 0.8));
+      this.punchSay(tr('ring.punchCharge', { n: P.charge - this.punchCharge }), '#8a8a9a', 0.8);
       return;
     }
     const legs = this.legs.filter((L) => !L.base.cane && !L.base.suitcase);
@@ -536,6 +536,12 @@ export class RingingScene {
     const S = this.special;
     if (!S) return;
     drawText(ctx, tr('ring.punchName'), screen.W / 2, 36, { font: 'small', scale: 2, color: UI.orangeD, outline: UI.white, align: 'center' });
+  }
+
+  // パンチの ゲージの 文字（OK・あと 何しゅう）は ゲージの 上に 出す。てらまるの 上は すりっ・くぐった などと かさなるので（2026-12-20 ユーザー）
+  punchSay(text, color, life) {
+    const b = this.punchBtn;
+    this.fx.add(new PopText(b.x + b.w - Math.ceil(textWidth(text, 'small') / 2), b.y - 12, text, color, life)); // 右はしを ボタンに そろえる
   }
 
   // パンチの ボタンと ゲージ（右下。いっぱいで 光る）
@@ -619,8 +625,8 @@ export class RingingScene {
           if (this.def.mannequin) { this.revealMannequin(); return; } // マネキン：1しゅうで ばれる（ハートは たまらない）
           if (this.play.punchOn() && this.punchCharge < BAL.punch.charge) {
             this.punchCharge++;
-            if (this.punchCharge === BAL.punch.charge) { audio.sfx('yes'); this.fx.add(new PopText(this.cat.x, this.cat.y - 56, tr('ring.punchReady'), UI.red, 1.2)); }
-            else this.fx.add(new PopText(this.cat.x, this.cat.y - 56, tr('ring.punchCharge', { n: BAL.punch.charge - this.punchCharge }), UI.orangeD, 1.0)); // とちゅう：あと 何しゅうで 1回 うてるか
+            if (this.punchCharge === BAL.punch.charge) { audio.sfx('yes'); this.punchSay(tr('ring.punchReady'), UI.red, 1.2); }
+            else this.punchSay(tr('ring.punchCharge', { n: BAL.punch.charge - this.punchCharge }), UI.orangeD, 1.0); // とちゅう：あと 何しゅうで 1回 うてるか
           }
           audio.sfx('lap', this.legs.reduce((s, l) => s + l.laps, 0));
           // 1周でハート1つ。ハートはその足の足元に出す（足元のハートの合計＝左上のゲージ）。
@@ -660,7 +666,7 @@ export class RingingScene {
         const tp = BAL.ring.passTp;
         this.play.addTp(tp);
         audio.sfx('pass');
-        this.fx.add(new PopText((a.x + b.x) / 2, my - 40, this.passes >= 2 ? tr('ring.eight', { n: tp }) : tr('ring.pass', { n: tp }), UI.pink, 0.9));
+        this.fx.add(new PopText((a.x + b.x) / 2, my - 40, this.passes >= 2 ? `+${tp}TP` : tr('ring.pass', { n: tp }), UI.pink, 0.9));
       }
       g.side = side;
     }
