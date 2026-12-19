@@ -164,7 +164,7 @@ export default {
     punchHit: 'ビシッ',
     punchName: 'てらまるパンチ！！',
     punchReady: 'パンチ OK！',
-    punchCharge: 'あと {n}しゅう まわる',
+    punchCharge: 'パンチまで あと {n}しゅう',
     punchFar: 'あしの そばで！',
     wobble: 'きゅん！',
   },

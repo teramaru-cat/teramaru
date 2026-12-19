@@ -163,7 +163,7 @@ export default {
     punchHit: 'Pow',
     punchName: 'TERAMARU PUNCH!!',
     punchReady: 'Punch ready!',
-    punchCharge: 'Laps left: {n}',
+    punchCharge: 'Laps to Punch: {n}',
     punchFar: 'Get next to a leg!',
     wobble: 'Kyun!',
     hint3: 'Go between legs for a bonus',
