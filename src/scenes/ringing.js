@@ -184,7 +184,7 @@ export class RingingScene {
       let lift = 0;
       let dx = 0;
       const step = (k) => {
-        if (L.base.cane || L.base.suitcase || (def.motion !== 'stomp' && def.motion !== 'lively')) return 0;
+        if (L.base.cane || L.base.suitcase || L.base.trunk || (def.motion !== 'stomp' && def.motion !== 'lively')) return 0;
         if (this.wobbleT > 0 && def.motion === 'stomp') return 0; // よろけている あいだは 足ぶみ しない
         const P = def.motion === 'lively' ? 0.7 : def.period;
         const ph = (t / P + k * 0.5) % 1;
@@ -811,11 +811,15 @@ export class RingingScene {
     const look = this.def.look;
     // 家族：kid の足は子どもの見た目で、短い（上が低い）
     const legLook = (L) => (L.base.kid ? this.def.kid : look);
-    const items = this.legs.map((L) => ({ y: L.y, draw: () => drawLeg(ctx, legLook(L), L.base, L.x, L.y, L.feet ?? (this.big?.leg === L ? L.lift : L.postLift) ?? L.lift, L.base.kid ? KID_TOP : -4) }));
+    // ゾウの 鼻（trunk）は 体の 絵に 入って いるので、足としては かかない
+    const items = this.legs.filter((L) => !L.base.trunk).map((L) => ({ y: L.y, draw: () => drawLeg(ctx, legLook(L), L.base, L.x, L.y, L.feet ?? (this.big?.leg === L ? L.lift : L.postLift) ?? L.lift, L.base.kid ? KID_TOP : -4) }));
     items.push({ y: this.cat.y, draw: () => this.drawCat(ctx) });
     items.sort((a, b) => a.y - b.y);
     for (const it of items) it.draw();
     drawGarment(ctx, look, this.gx + (this.def.bodyX ?? 0), this.bx, this.by, GROUND_Y);
+    // 鼻の 手前に いる ときは、体の 絵（鼻）より 手前に てらまるを かきなおす
+    const trunk = this.legs.find((L) => L.base.trunk);
+    if (trunk && this.cat.y > trunk.y && Math.abs(this.cat.x - trunk.x) < 40) this.drawCat(ctx);
     if (this.def.kid) this.drawKidBody(ctx, this.def.kid, this.gx + this.def.kidX + this.bx);
     this.drawTsuppari(ctx);
   }
@@ -913,7 +917,7 @@ export class RingingScene {
       drawText(ctx, tr('ring.hint1'), W / 2, H - 22, { font: 'small', color: UI.ink, outline: UI.white, align: 'center' });
       drawText(ctx, tr(this.play.boss?.practice ? 'renshu.hint' : this.dohyo ? 'yokozuna.hint' : 'ring.hint2'), W / 2, H - 12, { font: 'small', color: UI.ink, outline: UI.white, align: 'center' });
     } else if (this.phase === 'play' && this.pt < 7 && this.legs.length > 1) { // 輪が 1つだけの 相手（ハシビロコウ）は「あいだ」が ない
-      drawText(ctx, tr('ring.hint3'), W / 2, H - 12, { font: 'small', color: UI.ink, outline: UI.white, align: 'center' });
+      drawText(ctx, tr('ring.hint3', { n: BAL.ring.passTp }), W / 2, H - 12, { font: 'small', color: UI.ink, outline: UI.white, align: 'center' });
     }
     // メロメロにできたときだけ（時間切れ・お水切れ・途中でやめたときは出さない）
     if (this.result === 'win') {

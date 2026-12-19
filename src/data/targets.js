@@ -1097,7 +1097,7 @@ export const TARGETS = {
     drops: null,
     motion: 'stomp',
     period: 2.4,
-    legs: [{ x: -29, y: -4, r: 14, posts: [[-6, 4], [6, -4]] }, { x: 29, y: -4, r: 14, posts: [[6, 4], [-6, -4]] }], // 後ろ足（左）と 前足（右）を 1つずつの 輪に（手前と 奥の 2本。絵の 足の 位置：art/zoo.js の RING）
+    legs: [{ x: -29, y: -4, r: 14, posts: [[-6, 4], [6, -4]] }, { x: 29, y: -4, r: 14, posts: [[6, 4], [-6, -4]] }, { x: 65, y: -4, r: 6, trunk: true }], // 後ろ足（左）と 前足（右）を 1つずつの 輪に（手前と 奥の 2本。絵の 足の 位置：art/zoo.js の RING）。3つ目は 鼻（trunk。鼻先は 街の x=63 → (63-30.5)×2。足ぶみ しない。2026-12-20 ユーザー）
     look: { type: 'zou' },
     faces: 'right',
     wander: 5,

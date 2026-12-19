@@ -158,7 +158,7 @@ export default {
     scratchMult: 'つめとぎ TP×{n}',
     hint1: 'あしのまわりを ぐるぐる まわろう',
     hint2: 'はしから でると やめる',
-    hint3: 'あしのあいだを くぐると ボーナス',
+    hint3: 'あしのあいだを くぐると +{n}TP ボーナス',
     punchBtn: 'パンチ',
     punchHit: 'ビシッ',
     punchName: 'てらまるパンチ！！',

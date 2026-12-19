@@ -165,7 +165,7 @@ export default {
     punchCharge: 'Laps to Punch: {n}',
     punchFar: 'Get next to a leg!',
     wobble: 'Kyun!',
-    hint3: 'Go between legs for a bonus',
+    hint3: 'Go between legs for +{n}TP bonus',
   },
 
   kamatte: {
