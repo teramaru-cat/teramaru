@@ -626,7 +626,6 @@ export class RingingScene {
           if (this.play.punchOn() && this.punchCharge < BAL.punch.charge) {
             this.punchCharge++;
             if (this.punchCharge === BAL.punch.charge) { audio.sfx('yes'); this.punchSay(tr('ring.punchReady'), UI.red, 1.2); }
-            else this.punchSay(tr('ring.punchCharge', { n: BAL.punch.charge - this.punchCharge }), UI.orangeD, 1.0); // とちゅう：あと 何しゅうで 1回 うてるか
           }
           audio.sfx('lap', this.legs.reduce((s, l) => s + l.laps, 0));
           // 1周でハート1つ。ハートはその足の足元に出す（足元のハートの合計＝左上のゲージ）。
