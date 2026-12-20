@@ -23,6 +23,7 @@ import { AKICHI } from './maps/akichi.js';
 import { EKIMAE } from './maps/ekimae.js';
 import { OTERA } from './maps/otera.js';
 import { UENO } from './maps/ueno.js';
+import { AKIHABARA } from './maps/akihabara.js';
 import { DEPATO } from './maps/depato.js';
 import { HANKAGAI } from './maps/hankagai.js';
 import { HIROBA } from './maps/hiroba.js';
@@ -192,10 +193,13 @@ export const AREAS = [
       },
       {
         id: 'akihabara',
-        // あきはばら：電気街の 看板・ゲームの 通り・ロボットの 店（あとの ロボット エリアの 前ぶれ）（これから）
-        map: null,
-        targets: {},
+        // あきはばら：電気街の 看板の ビル・ゲームセンター・ロボットの 店・メイドカフェ（2026-12-20 ユーザー）。
+        // ゲームセンターの 前の クレーンゲームに ふれると あそべる（1だい 1回。game/akiba.js・scenes/crane.js）。とれると ぬいぐるみ（おとしもの）か おかし。
+        // 店番の ロボット・メイドさんは 地図の fixedTargets。コスプレの 人・カメラの 人・買いものの 人が 歩く
+        map: AKIHABARA,
+        targets: { salaryman: 2, student: 3, studentB: 2, studentC: 1, traveler: 1, travelerC: 1, kankokyaku: 1, kankokyakuB: 1, cosplayer: 2, cosplayerB: 1, cameraman: 2, pigeons: 2 },
         rules: { water: true, food: true, fever: true, voice: true, strays: 2, catlover: 2 },
+        intro: ['akihabara'],
         unlock: { after: 'ueno', score: 3000 },
       },
       {
@@ -209,7 +213,7 @@ export const AREAS = [
         targets: {},
         rules: { water: false, food: false, fever: false, scratch: false, onedari: false, voice: false },
         intro: ['yokozuna'],
-        unlock: { after: 'otera', score: 3000 }, // うえの・あきはばらが できたら { after: 'akihabara', score: 3000 } に する（前が じゅんびちゅうだと 条件が とんで 最初から 開くため）
+        unlock: { after: 'akihabara', score: 3000 },
       },
     ],
   },

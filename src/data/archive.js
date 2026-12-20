@@ -11,6 +11,7 @@ export const ZUKAN = [
   'madam', 'madamB', 'shinshi', 'tenin', 'teninB', 'uketsuke', 'mizuuri', 'mizuuriB', // デパート（マネキンは のせない）
   'monk', 'kimono', 'kimonoB', 'dangoya', 'omiyageya', 'ningyoyakiya', 'melonpanya', 'kankokyaku', 'kankokyakuB', 'shafu', 'raijin', 'fujin', // あさくさ（まえの おてらどおり）
   'zou', 'kirin', 'kaba', 'hashibirokou', 'gorilla', 'tora', 'shirokuma', 'shiikuin', 'baitenya', 'gaka', // うえの（動物は 絵が できたら 出る）
+  'maid', 'maidB', 'cosplayer', 'cosplayerB', 'cameraman', 'robo', // あきはばら
   'yopparai', 'yopparaiB', 'yakitoriya', // よるの はんかがい
   'ramenya', 'odenya', 'yobikomi', 'mama', 'kurofuku', 'kurofukuB', 'oyabun', // おやおやおやぶん（まよなかの ひろば）
   'yokozuna', // どすこい よこづな（すもうの かいじょう）

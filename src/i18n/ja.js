@@ -168,6 +168,17 @@ export default {
     wobble: 'きゅん！',
   },
 
+  // クレーンゲーム（あきはばら。scenes/crane.js）
+  crane: {
+    title: 'クレーンゲーム',
+    hintKey: 'けってい で アームを おろす',
+    hintTouch: 'タップ で アームを おろす',
+    get: '{name}が とれた！',
+    miss: 'ざんねん…',
+    oshii: 'おしい！',
+    done: 'もう あそんだ',
+  },
+
   kamatte: {
     nade: 'なでなで',
     toy: 'おもちゃで あそぶ',
@@ -278,6 +289,7 @@ export default {
     umibe: ['みなみの うみべに ついたにゃ！ あったか〜い', 'なみが みちたり ひいたり するにゃ', 'なみに はいると おそくなるから きをつけるにゃ', 'カニや ヤドカリに ぶつかると はじかれるにゃ'],
     kuidaore: ['くいだおれ どおりに ついたにゃ！ 人が いっぱい', 'あめちゃんの おばちゃんに つかまると あめちゃんを もらえる', 'でも おしゃべりが ながくて しばらく うごけないにゃ'],
     yuki: ['ワープで きたの くにへ きたにゃ！', 'いちめん まっしろ… こおりの うえは つるつる すべるにゃ', 'てらまるボイス（V）も つかえるにゃ'],
+    akihabara: ['あきはばらに ついたにゃ！', 'でんきの お店や ゲームの お店が いっぱい ならんでるにゃ', 'ゲームセンターの 前の クレーンゲームに ふれると あそべるにゃ', 'うまく とれたら ぬいぐるみや おかしが もらえるにゃ！ 1だい 1回だにゃ', 'メイドさんや ロボットにも てらまりんぐ するにゃ'],
     ueno: ['とうきょうの うえのに ついたにゃ！', 'うえの どうぶつえんには いろんな 動物が いるにゃ', 'さくの すき間から 中に 入れるにゃ', '動物たちにも てらまりんぐ するにゃ！ 1回ずつだにゃ', 'しのばずのいけには スワンボートが うかんでるにゃ'],
     otera: ['とうきょうの あさくさに ついたにゃ！', 'かみなりもんの まえは いつも にぎやかにゃ', 'じんりきしゃは はしって いる ときに ぶつかると はじかれるにゃ', 'かみなりもんの まえで とまって いる ときに てらまりんぐ するにゃ', 'てらまるボイス（V）も つかえるにゃ'],
     depato: ['ここは こうきゅうな デパートにゃ', 'にんげん そっくりの マネキンも いるにゃ', 'だまされないように きを つけるにゃ'],
@@ -436,6 +448,12 @@ export default {
     shiikuin: { name: '飼育員さん', words: ['ごはんの 時間だよ', 'さくの 中は だめだよ〜'] },
     baitenya: { name: 'ばいてんの 人', words: ['ソフト いかが〜', 'パンダまん あるよ'] },
     gaka: { name: '絵を かく 人', words: ['いい モデルだ', 'ちょっと うごかないで'] },
+    maid: { name: 'メイドさん', words: ['おかえりなさいませ〜', 'ビラ どうぞ〜'] },
+    maidB: { name: 'ピンクの メイドさん', words: ['もえもえ〜', 'おかえりなさいませ〜'] },
+    cosplayer: { name: 'まほうつかいの コスプレの 人', words: ['キラ〜ン', 'まほう かけちゃう'] },
+    cosplayerB: { name: 'きしの コスプレの 人', words: ['いざ！', 'ガシャン'] },
+    cameraman: { name: 'カメラの 人', words: ['いいね〜', 'もう 1まい！'] },
+    robo: { name: '店番の ロボット', winText: 'ピピッ…♪', words: ['イラッシャイマセ', 'ウィーン'] },
     yopparai: { name: 'よっぱらいの 会社員', words: ['ういっく', 'ねこちゃ〜ん'] },
     yopparaiB: { name: 'メガネの よっぱらい', words: ['ういっく', 'もう 一けん…'] },
     yakitoriya: { name: 'やきとり屋さん' },
@@ -490,7 +508,7 @@ export default {
   },
   // おとしもの（src/data/finds.js）
   find: {
-    neji: 'ネジ', button: 'ボタン', biidama: 'ビーだま', kagi: 'カギ', donguri: 'どんぐり', hane: 'はとの はね', pin: 'ヘアピン', kippu: 'きっぷ', omamori: 'おまもり',
+    neji: 'ネジ', button: 'ボタン', biidama: 'ビーだま', kagi: 'カギ', donguri: 'どんぐり', hane: 'はとの はね', pin: 'ヘアピン', kippu: 'きっぷ', omamori: 'おまもり', nuigurumi: 'ねこの ぬいぐるみ',
   },
   // おとしものの ひとこと（ウィルニャ）
   findNote: {
@@ -503,16 +521,18 @@ export default {
     pin: 'おはなの かざりが かわいいにゃ',
     kippu: 'どこまで いく きっぷだったのかにゃ',
     omamori: 'だれかの ねがいごとが つまってるにゃ',
+    nuigurumi: 'クレーンゲームで とったにゃ！ てらまるに にてるにゃ',
   },
   item: {
     bread: '食パン', onigiri: 'おにぎり', candy: 'お菓子', fish: 'おさかな',
-    meat: 'ほねつき肉', tomato: 'トマト', jerky: 'ジャーキー', crumbs: 'パンくず', ekiben: 'えきべん', dango: 'おだんご', manju: 'おまんじゅう', okashi: 'おかしの はこ', ningyoyaki: '人形焼き', melonpan: 'メロンパン', pandaman: 'パンダまん', softcream: 'ソフトクリーム', yakitori: 'やきとり', yakiimo: 'やきいも', amazake: 'あまざけ', onsentamago: 'おんせんたまご', ramen: 'ラーメン', oden: 'おでん', takoyaki: 'たこやき', okonomiyaki: 'おこのみやき', ame: 'あめちゃん', kakigori: 'いちごの かきごおり', kakigoriB: 'メロンの かきごおり', kakigoriC: 'ブルーハワイの かきごおり', yakisoba: 'やきそば', karaage: 'からあげ', frank: 'フランクフルト', ramune: 'ラムネ', kaisendon: 'かいせんどん',
+    meat: 'ほねつき肉', tomato: 'トマト', jerky: 'ジャーキー', crumbs: 'パンくず', ekiben: 'えきべん', dango: 'おだんご', manju: 'おまんじゅう', okashi: 'おかしの はこ', ningyoyaki: '人形焼き', melonpan: 'メロンパン', pandaman: 'パンダまん', softcream: 'ソフトクリーム', omurice: 'オムライス', yakitori: 'やきとり', yakiimo: 'やきいも', amazake: 'あまざけ', onsentamago: 'おんせんたまご', ramen: 'ラーメン', oden: 'おでん', takoyaki: 'たこやき', okonomiyaki: 'おこのみやき', ame: 'あめちゃん', kakigori: 'いちごの かきごおり', kakigoriB: 'メロンの かきごおり', kakigoriC: 'ブルーハワイの かきごおり', yakisoba: 'やきそば', karaage: 'からあげ', frank: 'フランクフルト', ramune: 'ラムネ', kaisendon: 'かいせんどん',
   },
   // 街の看板
   sign: {
     bakery: 'パン', fish: 'さかな', cafe: 'カフェ', books: 'ほん', flowers: 'はな', market: 'スーパー',
     hospital: 'びょういん', doubutsubyouin: 'どうぶつびょういん', uenozoo: 'うえの どうぶつえん', ramen: 'ラーメン', pharmacy: 'くすり', kiosk: 'ばいてん',
     konbini: 'コンビニ', hotel: 'ホテル', station: 'えき',
+    akibaEki: 'あきはばら', denki: 'でんき', pc: 'パソコン', anime: 'アニメ', figure: 'フィギュア', robot: 'ロボット', maidcafe: 'メイドカフェ', parts: 'パーツ', junk: 'ジャンク',
     fuku: 'ニャネル', bag: 'ニャルメス', cosme: 'ディオーニャ', hoseki: 'ニャファニー', kutsu: 'オニツカ ニャイガー', tokei: 'ニャレックス', cosmeB: 'ニャンコム', hosekiB: 'ニャルティエ', annai: 'あんない', // デパートの お店は ブランドの ねこ もじり（2026-12-16 ユーザー。名前だけ。ロゴや 色は まねない）
     omiyage: 'おみやげ', dango: 'だんご', senbei: 'せんべい', ocha: 'おちゃ', ningyoyaki: '人形焼き', melonpan: 'メロンパン', okoshi: '雷おこし', agemanju: '揚げまん', tenugui: 'てぬぐい', sensu: 'せんす', kimono: 'きもの',
     bar: 'バー', karaoke: 'カラオケ', izakaya: 'いざかや', snack: 'スナック', yakitori: 'やきとり', oden: 'おでん', game: 'ゲーム',

@@ -22,6 +22,7 @@ import { Ueno } from '../game/ueno.js';
 import { liveScore } from '../game/score.js';
 import { RingingScene } from './ringing.js';
 import { KamatteScene } from './kamatte.js';
+import { CraneScene } from './crane.js';
 import { audio } from '../core/audio.js';
 import { ResultScene } from './result.js';
 import { PauseScene } from './pause.js';
@@ -363,6 +364,7 @@ export class PlayScene {
     this.checkLitter();
     this.checkFlavor();
     this.checkFinds(dt);
+    if (this.checkCrane()) return; // あきはばらの クレーンゲーム
 
     // ねこずきの人：トイレフィーバー中は さわるだけで メロメロ。ふだんは つかまると なでられて しばらく 動けない
     if (this.state.toilet > 0) {
@@ -447,6 +449,50 @@ export class PlayScene {
     const name = tr(`find.${f.id}`);
     this.fx.add(new PopText(f.x, f.y - 18, tr('play.found', { name }), UI.orangeD, 1.4));
     if (first) this.fx.add(new PopText(f.x, f.y - 28, tr('play.foundNew'), UI.pink, 1.4));
+  }
+
+  // あきはばらの クレーンゲーム（地図の craneGame）：ふれたら あそぶ。1だい 1回
+  checkCrane() {
+    const p = this.findProp(['craneGame'], 4);
+    const entered = p && this.atCrane !== p;
+    this.atCrane = p;
+    if (!entered) return false;
+    if (p.played) {
+      this.fx.add(new PopText(this.cat.x, this.cat.y - 30, tr('crane.done'), '#8a8a9a', 0.9));
+      return false;
+    }
+    p.played = true;
+    this.cat.stop();
+    this.game.scenes.push(new CraneScene(this.game, this, p));
+    return true;
+  }
+
+  // クレーンゲームの あと：ぬいぐるみは おとしもの（アーカイブ）と TP、おかしは ご飯
+  onCraneEnd(id, p) {
+    input.releaseAll();
+    if (!id) return;
+    const C = BAL.crane;
+    const getCat = () => ({ x: this.cat.x, y: this.cat.y - 8 });
+    if (id === 'nuigurumi') {
+      const sv = this.game.save;
+      const items = sv.archive?.items ?? {};
+      const first = !items[id];
+      this.state.log.found.push(id);
+      if (first) this.state.log.firstFound.push(id);
+      sv.archive = { ...sv.archive, items: { ...items, [id]: (items[id] ?? 0) + 1 } };
+      save(sv);
+      if (first) this.fx.add(new PopText(this.cat.x, this.cat.y - 40, tr('play.foundNew'), UI.pink, 1.4)); // とれた ことは クレーンの 画面で 出したので、はじめての ときだけ
+      const n = 5;
+      for (let i = 0; i < n; i++) this.fx.add(heartAbsorb(p.x, p.y - 20, getCat, () => this.addTp(C.tp / n)));
+    } else {
+      for (let i = 0; i < C.okashi; i++) {
+        const a = Math.random() * Math.PI * 2;
+        this.fx.add(new Absorb({
+          img: SPR.food[id] ?? SPR.food.candy, x: p.x, y: p.y, vx: Math.cos(a) * 30, vy: Math.sin(a) * 15,
+          floor: 0, wait: 0.5, getTarget: getCat, onArrive: () => this.addFp(ITEMS[id].fp),
+        }));
+      }
+    }
   }
 
   finishPlay() {

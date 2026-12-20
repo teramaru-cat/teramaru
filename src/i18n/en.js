@@ -168,6 +168,16 @@ export default {
     hint3: 'Go between legs for +{n}TP bonus',
   },
 
+  crane: {
+    title: 'Crane Game',
+    hintKey: 'Confirm to drop the claw',
+    hintTouch: 'Tap to drop the claw',
+    get: 'Got a {name}!',
+    miss: 'Too bad…',
+    oshii: 'So close!',
+    done: 'Already played',
+  },
+
   kamatte: {
     nade: 'Pet Pet',
     toy: 'Toy Time',
@@ -275,6 +285,7 @@ export default {
     umibe: ['The southern beach! So warm, nya!', 'The waves come in and go out, nya.', 'You move slowly in the waves, so be careful, nya.', 'Bump into a crab and you get bounced back, nya.'],
     kuidaore: ['Food Street! So many people, nya!', 'The candy lady gives you candy if she catches you', 'but she talks a lot, so you are stuck for a while, nya.'],
     yuki: ['We warped up north, nya!', 'Everything is white... Ice is slippery, nya.', 'You can use Teramaru Voice (V) too, nya.'],
+    akihabara: ['We made it to Akihabara, nya!', 'So many electronics shops and game shops, nya.', 'Touch a crane game in front of the arcade to play, nya.', 'Win a plushie or sweets! One try per machine, nya.', 'Teramaring works on maids and robots too, nya.'],
     ueno: ['We made it to Ueno in Tokyo, nya!', 'Ueno Zoo has all kinds of animals, nya.', 'You can slip in through the gaps in the fences, nya.', 'Teramaring works on the animals too! Once each, nya.', 'Swan boats float on Shinobazu Pond, nya.'],
     otera: ['We made it to Asakusa in Tokyo, nya!', 'The Kaminarimon gate is always lively, nya.', 'Bump into a running rickshaw and you get knocked back, nya.', 'Teramaring the puller works when he stops at the gate, nya.', 'You can use Teramaru Voice (V) too, nya.'],
     depato: ['This is a fancy department store, nya.', 'Some mannequins look just like people.', "Don't get fooled, nya!"],
@@ -423,6 +434,12 @@ export default {
     shiikuin: { name: 'Zookeeper', words: ['Feeding time!', 'Not inside the pen~'] },
     baitenya: { name: 'Kiosk Clerk', words: ['Soft serve?', 'Panda buns here!'] },
     gaka: { name: 'Painter', words: ['What a model', 'Hold still, please'] },
+    maid: { name: 'Maid', words: ['Welcome home~', 'Here, a flyer~'] },
+    maidB: { name: 'Pink Maid', words: ['Moe moe~', 'Welcome home~'] },
+    cosplayer: { name: 'Wizard Cosplayer', words: ['Sparkle~', 'A little magic!'] },
+    cosplayerB: { name: 'Knight Cosplayer', words: ['Have at thee!', 'Clank'] },
+    cameraman: { name: 'Photographer', words: ['Nice~', 'One more shot!'] },
+    robo: { name: 'Shop Robot', winText: 'Beep boop… ♪', words: ['WELCOME', 'Whirr'] },
     yopparai: { name: 'Tipsy Salaryman', words: ['Hic!', 'Kitty~'] },
     yopparaiB: { name: 'Tipsy Guy in Glasses', words: ['Hic!', 'One more round...'] },
     yakitoriya: { name: 'Yakitori Cook' },
@@ -476,7 +493,7 @@ export default {
     catloverC: { name: 'Cat Lover' },
   },
   find: {
-    neji: 'Screw', button: 'Button', biidama: 'Marble', kagi: 'Key', donguri: 'Acorn', hane: 'Feather', pin: 'Hair Clip', kippu: 'Train Ticket', omamori: 'Charm',
+    neji: 'Screw', button: 'Button', biidama: 'Marble', kagi: 'Key', donguri: 'Acorn', hane: 'Feather', pin: 'Hair Clip', kippu: 'Train Ticket', omamori: 'Charm', nuigurumi: 'Cat Plushie',
   },
   findNote: {
     neji: "Fell off someone's bike, nya?",
@@ -488,16 +505,18 @@ export default {
     pin: 'The little flower is so cute, nya.',
     kippu: 'I wonder where this ticket was going, nya.',
     omamori: "Someone's wish is tucked inside, nya.",
+    nuigurumi: 'Won it at the crane game! It looks like Teramaru, nya.',
   },
   item: {
     bread: 'Bread', onigiri: 'Rice Ball', candy: 'Candy', fish: 'Fish',
-    meat: 'Meat', tomato: 'Tomato', jerky: 'Jerky', crumbs: 'Crumbs', ekiben: 'Ekiben Lunch', dango: 'Dango', okashi: 'Gift Box of Sweets', ningyoyaki: 'Ningyo-yaki', melonpan: 'Melon Bread', pandaman: 'Panda Bun', softcream: 'Soft Serve', manju: 'Manju Bun', yakitori: 'Yakitori', yakiimo: 'Sweet Potato', amazake: 'Amazake', onsentamago: 'Onsen Egg', ramen: 'Ramen', oden: 'Oden', takoyaki: 'Takoyaki', okonomiyaki: 'Okonomiyaki', ame: 'Candy', kakigori: 'Strawberry Ice', kakigoriB: 'Melon Ice', kakigoriC: 'Blue Hawaii Ice', yakisoba: 'Yakisoba', karaage: 'Fried Chicken', frank: 'Frankfurter', ramune: 'Ramune Soda', kaisendon: 'Seafood Bowl',
+    meat: 'Meat', tomato: 'Tomato', jerky: 'Jerky', crumbs: 'Crumbs', ekiben: 'Ekiben Lunch', dango: 'Dango', okashi: 'Gift Box of Sweets', ningyoyaki: 'Ningyo-yaki', melonpan: 'Melon Bread', pandaman: 'Panda Bun', softcream: 'Soft Serve', omurice: 'Omurice', manju: 'Manju Bun', yakitori: 'Yakitori', yakiimo: 'Sweet Potato', amazake: 'Amazake', onsentamago: 'Onsen Egg', ramen: 'Ramen', oden: 'Oden', takoyaki: 'Takoyaki', okonomiyaki: 'Okonomiyaki', ame: 'Candy', kakigori: 'Strawberry Ice', kakigoriB: 'Melon Ice', kakigoriC: 'Blue Hawaii Ice', yakisoba: 'Yakisoba', karaage: 'Fried Chicken', frank: 'Frankfurter', ramune: 'Ramune Soda', kaisendon: 'Seafood Bowl',
   },
   sign: {
     bakery: 'BAKERY', fish: 'FISH', cafe: 'CAFE', books: 'BOOKS', flowers: 'FLOWERS', market: 'MARKET',
     fuku: 'NYANEL', bag: 'NYERMES', cosme: 'DIONYA', hoseki: 'NYAFFANY', kutsu: 'ONITSUKA NYAIGER', tokei: 'NYOLEX', cosmeB: 'NYANCOM', hosekiB: 'NYARTIER', annai: 'INFO',
     hospital: 'HOSPITAL', doubutsubyouin: 'ANIMAL HOSPITAL', uenozoo: 'UENO ZOO', ramen: 'RAMEN', pharmacy: 'PHARMACY', kiosk: 'KIOSK',
     konbini: 'MART', hotel: 'HOTEL', station: 'STATION',
+    akibaEki: 'AKIHABARA', denki: 'ELECTRONICS', pc: 'PC', anime: 'ANIME', figure: 'FIGURES', robot: 'ROBOTS', maidcafe: 'MAID CAFE', parts: 'PARTS', junk: 'JUNK',
     omiyage: 'GIFTS', dango: 'DANGO', senbei: 'CRACKERS', ocha: 'TEA', ningyoyaki: 'NINGYO', melonpan: 'MELONPAN', okoshi: 'OKOSHI', agemanju: 'MANJU', tenugui: 'TOWEL', sensu: 'FANS', kimono: 'KIMONO',
     bar: 'BAR', karaoke: 'KARAOKE', izakaya: 'PUB', snack: 'SNACK', yakitori: 'YAKITORI', oden: 'ODEN', game: 'GAMES',
     takoyaki: 'TAKOYAKI', okonomiyaki: 'OKONOMI', kushikatsu: 'KUSHIKATSU', udon: 'UDON', kakigori: 'SHAVED ICE', soba: 'SOBA', kaisen: 'FISH MARKET', surf: 'SURF SHOP', uminoie: 'BEACH HUT', yakisoba: 'YAKISOBA', karaage: 'KARAAGE', frank: 'FRANKS', ramune: 'RAMUNE', ukiwa: 'FLOATS', bisan: 'SANDALS', beer: 'BEER',

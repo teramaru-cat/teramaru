@@ -1241,6 +1241,92 @@ export const TARGETS = {
     leaves: false,
     onedari: { base: 0.4, perTp: 0.01 },
   },
+  // ---- あきはばら（3-3。2026-12-20 ユーザー：メイドさん・コスプレの 人・ロボットの 店）。look は かり（ヴィジュアル班） ----
+  // メイドさん：メイドカフェの 前・中央通りで ビラを くばる（fixed。その場で 足ぶみ）。オムライスを くれる
+  maid: {
+    kind: 'human',
+    durability: 3,
+    tp: 12,
+    drops: { item: 'omurice', count: 3 },
+    motion: 'stomp',
+    period: 1.6,
+    legs: [{ x: -13, y: 0, r: 6 }, { x: 13, y: 0, r: 6 }],
+    look: { skin: '#f6d0b0', hair: '#3a2a24', longHair: true, top: '#2a2a34', skirt: '#2a2a34', apron: '#f6f2ea', legs: '#f6f2ea', shoes: '#2a1d17', garment: 'skirt', blouse: '#f6f2ea' },
+    fixed: true,
+    wander: 4,
+    leaves: false,
+    onedari: { base: 0.45, perTp: 0.01 },
+  },
+  // メイドさん（ピンクの 服・ツインテール）
+  maidB: {
+    kind: 'human',
+    durability: 3,
+    tp: 12,
+    drops: { item: 'omurice', count: 3 },
+    motion: 'stomp',
+    period: 1.6,
+    legs: [{ x: -13, y: 0, r: 6 }, { x: 13, y: 0, r: 6 }],
+    look: { skin: '#f6d0b0', hair: '#6a3a2a', bun: true, top: '#f080a8', skirt: '#f080a8', apron: '#f6f2ea', legs: '#f6f2ea', shoes: '#6a2a3a', garment: 'skirt', blouse: '#f6f2ea' },
+    fixed: true,
+    wander: 4,
+    leaves: false,
+    onedari: { base: 0.45, perTp: 0.01 },
+  },
+  // コスプレの 人（まほうつかい：とんがりぼうしと マント）。元気に 動く。あめを くれる
+  cosplayer: {
+    kind: 'human',
+    durability: 3,
+    tp: 13,
+    drops: { item: 'candy', count: 3 },
+    motion: 'lively',
+    sway: { x: 14, y: 6, speed: 0.9 },
+    legs: [{ x: -14, y: 0, r: 6 }, { x: 14, y: 0, r: 6 }],
+    look: { skin: '#f6d0b0', hair: '#c0c0d8', longHair: true, top: '#5a3a8a', skirt: '#5a3a8a', legs: '#2a2a34', shoes: '#3a2a4a', garment: 'skirt' },
+    wander: 9,
+    onedari: { base: 0.4, perTp: 0.01 },
+  },
+  // コスプレの 人（きし：銀の よろいと 赤い マント）
+  cosplayerB: {
+    kind: 'human',
+    durability: 4,
+    tp: 14,
+    drops: { item: 'candy', count: 3 },
+    motion: 'stomp',
+    period: 2.0,
+    legs: [{ x: -16, y: 0, r: 7 }, { x: 16, y: 0, r: 7 }],
+    look: { skin: '#f2c9a0', hair: '#c8a040', male: true, top: '#b8c0c8', bottom: '#8a9098', shoes: '#5a5a62', garment: 'coat' },
+    wander: 8,
+    onedari: { base: 0.4, perTp: 0.01 },
+  },
+  // カメラの 人：コスプレの 人や てらまるを とる（photo：近くに 来ると カメラを かまえる。SPR.people[id][2]）。おかしを くれる
+  cameraman: {
+    kind: 'human',
+    durability: 3,
+    tp: 11,
+    drops: { item: 'okashi', count: 2 },
+    motion: 'still',
+    legs: [{ x: -16, y: 0, r: 7 }, { x: 16, y: 0, r: 7 }],
+    look: { skin: '#f2c9a0', hair: '#2a2a30', male: true, glasses: '#3a3a42', top: '#4a5a4a', bottom: '#4a4a5a', shoes: '#3a3a3a', garment: 'coat', camera: '#3a3a42', backpack: '#3a3a4a', photoPose: true },
+    photo: true,
+    wander: 10,
+    onedari: { base: 0.4, perTp: 0.01 },
+  },
+  // 店番の ロボット：ロボットの 店の 前に 立つ（fixed）。カシャン カシャンと 足ぶみ。おねだりは できない・1回 メロメロに したら おわり
+  robo: {
+    kind: 'animal',
+    durability: 5,
+    tp: 24,
+    drops: null,
+    motion: 'stomp',
+    period: 1.2,
+    legs: [{ x: -14, y: 0, r: 8 }, { x: 14, y: 0, r: 8 }],
+    look: { skin: '#c8d0d8', hair: '#c8d0d8', top: '#d8e0e8', bottom: '#a8b0b8', shoes: '#5a6a7a', garment: 'coat' },
+    fixed: true,
+    leaves: false,
+    once: true,
+    canOnedari: false,
+    onedari: { base: 0, perTp: 0 },
+  },
   // てらまるの飼い主（チュートリアルの家だけ）。家の中をゆっくり歩く。メロメロにしても去らない
   ownerA: {
     kind: 'human',
@@ -1359,6 +1445,7 @@ export const ITEMS = {
   melonpan: { fp: 3 }, // メロンパン（あさくさの メロンパン屋さん・観光客）
   pandaman: { fp: 3 }, // うえの：パンダの かおの 中華まん（2026-12-16 ユーザー）
   softcream: { fp: 2 }, // うえの：動物園の 売店の ソフトクリーム
+  omurice: { fp: 4 }, // あきはばら：メイドカフェの オムライス（ケチャップで ハート）
 };
 
 // 落とす 食べものの id（drops.item が ならびなら i ばんめを じゅんばんに）

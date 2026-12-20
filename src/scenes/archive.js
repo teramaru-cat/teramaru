@@ -40,7 +40,7 @@ export class ArchiveScene {
   set sel(v) { this.sels[this.tab] = v; }
 
   // いまの タブに ならべる物：ずかんは 相手の id、おとしものは 物の id
-  get ids() { return this.tab === 0 ? ZUKAN.filter((id) => SPR.people[id]) : this.tab === 1 ? FINDS.map((f) => f.id) : []; }
+  get ids() { return this.tab === 0 ? ZUKAN.filter((id) => SPR.people[id]) : this.tab === 1 ? FINDS.map((f) => f.id).filter((id) => SPR.finds[id]) : []; } // 絵が まだの おとしもの（ぬいぐるみ など）は のせない
   count(id) { return (this.tab === 0 ? this.met : this.game.save.archive?.items ?? {})[id] ?? 0; }
 
   setTab(i) {

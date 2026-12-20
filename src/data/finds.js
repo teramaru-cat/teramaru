@@ -5,15 +5,16 @@
 //   stages … 落ちている ステージ
 
 export const FINDS = [
-  { id: 'neji', stages: ['jutaku', 'shotengai', 'bossneko', 'ekimae', 'hankagai'] },
+  { id: 'neji', stages: ['jutaku', 'shotengai', 'bossneko', 'ekimae', 'hankagai', 'akihabara'] },
   { id: 'button', stages: ['jutaku', 'park', 'shotengai', 'ekimae', 'otera', 'yukiguni'] },
   { id: 'biidama', stages: ['jutaku', 'park'] },
   { id: 'kagi', stages: ['jutaku', 'bossneko', 'ekimae', 'hankagai', 'yukiguni'] },
   { id: 'donguri', stages: ['park'] },
   { id: 'hane', stages: ['park', 'bossneko', 'otera'] },
-  { id: 'pin', stages: ['shotengai', 'jutaku', 'ekimae', 'otera', 'hankagai', 'yukiguni'] },
+  { id: 'pin', stages: ['shotengai', 'jutaku', 'ekimae', 'otera', 'hankagai', 'yukiguni', 'akihabara'] },
   { id: 'kippu', stages: ['ekimae'] }, // きっぷ（えきまえ だけ）
   { id: 'omamori', stages: ['otera'] }, // おまもり（あさくさ だけ）
+  { id: 'nuigurumi', stages: [] }, // ねこの ぬいぐるみ（街には 落ちていない。あきはばらの クレーンゲームで とれる：scenes/crane.js）
 ];
 
 export const FINDS_PER_PLAY = 2;

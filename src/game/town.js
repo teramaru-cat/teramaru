@@ -427,7 +427,7 @@ function drawStation(x, b) {
   x.fillStyle = '#d8f0fa';
   for (let xx = px + 9; xx < px + w - 10; xx += 16) x.fillRect(xx, wallY + 8, 4, 1);
   // 看板（こい青に 白い字）
-  const sign = tr('sign.station');
+  const sign = tr(`sign.${b.sign ?? 'station'}`); // あきはばら駅は sign: 'akibaEki'
   const tw = textWidth(sign, 'small');
   const sw = tw + 12;
   const sx = px + Math.floor((w - sw) / 2);
