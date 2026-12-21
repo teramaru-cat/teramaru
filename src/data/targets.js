@@ -1251,7 +1251,7 @@ export const TARGETS = {
     motion: 'stomp',
     period: 1.6,
     legs: [{ x: -13, y: 0, r: 6 }, { x: 13, y: 0, r: 6 }],
-    look: { skin: '#f6d0b0', hair: '#3a2a24', longHair: true, top: '#2a2a34', skirt: '#2a2a34', apron: '#f6f2ea', legs: '#f6f2ea', shoes: '#2a1d17', garment: 'skirt', blouse: '#f6f2ea' },
+    look: { skin: '#f6d0b0', hair: '#6a4a30', ponytail: true, hat: 'headdress', top: '#2a3050', skirt: '#2a3050', flare: '#f6f2ea', puff: '#f6f2ea', maidApron: '#f6f2ea', ribbon: '#2a2228', legs: '#f6f2ea', shoes: '#2a1d17', garment: 'skirt' }, // こんの ワンピース・白い フリルの エプロンと カチューシャ・茶色の ポニーテール
     fixed: true,
     wander: 4,
     leaves: false,
@@ -1266,13 +1266,13 @@ export const TARGETS = {
     motion: 'stomp',
     period: 1.6,
     legs: [{ x: -13, y: 0, r: 6 }, { x: 13, y: 0, r: 6 }],
-    look: { skin: '#f6d0b0', hair: '#6a3a2a', bun: true, top: '#f080a8', skirt: '#f080a8', apron: '#f6f2ea', legs: '#f6f2ea', shoes: '#6a2a3a', garment: 'skirt', blouse: '#f6f2ea' },
+    look: { skin: '#f6d0b0', hair: '#e8c060', twinTails: true, hairTie: '#f080a8', hat: 'headdress', top: '#f6b0c8', skirt: '#f6b0c8', flare: '#f6f2ea', puff: '#f6f2ea', maidApron: '#f6f2ea', ribbon: '#e05080', legs: '#f6f2ea', shoes: '#f6f2ea', garment: 'skirt' }, // うすい ピンク・金の ツインテール
     fixed: true,
     wander: 4,
     leaves: false,
     onedari: { base: 0.45, perTp: 0.01 },
   },
-  // コスプレの 人（まほうつかい：とんがりぼうしと マント）。元気に 動く。あめを くれる
+  // コスプレの 人（まほう少女：ピンクの フリルの 服・頭に 大きな リボン・星の ステッキ）。元気に 動く。あめを くれる
   cosplayer: {
     kind: 'human',
     durability: 3,
@@ -1281,7 +1281,7 @@ export const TARGETS = {
     motion: 'lively',
     sway: { x: 14, y: 6, speed: 0.9 },
     legs: [{ x: -14, y: 0, r: 6 }, { x: 14, y: 0, r: 6 }],
-    look: { skin: '#f6d0b0', hair: '#c0c0d8', longHair: true, top: '#5a3a8a', skirt: '#5a3a8a', legs: '#2a2a34', shoes: '#3a2a4a', garment: 'skirt' },
+    look: { skin: '#f6d0b0', hair: '#7ac8f0', twinTails: true, hairTie: '#e04070', bow: '#e04070', top: '#f8a0c0', skirt: '#f8a0c0', flare: '#f6f2ea', puff: '#f6f2ea', neckScarf: true, scarf: '#e04070', wand: '#f0d040', legs: '#f6f2ea', shoes: '#e04070', garment: 'skirt' },
     wander: 9,
     onedari: { base: 0.4, perTp: 0.01 },
   },
@@ -1294,7 +1294,7 @@ export const TARGETS = {
     motion: 'stomp',
     period: 2.0,
     legs: [{ x: -16, y: 0, r: 7 }, { x: 16, y: 0, r: 7 }],
-    look: { skin: '#f2c9a0', hair: '#c8a040', male: true, top: '#b8c0c8', bottom: '#8a9098', shoes: '#5a5a62', garment: 'coat' },
+    look: { skin: '#f2c9a0', hair: '#d8b048', male: true, armor: '#6a4a30', top: '#b8c0c8', bottom: '#98a0a8', shoes: '#6a7078', boots: true, garment: 'coat', cape: '#c83a3a', capeIn: '#8a2a2a' },
     wander: 8,
     onedari: { base: 0.4, perTp: 0.01 },
   },

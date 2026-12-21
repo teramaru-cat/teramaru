@@ -160,6 +160,13 @@ function drawHead(R, look, y0, mood = 'smile') {
     R(11, y0 + 5, 2, 3, T); R(12, y0 + 5, 1, 1, T2); R(11, y0 + 7, 1, 1, T2); // 下へ 広がる（ななめの しま）
     R(11, y0 + 8, 1, 1, T); // 先は とがる
   }
+  if (look.hat === 'headdress') {
+    // メイドの カチューシャ：頭の 上に 白い フリル（3つの 山）
+    const F = look.capColor ?? WHITE;
+    R(2, y0, 8, 1, F);
+    R(2, y0 - 1, 2, 1, F); R(5, y0 - 1, 2, 1, F); R(8, y0 - 1, 2, 1, F);
+  }
+  if (look.bow) { R(2, y0 - 1, 3, 2, look.bow); R(7, y0 - 1, 3, 2, look.bow); R(5, y0, 2, 1, look.bow); } // 頭の 上の 大きな リボン
   if (look.hat === 'straw') {
     // むぎわら帽子：つばが広い
     R(2, y0 - 2, 8, 3, look.capColor);
@@ -426,6 +433,44 @@ export function makeShafuRun(look, stride) {
 
 // pose：'wipe'（向かって 右の 手を 上げて、白い タオルで おでこの あせを ふく。あさくさの 車夫さんが 休む コマ）
 //       'photo'（両手で カメラを 顔の 前に かまえる。あさくさの 観光客）
+// メイド服の 街の 絵（体の 行 top から。12列）
+const MAID_TOWN = {
+  bib: [
+    '..DWWRRWWD..',
+    '..WDDRRDDW..',
+    '..DDWWWWDD..',
+    '..DDWWWWDD..',
+    '..DDDWWDDD..',
+    '..DDDDDDDD..',
+    '..DDWWWWDD..',
+    '..DWWWWWWD..',
+    '.DDWWWWWWDD.',
+    'DDDWDWWDWDDD',
+    '.PPPPPPPPPP.',
+  ],
+};
+
+// コスプレ・メイドの 服（街の 立ち姿と しゃがむ 絵で 同じ）。top〜bot は 体の 行
+function drawCostume(R, look, top, bot) {
+  if (look.maidApron) {
+    // メイド服（2026-12-22 つくりなおし）：白い 丸えりと むなもとの リボン・エプロンの かたひもは かたに フリルの 羽・
+    // まるい むねあて（えりの すぐ 下）・こしから まえかけ（すそは まるく）。服の 色が まわりに ちゃんと 見える。
+    // D 服  W エプロン・えり  R リボン  S 肌  P ペチコートの レース
+    const G = MAID_TOWN.bib;
+    const pal = { D: look.top, W: look.maidApron, R: look.ribbon ?? look.top, S: look.skin, P: look.flare ?? look.maidApron };
+    G.forEach((r, j) => [...r].forEach((ch, i) => { if (ch !== '.' && (top + j < bot + 3)) R(i, top + j, 1, 1, pal[ch]); }));
+  }
+  if (look.armor) {
+    // 銀の よろい：かたあて（あかるい 銀）・むねの 板の さかい・こしの ベルト・ひざあて
+    const L = shade(look.top, 0.25), D = shade(look.top, -0.25);
+    R(1, top, 3, 2, L); R(8, top, 3, 2, L);
+    R(5, top + 2, 2, 3, L); // むねの もりあがり
+    R(2, top + 5, 8, 1, D);
+    R(2, bot - 1, 8, 1, look.armor); // ベルト
+    R(5, bot - 1, 2, 1, '#e8c040');
+  }
+}
+
 export function makePerson(look, step = false, pose = null) {
   const [c, ctx] = makeCanvas(PERSON_W + PAD(look) * 2, PERSON_H);
   const R0 = (x, y, w, h, col) => { ctx.fillStyle = col; ctx.fillRect(x + 1 + PAD(look), y + 1, w, h); };
@@ -452,11 +497,13 @@ export function makePerson(look, step = false, pose = null) {
     R(6, 23, 3, 1, look.shoes);
   } else if (look.garment === 'skirt') {
     if (look.tightSkirt) R(3, 15, 6, 5, look.skirt); // タイトスカート（すそが ひろがらない）
+    else if (look.flare) { R(2, 15, 8, 1, look.skirt); R(1, 16, 10, 2, look.skirt); R(0, 18, 12, 1, look.skirt); R(1, 19, 10, 1, look.flare); } // パニエで 大きく ひろがる 短い スカート（すそは かたより 広い）。すそに ペチコートの レース（メイド・まほう少女）
     else R(2, 15, 8, 5, look.skirt);
     const ly = sailorLong(look) ? 21 : 20; // セーラー服は スカートが 長い ぶん 足が 短く 見える
     R(3, ly, 2, 23 - ly - lift, look.legs);
     R(7, ly, 2, 23 - ly, look.legs);
     if (look.socks) { R(3, 22 - lift, 2, 1, look.socks); R(7, 22, 2, 1, look.socks); }
+    if (look.flare) { R(3, ly, 2, 1, look.skin); R(7, ly, 2, 1, look.skin); } // ニーハイの 上に 肌が 少し 見える
     // パンプス（つま先の 細い くつ）は 3ドット
     if (look.doll && look.pumps) {
       // マネキン：つま先を 外へ 1ドット ずらして、左右の くつの あいだに 支えの 棒を 通す
@@ -495,7 +542,13 @@ export function makePerson(look, step = false, pose = null) {
   // 体
   const top = look.child ? 15 : 9; // 子どもは体が短くて、背が低い
   const bot = look.child ? 19 : 17;
+  if (look.cape) {
+    // マント：かたから せなかに たれて、うでの 外がわに ひざの 下まで 見える（うらは capeIn）
+    R(0, top + 1, 1, 22 - top - 1, look.cape); R(11, top + 1, 1, 22 - top - 1, look.cape);
+    if (look.capeIn) { R(0, top + 3, 1, 22 - top - 3, look.capeIn); R(11, top + 3, 1, 22 - top - 3, look.capeIn); }
+  }
   R(2, top, 8, bot - top, look.top);
+  if (look.maidApron && !look.child) { ctx.clearRect(2 + 1 + PAD(look), top + 4 + DY + 1, 1, 2); ctx.clearRect(9 + 1 + PAD(look), top + 4 + DY + 1, 1, 2); } // メイド服：こしを 細く
   const armEnd = look.dog ? top + 6 : bot - 1; // 犬を だっこ：腕は ひじで 内がわへ まがる（手は 下に たれない）
   R(1, top + 1, 1, armEnd - top - 1, look.top);
   const up = pose === 'wipe' || pose === 'photo'; // 向かって 右の うでを 上げる
@@ -503,6 +556,12 @@ export function makePerson(look, step = false, pose = null) {
   if (upL) look = { ...look, photo: true };
   if (!up) R(10, top + 1, 1, armEnd - top - 1, look.top);
   if (!look.dog) { if (!upL) R(1, bot - 1, 1, 1, look.skin); if (!up) R(10, bot - 1, 1, 1, look.skin); }
+  if (look.puff) {
+    // パフスリーブ：かたの そでが ふくらんで 外へ。その 下に そで口（puff の 色）と 肌の うで
+    R(0, top + 1, 1, 2, look.top); R(11, top + 1, 1, 2, look.top);
+    R(1, top + 3, 1, 1, look.puff); R(10, top + 3, 1, 1, look.puff);
+    R(1, top + 4, 1, bot - top - 4, look.skin); R(10, top + 4, 1, bot - top - 4, look.skin);
+  }
   if (sailorLong(look)) R(2, 16, 8, 5, look.skirt); // セーラー服：上の 服は 腰まで、スカートは ひざの 下まで
   if (shortSleeve(look)) { if (!upL) R(1, top + 3, 1, bot - top - 4, look.skin); if (!up) R(10, top + 3, 1, bot - top - 4, look.skin); } // 半そで
   if (look.garment === 'kimono') { R(0, top + 3, 1, 4, look.top); R(11, top + 3, 1, 4, look.top); } // たもと（そでが 下に たれる）
@@ -514,6 +573,13 @@ export function makePerson(look, step = false, pose = null) {
   if (look.garment === 'apron' || look.garment === 'longApron') {
     const end = APRON_LEN[apronLen(look)].town ?? bot + 1;
     R(3, top + 2, 6, end - top - 2, look.apron);
+  }
+  drawCostume(R, look, top, bot);
+  if (look.armor) { const L = shade(look.top, 0.25); R(3, 19, 3, 1, L); R(6, 19, 3, 1, L); } // よろいの ひざあて
+  if (look.wand) {
+    // まほうの ステッキ：向かって 右の 手で 持つ。先に 星
+    R(11, 8, 1, 9, look.wandStick ?? '#f6f2ea');
+    R(10, 6, 3, 1, look.wand); R(11, 5, 1, 3, look.wand);
   }
   if (look.cane) R(11, 15, 1, 9, look.cane);
   if (look.poles) { R(11, 13, 1, 11, look.poles); R(0, 13, 1, 11, look.poles); } // スキーの ストック（両手に 1本ずつ）
@@ -749,6 +815,11 @@ export function makeCrouch(look, style, arms) {
   }
 
   // 体（立ち姿と 同じ 長さ）
+  if (look.cape) {
+    // マント：せなかから うでの 外がわに たれて、床まで（うら地）
+    R(0, top + 1, 1, 23 - top - 1, look.cape); R(11, top + 1, 1, 23 - top - 1, look.cape);
+    if (look.capeIn) { R(0, top + 3, 1, 23 - top - 3, look.capeIn); R(11, top + 3, 1, 23 - top - 3, look.capeIn); }
+  }
   R(2, top, 8, bot - top, look.top);
   const sleeve = (x, y0, y1) => { R(x, y0, 1, y1 - y0, look.top); if (shortSleeve(look)) R(x, y0 + 2, 1, Math.max(0, y1 - y0 - 2), look.skin); };
   if (arms === 'pet') {
@@ -782,6 +853,8 @@ export function makeCrouch(look, style, arms) {
     R(5, top, 2, Math.min(5, bot - top), look.tie);
   }
   if (look.garment === 'apron' || look.garment === 'longApron') R(3, top + 2, 6, bot - top, look.apron);
+  if (look.puff) { R(0, top + 1, 1, 2, look.top); if (arms !== 'pet') R(11, top + 1, 1, 2, look.top); } // パフスリーブ
+  drawCostume(R, look, top, bot);
   if (look.cane) R(12, 14, 1, 10, look.cane);
   drawDeco(R, look, top, bot);
   if (arms === 'care') {
@@ -875,6 +948,18 @@ export function drawLeg(ctx, look, leg, x, y, lift, topY) {
     ctx.fillStyle = look.socks;
     ctx.fillRect(E(x - legW / 2), E(fy) - 12, legW, 6);
   }
+  if (look.flare && bare && !look.child) {
+    // 短い スカート：ニーハイの 上に 肌が 少し 見えて、くつ下の 口に リボンの 色（街の 絵と 同じ）
+    ctx.fillStyle = look.skin;
+    ctx.fillRect(E(x - legW / 2), E(topY), legW, 52);
+    ctx.fillStyle = look.ribbon ?? look.top;
+    ctx.fillRect(E(x - legW / 2), E(topY) + 52, legW, 4);
+  }
+  if (look.armor) {
+    // よろいの ひざあて（街の 絵と 同じ 高さ：足の 上から 3分の1）
+    const ky = topY + Math.round((fy - topY) / 3 / 2) * 2;
+    box(ctx, x - legW / 2, ky, legW, 8, shade(look.top, 0.25));
+  }
   if (look.boots) {
     box(ctx, x - 7, fy - 30, 14, 24, look.shoes);
     ctx.fillStyle = shade(look.shoes, 0.25);
@@ -899,9 +984,26 @@ export function drawGarment(ctx, look, cx, bx, by = 0, ground = 112) {
   if (look.lounger) { loungerBody(ctx, look, cx + bx, ground + by); return; }
   if (look.garment === 'sumo') { sumoBody(ctx, look, cx + bx); return; }
   const x = cx + bx;
+  if (look.cape) {
+    // マント：せなかから うでの 外がわに たれて、ひざの 下まで（街の 絵と 同じ。見えるのは うら地）
+    for (const sx of [-44, 34]) {
+      box(ctx, x + sx, -4, 10, ground - 34, look.capeIn ?? look.cape);
+      ctx.fillStyle = look.cape;
+      ctx.fillRect(E(x + sx) + (sx < 0 ? 0 : 8), 0, 2, ground - 38);
+    }
+  }
   switch (look.garment) {
     case 'coat':
       box(ctx, x - 34, -4, 68, look.longCoat ? 58 : 30, look.top); // 冬の 長い コートは ひざの 上まで
+      if (look.armor) {
+        // 銀の よろい：こしの ベルト（金の バックル）。下の 板の さかい
+        box(ctx, x - 34, 14, 68, 8, look.armor);
+        ctx.fillStyle = '#e8c040';
+        ctx.fillRect(E(x) - 6, 16, 12, 4);
+        ctx.fillStyle = shade(look.top, -0.25);
+        ctx.fillRect(E(x - 34), 4, 68, 2);
+        break;
+      }
       if (look.deity) for (const sx of [-28, -12, 4, 20]) box(ctx, x + sx, -4, 4, 20, '#3a2a24'); // 風神・雷神の 虎の 毛皮の こしまき（しま）
       if (look.aloha) {
         // アロハの がら（2ドットで 花と葉っぱ）
@@ -988,6 +1090,21 @@ export function drawGarment(ctx, look, cx, bx, by = 0, ground = 112) {
         box(ctx, x - 26, -4, 52, 42, look.skirt);
         ctx.fillStyle = shade(look.skirt, -0.2);
         ctx.fillRect(E(x) - 1, 26, 2, 12);
+        break;
+      }
+      if (look.flare) {
+        // ふわっと ひろがる 短い スカート（メイド・まほう少女）：すそから ペチコートの フリル
+        box(ctx, x - 42, -4, 84, 40, look.skirt);
+        ctx.fillStyle = look.flare;
+        ctx.fillRect(E(x - 42), 28, 84, 6);
+        for (let i = 0; i < 7; i++) ctx.fillRect(E(x - 42) + i * 12, 34, 8, 4);
+        if (look.maidApron) {
+          // メイドの エプロンの まえかけ（すそは フリルの でこぼこ）
+          for (const fx of [-16, -4, 8]) box(ctx, x + fx, 18, 8, 10, look.maidApron);
+          box(ctx, x - 16, -4, 32, 24, look.maidApron);
+          ctx.fillStyle = look.maidApron;
+          ctx.fillRect(E(x - 16), 18, 32, 4);
+        }
         break;
       }
       {

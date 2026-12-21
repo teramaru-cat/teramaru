@@ -273,6 +273,10 @@ const OVER = {
       '.oooooooooooo',
     ]),
   },
+  // メイドの カチューシャ：頭に 白い 帯、上に フリルの 山 3つ（街の 絵と 同じ）
+  headdress: { y: 1, rows: mirror(['.....W.....WW', '....WWW...WWW', '....WWW..WWWW', '...WWWWWWWWWW', '...WWWWWWWWWW']) },
+  // 頭の 上の 大きな リボン（^）：左右の 輪と まん中の むすび目
+  bow: { y: -3, rows: mirror(['...^^........', '..^^^^^......', '..^^^^^^^o...', '..^^^^^^^o^^^', '...^^^^^^o^^^', '....^^^^.....']) },
   // ねこみみの カチューシャ（N）
   catEars: { y: -2, rows: mirror(['.....N.......', '....NNN......', '....NpNN.....', '...NppNN.....', '...NNNNN.....']) },
 };
@@ -341,6 +345,26 @@ const skirtTall = (h) => [
   '.......ffffff..',
   '......fffffff..',
 ];
+// ふわっと ひろがる 短い スカート（メイド・まほう少女。街の 絵と 同じ）：すそに ペチコートの フリル（<）。長さは ふつうの スカートと 同じ
+const flareTall = (h) => {
+  // パニエで 大きく ふくらんだ 短い スカート（本物の メイド服の 写真から：こしは 細く、すそは かたより 広い。ももの 半分まで）。
+  // すそから 白い レースが 2だん。足は 長く：スカートの 下に 肌が 少し 見えて、ニーハイ（白）の 口に リボン（{）
+  const n = h.skirt.reduce((a, b) => a + b, 0);
+  const sk = n - 5;
+  // はばは まん中から 何ドットか：こしから すぐ まるく ふくらみ（ドームの 形）、すそは 角を まるく
+  const row = (w, ch = 'K') => '.'.repeat(15 - w) + ch.repeat(w);
+  return [
+    row(10), row(12), row(13),
+    ...Array(sk - 5).fill(row(14)),
+    row(14), row(13),
+    row(13, '<'), '...<<.<<<.<<<.<',
+    ...Array(3).fill('........sss....'),
+    '........{{{....',
+    ...Array(h.legs + 5 - 4).fill('........LLL....'),
+    '.......ffffff..',
+    '......fffffff..',
+  ];
+};
 // タイトスカート（すそが ひろがらない）と パンプス
 const tightTall = (h) => [
   ...Array(h.tight).fill('.....KKKKKKKKKK'),
@@ -458,7 +482,7 @@ const BACK_SIT_CHILD = [
 ];
 
 // 服のかざり（半分の表に重ねる。y は体の行）
-function decorate(rows, look, child) {
+function decorate(rows, look, child, pose) {
   const g = rows.map((r) => [...r]);
   const set = (x, y, ch) => { if (g[y] && g[y][x] !== undefined && g[y][x] !== '.') g[y][x] = ch; };
   if (look.tie) {
@@ -634,6 +658,7 @@ function decorate(rows, look, child) {
       D.forEach((r, dy) => [...r].forEach((ch, dx) => { if (ch !== '.' && g[dy0 + dy]?.[dx] !== undefined) g[dy0 + dy][dx] = ch; }));
     }
   }
+  if (!child) costume(g, look, top, pose);
   if (shortTop(look)) {
     // セーラー服：上の 服は 腰まで（スカートを 5段 上から）、スカートは ひざの 下まで（足の 上 3段も スカート）
     const sk = g.findIndex((r) => r.includes('K'));
@@ -643,6 +668,104 @@ function decorate(rows, look, child) {
 
   }
   return g.map((r) => r.join(''));
+}
+
+// コスプレ・メイドの 服（街の 絵と 同じ もの を 細かく）。g は 体の 左半分（まん中は 14 列）
+function costume(g, look, top, pose) {
+  const set = (x, y, ch) => { if (g[y] && g[y][x] !== undefined && g[y][x] !== '.') g[y][x] = ch; };
+  const put = (x, y, ch) => { if (g[y] && g[y][x] !== undefined) g[y][x] = ch; };
+  const H = g.length;
+  const skirtTop = g.findIndex((r) => r.includes('K') || r.includes('B'));
+  const hand = g.findIndex((r, i) => i > 2 && /^\.*s+\.?o/.test(r.join('')));
+  if (look.puff && !look.back) {
+    // パフスリーブ：かたの そでが まるく ふくらむ。その 下に そで口（>）、ひじから 先は 肌
+    ['....t', '..ttt', '.tttt', '.tttt', '.tttt', '..ttt', '..>>>'].forEach((r, dy) => [...r].forEach((ch, x) => { if (ch !== '.') put(x, top + 2 + dy, ch); }));
+    for (let y = top + 9; y < H && y < (hand < 0 ? H : hand); y++) for (let x = 0; x < 5; x++) if (g[y][x] === 't') g[y][x] = 's';
+  }
+  if (look.cape) {
+    // マント：せなかから うでの 外がわに たれて、ひざの 下まで（見えるのは うら地 ）。うしろ姿は せなか ぜんぶ
+    const end = Math.min(H - 1, skirtTop < 0 ? H - 1 : skirtTop + Math.round((H - skirtTop) * 0.7));
+    for (let y = top + 2; y < end; y++) {
+      if (look.back) { for (let x = 0; x < 15; x++) if ('ts'.includes(g[y][x]) || (g[y][x] === 'o' && y < (hand < 0 ? H : hand))) g[y][x] = '('; }
+      const first = g[y].findIndex((ch) => ch !== '.');
+      const stop = first < 0 ? 15 : first;
+      for (let x = Math.max(0, y < top + 4 ? 2 : 0); x < stop; x++) g[y][x] = x === 0 || y < top + 4 ? '(' : ')';
+    }
+  }
+  // パニエの スカート（メイド・まほう少女）
+  const stand = pose !== 'crouch' && pose !== 'backSit';
+  const fr = g.findIndex((r) => r.includes('<')); // ペチコートの レースの 行
+  // こしは 少し 高め（体の 上から 6わり）：そこから すそへ 向かって ふんわり ひろがる（高すぎると 太って 見えた）。うでは スカートの 前に たれる
+  const waistY = stand && fr > 0 ? top + 16 : (hand < 0 ? skirtTop : hand) - 2;
+  const skirtW = (y) => {
+    const t = (y - waistY) / (fr - waistY);
+    return Math.min(15, 9 + Math.round(6 * Math.pow(t, 0.8))) - (y >= fr - 1 ? 1 : 0); // こしは 細く、すそへ 向かって ふんわり ひろがる
+  };
+  if (look.flare && !look.back && stand && fr > 0) {
+    for (let y = waistY; y < fr; y++) {
+      const w = skirtW(y);
+      for (let x = 0; x < 15; x++) {
+        const arm = x <= 5 && 'so>'.includes(g[y][x]) && y < (hand < 0 ? skirtTop : hand) + 3;
+        if (arm) continue;
+        g[y][x] = x >= 15 - w ? 'K' : '.';
+      }
+      for (let x = 0; x < 4; x++) if (g[y][x] === 'K' && g[y][x + 1] === 's') g[y][x] = 'o'; // うでの ふち
+    }
+    for (let x = 0; x < 15; x++) g[fr][x] = x >= 15 - (skirtW(fr - 1)) ? '<' : '.';
+  }
+  if (look.back) return;
+  if (look.maidApron) {
+    // メイド服（秋葉原の メイドさんの 写真から。街の 絵と 同じ デザイン）：
+    // 白い 丸えりと むなもとの リボン（{）・かたひもに そった 細い フリル・フリルで ふちどった むねあて・
+    // こしは 服の 色・スカートより せまい まえかけ（すそは フリル）。左半分（まん中は 14 列）
+    const paint = (rows, y0) => rows.forEach((r, dy) => [...r].forEach((ch, x) => { if (ch !== '.') set(x, y0 + dy, ch === 'D' ? 't' : ch); }));
+    paint([
+      '.........AAAAA{',
+      '........AAAAAA{',
+      '........AAAA{{{',
+      '.........AA{{{{',
+      '...........{{..',
+      '...........{{..',
+    ], top);
+    {
+      // かたの フリル（ひもに そって 細く）から ひも、フリルで ふちどった まるい むねあて（体より せまく、こしの 帯まで）
+      paint([
+        '.......AA',
+        '......AAA',
+        '......A.A',
+        '.......AA',
+        '........AA.....',
+        '........AAAAAAA',
+        ...Array(Math.max(0, waistY - top - 10)).fill(0).map((_, i) => (i % 2 ? '..........AAAAA' : '.........AAAAAA')),
+        '...........AAAA',
+      ], top + 3);
+    }
+    // こしの 帯と まえかけ（スカートより ずっと せまく、少し ひろがる。すそは まるく、フリルの でこぼこ）
+    // こしは 服の 色の まま（むねあてと まえかけの あいだで 白が つながらない。白い 1本の 柱に 見えて 強そうだった）
+    if (!(stand && fr > 0)) for (let y = waistY; y < waistY + 2; y++) for (let x = 6; x <= 14; x++) set(x, y, 'A');
+    if (stand && fr > 0) {
+      const end = fr - 2;
+      for (let y = waistY + 3; y < end; y++) {
+        const t = (y - waistY) / (end - waistY);
+        const w = Math.min(skirtW(y) - 3, 6 + Math.round(3 * Math.sqrt(t))) - (end - y <= 1 ? 1 : 0);
+        for (let x = 15 - w; x <= 14; x++) if (g[y][x] === 'K') g[y][x] = 'A';
+      }
+      const w = Math.min(skirtW(end) - 3, 9);
+      for (let x = 15 - w; x <= 14; x++) if (g[end][x] === 'K' && (x - (15 - w)) % 4 < 2) g[end][x] = 'A'; // すその フリル
+    } else if (skirtTop >= 0) for (let y = skirtTop; y < H; y++) for (let x = 8; x <= 14; x++) if (g[y][x] === 'K') g[y][x] = 'A';
+  }
+  if (look.armor) {
+    // 銀の よろい：かたあて（:）・むねの もりあがり・板の さかい（;）・こしの ベルト（_）と 金の バックル（|）・ひざあて
+    for (let y = top + 1; y < top + 7; y++) for (let x = 3; x <= 9; x++) if (g[y][x] === 't') g[y][x] = ':';
+    for (let y = top + 8; y < top + 14; y++) for (let x = 12; x <= 14; x++) set(x, y, ':');
+    for (let x = 6; x <= 14; x++) set(x, top + 16, ';');
+    const belt = (hand < 0 ? skirtTop : hand) - 1;
+    for (let y = belt; y < belt + 3; y++) for (let x = 6; x <= 14; x++) set(x, y, x >= 12 ? '|' : '_');
+    if (pose !== 'crouch' && pose !== 'backSit' && skirtTop >= 0) {
+      const ky = skirtTop + Math.round((H - skirtTop) / 3);
+      for (let y = ky; y < ky + 3; y++) for (let x = 6; x <= 13; x++) if ('Bf'.includes(g[y]?.[x])) g[y][x] = ':';
+    }
+  }
 }
 
 // きもの：がら（花 y）・前の 合わせの 線（向かって左。おびの 下）・たもと（ひじから下の そでを 外へ 1ドット）
@@ -741,7 +864,7 @@ function bodyRows(look, pose) {
     if (look.garment === 'pants') half = half.map((r) => r.replace(/^\.{8}(L{4}|S{4})/, (m, p) => '.......' + p[0] + p));
   } else if (ST.tall) {
     const h = AH();
-    const low = look.garment === 'kimono' ? kimonoTall(h) : look.garment === 'skirt' ? (look.tightSkirt ? tightTall(h) : skirtTall(h)) : pantsTall(h);
+    const low = look.garment === 'kimono' ? kimonoTall(h) : look.garment === 'skirt' ? (look.tightSkirt ? tightTall(h) : look.flare ? flareTall(h) : skirtTall(h)) : pantsTall(h);
     half = [...bodyAdultTall(h), ...low];
   }
   else half = [...BODY_ADULT, ...(look.garment === 'skirt' ? SKIRT : PANTS)];
@@ -754,7 +877,7 @@ function bodyRows(look, pose) {
   if (ST.chibi) half = squash(half);
   // 手の行（腕の先の 肌。半そでで 腕が 肌に なる 前に さがす）
   const hand = half.findIndex((r, i) => i > 2 && /^\.*s+\.?o/.test(r));
-  return Object.assign(mirror(decorate(half, look, child)), { hand });
+  return Object.assign(mirror(decorate(half, look, child, pose)), { hand });
 }
 
 // 顔（目・ほっぺ・口・メガネ・口ひげ）。x, y は頭の左上
@@ -981,6 +1104,7 @@ export function makePortrait(look, pose = 'stand', opts = {}) {
     if (look.hat === 'cap') put(OVER.cap.rows.slice(0, 8), HX, TOP);
     else if (look.hat) put(OVER[look.hat].rows, HX, TOP + OVER[look.hat].y);
     if (look.catEars) put(OVER.catEars.rows, HX, TOP + OVER.catEars.y);
+    if (look.bow) put(OVER.bow.rows, HX, TOP + OVER.bow.y);
     if (look.goggles) put(mirror(['..ooooooooooo', '..ooooooooooo']), HX, TOP + OVER.goggles.y + 2); // うしろは ゴーグルの ベルト
     if (look.hat === 'kerchief') put(OVER.kerchiefTail.rows, HX, TOP + OVER.kerchiefTail.y);
     if (look.hat === 'earflap') for (let y = TOP + 8; y < TOP + HEAD_H; y++) for (let x = HX; x < HX + HEAD_W; x++) if (g[y][x] === 'h') g[y][x] = 'C'; // 耳あての 帽子は うしろ頭も おおう
@@ -993,6 +1117,7 @@ export function makePortrait(look, pose = 'stand', opts = {}) {
     if (look.bun && look.garment === 'kimono') put(['xx', 'xx'], HX + 16, TOP - 3); // かんざし（街の 絵と 同じ 所）
     if (look.hat) put(OVER[look.hat].rows, HX, TOP + OVER[look.hat].y);
     if (look.catEars) put(OVER.catEars.rows, HX, TOP + OVER.catEars.y);
+    if (look.bow) put(OVER.bow.rows, HX, TOP + OVER.bow.y);
     if (look.goggles) put(OVER.goggles.rows, HX, TOP + OVER.goggles.y);
     if (look.headTie) headTie(g, put, HX, TOP, false);
     drawFace(g, HX, TOP, look, happy);
@@ -1019,6 +1144,14 @@ export function makePortrait(look, pose = 'stand', opts = {}) {
     const handY = TOP + HEAD_H - 1 + handRow;
     for (let y = handY - 1; y < H - 1; y++) g[y][cx] = 'X';
     g[handY - 2][cx - 1] = 'X'; g[handY - 2][cx - 2] = 'X';
+  }
+  if (look.wand && !back && pose === 'stand') {
+    // まほうの ステッキ（向かって 右の 手で 持つ。街の 絵と 同じ：先の 星は かたより 上）
+    // 星は 顔の よこ（街の 絵と 同じ 高さ）。さおは うでの 外がわを 手まで（うでとの あいだは ふちの 線）
+    const sx = BX + 28, hy = TOP + HEAD_H - 1 + handRow;
+    const ty = TOP + 8;
+    for (let y = ty + 4; y <= hy + 2; y++) g[y][sx] = ',';
+    ['..*..', '.***.', '*****', '.***.', '.*.*.'].forEach((r, dy) => [...r].forEach((ch, dx) => { if (ch !== '.') g[ty + dy][sx - 2 + dx] = '*'; }));
   }
 
   // まわりに1ドットのふち
@@ -1048,12 +1181,14 @@ export function makePortrait(look, pose = 'stand', opts = {}) {
 
   const pal = {
     o: INK, h: look.hair, s: look.skin, t: look.top, B: look.bottom ?? look.top, f: look.shoes, n: look.tie, W: WHITE,
-    A: look.apron, T: look.bandColor && shade(look.bandColor, -0.3), K: look.skirt,
+    A: look.apron ?? look.maidApron, T: look.bandColor && shade(look.bandColor, -0.3), K: look.skirt,
     1: look.muffler, 2: look.goggles, 5: '#f6faff', 4: look.lining ?? '#e8dcc8', 3: look.capColor && shade(look.capColor, -0.2), L: look.legs ?? look.skin, S: look.socks ?? WHITE, C: look.capColor, D: look.bandColor ?? WHITE, Z: look.hairTie ?? '#e07a8a', e: look.happi, 6: look.hanten, 7: look.gloves, 8: look.tanzen, R: shade(look.top, -0.12), 0: look.tanzenCollar ?? TANZEN_COLLAR, 9: look.towel ?? WHITE, g: look.inner ?? '#2a2a30', x: look.obi, i: look.obi && shade(look.obi, -0.25), y: look.kimono,
     E: '#ffffff', k: CHEEK, m: MOUTH, M: look.mustache, G: look.glasses, X: look.cane,
     U: look.backpack, '~': MANNEQUIN_STAND, P: look.pearl, '@': look.vest, $: look.dog, '&': look.dogEar ?? look.dog, // パール・ベスト・だっこした 犬（耳）
     Y: look.ribbonColor ?? '#d84040', N: look.catEars, p: '#f0a0b0',
     q: look.sailor, r: look.scarf, z: look.buttons, c: look.catShirt,
+    '^': look.bow, '<': look.flare, '>': look.puff, '{': look.ribbon ?? look.top, '(': look.cape, ')': look.capeIn ?? look.cape,
+    ':': shade(look.top, 0.25), ';': shade(look.top, -0.25), _: look.armor, '|': '#e8c040', '*': look.wand, ',': look.wandStick ?? WHITE,
     w: look.blouse, d: shade(look.top, KIMONO_SEAM.shade), O: shade(look.top, KIMONO_SEAM.collarShade ?? -0.18), Q: look.obijime ?? look.top, l: shade(look.top, -0.3), // ブラウス・ジャケットの えり
     F: look.aloha?.flower, j: '#f0d040', V: look.aloha?.leaf,
     '+': look.ukiwa, '=': WHITE, '#': '#2a1d17', '%': look.sanshin, '!': look.camera, '?': '#6a7a9a',
@@ -1193,8 +1328,9 @@ export function makeBigBack(look, pose = 'sit', scale = 1.4, opts = {}) {
     rows(baseY - 2, [waistW, waistW + 1, lowW, lowW, lowW, lowW, lowW - 1, lowW - 2, lowW - 4], look.garment === 'skirt' ? 'K' : look.garment === 'kimono' ? 't' : 'B');
   } else {
     // 立つ：スカート（すそが広がる）と足。ズボンの人は 2本の足
-    const skirtH = R(look.child ? 22 : 18 * LS);
-    const LEG = R(14 * LS); // 足の 長さ
+    const fl = !!look.flare && !look.child; // パニエの 短い スカート：すそが 上がった ぶん 足が 長い
+    const skirtH = R(look.child ? 22 : (fl ? 13 : 18) * LS);
+    const LEG = R(14 * LS) + (fl ? R(18 * LS) - R(13 * LS) : 0); // 足の 長さ
     const ly = baseY - 1 + skirtH;
     if (look.garment === 'kimono') {
       // きもの：足首までの まっすぐな すそ（下で 少し すぼまる）。白い たびを そろえて、ぞうり
@@ -1214,11 +1350,24 @@ export function makeBigBack(look, pose = 'sit', scale = 1.4, opts = {}) {
         for (let y = baseY - 1 - R(5); y < baseY - 1; y++) for (let x = 0; x < W; x++) if (g[y][x] === 't' && Math.abs(x + 0.5 - cx) <= waistW + 1 && x < armX - 1 && x > cx - (armX - 1 - cx) - 1) g[y][x] = 'K';
       }
       const sk = [];
-      for (let i = 0; i < skirtH + ext; i++) sk.push(waistW + 1 + (look.tightSkirt ? 0 : Math.round((i / (skirtH + ext)) * R(5)))); // タイトは ひろがらない
-      rows(baseY - 1, sk, 'K');
+      const hi = fl ? Math.round(torsoH * 0.35) : 0; // パニエの スカート：こしが 高い（体の 半分から）
+      for (let i = 0; i < skirtH + ext + hi; i++) {
+        const t = i / (skirtH + ext + hi);
+        // タイトは ひろがらない。パニエの スカートは ドームの 形（こしから すぐ まるく ふくらみ、すその 角は まるい）
+        const add = look.tightSkirt ? 0 : look.flare ? Math.round(Math.pow(t, 0.8) * R(7)) - (i >= skirtH + ext + hi - 2 ? i - (skirtH + ext + hi - 3) : 0) : Math.round(t * R(5));
+        sk.push(waistW + 1 + add);
+      }
+      rows(baseY - 1 - hi, sk, 'K');
+      if (look.flare) {
+        // すそに ペチコートの フリル（でこぼこ）
+        const fy = baseY - 1 + skirtH + ext - R(3);
+        rows(fy, Array(R(3)).fill(sk[sk.length - 1]), '<');
+        const fw = sk[sk.length - 1], bump = R(3);
+        for (let x = Math.round(cx - fw); x < Math.round(cx + fw); x++) if (Math.floor((x - Math.round(cx - fw)) / bump) % 2 === 0) set(x, fy + R(3), '<');
+      }
       if (look.blouse) rows(baseY - 1, [waistW + 1], 'l'); // ジャケットの すそ（スカートとの さかい）
       for (const lx of [cx - R(7), cx + R(3)]) {
-        for (let y = ly + ext; y < ly + LEG; y++) for (let x = Math.round(lx); x < Math.round(lx + R(4)); x++) set(x, y, look.socks && y >= ly + LEG - R(3) ? 'S' : 'L'); // くつした（前の 絵と 同じ）
+        for (let y = ly + ext; y < ly + LEG; y++) for (let x = Math.round(lx); x < Math.round(lx + R(4)); x++) set(x, y, fl && y < ly + R(3) ? 's' : fl && y < ly + R(4) ? '{' : look.socks && y >= ly + LEG - R(3) ? 'S' : 'L'); // くつした（前の 絵と 同じ）。短い スカートは ニーハイの 上に 肌
         ell(lx + R(2), ly + LEG + 1, R(look.pumps ? 2.5 : 3.5), R(look.pumps ? 1.5 : 2), 'f'); // パンプスは 細く 浅い
       }
     } else {
@@ -1251,6 +1400,30 @@ export function makeBigBack(look, pose = 'sit', scale = 1.4, opts = {}) {
     }
   }
 
+  if (look.puff) {
+    // パフスリーブ：かたの そでが まるく ふくらむ
+    for (const sd of opts.petArm ? [1] : [-1, 1]) ell(cx + sd * (shW - R(1)), shY + R(4), R(3.5), R(4), 't');
+  }
+  if (look.maidApron) {
+    // メイドの エプロン：うしろの こしで リボン むすび（輪 2つと たれる はし）
+    const by = look.flare ? shY + Math.round(torsoH * 0.65) : shY + torsoH - R(3); // こしの 高さ
+    for (const sd of [-1, 1]) {
+      ell(cx + sd * R(3.5), by, R(3.5), R(2.2), 'A');
+      for (let y = by; y < by + R(9); y++) for (let x = 0; x < R(2.5); x++) set(Math.round(cx + sd * R(1.5) + (sd < 0 ? -x - 1 : x)), y, 'A');
+    }
+    ell(cx, by, R(1.5), R(1.8), 'A');
+    for (let y = Math.round(by - R(2)); y <= by + R(2); y++) { set(Math.round(cx - R(1.5)) - 1, y, 'o'); set(Math.round(cx + R(1.5)), y, 'o'); }
+  }
+  if (look.cape) {
+    // マント：かたから せなか ぜんぶを おおって、ひざの 下まで（うでも かくれる）
+    const capeEnd = baseY + R(18 * LS) + Math.round(R(14 * LS) * 0.55);
+    const hs = [];
+    for (let y = shY; y < capeEnd; y++) {
+      const i = y - shY;
+      hs.push(i < 3 ? shW - [3, 1, 0][i] : shW + 1 + Math.round(((y - shY) / (capeEnd - shY)) * R(3)));
+    }
+    rows(shY, hs, '(');
+  }
   // 頭（うしろは髪。耳だけ肌）
   if (shape !== 'straight' && shape !== 'smooth') {
     ell(cx - headR - 0.5, headY + 1, 2, 3, look.longHair ? 'h' : 's');
@@ -1338,6 +1511,18 @@ export function makeBigBack(look, pose = 'sit', scale = 1.4, opts = {}) {
       }
     }
   }
+  if (look.hat === 'headdress') {
+    // メイドの カチューシャ：頭の 上に 白い 帯と フリルの 山 3つ
+    rows(headY - headR + R(4), [headR - R(2.5), headR - R(2.5)], 'W');
+    ell(cx, headY - headR + R(2.5), R(2.6), R(2), 'W');
+    for (const sd of [-1, 1]) ell(cx + sd * R(6), headY - headR + R(3.5), R(2.2), R(1.8), 'W');
+  }
+  if (look.bow) {
+    // 頭の 上の 大きな リボン（輪 2つと むすび目）
+    for (const sd of [-1, 1]) ell(cx + sd * R(4.5), headY - headR + R(1), R(4.5), R(3), '^');
+    ell(cx, headY - headR + R(1.5), R(1.6), R(2), '^');
+    for (let y = Math.round(headY - headR - R(0.5)); y <= headY - headR + R(3.5); y++) { set(Math.round(cx - R(1.6)) - 1, y, 'o'); set(Math.round(cx + R(1.6)), y, 'o'); }
+  }
   // セーラー服：背中の 四角い えり（白い線）
   if (look.sailor) {
     const fw = shW - R(2);
@@ -1421,6 +1606,7 @@ export function makeBigBack(look, pose = 'sit', scale = 1.4, opts = {}) {
     Y: look.ribbonColor ?? '#d84040', N: look.catEars, p: '#f0a0b0', q: look.sailor, c: look.catShirt,
     F: look.aloha?.flower, j: '#f0d040', V: look.aloha?.leaf,
     '+': look.ukiwa, '=': WHITE,
+    A: look.apron ?? look.maidApron, '^': look.bow, '<': look.flare, '(': look.cape, '{': look.ribbon ?? look.top,
   };
   const [c, ctx] = makeCanvas(W, bot - top);
   for (let y = top; y < bot; y++) for (let x = 0; x < W; x++) {
