@@ -12,6 +12,7 @@ import { ZOO, makeZooAnimal, makeZooAnimalHD } from './zoo.js';
 import { bossSprites } from './bosscat.js';
 import { dress, wearPal, itemRows } from './wear.js';
 import { FIND_ROWS } from './finds.js';
+import { capsuleSprite } from './akiba.js';
 
 function hexToRgb(hex) {
   const n = parseInt(hex.slice(1), 16);
@@ -1622,6 +1623,7 @@ export function buildSprites() {
     yadokariB: yado(cone, ['....l.l.l.', '...l.l.l..'], coneHide, { ...YADO, s: '#f6c0cc', S: '#c0607a' }),
     yadokariC: yado(round, ['..ss..l.l.', '..ss.l.l..'], roundHide, { ...YADO, s: '#a8a8d8', S: '#5a5a98' }),
   };
+  SPR.capsules = ['#f080a8', '#f0c040', '#7ac8f0', '#8ad070'].map((c) => capsuleSprite(c)); // ガチャガチャの カプセル（上が 色・下が とうめい。6×6）
   SPR.finds = {};
   for (const [k, f] of Object.entries(FIND_ROWS)) SPR.finds[k] = makeSprite(f.rows, f.pal); // おとしもの
   SPR.people = {};
