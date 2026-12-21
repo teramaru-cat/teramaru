@@ -453,6 +453,7 @@ export default {
     cosplayer: { name: 'まほうつかいの コスプレの 人', words: ['キラ〜ン', 'まほう かけちゃう'] },
     cosplayerB: { name: 'きしの コスプレの 人', words: ['いざ！', 'ガシャン'] },
     cameraman: { name: 'カメラの 人', words: ['いいね〜', 'もう 1まい！'] },
+    cameramanB: { name: 'カメラの 人', words: ['こっち むいて〜', 'いい かお！'] },
     robo: { name: '店番の ロボット', winText: 'ピピッ…♪', words: ['イラッシャイマセ', 'ウィーン'] },
     yopparai: { name: 'よっぱらいの 会社員', words: ['ういっく', 'ねこちゃ〜ん'] },
     yopparaiB: { name: 'メガネの よっぱらい', words: ['ういっく', 'もう 一けん…'] },

@@ -197,7 +197,7 @@ export const AREAS = [
         // ゲームセンターの 前の クレーンゲームに ふれると あそべる（1だい 1回。game/akiba.js・scenes/crane.js）。とれると ぬいぐるみ（おとしもの）か おかし。
         // 店番の ロボット・メイドさんは 地図の fixedTargets。コスプレの 人・カメラの 人・買いものの 人が 歩く
         map: AKIHABARA,
-        targets: { salaryman: 2, student: 3, studentB: 2, studentC: 1, traveler: 1, travelerC: 1, kankokyaku: 1, kankokyakuB: 1, cosplayer: 2, cosplayerB: 1, cameraman: 2, pigeons: 2 },
+        targets: { salaryman: 2, student: 3, studentB: 2, studentC: 1, traveler: 1, travelerC: 1, kankokyaku: 1, kankokyakuB: 1, cosplayer: 2, cosplayerB: 1, cameraman: 1, cameramanB: 1, pigeons: 2 },
         rules: { water: true, food: true, fever: true, voice: true, strays: 2, catlover: 2 },
         intro: ['akihabara'],
         unlock: { after: 'ueno', score: 3000 },

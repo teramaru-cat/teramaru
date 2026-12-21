@@ -439,6 +439,7 @@ export default {
     cosplayer: { name: 'Wizard Cosplayer', words: ['Sparkle~', 'A little magic!'] },
     cosplayerB: { name: 'Knight Cosplayer', words: ['Have at thee!', 'Clank'] },
     cameraman: { name: 'Photographer', words: ['Nice~', 'One more shot!'] },
+    cameramanB: { name: 'Photographer', words: ['Look over here~', 'Great face!'] },
     robo: { name: 'Shop Robot', winText: 'Beep boop… ♪', words: ['WELCOME', 'Whirr'] },
     yopparai: { name: 'Tipsy Salaryman', words: ['Hic!', 'Kitty~'] },
     yopparaiB: { name: 'Tipsy Guy in Glasses', words: ['Hic!', 'One more round...'] },

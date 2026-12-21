@@ -1311,6 +1311,19 @@ export const TARGETS = {
     wander: 10,
     onedari: { base: 0.4, perTp: 0.01 },
   },
+  // カメラの 人（2人目）：ぼうしと カメラマンの ベスト。中身は cameraman と 同じ
+  cameramanB: {
+    kind: 'human',
+    durability: 3,
+    tp: 11,
+    drops: { item: 'okashi', count: 2 },
+    motion: 'still',
+    legs: [{ x: -16, y: 0, r: 7 }, { x: 16, y: 0, r: 7 }],
+    look: { skin: '#f2c9a0', hair: '#2a2a30', male: true, glasses: '#3a3a42', hat: 'cap', capColor: '#3a3a42', top: '#d8d0b8', vest: '#8a8060', bottom: '#4a4a5a', shoes: '#3a3a3a', garment: 'coat', camera: '#2a2a30', backpack: '#3a3a4a', photoPose: true },
+    photo: true,
+    wander: 10,
+    onedari: { base: 0.4, perTp: 0.01 },
+  },
   // 店番の ロボット：ロボットの 店の 前に 立つ（fixed）。カシャン カシャンと 足ぶみ。おねだりは できない・1回 メロメロに したら おわり
   robo: {
     kind: 'animal',
