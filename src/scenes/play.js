@@ -483,18 +483,36 @@ export class PlayScene {
     audio.sfx('catch');
     this.fx.add(new PopText(p.x, p.y - 26, tr('gacha.spin'), UI.orangeD, 1.0));
     const getCat = () => ({ x: this.cat.x, y: this.cat.y - 8 });
-    if (Math.random() < G.candyP) {
-      for (let i = 0; i < G.candy; i++) {
-        const a = Math.random() * Math.PI * 2;
-        this.fx.add(new Absorb({
-          img: SPR.food.candy, x: p.x, y: p.y - 4, vx: Math.cos(a) * 30, vy: Math.sin(a) * 15,
-          floor: 0, wait: 0.5, getTarget: getCat, onArrive: () => this.addFp(ITEMS.candy.fp),
-        }));
+    const candy = Math.random() < G.candyP;
+    // カプセルが ころがり 出て、ひらくと あめか ハート（カプセルの 絵が まだなら すぐ 中身）
+    const open = (x, y) => {
+      if (candy) {
+        for (let i = 0; i < G.candy; i++) {
+          const a = Math.random() * Math.PI * 2;
+          this.fx.add(new Absorb({
+            img: SPR.food.candy, x, y, vx: Math.cos(a) * 30, vy: Math.sin(a) * 15,
+            floor: 0, wait: 0.4, getTarget: getCat, onArrive: () => this.addFp(ITEMS.candy.fp),
+          }));
+        }
+      } else {
+        const n = 3;
+        for (let i = 0; i < n; i++) this.fx.add(heartAbsorb(x, y - 4, getCat, () => this.addTp(G.tp / n)));
       }
-    } else {
-      const n = 3;
-      for (let i = 0; i < n; i++) this.fx.add(heartAbsorb(p.x, p.y - 12, getCat, () => this.addTp(G.tp / n)));
-    }
+    };
+    const caps = SPR.capsules;
+    if (!caps?.length) { open(p.x, p.y - 4); return; }
+    const cap = new Absorb({
+      img: caps[Math.floor(Math.random() * caps.length)], x: p.x, y: p.y + 2, vx: (Math.random() < 0.5 ? -1 : 1) * 50, vy: 22, // てらまるの 足もとに かくれないよう よこへ ころがる
+      floor: 0, wait: 0.7, getTarget: () => ({ x: cap.x, y: cap.y }), onArrive: () => {},
+    });
+    // ころがって とまったら（wait の あと）その 場で ひらく
+    const upd = cap.update.bind(cap);
+    cap.update = (dt) => {
+      if (cap.t + dt < cap.wait) return upd(dt);
+      open(cap.x, cap.y - cap.z);
+      return false;
+    };
+    this.fx.add(cap);
   }
 
   // クレーンゲームの あと：ぬいぐるみは おとしもの（アーカイブ）と TP、おかしは ご飯

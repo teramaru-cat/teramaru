@@ -68,7 +68,9 @@ export class Town {
       for (let r = b.r; r < b.r + b.h; r++) for (let c = b.c; c < b.c + b.w; c++) this.solid[r][c] = true;
     }
     // alt：絵が まだ ない 小物の かわり（ヴィジュアル班の 絵が できたら つかわれなく なる）
-    this.props = stage.props.filter((p) => PROPS[p.type] ?? PROPS[p.alt]).map((p) => ({ ...p, def: PROPS[p.type] ?? PROPS[p.alt] }));
+    // 絵は art（1つずつ ちがう 絵）→ type → alt（絵が まだの あいだの かわり）の 順に さがす
+    const propDef = (p) => PROPS[p.art] ?? PROPS[p.type] ?? PROPS[p.alt];
+    this.props = stage.props.filter(propDef).map((p) => ({ ...p, def: propDef(p) }));
     this.makePens(stage.pens ?? []);
     this.image = this.render();
   }

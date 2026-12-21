@@ -9,7 +9,13 @@ import { UI } from '../art/palette.js';
 export class Effects {
   constructor() { this.list = []; }
   add(e) { this.list.push(e); return e; }
-  update(dt) { this.list = this.list.filter((e) => e.update(dt)); }
+  // update の 中で add された もの（カプセルが ひらいて 出る あめ など）も なくさない
+  update(dt) {
+    const cur = this.list;
+    this.list = [];
+    const keep = cur.filter((e) => e.update(dt));
+    this.list = keep.concat(this.list);
+  }
   draw(ctx) { for (const e of this.list) e.draw(ctx); }
   get size() { return this.list.length; }
 }
