@@ -123,6 +123,8 @@ export const BAL = {
   // あさくさの 人力車（game/asakusa.js）
   // うえのの 動物園の さく：push 秒 おしつづけると 細く なって squeeze 秒で 向こうがわへ すり ぬける（game/ueno.js）
   zooFence: { push: 0.3, squeeze: 0.6 },
+  // あきはばらの ガチャガチャ（play.checkGacha。1だい 1回。2026-12-22 ユーザー）：candyP で あめ candy こ、ほかは TP
+  gacha: { candyP: 0.6, candy: 2, tp: 6 },
   // あきはばらの クレーンゲーム（scenes/crane.js。2026-12-20 ユーザー）
   crane: {
     move: 70, // アームが 左右に 動く はやさ（枠の ドット/秒）

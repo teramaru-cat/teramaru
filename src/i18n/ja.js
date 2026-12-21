@@ -168,6 +168,12 @@ export default {
     wobble: 'きゅん！',
   },
 
+  // ガチャガチャ（あきはばら。play.checkGacha）
+  gacha: {
+    spin: 'ガチャ ガチャ！',
+    done: 'もう まわした',
+  },
+
   // クレーンゲーム（あきはばら。scenes/crane.js）
   crane: {
     title: 'クレーンゲーム',

@@ -365,6 +365,7 @@ export class PlayScene {
     this.checkFlavor();
     this.checkFinds(dt);
     if (this.checkCrane()) return; // あきはばらの クレーンゲーム
+    this.checkGacha(); // あきはばらの ガチャガチャ
 
     // ねこずきの人：トイレフィーバー中は さわるだけで メロメロ。ふだんは つかまると なでられて しばらく 動けない
     if (this.state.toilet > 0) {
@@ -465,6 +466,35 @@ export class PlayScene {
     this.cat.stop();
     this.game.scenes.push(new CraneScene(this.game, this, p));
     return true;
+  }
+
+  // あきはばらの ガチャガチャ（地図の gacha）：ふれたら 1回 まわす。1だい 1回。カプセルから あめか TP
+  checkGacha() {
+    const p = this.findProp(['gacha'], 4);
+    const entered = p && this.atGacha !== p;
+    this.atGacha = p;
+    if (!entered) return;
+    if (p.played) {
+      this.fx.add(new PopText(this.cat.x, this.cat.y - 30, tr('gacha.done'), '#8a8a9a', 0.9));
+      return;
+    }
+    p.played = true;
+    const G = BAL.gacha;
+    audio.sfx('catch');
+    this.fx.add(new PopText(p.x, p.y - 26, tr('gacha.spin'), UI.orangeD, 1.0));
+    const getCat = () => ({ x: this.cat.x, y: this.cat.y - 8 });
+    if (Math.random() < G.candyP) {
+      for (let i = 0; i < G.candy; i++) {
+        const a = Math.random() * Math.PI * 2;
+        this.fx.add(new Absorb({
+          img: SPR.food.candy, x: p.x, y: p.y - 4, vx: Math.cos(a) * 30, vy: Math.sin(a) * 15,
+          floor: 0, wait: 0.5, getTarget: getCat, onArrive: () => this.addFp(ITEMS.candy.fp),
+        }));
+      }
+    } else {
+      const n = 3;
+      for (let i = 0; i < n; i++) this.fx.add(heartAbsorb(p.x, p.y - 12, getCat, () => this.addTp(G.tp / n)));
+    }
   }
 
   // クレーンゲームの あと：ぬいぐるみは おとしもの（アーカイブ）と TP、おかしは ご飯

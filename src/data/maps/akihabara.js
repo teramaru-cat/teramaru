@@ -33,12 +33,12 @@ export const AKIHABARA = {
     { dir: 'h', r: 27.5, c0: 0, c1: 59, skip: [-1, -1] },
   ],
   buildings: [
-    // 中央通りの 上：駅と 電気街の 大きい ビル
+    // 中央通りの 上：駅と 電気街の 大きい ビル（tower：かべ いっぱいに 縦長の 看板が ならぶ 高い ビル。アニメの 絵の 大きな 看板も。2026-12-22 ユーザー）
     { c: 1, r: 0, w: 11, h: 6, kind: 'station', sign: 'akibaEki' },
-    { c: 13, r: 0, w: 10, h: 6, kind: 'shop', sign: 'denki', wall: '#f4f0e8', roof: '#c83a3a', awning: '#e04a3a' },
-    { c: 24, r: 0, w: 9, h: 6, kind: 'shop', sign: 'pc', wall: '#e8eef4', roof: '#2a5a9a', awning: '#3a8ad0' },
-    { c: 34, r: 0, w: 12, h: 6, kind: 'shop', sign: 'anime', wall: '#fff0f4', roof: '#d85a8a', awning: '#f080a8' },
-    { c: 47, r: 0, w: 12, h: 6, kind: 'shop', sign: 'figure', wall: '#f8f4e0', roof: '#e8a030', awning: '#f0c040' },
+    { c: 13, r: 0, w: 10, h: 6, kind: 'shop', tower: true, sign: 'denki', wall: '#f4f0e8', roof: '#c83a3a', awning: '#e04a3a' },
+    { c: 24, r: 0, w: 9, h: 6, kind: 'shop', tower: true, sign: 'pc', wall: '#e8eef4', roof: '#2a5a9a', awning: '#3a8ad0' },
+    { c: 34, r: 0, w: 12, h: 6, kind: 'shop', tower: true, sign: 'anime', wall: '#fff0f4', roof: '#d85a8a', awning: '#f080a8' },
+    { c: 47, r: 0, w: 12, h: 6, kind: 'shop', tower: true, sign: 'figure', wall: '#f8f4e0', roof: '#e8a030', awning: '#f0c040' },
     // 中央通りの 下：ゲームセンター・ロボットの 店・メイドカフェ・パーツの 店（前の 通りに クレーンゲームと ロボット）
     { c: 1, r: 13, w: 13, h: 5, kind: 'shop', sign: 'game', neon: '#f8d040', wall: '#3a3a5a', roof: '#2a2a44', awning: '#e04a3a' },
     { c: 16, r: 13, w: 10, h: 5, kind: 'shop', sign: 'robot', wall: '#e4e8ec', roof: '#5a6a7a', awning: '#7a8a9a' },
@@ -61,8 +61,10 @@ export const AKIHABARA = {
   props: [
     // ゲームセンターの 前の クレーンゲーム（3だい。ふれると あそべる。絵が まだの あいだは 自動販売機の 絵）
     ...[3, 7, 11].map((c) => ({ type: 'craneGame', alt: 'vending', ...at(c, 18), y: 18 * T + 14 })),
+    // アニメの 店の 前の ガチャガチャの ならび（ふれると 1回 まわせる。絵が まだの あいだは 自動販売機の 絵）
+    ...[36, 37, 38, 39, 40, 41].map((c) => ({ type: 'gacha', alt: 'vending', ...at(c, 6), y: 6 * T + 12 })),
     // 街路樹（中央通りぞい）
-    ...[[3, 7], [18, 7], [40, 7], [57, 7], [12, 11], [35, 11], [47, 11]].map(([c, r]) => ({ type: 'tree', ...at(c, r) })),
+    ...[[3, 7], [18, 7], [21, 7], [57, 7], [12, 11], [35, 11], [47, 11]].map(([c, r]) => ({ type: 'tree', ...at(c, r) })),
     // 街灯（下の 道路ぞい）
     ...[5, 21, 40, 56].map((c) => ({ type: 'streetLamp', ...at(c, 25), y: 25 * T + 12 })),
     // 自動販売機

@@ -168,6 +168,11 @@ export default {
     hint3: 'Go between legs for +{n}TP bonus',
   },
 
+  gacha: {
+    spin: 'Gacha gacha!',
+    done: 'Already spun',
+  },
+
   crane: {
     title: 'Crane Game',
     hintKey: 'Confirm to drop the claw',
