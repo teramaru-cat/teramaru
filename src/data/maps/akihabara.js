@@ -75,8 +75,8 @@ export const AKIHABARA = {
     // 爪とぎ（電柱）
     { type: 'scratch', ...at(12, 7), y: 7 * T + 12 },
     { type: 'scratch', ...at(46, 7), y: 7 * T + 12 },
-    { type: 'scratch', ...at(15, 25), y: 25 * T + 12 },
-    { type: 'scratch', ...at(48, 25), y: 25 * T + 12 },
+    { type: 'scratch', ...at(27, 25), y: 25 * T + 12 }, // ビルの あいだの せまい すきまには おかない（ふさがって とおれなくなる）
+    { type: 'scratch', ...at(32, 25), y: 25 * T + 12 },
     // 水飲み
     { type: 'water', ...at(33, 7) },
     { type: 'water', ...at(58, 19) },
