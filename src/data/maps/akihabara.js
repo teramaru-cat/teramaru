@@ -59,10 +59,10 @@ export const AKIHABARA = {
     { c: 47, r: 29, w: 10, h: 4, kind: 'apart', wall: '#cfc8dc', roof: '#4a4a6a' },
   ],
   props: [
-    // ゲームセンターの 前の クレーンゲーム（3だい。ふれると あそべる。絵は 3しゅるいを まぜて。alt は 絵が ない ときの かわり）
-    ...[[3, 'craneGame'], [7, 'craneGameB'], [11, 'craneGameC']].map(([c, art]) => ({ type: 'craneGame', art, alt: 'vending', ...at(c, 18), y: 18 * T + 14 })),
+    // ゲームセンターの 前の クレーンゲーム（3だい。ふれると あそべる。絵は 3しゅるいを まぜて）
+    ...[[3, 'craneGame'], [7, 'craneGameB'], [11, 'craneGameC']].map(([c, art]) => ({ type: 'craneGame', art, ...at(c, 18), y: 18 * T + 14 })),
     // アニメの 店の 前の ガチャガチャの ならび（ふれると 1回 まわせる。絵は 6しゅるい）
-    ...[36, 37, 38, 39, 40, 41].map((c, i) => ({ type: 'gacha', art: i ? `gacha${i + 1}` : 'gacha', alt: 'vending', ...at(c, 6), y: 6 * T + 12 })),
+    ...[36, 37, 38, 39, 40, 41].map((c, i) => ({ type: 'gacha', art: i ? `gacha${i + 1}` : 'gacha', ...at(c, 6), y: 6 * T + 12 })),
     // 街路樹（中央通りぞい）
     ...[[3, 7], [18, 7], [21, 7], [57, 7], [12, 11], [35, 11], [47, 11]].map(([c, r]) => ({ type: 'tree', ...at(c, r) })),
     // 街灯（下の 道路ぞい）
