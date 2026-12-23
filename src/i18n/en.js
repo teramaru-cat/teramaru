@@ -203,6 +203,7 @@ export default {
   gacha: {
     spin: 'Gacha gacha!',
     done: 'Already spun',
+    get: 'Got a {name}!',
   },
 
   crane: {
@@ -532,7 +533,7 @@ export default {
     catloverC: { name: 'Cat Lover' },
   },
   find: {
-    neji: 'Screw', button: 'Button', biidama: 'Marble', kagi: 'Key', donguri: 'Acorn', hane: 'Feather', pin: 'Hair Clip', kippu: 'Train Ticket', omamori: 'Charm', nuigurumi: 'Cat Plushie',
+    neji: 'Screw', button: 'Button', biidama: 'Marble', kagi: 'Key', donguri: 'Acorn', hane: 'Feather', pin: 'Hair Clip', kippu: 'Train Ticket', omamori: 'Charm', nuigurumi: 'Cat Plushie', minitree: 'Mini Skytree',
   },
   findNote: {
     neji: "Fell off someone's bike, nya?",
@@ -545,10 +546,11 @@ export default {
     kippu: 'I wonder where this ticket was going, nya.',
     omamori: "Someone's wish is tucked inside, nya.",
     nuigurumi: 'Won it at the crane game! It looks like Teramaru, nya.',
+    minitree: 'Got it from the gacha! The real one is 634 meters tall, nya.',
   },
   item: {
     bread: 'Bread', onigiri: 'Rice Ball', candy: 'Candy', fish: 'Fish',
-    meat: 'Meat', tomato: 'Tomato', jerky: 'Jerky', crumbs: 'Crumbs', ekiben: 'Ekiben Lunch', dango: 'Dango', okashi: 'Gift Box of Sweets', ningyoyaki: 'Ningyo-yaki', melonpan: 'Melon Bread', pandaman: 'Panda Bun', softcream: 'Soft Serve', omurice: 'Omurice', manju: 'Manju Bun', yakitori: 'Yakitori', yakiimo: 'Sweet Potato', amazake: 'Amazake', onsentamago: 'Onsen Egg', ramen: 'Ramen', oden: 'Oden', takoyaki: 'Takoyaki', okonomiyaki: 'Okonomiyaki', ame: 'Candy', kakigori: 'Strawberry Ice', kakigoriB: 'Melon Ice', kakigoriC: 'Blue Hawaii Ice', yakisoba: 'Yakisoba', karaage: 'Fried Chicken', frank: 'Frankfurter', ramune: 'Ramune Soda', kaisendon: 'Seafood Bowl',
+    meat: 'Meat', tomato: 'Tomato', jerky: 'Jerky', crumbs: 'Crumbs', ekiben: 'Ekiben Lunch', dango: 'Dango', okashi: 'Gift Box of Sweets', ningyoyaki: 'Ningyo-yaki', melonpan: 'Melon Bread', pandaman: 'Panda Bun', softcream: 'Soft Serve', omurice: 'Omurice', taiyaki: 'Taiyaki', manju: 'Manju Bun', yakitori: 'Yakitori', yakiimo: 'Sweet Potato', amazake: 'Amazake', onsentamago: 'Onsen Egg', ramen: 'Ramen', oden: 'Oden', takoyaki: 'Takoyaki', okonomiyaki: 'Okonomiyaki', ame: 'Candy', kakigori: 'Strawberry Ice', kakigoriB: 'Melon Ice', kakigoriC: 'Blue Hawaii Ice', yakisoba: 'Yakisoba', karaage: 'Fried Chicken', frank: 'Frankfurter', ramune: 'Ramune Soda', kaisendon: 'Seafood Bowl',
   },
   sign: {
     bakery: 'BAKERY', fish: 'FISH', cafe: 'CAFE', books: 'BOOKS', flowers: 'FLOWERS', market: 'MARKET',

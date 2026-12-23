@@ -39,7 +39,12 @@ export class PopText {
       drawDigits(ctx, m[1], x0, y, { color: this.color, outline: UI.white });
       if (m[2]) drawText(ctx, m[2], x0 + w1 + 1, y - 1, { font: 'small', color: this.color, outline: UI.white });
     } else {
-      drawText(ctx, this.text, x, y, { font: 'small', color: this.color, outline: UI.white, align: 'center' });
+      // 画面の はしで 切れないように 内がわへ よせる（はしの ガチャ など）
+      const w = textWidth(this.text, 'small');
+      const m2 = ctx.getTransform();
+      const maxX = (ctx.canvas.width - m2.e) / m2.a - w / 2 - 2; // 画面の 右はしで 置ける いちばん 右
+      const cx = Math.max(-m2.e / m2.a + w / 2 + 2, Math.min(maxX, x));
+      drawText(ctx, this.text, Math.round(cx), y, { font: 'small', color: this.color, outline: UI.white, align: 'center' });
     }
     ctx.globalAlpha = 1;
   }

@@ -15,6 +15,7 @@ export const FINDS = [
   { id: 'kippu', stages: ['ekimae'] }, // きっぷ（えきまえ だけ）
   { id: 'omamori', stages: ['otera'] }, // おまもり（あさくさ だけ）
   { id: 'nuigurumi', stages: [] }, // ねこの ぬいぐるみ（街には 落ちていない。あきはばらの クレーンゲームで とれる：scenes/crane.js）
+  { id: 'minitree', stages: [] }, // ミニスカイツリー（街には 落ちていない。スカイツリーの おみやげの ガチャで 出る：play.checkGacha）
 ];
 
 export const FINDS_PER_PLAY = 2;

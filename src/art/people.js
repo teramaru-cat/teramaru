@@ -1644,6 +1644,21 @@ FOOD_ROWS.softcream = {
   pal: { o: INK, w: '#fbf8f0', s: '#e0d6c0', c: '#e4ac64', d: '#c08440' },
 };
 
+// スカイツリー（ソラマチの 食べあるき）：たいやき（約15cm。左むきの 魚。目と うろこの もよう、右に しっぽ）
+FOOD_ROWS.taiyaki = {
+  rows: [
+    '...oooooo.....',
+    '..oyyyyyyo..oo',
+    '.oykyxyxyyooyo',
+    'oyyyyxyxyyyyyo',
+    'oyyyxyxyxyyyyo',
+    '.oyyyyyyyyooyo',
+    '..ooyyyyyo..oo',
+    '....ooooo.....',
+  ],
+  pal: { o: INK, y: '#d8984a', x: '#b8763a', k: INK },
+};
+
 // HUD の「ご飯」アイコン（猫のごはん皿）
 export const FOOD_ICON = {
   rows: ['..c.c.c..', '.ccccccc.', 'ooooooooo', 'orrrrrrro', '.orrrrro.', '..ooooo..'],

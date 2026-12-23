@@ -140,4 +140,25 @@ export const FIND_ROWS = {
     ],
     pal: { o: INK, w: '#f6f2ea', c: '#d9893c', b: '#3d3430', p: '#ec9ca0', e: '#8a5a2a', g: '#b5cf3a' },
   },
+  // ミニスカイツリー（スカイツリーの おみやげの ガチャ。カプセルに 入る 約8cm）：上に アンテナ、2つの てんぼうだい（450m の 細い わと 350m の 大きな わ。青い ガラス）、
+  // 下へ ひろがる 白い 鉄骨（すじの もよう）、いちばん 下に 台
+  minitree: {
+    rows: [
+      '...o...',
+      '...o...',
+      '..owo..',
+      '..obo..',
+      '..owo..',
+      '..owo..',
+      '.obbbo.',
+      '..owo..',
+      '..owo..',
+      '.owdwo.',
+      '.odwdo.',
+      'owdwdwo',
+      'odwdwdo',
+      'ooooooo',
+    ],
+    pal: { o: INK, w: '#eef4f8', d: '#a8c0d8', b: '#5a7aa8' },
+  },
 };

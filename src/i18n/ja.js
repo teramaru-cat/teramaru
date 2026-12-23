@@ -205,6 +205,7 @@ export default {
   gacha: {
     spin: 'ガチャ ガチャ！',
     done: 'もう まわした',
+    get: '{name}が でた！',
   },
 
   // クレーンゲーム（あきはばら。scenes/crane.js）
@@ -549,7 +550,7 @@ export default {
   },
   // おとしもの（src/data/finds.js）
   find: {
-    neji: 'ネジ', button: 'ボタン', biidama: 'ビーだま', kagi: 'カギ', donguri: 'どんぐり', hane: 'はとの はね', pin: 'ヘアピン', kippu: 'きっぷ', omamori: 'おまもり', nuigurumi: 'ねこの ぬいぐるみ',
+    neji: 'ネジ', button: 'ボタン', biidama: 'ビーだま', kagi: 'カギ', donguri: 'どんぐり', hane: 'はとの はね', pin: 'ヘアピン', kippu: 'きっぷ', omamori: 'おまもり', nuigurumi: 'ねこの ぬいぐるみ', minitree: 'ミニスカイツリー',
   },
   // おとしものの ひとこと（ウィルニャ）
   findNote: {
@@ -563,10 +564,11 @@ export default {
     kippu: 'どこまで いく きっぷだったのかにゃ',
     omamori: 'だれかの ねがいごとが つまってるにゃ',
     nuigurumi: 'クレーンゲームで とったにゃ！ てらまるに にてるにゃ',
+    minitree: 'ガチャで でたにゃ！ ほんものは 634メートル あるにゃ',
   },
   item: {
     bread: '食パン', onigiri: 'おにぎり', candy: 'お菓子', fish: 'おさかな',
-    meat: 'ほねつき肉', tomato: 'トマト', jerky: 'ジャーキー', crumbs: 'パンくず', ekiben: 'えきべん', dango: 'おだんご', manju: 'おまんじゅう', okashi: 'おかしの はこ', ningyoyaki: '人形焼き', melonpan: 'メロンパン', pandaman: 'パンダまん', softcream: 'ソフトクリーム', omurice: 'オムライス', yakitori: 'やきとり', yakiimo: 'やきいも', amazake: 'あまざけ', onsentamago: 'おんせんたまご', ramen: 'ラーメン', oden: 'おでん', takoyaki: 'たこやき', okonomiyaki: 'おこのみやき', ame: 'あめちゃん', kakigori: 'いちごの かきごおり', kakigoriB: 'メロンの かきごおり', kakigoriC: 'ブルーハワイの かきごおり', yakisoba: 'やきそば', karaage: 'からあげ', frank: 'フランクフルト', ramune: 'ラムネ', kaisendon: 'かいせんどん',
+    meat: 'ほねつき肉', tomato: 'トマト', jerky: 'ジャーキー', crumbs: 'パンくず', ekiben: 'えきべん', dango: 'おだんご', manju: 'おまんじゅう', okashi: 'おかしの はこ', ningyoyaki: '人形焼き', melonpan: 'メロンパン', pandaman: 'パンダまん', softcream: 'ソフトクリーム', omurice: 'オムライス', taiyaki: 'たいやき', yakitori: 'やきとり', yakiimo: 'やきいも', amazake: 'あまざけ', onsentamago: 'おんせんたまご', ramen: 'ラーメン', oden: 'おでん', takoyaki: 'たこやき', okonomiyaki: 'おこのみやき', ame: 'あめちゃん', kakigori: 'いちごの かきごおり', kakigoriB: 'メロンの かきごおり', kakigoriC: 'ブルーハワイの かきごおり', yakisoba: 'やきそば', karaage: 'からあげ', frank: 'フランクフルト', ramune: 'ラムネ', kaisendon: 'かいせんどん',
   },
   // 街の看板
   sign: {

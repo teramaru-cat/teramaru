@@ -493,7 +493,7 @@ export class PlayScene {
     for (let i = 0; i < 4; i++) ctx.fillRect(x - i, y + 12 + i, i * 2 + 1, 1); // ▼
   }
 
-  // あきはばらの ガチャガチャ（地図の gacha）：ふれたら 1回 まわす。1だい 1回。カプセルから あめか TP
+  // ガチャガチャ（地図の gacha。あきはばら・スカイツリー）：ふれたら 1回 まわす。1だい 1回。カプセルから あめか TP。p.prize が あれば その おとしものが 出ることも
   checkGacha() {
     const p = this.findProp(['gacha'], 4);
     const entered = p && this.atGacha !== p;
@@ -508,10 +508,17 @@ export class PlayScene {
     audio.sfx('catch');
     this.fx.add(new PopText(p.x, p.y - 26, tr('gacha.spin'), UI.orangeD, 1.0));
     const getCat = () => ({ x: this.cat.x, y: this.cat.y - 8 });
-    const candy = Math.random() < G.candyP;
+    const prize = p.prize && SPR.finds?.[p.prize] && Math.random() < G.prizeP ? p.prize : null; // スカイツリーの おみやげの ガチャ：ミニスカイツリー（おとしもの）
+    const candy = !prize && Math.random() < G.candyP;
     // カプセルが ころがり 出て、ひらくと あめか ハート（カプセルの 絵が まだなら すぐ 中身）
     const open = (x, y) => {
-      if (candy) {
+      if (prize) {
+        this.addFind(prize);
+        this.fx.add(new PopText(x, y - 22, tr('gacha.get', { name: tr(`find.${prize}`) }), UI.pink, 1.4));
+        this.fx.add(new Absorb({ img: SPR.finds[prize], x, y, vx: 0, vy: 0, floor: 0, wait: 0.8, getTarget: getCat, onArrive: () => {} }));
+        const n = 3;
+        for (let i = 0; i < n; i++) this.fx.add(heartAbsorb(x, y - 4, getCat, () => this.addTp(G.tp / n)));
+      } else if (candy) {
         for (let i = 0; i < G.candy; i++) {
           const a = Math.random() * Math.PI * 2;
           this.fx.add(new Absorb({
@@ -540,6 +547,18 @@ export class PlayScene {
     this.fx.add(cap);
   }
 
+  // おとしものを 1こ アーカイブに（クレーンゲームの ぬいぐるみ・ガチャの ミニスカイツリー）。はじめてなら「はじめて」
+  addFind(id) {
+    const sv = this.game.save;
+    const items = sv.archive?.items ?? {};
+    const first = !items[id];
+    this.state.log.found.push(id);
+    if (first) this.state.log.firstFound.push(id);
+    sv.archive = { ...sv.archive, items: { ...items, [id]: (items[id] ?? 0) + 1 } };
+    save(sv);
+    if (first) this.fx.add(new PopText(this.cat.x, this.cat.y - 40, tr('play.foundNew'), UI.pink, 1.4));
+  }
+
   // クレーンゲームの あと：ぬいぐるみは おとしもの（アーカイブ）と TP、おかしは ご飯
   onCraneEnd(id, p) {
     input.releaseAll();
@@ -547,14 +566,7 @@ export class PlayScene {
     const C = BAL.crane;
     const getCat = () => ({ x: this.cat.x, y: this.cat.y - 8 });
     if (id === 'nuigurumi') {
-      const sv = this.game.save;
-      const items = sv.archive?.items ?? {};
-      const first = !items[id];
-      this.state.log.found.push(id);
-      if (first) this.state.log.firstFound.push(id);
-      sv.archive = { ...sv.archive, items: { ...items, [id]: (items[id] ?? 0) + 1 } };
-      save(sv);
-      if (first) this.fx.add(new PopText(this.cat.x, this.cat.y - 40, tr('play.foundNew'), UI.pink, 1.4)); // とれた ことは クレーンの 画面で 出したので、はじめての ときだけ
+      this.addFind(id); // とれた ことは クレーンの 画面で 出したので、はじめての ときだけ「はじめて」
       const n = 5;
       for (let i = 0; i < n; i++) this.fx.add(heartAbsorb(p.x, p.y - 20, getCat, () => this.addTp(C.tp / n)));
     } else {

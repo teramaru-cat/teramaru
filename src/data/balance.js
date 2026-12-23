@@ -124,7 +124,7 @@ export const BAL = {
   // うえのの 動物園の さく：push 秒 おしつづけると 細く なって squeeze 秒で 向こうがわへ すり ぬける（game/ueno.js）
   zooFence: { push: 0.3, squeeze: 0.6 },
   // あきはばらの ガチャガチャ（play.checkGacha。1だい 1回。2026-12-22 ユーザー）：candyP で あめ candy こ、ほかは TP
-  gacha: { candyP: 0.6, candy: 2, tp: 6 },
+  gacha: { candyP: 0.6, candy: 2, tp: 6, prizeP: 0.4 }, // prizeP：地図の prize（ミニスカイツリー など）が 出る 確率
   // あきはばらの クレーンゲーム（scenes/crane.js。2026-12-20 ユーザー。12-22 むずかしく：ずれに きびしく・落としやすく・アームを はやく）
   crane: {
     move: 85, // アームが 左右に 動く はやさ（枠の ドット/秒）

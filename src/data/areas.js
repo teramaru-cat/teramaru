@@ -296,6 +296,8 @@ STAGES.skytree = {
   next: 'yokozuna',
   map: SKYTREE,
   targets: { kankokyaku: 2, kankokyakuB: 1, cameraman: 1, cameramanB: 1, traveler: 1, family: 2, child: 2, salaryman: 2, student: 2, studentB: 1 },
+  // ソラマチの 食べあるき（2026-12-24 ユーザー）：たいやき・ソフトクリーム・メロンパン
+  drops: { family: { item: 'softcream', count: 3 }, child: { item: 'softcream', count: 2 }, kankokyaku: { item: 'melonpan', count: 2 }, kankokyakuB: { item: 'taiyaki', count: 2 }, traveler: { item: 'taiyaki', count: 2 }, student: { item: 'taiyaki', count: 2 }, studentB: { item: 'melonpan', count: 2 } },
   rules: { ...RULES, fever: true, voice: true, timer: false },
   intro: ['skytree'],
   area: STAGES.yokozuna.area,
