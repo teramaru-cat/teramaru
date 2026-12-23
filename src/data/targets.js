@@ -1332,8 +1332,8 @@ export const TARGETS = {
     drops: null,
     motion: 'stomp',
     period: 1.2,
-    legs: [{ x: -14, y: 0, r: 8 }, { x: 14, y: 0, r: 8 }],
-    look: { skin: '#c8d0d8', hair: '#c8d0d8', top: '#d8e0e8', bottom: '#a8b0b8', shoes: '#5a6a7a', garment: 'coat' },
+    legs: [{ x: -18, y: 0, r: 8 }, { x: 18, y: 0, r: 8 }], // 街の 足の まん中（x=4・10、まん中 7 から ±3）× てらまりんぐの 6ピクセル
+    look: { type: 'robo' }, // 絵は art/akiba.js（drawRobo）
     fixed: true,
     leaves: false,
     once: true,

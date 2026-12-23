@@ -9,7 +9,7 @@ import { makeCanvas } from '../core/renderer.js';
 const INK = '#2a1d17';
 
 // まわりに 1ドットの ふち（体と 外の さかいだけ）
-function outline(c) {
+export function outline(c) {
   const x = c.getContext('2d');
   const { width: W, height: H } = c;
   const d = x.getImageData(0, 0, W, H).data;

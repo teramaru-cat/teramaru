@@ -12,7 +12,7 @@ import { ZOO, makeZooAnimal, makeZooAnimalHD } from './zoo.js';
 import { bossSprites } from './bosscat.js';
 import { dress, wearPal, itemRows } from './wear.js';
 import { FIND_ROWS } from './finds.js';
-import { capsuleSprite } from './akiba.js';
+import { capsuleSprite, makeRobo, makeRoboHD } from './akiba.js';
 
 function hexToRgb(hex) {
   const n = parseInt(hex.slice(1), 16);
@@ -1654,6 +1654,11 @@ export function buildSprites() {
       // うえのの 動物園の 動物（art/zoo.js）：街は [ふだん, 歩く]、かまっては [ふだん, なでなで]
       SPR.people[id] = makeZooAnimal(t.look.type);
       SPR.animalsHD = { ...SPR.animalsHD, [id]: makeZooAnimalHD(t.look.type) };
+    }
+    else if (t.look?.type === 'robo') {
+      // あきはばらの 店番の ロボット（art/akiba.js）：街は [立ち, 足ぶみ]、かまっては [ふだん, なでなで]
+      SPR.people[id] = makeRobo();
+      SPR.animalsHD = { ...SPR.animalsHD, [id]: makeRoboHD() };
     }
     else if (ANIMAL_ROWS[id]) SPR.people[id] = ANIMAL_ROWS[id].frames.map((rows) => makeSprite(rows, ANIMAL_ROWS[id].pal));
     // かまって画面の 大きい絵（細かいドット。そのまま 1倍で 出す）

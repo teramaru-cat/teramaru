@@ -2,6 +2,7 @@
 // 大きさは 現実に あわせる（1ドット 約5.5cm）。ベタ塗り・ふちは 1ドット（INK）。
 import { makeCanvas, fillEllipse, shade } from '../core/renderer.js';
 import { drawText, textWidth } from '../core/text.js';
+import { pen, outline } from './zoo.js';
 
 const INK = '#2a1d17';
 const WHITE = '#f6f2ea';
@@ -213,4 +214,91 @@ export function drawTower(x, b, label, TILE = 16) {
   x.fillStyle = INK; x.fillRect(dx - 1, py + h - 15, 14, 15);
   x.fillStyle = '#c8e8f4'; x.fillRect(dx, py + h - 14, 12, 14);
   x.fillStyle = INK; x.fillRect(dx + 6, py + h - 14, 1, 14);
+}
+
+// ---- 店番の ロボット（ロボットの 店の 前。二足歩行・高さ 約143cm → 26ドット・正面むき）----
+// あきはばらの ロボットの 店に ある 二足歩行ロボットを もとに した、シンプルな 形の オリジナル。
+// アンテナ・横長の 黒い まどに 四角い 目・耳・肩の ある 白い 体（むねの まどに ピンクの ランプと 黄色い ボタン）・
+// 肩から たれる グレーの うでに 白い まるい 手・グレーの 足に こい 足先。
+// 形は なめらかな 線（四角の 角を けずると ふちが 階段に なって デコボコに 見える）。左右対称。左右の 足は いつも はなす。
+// 1つの 描きかた（街の ドット座標）を 街（S=1）・かまって（S=3）・てらまりんぐ（足と 体を べつに）で 使う（どの 大きさも 同じ デザイン）。
+// まん中は x=7（はば 14）。足は 列 3〜4 と 9〜10（てらまりんぐの 足の x は (4-7)×6 = ±18）。
+// o.step：足ぶみで 左足を 上げる、o.happy：目を ^ に、o.noLegs／o.legOnly：てらまりんぐ用
+const ROBO = { W: '#eef2f6', M: '#c2cad2', SL: '#5a6a7a', D: '#4a5560', GL: '#1e2a36', EYE: '#5ad8f0', P: '#f6a0c0', Y: '#f0c040' };
+const ROBO_W = 14, ROBO_H = 26, ROBO_LEG = 4;
+// だ円の 点
+const OV = (cx, cy, rx, ry) => Array.from({ length: 16 }, (_, i) => [cx + rx * Math.cos(i * Math.PI / 8), cy + ry * Math.sin(i * Math.PI / 8)]);
+function drawRobo({ R, F }, o) {
+  const C = ROBO;
+  if (!o.noLegs) {
+    const up = o.step ? 1 : 0, ex = o.legOnly ? 3 : 0; // 足の 上の はしは 体の 中（体を あとから 描いて かくす）
+    R(3, 16 - up - ex, 2, 9 + ex, C.M); R(3, 21.5 - up, 2, 1, C.D); F(OV(3.5, 25 - up, 1.7, 1), C.SL); // 左足（ひざ）
+    R(9, 16, 2, 9, C.M); R(9, 21.5, 2, 1, C.D); F(OV(10.5, 25, 1.7, 1), C.SL); // 右足
+  }
+  if (o.legOnly) return;
+  R(6.5, 0.5, 1, 2, C.D); F(OV(7, 0.8, 1, 0.8), C.EYE); // アンテナ
+  R(1, 5, 1, 3, C.M); R(12, 5, 1, 3, C.M); // 耳
+  F(OV(7, 6, 5, 3.9), C.W); // 頭
+  R(3, 4.5, 8, 3.5, C.GL); // まど
+  for (const ex of [4, 8]) {
+    if (o.happy) { R(ex, 6.5, 1, 1, C.EYE); R(ex + 0.5, 5.5, 1, 1, C.EYE); R(ex + 1, 6.5, 1, 1, C.EYE); }
+    else R(ex, 5.5, 2, 2, C.EYE); // 目
+  }
+  R(6, 9.5, 2, 1.5, C.M); // 首
+  // うで（足と 同じ グレーの まっすぐな 1本に 白い まるい 手）。上の はしは 体の 肩の 下に 入れて つなぐ
+  for (const ax of [2.2, 11.8]) { R(ax - 0.85, 11.5, 1.7, 5.9, C.M); F(OV(ax, 17.8, 1.15, 1), C.W); }
+  // 体：上に 肩（うでの 上まで はり出す）・下は まるく すぼまる
+  const L = [[7, 10.3], [9.6, 10.4], [11.6, 10.9], [12.7, 12], [12.3, 13], [10.2, 14.2], [9.9, 16.6], [8.8, 18.3], [7, 18.7]];
+  F([...L, ...L.slice(1, -1).reverse().map(([x, y]) => [14 - x, y])], C.W);
+  R(5, 12, 4, 3, C.GL); R(6, 13, 2, 1, C.P); // むねの まど
+  R(5, 16, 1, 1, C.Y); R(8, 16, 1, 1, C.Y); // ボタン
+}
+function roboRender(S, o) {
+  const [c, x] = makeCanvas(Math.round(ROBO_W * S) + 2, Math.round(ROBO_H * S) + 2);
+  drawRobo(pen(x, S), o);
+  if (!o.step) mirrorLeft(c); // 左右対称（曲線の ぬりで 1ドット ずれるのを 左半分に そろえる。足ぶみの コマは のぞく）
+  return outline(c);
+}
+// 左半分を 右へ うつす
+function mirrorLeft(c) {
+  const g = c.getContext('2d'), W = c.width, H = c.height;
+  const img = g.getImageData(0, 0, W, H), d = img.data;
+  for (let y = 0; y < H; y++) for (let x = 0; x < W >> 1; x++) {
+    const a = (y * W + x) * 4, b = (y * W + (W - 1 - x)) * 4;
+    for (let i = 0; i < 4; i++) d[b + i] = d[a + i];
+  }
+  g.putImageData(img, 0, 0);
+}
+// 街：[立ち, 足ぶみ]
+export const makeRobo = () => [roboRender(1, {}), roboRender(1, { step: true })];
+// かまって：[ふだん, なでなで（目を ^ に）]
+export const makeRoboHD = () => [roboRender(3, {}), roboRender(3, { happy: true })].map((c) => Object.assign(c, { hd: true }));
+
+// てらまりんぐ画面：街の 1ドットが 6ピクセル（半分の こまかさ S=3 で 作って 2倍）。足は 1本ずつ（足ぶみで 上がる）
+const RU = 3;
+const roboRing = {};
+// 1本の 足（x：画面の 足の まん中、y：地面、lift：上げた 高さ）。左足の 絵を 左右 どちらにも 使う
+export function drawRoboLeg(ctx, leg, x, y, lift) {
+  if (lift > 0.5) { ctx.fillStyle = 'rgba(40,30,20,0.25)'; ctx.fillRect(Math.round(x / 2) * 2 - 12, Math.round(y / 2) * 2 - 2, 24, 4); }
+  const img = roboRing.leg ??= (() => {
+    const [c, g] = makeCanvas(ROBO_W * RU + 2, ROBO_H * RU + 2);
+    drawRobo(pen(g, RU), { legOnly: true });
+    g.clearRect(Math.round(7 * RU) + 1, 0, c.width, c.height); // 左足だけ のこす
+    return outline(c);
+  })();
+  const fy = y - lift;
+  ctx.save();
+  ctx.imageSmoothingEnabled = false;
+  ctx.translate(Math.round(x / 2) * 2, 0);
+  if ((leg.x ?? 0) > 0) ctx.scale(-1, 1); // 右足は 左足の 絵を はんてん
+  ctx.drawImage(img, -Math.round(ROBO_LEG * RU + 1) * 2, (Math.round(fy / 2) - Math.round(ROBO_H * RU + 1)) * 2, img.width * 2, img.height * 2);
+  ctx.restore();
+}
+// 体（cx：画面の まん中、gy：地面）
+export function drawRoboBody(ctx, cx, gy) {
+  const img = roboRing.body ??= roboRender(RU, { noLegs: true });
+  ctx.save();
+  ctx.imageSmoothingEnabled = false;
+  ctx.drawImage(img, (Math.round(cx / 2) - Math.round(7 * RU + 1)) * 2, (Math.round(gy / 2) - Math.round(ROBO_H * RU + 1)) * 2, img.width * 2, img.height * 2);
+  ctx.restore();
 }
