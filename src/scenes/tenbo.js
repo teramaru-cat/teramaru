@@ -48,7 +48,7 @@ export const SPOTS = [
 const MARK_RISE = [[-20, 0], [-8, 0.45], [4, 0.2], [15, 0.7], [24, 0.35]];
 
 const wrap = (d) => d - Math.round(d); // -0.5〜0.5
-const riverY = (a) => 86 + Math.round(6 * Math.sin(a * Math.PI * 2 * 3) + 3 * Math.sin(a * Math.PI * 2 * 5 + 1)); // art/skytree.js と 同じ
+const riverY = (a) => (SPR.tenbo?.riverY ? SPR.tenbo.riverY(a) : 85); // art/skytree.js の 川の 高さ（絵を かえても ずれない）
 
 // 見どころの 絵の てっぺんの 画面の y（art/skytree.js の 絵に あわせる）。ひこうきは うごくので x も
 const TOPS = {
@@ -286,7 +286,7 @@ export class TenboScene {
     const a = SPOTS.find((sp) => sp.id === 'kokugikan').a;
     const x = Math.round(W / 2 + wrap(a - this.ang) * this.PW);
     if (x < -40 || x > W + 40) return;
-    const ky = (SPR.tenbo?.riverY ? SPR.tenbo.riverY(a) : 85) + 14; // 国技館の 下の やね（art/skytree.js）
+    const ky = riverY(a) + 14; // 国技館の 下の やね（art/skytree.js）
     const t = Math.floor(this.now * 8) / 8;
     for (const [dx, ph] of MARK_RISE) {
       const k = (t * 0.6 + ph) % 1;
