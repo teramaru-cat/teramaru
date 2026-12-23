@@ -15,6 +15,7 @@ import { audio } from '../core/audio.js';
 import { save } from '../core/save.js';
 import { tr } from '../i18n/index.js';
 import { SPR } from '../art/sprites.js';
+import { Button } from '../core/ui.js';
 
 const UP = 1.4; // のぼる 秒数
 const WARP = 0.9; // ワープの 白い ひかりの 秒数
@@ -28,11 +29,13 @@ const HOLD = 1.2; // ひとことを 出しきってから また まわれる�
 export const SPOTS = [
   { id: 'tsukuba', a: 0.08 }, // 北東：つくば山（ふたつの あたま）
   { id: 'hikouki', a: 0.38 }, // 南東：空港へ おりていく ひこうき
-  { id: 'umi', a: 0.47 }, // 南：東京湾の 海と 船
+  { id: 'umi', a: 0.45 }, // 南：東京湾の 海と 船
+  { id: 'rainbow', a: 0.5 }, // 南：海の 上の 白い つり橋（レインボーブリッジ。2026-12-24 ユーザー）
   { id: 'tokyoTower', a: 0.54 }, // 南南西：赤と 白の 東京タワー
   { id: 'kokugikan', a: 0.6 }, // 南西：川の むこうの 国技館（みどりの やね）
   { id: 'fuji', a: 0.67 }, // 西南西：富士山
   { id: 'akihabara', a: 0.72 }, // 西南西：あきはばらの 電気街（看板の ビル）
+  { id: 'dome', a: 0.757 }, // 西：白い 屋根の 東京ドーム（2026-12-24 ユーザー）
   { id: 'asakusa', a: 0.78 }, // 西：あさくさ（かみなりもん・五重塔）
   { id: 'ueno', a: 0.84 }, // 西：うえの（動物園の 森と 不忍池）
   { id: 'shinjuku', a: 0.91 }, // 西北西：とおくの しんじゅくの 高い ビル
@@ -53,6 +56,16 @@ export class TenboScene {
     this.again = (game.save.seenIntro ?? []).includes('tenbo'); // 2回目からは セリフを 短く
     this.say = null; // いまの ひとこと { lines, t }（見わたしながら 読める）
     this.talk = null; // ファクタの セリフ（けっていで すすむ）{ pages, i, t }
+    this.floor = false; // ガラスの 床から ま下を 見ている（↓ か ボタン。↑ か ボタンで もどる。2026-12-24 ユーザー）
+    this.floorBtn = new Button('floor', tr('tenbo.floorBtn'), { font: 'small', pad: 6 });
+  }
+
+  // 下を 見る／もどる
+  toggleFloor() {
+    this.floor = !this.floor;
+    audio.sfx('ui');
+    this.floorBtn.label = tr(this.floor ? 'tenbo.backBtn' : 'tenbo.floorBtn');
+    this.say = this.floor ? { lines: tr('tenbo.floor'), t: 0, stop: false, a: null } : null;
   }
 
   get PW() { return screen.W * 4; } // 1しゅうの はば（画面 4まいぶん）
@@ -87,6 +100,15 @@ export class TenboScene {
   }
 
   updateLook(dt) {
+    // ガラスの 床：↓ か ボタンで ま下を 見る（ひとことの とちゅうでも）。見ている あいだは まわらない
+    let tap = false;
+    for (const p of input.fresh()) if (this.floorBtn.contains(p.sx, p.sy)) { p.role = 'none'; tap = true; }
+    if (tap || input.hit(this.floor ? KEY.up : KEY.down) || (this.floor && input.hit(KEY.confirm))) { this.toggleFloor(); return; }
+    if (this.floor) {
+      for (const p of input.fresh()) p.role = 'none';
+      if (this.say && Math.floor((this.say.t - dt) * 18) < Math.floor(this.say.t * 18) && shownChars(this.say.t) <= totalChars(this.say.lines)) audio.sfx('voice');
+      return;
+    }
     // ひとことの あいだは 止まる（読みおわって HOLD 秒 たったら また まわれる）
     const busy = this.say?.stop && this.say.t < typeTime(this.say.lines) + HOLD;
     if (busy) {
@@ -108,7 +130,11 @@ export class TenboScene {
     this.ang -= Math.floor(this.ang);
     if (this.say && shownChars(this.say.t) > 0 && Math.floor((this.say.t - dt) * 18) < Math.floor(this.say.t * 18) && shownChars(this.say.t) <= totalChars(this.say.lines)) audio.sfx('voice');
     // まん中に きた 見どころ
-    const s = SPOTS.find((sp) => Math.abs(wrap(sp.a - this.ang)) < NEAR);
+    let s = null; // いちばん まん中に ちかい 見どころ
+    for (const sp of SPOTS) {
+      const d = Math.abs(wrap(sp.a - this.ang));
+      if (d < NEAR && (!s || d < Math.abs(wrap(s.a - this.ang)))) s = sp;
+    }
     if (!s) return;
     if (s.id === 'kokugikan') {
       if (this.seen.has('fuji')) {
@@ -163,14 +189,21 @@ export class TenboScene {
       drawText(ctx, tr('tenbo.up'), W / 2, H / 2 - 4, { font: 'small', color: UI.white, outline: UI.ink, align: 'center' });
       return;
     }
-    if (SPR.tenbo?.drawPano) SPR.tenbo.drawPano(ctx, W, H, this.now, this.ang, this.PW);
+    if (this.floor) {
+      if (SPR.tenbo?.drawFloor) SPR.tenbo.drawFloor(ctx, W, H, this.now);
+      else this.drawFloorTemp(ctx, W, H);
+    } else if (SPR.tenbo?.drawPano) SPR.tenbo.drawPano(ctx, W, H, this.now, this.ang, this.PW);
     else this.drawPano(ctx, W, H);
     const w = Math.min(W - 16, 300);
     const h = 3 * 10 + 8;
     const bx = Math.round(W / 2 - w / 2);
     if (this.phase === 'look') {
+      // 「したを 見る」／「もどる」ボタン（上の まん中）
+      const bw = 72;
+      this.floorBtn.place(Math.round(W / 2 - bw / 2), 8, bw, 18);
+      this.floorBtn.draw(ctx);
       // 見わたす あいだの 矢印（左右の はしで ゆっくり 点めつ）
-      if (Math.floor(this.now * 2) % 2 === 0) {
+      if (!this.floor && Math.floor(this.now * 2) % 2 === 0) {
         const my = Math.round(H / 2) - 16;
         for (let i = 0; i < 7; i++) {
           ctx.fillStyle = UI.ink;
@@ -189,6 +222,17 @@ export class TenboScene {
       ctx.fillStyle = `rgba(255,250,240,${k})`;
       ctx.fillRect(0, 0, W, H);
     }
+  }
+
+  // かりの ガラスの 床（ベタぬり）：ま上から 見た まち
+  drawFloorTemp(ctx, W, H) {
+    ctx.fillStyle = '#8a9098';
+    ctx.fillRect(0, 0, W, H);
+    ctx.fillStyle = '#c8ccd4';
+    for (let y = 6; y < H; y += 34) for (let x = 6; x < W; x += 40) ctx.fillRect(x, y, 28, 22);
+    ctx.fillStyle = '#5a6a7a';
+    for (let x = 0; x < W; x += Math.round(W / 4)) ctx.fillRect(x, 0, 2, H);
+    ctx.fillRect(0, Math.round(H / 2), W, 2);
   }
 
   // かりの ながめ（ベタぬり）：空・とおくの まち・川、見どころは かんたんな 形

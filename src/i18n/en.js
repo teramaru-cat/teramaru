@@ -173,8 +173,11 @@ export default {
   },
   tenbo: {
     up: 'Going up in the elevator, nya…',
-    startKey: ['So high, nya~! You can see all of Tokyo.', 'Look around with ← →, nya.'],
-    startTouch: ['So high, nya~! You can see all of Tokyo.', 'Slide your finger to look around, nya.'],
+    startKey: ['So high, nya~! You can see all of Tokyo.', 'Look around with ← →, nya.', 'Press ↓ to look at your feet, too.'],
+    startTouch: ['So high, nya~! You can see all of Tokyo.', 'Slide your finger to look around, nya.', 'The top button lets you look down, too.'],
+    floorBtn: 'Look down',
+    backBtn: 'Back',
+    floor: ['The floor here is glass, nya!', 'You can see the town right below…', "It's a little scary~"],
     startShort: ['Take a look around, nya.'],
     spot: {
       fuji: ['I can see Mt. Fuji, nya!', 'You can see so far from here~'],
@@ -184,6 +187,8 @@ export default {
       kokugikanEarly: ['A green roof across the river…?', 'I wonder what that is, nya.'],
       hikouki: ['A plane is coming down, nya.', 'There must be an airport~'],
       tokyoTower: ['A red and white tower, nya!', "That's Tokyo Tower."],
+      rainbow: ['A white bridge over the sea, nya.', "That's the Rainbow Bridge."],
+      dome: ['A round white roof…', "That's Tokyo Dome! Where they play baseball."],
       akihabara: ['Those buildings with the big signs…', 'Akihabara, nya! The crane games were fun.'],
       ueno: ['I can see a forest and a pond, nya.', "That's the zoo in Ueno!"],
       shinjuku: ['Lots of tall buildings far away…', "That's Shinjuku, nya."],
