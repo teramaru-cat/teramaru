@@ -77,13 +77,14 @@ const SEA = [0.40, 0.58]; // 東京湾が 見える 向き（南南東〜南南�
 const RIVER = [0.55, 0.93]; // 隅田川が 見える 向き（南西の 両国から 西の 浅草・北西へ）
 const ARAKAWA = [0.1, 0.4]; // 荒川（東。3kmほど 先を 南北に ながれる 大きな 川）
 const norm = (a) => ((a % 1) + 1) % 1;
+// 隅田川の 高さ（向き a）。国技館の やねも これで きまる（scenes/tenbo.js の 目じるしも 使う）
+const riverY = (a) => 86 + Math.round(6 * Math.sin(a * Math.PI * 2 * 3) + 3 * Math.sin(a * Math.PI * 2 * 5 + 1));
 function drawPano(ctx, W, H, t, ang, PW) {
   const R = (a, c, w, h, col) => { ctx.fillStyle = col; ctx.fillRect(Math.round(a), Math.round(c), w, h); };
   const SX = (a) => Math.round(W / 2 + wrap(a - ang) * PW); // 向き a の 画面の x
   const onScreen = (x, m = 60) => x > -m && x < W + m;
   const angAt = (x) => ang + (x - W / 2) / PW; // 画面の x の 向き
   const inSea = (a) => { const d = ((a % 1) + 1) % 1; return d > SEA[0] && d < SEA[1]; };
-  const riverY = (a) => 86 + Math.round(6 * Math.sin(a * Math.PI * 2 * 3) + 3 * Math.sin(a * Math.PI * 2 * 5 + 1));
   // 空（上ほど こい。ベタの 帯）
   R(0, 0, W, H, '#8cc8f0'); R(0, 26, W, 20, '#a4d4f4'); R(0, 46, W, 14, '#bce0f6');
   // 雲（ゆっくり うごく。1しゅうに 7つ）
@@ -313,4 +314,4 @@ function drawFloor(ctx, W, H, t) {
   for (const [gx, gy] of [[fw + 10, fw + 10], [Math.round(W / 2) + 10, fw + 10], [fw + 10, Math.round(H / 2) + 10], [Math.round(W / 2) + 10, Math.round(H / 2) + 10]]) for (let i = 0; i < 12; i++) R(gx + i, gy + 12 - i, 1, 1, '#e4f6fc');
 }
 
-export const tenbo = { drawPano, drawFloor };
+export const tenbo = { drawPano, drawFloor, riverY };

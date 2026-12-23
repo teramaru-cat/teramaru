@@ -12,7 +12,7 @@ import { screen } from '../core/renderer.js';
 import { input, KEY } from '../core/input.js';
 import { drawText } from '../core/text.js';
 import { UI } from '../art/palette.js';
-import { drawVoiceBox, shownChars, totalChars, typeTime } from '../game/voice.js';
+import { drawVoiceBox, drawSpark, shownChars, totalChars, typeTime } from '../game/voice.js';
 import { audio } from '../core/audio.js';
 import { save } from '../core/save.js';
 import { tr } from '../i18n/index.js';
@@ -44,6 +44,8 @@ export const SPOTS = [
   { id: 'ueno', a: 0.77 }, // 西：うえの（動物園の 森と 不忍池）
   { id: 'asakusa', a: 0.812 }, // 西：あさくさ（浅草寺・かみなりもん・五重塔）
 ];
+// 目じるしの 光の つぶ：国技館の まん中からの x と はじまりの ずれ
+const MARK_RISE = [[-20, 0], [-8, 0.45], [4, 0.2], [15, 0.7], [24, 0.35]];
 
 const wrap = (d) => d - Math.round(d); // -0.5〜0.5
 const riverY = (a) => 86 + Math.round(6 * Math.sin(a * Math.PI * 2 * 3) + 3 * Math.sin(a * Math.PI * 2 * 5 + 1)); // art/skytree.js と 同じ
@@ -279,21 +281,17 @@ export class TenboScene {
     }
   }
 
-  // 国技館の 上の 目じるし（きいろい 下むきの 三角。2コマで 上下に はねる）
+  // 国技館の 目じるし：やねから 小さな キラキラが のぼって きえる（ウィルニャの キラキラと 同じ 絵。1秒 8コマで 2ドットずつ）
   drawMark(ctx, W) {
     const a = SPOTS.find((sp) => sp.id === 'kokugikan').a;
     const x = Math.round(W / 2 + wrap(a - this.ang) * this.PW);
-    if (x < -10 || x > W + 10) return;
-    // 国技館の やねの てっぺん（art/skytree.js の riverY(a) + 14 - 13 と 同じ たかさ）
-    const top = 86 + Math.round(6 * Math.sin(a * Math.PI * 2 * 3) + 3 * Math.sin(a * Math.PI * 2 * 5 + 1)) + 1;
-    const y = top - 9 - (Math.floor(this.now * 3) % 2 ? 2 : 0); // 先が やねの 3ドット上（高いと 東京タワーを さして 見える）
-    for (let i = 0; i < 6; i++) {
-      ctx.fillStyle = UI.ink;
-      ctx.fillRect(x - 6 + i, y + i, 13 - i * 2, 1);
-      if (i < 5) { ctx.fillStyle = '#f8d040'; ctx.fillRect(x - 5 + i, y + i, 11 - i * 2, 1); }
+    if (x < -40 || x > W + 40) return;
+    const ky = (SPR.tenbo?.riverY ? SPR.tenbo.riverY(a) : 85) + 14; // 国技館の 下の やね（art/skytree.js）
+    const t = Math.floor(this.now * 8) / 8;
+    for (const [dx, ph] of MARK_RISE) {
+      const k = (t * 0.6 + ph) % 1;
+      drawSpark(ctx, x + dx, ky - 8 - Math.floor(k * 12) * 2, k < 0.15 ? 1 : k < 0.7 ? 2 : k < 0.9 ? 1 : 0);
     }
-    ctx.fillStyle = UI.ink;
-    ctx.fillRect(x - 6, y - 1, 13, 1);
   }
 
   // かりの ガラスの 床（ベタぬり）：ま上から 見た まち
