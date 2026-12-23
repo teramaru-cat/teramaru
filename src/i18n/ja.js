@@ -42,8 +42,12 @@ export default {
     unknown: '？？？',
     hint: 'メロメロにすると のるよ',
     count: 'メロメロにした かず',
-    itemHint: 'まちで ひろうと のるよ',
     itemCount: 'ひろった かず',
+    where: '{list}で ひろえるよ', // まだ ない おとしものの ありか（ひらいた ステージだけ）
+    whereMore: '{list} などで ひろえるよ',
+    whereSep: '・',
+    whereLocked: 'まだ いけない ところに あるよ',
+    how: { crane: 'あきはばらの クレーンゲームで とれるよ', gacha: 'スカイツリーの ガチャで でるよ' },
   },
 
   // にっき：ウィルニャが てらまるを 見て 書く（src/data/diary.js）

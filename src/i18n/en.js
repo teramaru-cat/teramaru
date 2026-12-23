@@ -43,8 +43,12 @@ export default {
     unknown: '???',
     hint: 'Charm them to add them here',
     count: 'Charmed',
-    itemHint: 'Pick them up around town',
     itemCount: 'Found',
+    where: 'Found in {list}',
+    whereMore: 'Found in {list}, and more',
+    whereSep: ', ',
+    whereLocked: 'Somewhere you cannot go yet',
+    how: { crane: 'Win it at the Akihabara crane game', gacha: 'Comes out of the Skytree gacha' },
   },
 
   diary: {

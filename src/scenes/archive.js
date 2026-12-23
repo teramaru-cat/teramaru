@@ -12,6 +12,7 @@ import { SPR } from '../art/sprites.js';
 import { drawDigits, digitsWidth } from '../art/digits.js';
 import { ZUKAN, ARCHIVE_TABS } from '../data/archive.js';
 import { FINDS } from '../data/finds.js';
+import { STAGES, isOpen, isReady } from '../data/areas.js';
 import { diaryLines } from '../data/diary.js';
 import { tr } from '../i18n/index.js';
 import { drawBackdrop, drawNotice, silhouette, inside } from './frame.js';
@@ -130,11 +131,11 @@ export class ArchiveScene {
     const id = this.ids[this.sel];
     const n = this.count(id);
     const zukan = this.tab === 0;
-    // おとしものは ひとこと（ウィルニャ）の 行が ふえるぶん 高い
-    const note = !zukan && n > 0;
+    // おとしものは 2行目（ひろった 物は ウィルニャの ひとこと、まだの 物は ありか）の ぶん 高い
+    const note = !zukan;
     const y = H - (note ? 42 : 30);
     panel(ctx, 8, y, W - 16, note ? 36 : 24, UI.cream);
-    if (note) drawText(ctx, tr(`findNote.${id}`), 16, y + 21, { font: 'small', color: '#6a6258' });
+    if (note) drawText(ctx, n > 0 ? tr(`findNote.${id}`) : this.whereText(id, W - 32), 16, y + 21, { font: 'small', color: '#6a6258' });
     if (n > 0) {
       drawText(ctx, tr(zukan ? `target.${id}.name` : `find.${id}`), 16, y + 6, { color: UI.ink });
       const label = tr(zukan ? 'archive.count' : 'archive.itemCount');
@@ -143,8 +144,24 @@ export class ArchiveScene {
       drawDigits(ctx, n, W - 16 - dw, y + 9, { color: UI.ink });
     } else {
       drawText(ctx, tr('archive.unknown'), 16, y + 6, { color: '#8a8278' });
-      drawText(ctx, tr(zukan ? 'archive.hint' : 'archive.itemHint'), W - 16, y + 8, { font: 'small', color: '#6a6258', align: 'right' });
+      if (zukan) drawText(ctx, tr('archive.hint'), W - 16, y + 8, { font: 'small', color: '#6a6258', align: 'right' });
     }
+  }
+
+  // まだ ない おとしものの ありか：ひらいた ステージの 名前を はばに 入るだけ（あふれたら「など」）。
+  // 街に 落ちていない 物は 手に入れかた（finds.js の get）。どこも まだ ひらいていなければ「まだ いけない ところ」
+  whereText(id, maxW) {
+    const f = FINDS.find((q) => q.id === id);
+    const open = (st) => (this.game.debug ? isReady(st) : isOpen(st, this.game.save));
+    if (f?.get) return open(f.get.stage) ? tr(`archive.how.${f.get.how}`) : tr('archive.whereLocked');
+    const names = (f?.stages ?? []).filter(open).map((st) => STAGES[st].name);
+    if (!names.length) return tr('archive.whereLocked');
+    const sep = tr('archive.whereSep');
+    for (let k = names.length; k > 0; k--) {
+      const text = tr(k < names.length ? 'archive.whereMore' : 'archive.where', { list: names.slice(0, k).join(sep) });
+      if (textWidth(text, 'small') <= maxW || k === 1) return text;
+    }
+    return '';
   }
 
   drawCard(ctx, c, focused) {
