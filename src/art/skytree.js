@@ -2,6 +2,7 @@
 // ベタ塗り・ふちは 1ドット（INK）。
 import { drawText, textWidth } from '../core/text.js';
 import { shade } from '../core/renderer.js';
+import { girlArt } from './akiba.js';
 
 const INK = '#2a1d17';
 // タワーの 色（青みの ある 白い 鉄骨。すきまから 中の 柱が 見える）
@@ -63,11 +64,19 @@ export function drawSkytree(x, b, label, TILE = 16) {
 
 // ---- てんぼうだいの ながめ（360度。SPR.tenbo.drawPano(ctx, W, H, t, ang, PW)）----
 // ang：まん中に 見えている 向き（0〜1。北が 0、時計まわり）。PW：1しゅうの はば。向き a は 画面の x = W/2 + wrap(a − ang)·PW。
-// 遠くから：空・雲 → 山（つくば山・富士山）と 海（東京湾） → とおくの まち → まん中の まち → 川（1しゅう つながる）・橋・船 → 手前の まち・国技館・あさくさ。
+// 遠くから：空・雲 → 山（つくば山・富士山）と 海（東京湾） → とおくの まち → まん中の まち → 川（隅田川・荒川）・橋・船 → 手前の まち・国技館・あさくさ。
+// 向きは じっさいの 方角（スカイツリーから 見た 方位÷360。きょりは だいたい）：
+//   つくば山 0.069（63km）・東京湾 0.40〜0.58・羽田空港 0.525（18km）・レインボーブリッジ 0.577（9km）・東京タワー 0.627（8km）
+//   国技館 0.631（2km。東京タワーの 手前。隅田川の こちらがわ）・富士山 0.691（105km）・あきはばら 0.692（4km。富士山の 手前）
+//   しんじゅく 0.717（11km）・東京ドーム 0.735（5km）・うえの 0.758〜0.78（4km）・浅草寺 0.812（1.4km。隅田川の むこう）
 // まどの わく・てすり・床は うごかない（下の 46ドットは セリフの わくが かさなる）。見どころの 向きは scenes/tenbo.js の SPOTS と 同じ。
 const wrap = (d) => d - Math.round(d);
+const ctxClip = (ctx, x, y, w, h, f) => { ctx.save(); ctx.beginPath(); ctx.rect(x, y, w, h); ctx.clip(); f(); ctx.restore(); };
 const hash = (i) => ((Math.imul(i + 7, 2654435761) >>> 0) % 1000) / 1000;
-const SEA = [0.41, 0.53]; // 海が 見える 向き（南）
+const SEA = [0.40, 0.58]; // 東京湾が 見える 向き（南南東〜南南西。葛西 0.42〜お台場 0.56）
+const RIVER = [0.55, 0.93]; // 隅田川が 見える 向き（南西の 両国から 西の 浅草・北西へ）
+const ARAKAWA = [0.1, 0.4]; // 荒川（東。3kmほど 先を 南北に ながれる 大きな 川）
+const norm = (a) => ((a % 1) + 1) % 1;
 function drawPano(ctx, W, H, t, ang, PW) {
   const R = (a, c, w, h, col) => { ctx.fillStyle = col; ctx.fillRect(Math.round(a), Math.round(c), w, h); };
   const SX = (a) => Math.round(W / 2 + wrap(a - ang) * PW); // 向き a の 画面の x
@@ -83,15 +92,34 @@ function drawPano(ctx, W, H, t, ang, PW) {
     if (!onScreen(x, 40)) continue;
     R(x - 9 * s, y, 18 * s, 3 * s, '#ffffff'); R(x - 5 * s, y - 3 * s, 9 * s, 3 * s, '#ffffff'); R(x - 12 * s, y + 3 * s, 24 * s, 2 * s, '#e8f4fc');
   }
+  // ひこうき（羽田空港 0.525 へ ゆっくり おりていく。くりかえし）
+  { const k = (t * 0.05) % 1, a = 0.51 + k * 0.02, x = SX(a), y = 14 + Math.round(k * 30); if (onScreen(x, 20)) {
+    R(x - 8, y, 16, 3, '#ffffff'); R(x - 9, y + 1, 1, 1, '#ffffff'); R(x + 8, y + 1, 2, 1, '#c8ccd4'); // どう
+    R(x - 2, y + 2, 5, 2, '#c8ccd4'); R(x - 1, y + 4, 3, 1, '#c8ccd4'); // つばさ
+    R(x - 8, y - 3, 2, 3, '#3a6ad0'); // しっぽ
+    R(x - 5, y + 1, 9, 1, '#7a9ac8'); // まど
+  } }
+  // 鳥（ゆっくり とぶ。はねは コマで 上下）
+  for (let i = 0; i < 5; i++) { const a = i / 5 + 0.05 + t * 0.006, x = SX(a), y = 30 + Math.round(hash(i + 70) * 16) + Math.round(Math.sin(t * 0.8 + i) * 2); if (!onScreen(x, 4)) continue; const up = Math.floor(t * 4 + i) % 2; R(x - 2, y - up, 2, 1, '#4a4a52'); R(x + 1, y - up, 2, 1, '#4a4a52'); R(x, y, 1, 1, '#4a4a52'); }
   // 地平線の ひくい 山なみ（海の ほうは なし）
   for (let x = 0; x < W; x++) { if (inSea(angAt(x))) continue; const a = angAt(x); const h = 2 + Math.round(2 * Math.sin(a * Math.PI * 2 * 9) + 1.5 * Math.sin(a * Math.PI * 2 * 23)); R(x, 58 - h, 1, h + 4, '#a8bed0'); }
   // 富士山（雪の ある 大きな 山）
-  { const x = SX(0.68); if (onScreen(x)) for (let i = 0; i < 24; i++) R(x - 2 - i * 2, 36 + i, 4 + i * 4, 1, i < 6 ? '#ffffff' : i < 8 && (i + (x >> 1)) % 3 === 0 ? '#ffffff' : '#90a8c0'); }
+  { const x = SX(0.691); if (onScreen(x)) for (let i = 0; i < 24; i++) R(x - 2 - i * 2, 36 + i, 4 + i * 4, 1, i < 6 ? '#ffffff' : i < 8 && (i + (x >> 1)) % 3 === 0 ? '#ffffff' : '#90a8c0'); }
   // つくば山（あたまが ふたつ。雪なし）
-  { const x = SX(0.08); if (onScreen(x)) for (let i = 0; i < 16; i++) { R(x - 10 - i * 2, 44 + i, 4 + i * 4, 1, '#8ea4b8'); R(x + 5 - i * 2, 46 + i, 4 + i * 4, 1, '#8ea4b8'); } }
+  { const x = SX(0.069); if (onScreen(x)) for (let i = 0; i < 16; i++) { R(x - 10 - i * 2, 44 + i, 4 + i * 4, 1, '#8ea4b8'); R(x + 5 - i * 2, 46 + i, 4 + i * 4, 1, '#8ea4b8'); } }
   // 海（東京湾。地平線に 青い 帯と 船）
   for (let x = 0; x < W; x++) if (inSea(angAt(x))) { R(x, 54, 1, 8, '#5a9ad0'); if ((Math.floor(angAt(x) * PW) % 9) === 0) R(x, 57, 1, 1, '#8ac0e8'); }
   for (const [a, v] of [[0.45, 1], [0.5, -1]]) { const x = SX(a + v * ((t * 0.0008) % 0.02)); if (onScreen(x)) { R(x - 4, 55, 8, 2, '#ffffff'); R(x - 1, 53, 3, 2, '#e8a040'); } }
+  // レインボーブリッジ（海の 手前に かかる 白い つり橋：2本の 塔と たれる ケーブル）
+  { const x = SX(0.577); if (onScreen(x, 50)) {
+    R(x - 40, 60, 80, 2, '#f4f0ea'); R(x - 40, 62, 80, 1, '#8a8e96'); // 橋の みち
+    for (const tx of [x - 14, x + 13]) { R(tx - 1, 47, 3, 15, '#f4f0ea'); R(tx - 1, 47, 3, 1, '#c8ccd4'); R(tx - 1, 52, 3, 1, '#c8ccd4'); } // 塔
+    for (let dx = -40; dx <= 40; dx++) { // ケーブル（塔の 上から たれる）
+      const u = dx < -14 ? (dx + 40) / 26 : dx > 13 ? (40 - dx) / 27 : null;
+      const y = u !== null ? Math.round(60 - u * 13) : Math.round(48 + 9 * (1 - Math.pow((dx + 0.5) / 13.5, 2)));
+      R(x + dx, y, 1, 1, '#f4f0ea');
+    }
+  } }
   // とおくの まち（うすい 色の 四角）
   const N1 = Math.round(PW / 8);
   for (let i = 0; i < N1; i++) {
@@ -101,6 +129,13 @@ function drawPano(ctx, W, H, t, ang, PW) {
     R(x, 62 - h, w, h, hash(i + 600) > 0.66 ? '#a8b6c6' : '#b8c4d2');
   }
   R(0, 62, W, 12, '#b0bccb');
+  // しんじゅく（とおくに あつまった 高い ビル。うすい 色）
+  { const x = SX(0.717); if (onScreen(x)) {
+    for (const [dx, bw, bh, col] of [[-22, 7, 16, '#98a8bc'], [-14, 8, 24, '#a4b2c4'], [-5, 5, 20, '#90a0b4'], [1, 10, 28, '#9cacc0'], [12, 6, 18, '#a8b6c8'], [19, 8, 22, '#94a4b8']]) {
+      R(x + dx, 62 - bh, bw, bh, col);
+      if (bw >= 10) { R(x + dx, 62 - bh - 4, 4, 4, col); R(x + dx + bw - 4, 62 - bh - 4, 4, 4, col); } // ふたごの とう
+    }
+  } }
   // まん中の まち（窓の 点）
   const N2 = Math.round(PW / 12);
   for (let i = 0; i < N2; i++) {
@@ -110,12 +145,82 @@ function drawPano(ctx, W, H, t, ang, PW) {
     for (let wy = y + 2; wy < 79; wy += 3) for (let wx = x + 2; wx < x + w - 1; wx += 3) R(wx, wy, 1, 1, '#8a98a8');
   }
   R(0, 80, W, H - 80, '#c4c8cc');
-  // 川（1しゅう つながる。くねくね）
-  for (let x = 0; x < W; x++) { const y = riverY(angAt(x)); R(x, y, 1, 9, '#5a9ad0'); R(x, y, 1, 1, '#d8d4cc'); R(x, y + 9, 1, 1, '#d8d4cc'); if ((Math.floor(angAt(x) * PW) % 17) < 4) R(x, y + 3, 1, 1, '#8ac0e8'); }
-  // 橋
-  for (let i = 0; i < 9; i++) { const a = i / 9 + 0.03, x = SX(a); if (!onScreen(x, 8)) continue; const y = riverY(a); R(x - 1, y - 1, 6, 12, '#8a8f98'); R(x, y - 1, 4, 12, '#a8adb6'); }
-  // 船（川を ゆっくり 下る）
-  for (let i = 0; i < 4; i++) { const a = i / 4 + t * 0.002, x = SX(a); if (!onScreen(x, 8)) continue; const y = riverY(a); R(x, y + 3, 7, 3, '#ffffff'); R(x + 2, y + 2, 3, 1, '#e8a040'); }
+  // 東京タワー（とおいが 目立つ。4本足の アーチ・大展望台・特別展望台・アンテナ。赤（だいだい）と 白の だん）
+  { const x = SX(0.627); if (onScreen(x, 30)) {
+    const y0 = 76, OR = '#e8552a', ORD = '#c8401e', WH = '#f4f0ea';
+    const prof = (i) => i < 22 ? Math.round(11 * Math.pow(1 - i / 27, 1.9)) + 1 : i < 40 ? Math.max(1, Math.round(3.2 - (i - 22) * 0.13)) : i < 52 ? 0 : -1;
+    for (const pass of [0, 1]) for (let i = 0; i < 52; i++) {
+      const hw = prof(i), y = y0 - i; if (hw < 0) continue;
+      const inner = i < 7 ? hw - 3 - Math.round(i / 3) : 0; // 足の あいだの アーチ（うしろの まちが 見える）
+      if (pass === 0) { if (inner > 0) { R(x - hw - 1, y, hw - inner + 1, 1, INK); R(x + inner + 1, y, hw - inner + 1, 1, INK); } else R(x - hw - 1, y, hw * 2 + 3, 1, INK); continue; }
+      const col = (i < 22 ? Math.floor(i / 4) : Math.floor((i - 22) / 3)) % 2 ? WH : OR;
+      for (let dx = -hw; dx <= hw; dx++) {
+        if (Math.abs(dx) <= inner - 1) continue;
+        R(x + dx, y, 1, 1, col === OR && (dx + i) % 3 === 0 ? ORD : col);
+      }
+    }
+    R(x - 8, y0 - 25, 17, 5, INK); R(x - 7, y0 - 24, 15, 3, WH); R(x - 6, y0 - 23, 13, 1, '#5a6a7a'); // 大展望台
+    R(x - 4, y0 - 41, 9, 4, INK); R(x - 3, y0 - 40, 7, 2, WH); // 特別展望台
+    for (let i = 0; i < 12; i++) R(x, y0 - 41 - i - 1, 1, 1, Math.floor(i / 3) % 2 ? WH : OR); // アンテナ
+  } }
+  // あきはばら（電気街：たての 色の 看板で うまった ビルの かたまり。いちばん 高い ビルの 上に アニメの 女の子の 大きな 看板）
+  { const x = SX(0.692); if (onScreen(x, 40)) {
+    const by = 80;
+    [[-30, 11, 10], [-19, 12, 13], [-7, 14, 16], [7, 12, 12], [19, 11, 9]].forEach(([dx, bw, bh], i) => {
+      R(x + dx - 1, by - bh - 1, bw + 2, bh + 1, INK); R(x + dx, by - bh, bw, bh, ['#f4f0e8', '#e8eef4', '#fff0f4', '#f8f4e0', '#eef4e8'][i]);
+      for (let k = 0, sx = x + dx + 1; sx + 2 < x + dx + bw; sx += 3, k++) R(sx, by - bh + 2 + (k % 2), 2, bh - 7, ['#e03a3a', '#f0c020', '#3a8ad0', '#f080a8', '#40a860'][(k + i * 2) % 5]);
+      R(x + dx + 1, by - 4, bw - 2, 3, '#fff4c8'); // 1かいの あかるい 店先
+    });
+    R(x - 12, by - 29, 24, 14, INK); R(x - 11, by - 28, 22, 12, '#fff0a0'); // 屋上の 大きな 看板（ビルより 少し ひろい）
+    ctxClip(ctx, x - 11, by - 28, 22, 12, () => girlArt(ctx, x - 9, by - 29, 18, 14));
+    
+  } }
+  // 東京ドーム（白い まるい 屋根。ひくく ひらたい）
+  { const x = SX(0.735); if (onScreen(x, 30)) {
+    const by = 79;
+    for (const pass of [0, 1]) for (let yy = 0; yy < 9; yy++) {
+      const hw = Math.round(20 * Math.sqrt(1 - Math.pow((8 - yy) / 9, 2)));
+      if (pass === 0) R(x - hw - 1, by - 9 + yy - 1, hw * 2 + 2, 2, INK);
+      else R(x - hw, by - 9 + yy, hw * 2, 1, yy % 3 === 1 ? '#d8dce4' : '#f4f6f8');
+    }
+    R(x - 22, by, 44, 2, INK); R(x - 21, by - 1, 42, 2, '#c8ccd4'); // 下の かべ
+  } }
+  // うえの（動物園の 森と 不忍池。こんもりした 木の 森の 手前に 池、池に はすの 葉）
+  { const x = SX(0.77); if (onScreen(x, 50)) {
+    const by = riverY(0.77) - 1;
+    R(x - 34, by - 12, 68, 12, '#3a7a3a');
+    const crowns = [[-28, 6], [-18, 8], [-6, 9], [6, 8], [17, 9], [28, 6]];
+    for (const pass of [0, 1]) for (const [dx, r] of crowns) for (let yy = -r; yy <= 0; yy++) { // まるい 木の あたま（外がわを ふちに）
+      const hw = Math.round(Math.sqrt(r * r - yy * yy));
+      if (pass === 0) R(x + dx - hw - 1, by - 10 + yy - 1, hw * 2 + 2, 2, INK);
+      else R(x + dx - hw, by - 10 + yy, hw * 2, 1, yy < -r + 3 && hw < r - 1 ? '#6aaa5a' : '#4a8a4a');
+    }
+    R(x - 34, by - 12, 68, 10, '#4a8a4a');
+    R(x - 22, by - 7, 40, 7, INK); R(x - 21, by - 6, 38, 6, '#6aa8d8');
+    for (const [dx, dy] of [[-17, -4], [-12, -2], [-6, -4], [0, -2], [6, -4], [11, -2]]) R(x + dx, by + dy, 3, 1, '#5a9a4a');
+    R(x + 13, by - 9, 2, 3, '#c83a2a'); // 池の しまの お堂
+  } }
+  // 川（隅田川。南から 西に だけ 見える。はしは 細く なって まちに かくれる）
+  for (let x = 0; x < W; x++) {
+    const a = norm(angAt(x)); if (a < RIVER[0] || a > RIVER[1]) continue;
+    const edge = Math.min(a - RIVER[0], RIVER[1] - a), rw = Math.max(1, Math.min(5, Math.round(edge * 120)));
+    const y = riverY(angAt(x)) + 2;
+    R(x, y, 1, rw, '#5a9ad0'); if (rw > 3 && (Math.floor(angAt(x) * PW) % 17) < 3) R(x, y + 2, 1, 1, '#8ac0e8');
+  }
+  // 荒川（東。ひろい 川を とおくに 細く）
+  for (let x = 0; x < W; x++) { const a = norm(angAt(x)); if (a < ARAKAWA[0] || a > ARAKAWA[1]) continue; const edge = Math.min(a - ARAKAWA[0], ARAKAWA[1] - a), rw = Math.max(1, Math.min(3, Math.round(edge * 80))); R(x, 85 + Math.round(2 * Math.sin(a * 40)), 1, rw, '#5a9ad0'); }
+  // 橋（川の 上だけ）
+  for (const a of [0.6, 0.7, 0.8]) { const x = SX(a); if (!onScreen(x, 8)) continue; const y = riverY(a) + 1; R(x - 1, y, 5, 7, '#8a8f98'); R(x, y, 3, 7, '#a8adb6'); }
+  // 船（川の 上を ゆっくり 行き来する）
+  for (let i = 0; i < 3; i++) { const a = RIVER[0] + 0.05 + ((i * 0.31 + t * 0.002) % 1) * (RIVER[1] - RIVER[0] - 0.1), x = SX(a); if (!onScreen(x, 8)) continue; const y = riverY(a) + 2; R(x, y + 1, 5, 2, '#ffffff'); R(x + 1, y, 2, 1, '#e8a040'); }
+  // 高架の 線路（まちを よこに つらぬく。はしらの 上を 電車が 走る）
+  R(0, 81, W, 2, '#9a9ea6'); R(0, 83, W, 1, '#6a6e76');
+  for (let x = 0; x < W; x++) if (Math.floor(angAt(x) * PW) % 14 === 0) R(x, 84, 2, 5, '#8a8e96');
+  for (let i = 0; i < 3; i++) {
+    const a = i / 3 + t * 0.004 * (i === 1 ? -1 : 1), x = SX(a); if (!onScreen(x, 30)) continue;
+    R(x - 15, 76, 30, 5, INK); R(x - 14, 77, 28, 4, '#d8dce4'); R(x - 14, 79, 28, 1, i === 1 ? '#f0c020' : '#5ab040');
+    for (let wx = x - 12; wx < x + 12; wx += 4) R(wx, 77, 2, 1, '#4a5a6a');
+  }
   // 手前の まち（川の こちらがわ）
   const N3 = Math.round(PW / 14);
   for (let i = 0; i < N3; i++) {
@@ -125,9 +230,14 @@ function drawPano(ctx, W, H, t, ang, PW) {
     R(x, y, w, 1, '#8a8a90');
     for (let wy = y + 3; wy < H; wy += 4) for (let wx = x + 2; wx < x + w - 2; wx += 4) R(wx, wy, 2, 1, '#8a98a8');
   }
+  // 公園の 緑（手前の まちの ところどころ）
+  for (let i = 0; i < 6; i++) { const a = i / 6 + 0.12, x = SX(a); if (!onScreen(x, 24)) continue; const y = riverY(a) + 16; R(x - 10, y, 20, 8, '#6aa85a'); for (const dx of [-8, -3, 2, 7]) { R(x + dx - 2, y - 3, 5, 4, '#4a8a4a'); R(x + dx, y + 1, 1, 2, '#7a5236'); } }
+  // 高速道路（手前の まちを よこぎる 高架。車が 走る）
+  for (let x = 0; x < W; x++) { const a = ((angAt(x) % 1) + 1) % 1; if (a < 0.15 || a > 0.36) continue; const y = riverY(angAt(x)) + 24; R(x, y, 1, 4, '#9a9ea6'); R(x, y + 4, 1, 1, '#6a6e76'); if (Math.floor(angAt(x) * PW) % 24 === 0) R(x, y + 5, 2, 6, '#8a8e96'); }
+  for (let i = 0; i < 8; i++) { const a = 0.15 + ((i / 8 + t * 0.003 * (i % 2 ? 1 : -1)) % 1 + 1) % 1 * 0.21, x = SX(a); if (!onScreen(x, 4)) continue; R(x, riverY(a) + 25, 3, 2, ['#e03a3a', '#ffffff', '#3a6ad0', '#f0c020'][i % 4]); }
   // 国技館（みどりの 大きな やね：上の だんと 下の だん、白い かべ）
-  { const kx = SX(0.6); if (onScreen(kx)) {
-    const ky = riverY(0.6) + 14;
+  { const kx = SX(0.631); if (onScreen(kx)) {
+    const ky = riverY(0.631) + 14;
     R(kx - 27, ky + 4, 54, 14, INK); R(kx - 26, ky + 5, 52, 12, '#e8e4dc');
     for (let wx = kx - 22; wx < kx + 22; wx += 6) R(wx, ky + 9, 3, 5, '#8a98a8');
     R(kx - 31, ky - 1, 62, 7, INK); R(kx - 30, ky, 60, 5, '#4a9a7a'); R(kx - 30, ky, 60, 1, '#6ab898');
@@ -136,8 +246,8 @@ function drawPano(ctx, W, H, t, ang, PW) {
     R(kx - 1, ky - 13, 2, 2, '#f0c040');
   } }
   // あさくさ（五重塔と かみなりもん。赤い 柱に こい やね）
-  { const ax = SX(0.77); if (onScreen(ax)) {
-    const gy = riverY(0.77) + 30;
+  { const ax = SX(0.812); if (onScreen(ax)) {
+    const gy = riverY(0.812) + 1; // 川の すぐ むこう（西岸）
     const px = ax - 12; // 五重塔
     R(px - 1, gy - 36, 2, 5, '#c8a040');
     for (let i = 0; i < 5; i++) { const yy = gy - 31 + i * 6, hw = 5 + i; R(px - hw - 1, yy, hw * 2 + 2, 2, INK); R(px - hw, yy, hw * 2, 1, '#4a4a52'); R(px - 3 - (i >> 1), yy + 2, 6 + (i >> 1) * 2, 4, '#c83a2a'); }
@@ -154,4 +264,45 @@ function drawPano(ctx, W, H, t, ang, PW) {
   R(0, H - 43, W, 43, '#3a4654');
 }
 
-export const tenbo = { drawPano };
+// ---- ガラス床（足もとの ガラスごしに 真下の まちを 見る。SPR.tenbo.drawFloor(ctx, W, H, t)）----
+// 真上から 見た まち：道の ます目・屋根・電車の 線路・公園・小さな 川（うごく ものは なし：小さな 車が 虫の ように 見えるので。2026-12-24 ユーザー）。まわりは くらい 床、ガラスは 鉄の わくで 4まいに 分かれる。
+function drawFloor(ctx, W, H, t) {
+  const R = (a, c, w, h, col) => { ctx.fillStyle = col; ctx.fillRect(Math.round(a), Math.round(c), w, h); };
+  // まち（真下）
+  R(0, 0, W, H, '#b8b4ac'); // 道
+  const BW = 46, BH = 34, RD = 6; // ブロックの 大きさと 道の はば
+  for (let by = -4, j = 0; by < H; by += BH + RD, j++) for (let bx = -10, i = 0; bx < W; bx += BW + RD, i++) {
+    const k = hash(i * 31 + j * 7);
+    if (k > 0.86) { // 公園
+      R(bx, by, BW, BH, '#7ab86a');
+      for (let n = 0; n < 6; n++) { const tx = bx + 4 + Math.round(hash(n + i * 9 + j) * (BW - 10)), ty = by + 4 + Math.round(hash(n + 50 + i + j * 3) * (BH - 10)); R(tx, ty, 6, 6, '#4a8a4a'); R(tx + 1, ty + 1, 2, 2, '#6aaa5a'); }
+      continue;
+    }
+    R(bx, by, BW, BH, '#d8d4cc'); // 歩道
+    // 屋根（大小の 四角。屋上の 機械）
+    for (let n = 0; n < 4; n++) {
+      const rx = bx + 2 + (n % 2) * Math.floor(BW / 2), ry = by + 2 + (n >> 1) * Math.floor(BH / 2);
+      const rw = Math.floor(BW / 2) - 3, rh = Math.floor(BH / 2) - 3;
+      const col = ['#e8e4dc', '#c8ccd4', '#a8b0bc', '#d8c8b8', '#8a9aaa', '#e0d0c0'][Math.floor(hash(n + i * 4 + j * 13) * 6)];
+      R(rx, ry, rw, rh, INK); R(rx + 1, ry + 1, rw - 2, rh - 2, col);
+      if (hash(n + 90 + i + j) > 0.5) R(rx + 3, ry + 3, 4, 3, '#8a8e96');
+    }
+  }
+  // 道の まん中の 線（車は 350mの 上からは 小さすぎて 見えない）
+  for (let y = -4 + BH; y < H; y += BH + RD) for (let x = 0; x < W; x += 8) R(x, y + 3, 4, 1, '#f4f0ea');
+  // 電車の 線路（ななめに 横ぎる）
+  const ry = (x) => Math.round(H * 0.15 + x * 0.35);
+  for (let x = 0; x < W; x++) { R(x, ry(x) - 3, 1, 7, '#8a8e96'); R(x, ry(x) - 2, 1, 1, '#5a5e68'); R(x, ry(x) + 2, 1, 1, '#5a5e68'); if (x % 4 === 0) R(x, ry(x) - 1, 1, 3, '#6a6e76'); }
+  // 小さな 川（下の ほうを よこに）
+  const cy = Math.round(H * 0.7);
+  R(0, cy, W, 9, '#5a9ad0'); R(0, cy - 1, W, 1, '#8a8e96'); R(0, cy + 9, W, 1, '#8a8e96');
+  for (let x = 6; x < W; x += 19) R(x, cy + 3, 5, 1, '#8ac0e8');
+  // ガラスの わく（うごかない）：まわりの くらい 床・十字の 鉄の わく・ガラスの ひかり
+  const fw = 10;
+  R(0, 0, W, fw, '#3a4654'); R(0, H - fw, W, fw, '#3a4654'); R(0, 0, fw, H, '#3a4654'); R(W - fw, 0, fw, H, '#3a4654');
+  R(fw, fw, W - fw * 2, 1, INK); R(fw, H - fw - 1, W - fw * 2, 1, INK); R(fw, fw, 1, H - fw * 2, INK); R(W - fw - 1, fw, 1, H - fw * 2, INK);
+  R(Math.round(W / 2) - 2, fw, 4, H - fw * 2, '#5a6a7a'); R(fw, Math.round(H / 2) - 2, W - fw * 2, 4, '#5a6a7a');
+  for (const [gx, gy] of [[fw + 10, fw + 10], [Math.round(W / 2) + 10, fw + 10], [fw + 10, Math.round(H / 2) + 10], [Math.round(W / 2) + 10, Math.round(H / 2) + 10]]) for (let i = 0; i < 12; i++) R(gx + i, gy + 12 - i, 1, 1, '#e4f6fc');
+}
+
+export const tenbo = { drawPano, drawFloor };

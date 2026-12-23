@@ -132,7 +132,7 @@ function tateSign(x, sx, sy, k, maxH) {
 }
 
 // アニメの 女の子（どこかの 作品では ない）：大きな 目・ピンクの 髪・ねこみみ。w×h の 中に
-function girlArt(x, bx, by, w, h, hair = '#f070a0') {
+export function girlArt(x, bx, by, w, h, hair = '#f070a0') {
   const cx = bx + w / 2, cy = by + h * 0.58, r = Math.min(w, h) * 0.36;
   x.fillStyle = hair;
   fillEllipse(x, cx, cy - r * 0.1, r * 1.15, r * 1.1);
@@ -370,6 +370,54 @@ function price(x, R, px, py, junk) {
 function heart(x, hx, hy, col) {
   const R = (a, b2, w, h) => { x.fillStyle = col; x.fillRect(hx + a, hy + b2, w, h); };
   R(1, 0, 2, 1); R(4, 0, 2, 1); R(0, 1, 7, 2); R(1, 3, 5, 1); R(2, 4, 3, 1); R(3, 5, 1, 1);
+}
+
+// ---- あきはばら駅（電気街口）----
+// じっさいの 電気街口：高架の 線路の 下に ある 駅で、かべは 大きな アニメや ゲームの 広告で うまって いる。
+// 駅の 名前は 入口の 上の 小さな 看板だけ（大きな 駅名の 看板は ない）。
+// 上：高架を よこに 走る 銀色に 緑の 線の 電車。その 下の かべ いっぱいに 広告 3まい。まん中に 入口（上に 紺の 小さな 看板・改札）。
+export function drawAkibaStation(x, b, label, TILE = 16) {
+  const px = b.c * TILE, py = b.r * TILE, w = b.w * TILE, h = b.h * TILE;
+  const [R, B] = boxer(x);
+  R(px + 2, py + h, w, 3, 'rgba(40,30,20,0.22)'); // 影
+  // 高架の 線路と 電車（銀色に 緑の 線。車両の つなぎめ・まど・ドア）
+  R(px, py + 1, w, 13, INK);
+  R(px, py + 2, w, 11, '#d8dce4');
+  R(px, py + 9, w, 2, '#5ab040');
+  for (let cx0 = px - 6; cx0 < px + w; cx0 += 64) {
+    R(cx0 + 62, py + 1, 2, 13, INK);
+    for (const dx of [6, 38]) R(cx0 + dx, py + 4, 10, 4, '#4a5a6a');
+    for (const dx of [22, 50]) { R(cx0 + dx, py + 3, 5, 10, '#b8bcc4'); R(cx0 + dx, py + 4, 5, 4, '#4a5a6a'); }
+  }
+  R(px, py + 13, w, 1, '#5a5e68');
+  R(px, py + 14, w, 4, '#9aa0a8'); // 線路の ふち
+  R(px, py + 18, w, 6, '#8a8e96'); R(px, py + 18, w, 1, '#b0b4bc'); R(px, py + 23, w, 1, '#5a5e68'); // 高架の はり
+  // 駅の かべ（高架の 下。りょうはしは コンクリートの はしら）
+  const wallY = py + 24;
+  R(px, wallY, w, h - 24, '#d8d4cc');
+  for (const cx0 of [px, px + w - 8]) { R(cx0, wallY, 8, h - 24, '#a8a8a8'); R(cx0 + (cx0 === px ? 7 : 0), wallY, 1, h - 24, '#7a7a80'); }
+  // 広告（かべ いっぱいに 3まい：アニメの 女の子・ゲームの ロボット・べつの 女の子）
+  const adY = wallY + 3, adH = 30, gap = 3, aw = Math.floor((w - 16 - gap * 2) / 3);
+  [['girl', '#fff0a0', '#f070a0'], ['robo', '#a8d8f8'], ['girl', '#d8f0c8', '#7a8ae0']].forEach(([kind, bg, hair], i) => {
+    const ax = px + 8 + i * (aw + gap);
+    B(ax, adY, aw, adH, bg);
+    x.save(); x.beginPath(); x.rect(ax + 1, adY + 1, aw - 2, adH - 2); x.clip();
+    if (kind === 'girl') { girlArt(x, ax + aw - 30, adY + 1, 28, adH, hair); R(ax + 3, adY + 5, aw - 36, 3, hair); R(ax + 3, adY + 10, aw - 42, 2, INK); R(ax + 3, adY + 22, 14, 5, '#e03a3a'); }
+    else { roboArt(x, ax + 2, adY + 9, 28, adH - 10); R(ax + 32, adY + 6, aw - 36, 4, '#2a5a9a'); R(ax + 32, adY + 13, aw - 40, 2, INK); R(ax + 32, adY + 22, 14, 5, '#f0c020'); }
+    x.restore();
+  });
+  // 入口：上に 紺の 小さな 看板（駅の 名前）。くらい 中に 改札機
+  const ew = 80, ex = px + Math.floor((w - ew) / 2), ey = adY + adH + 4, eh = py + h - ey;
+  const tw = textWidth(label, 'small');
+  B(px + Math.floor((w - tw) / 2) - 6, ey, tw + 12, 11, '#2a3a6a');
+  drawText(x, label, px + w / 2, ey + 1, { font: 'small', color: '#ffffff', align: 'center' });
+  const gy = ey + 12;
+  R(ex - 2, gy - 1, ew + 4, py + h - gy + 1, '#4a4e58');
+  R(ex, gy, ew, py + h - gy, '#2e323a');
+  R(ex, gy, ew, 4, '#3e4450');
+  for (let gx = ex + 4; gx + 6 <= ex + ew - 2; gx += 13) { R(gx, gy + 6, 6, py + h - gy - 6, '#b8bcc4'); R(gx, gy + 6, 6, 2, '#8a8e98'); R(gx + 2, gy + 9, 2, 2, '#5ab0f0'); }
+  // 入口の 両わき：ガラスの 店（駅の 中の 売店）
+  for (const gx of [px + 12, ex + ew + 6]) { const gw = ex - 6 - px - 12; B(gx, gy, gw, py + h - gy, '#a8d4e8'); R(gx + 2, gy + 2, 4, 1, '#e4f6fc'); }
 }
 
 // ---- 店番の ロボット（ロボットの 店の 前。二足歩行・高さ 約143cm → 26ドット・正面むき）----

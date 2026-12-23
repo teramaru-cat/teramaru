@@ -10,7 +10,7 @@ import { makeCanvas, shade } from '../core/renderer.js';
 import { drawText, textWidth } from '../core/text.js';
 import { makeRng } from '../core/rng.js';
 import { tr, onLangChange } from '../i18n/index.js';
-import { drawTower, drawAkibaShop, AKIBA_SHOPS } from '../art/akiba.js';
+import { drawTower, drawAkibaShop, AKIBA_SHOPS, drawAkibaStation } from '../art/akiba.js';
 import { drawSkytree } from '../art/skytree.js';
 
 export const TILE = 16;
@@ -723,6 +723,7 @@ function drawKaisenFront(x, b, px, py, w, h) {
 function drawBuilding(x, b) {
   if (b.kind === 'uminoie') { drawUminoie(x, b); return; }
   if (b.kind === 'home') { drawHome(x, b); return; }
+  if (b.kind === 'station' && b.sign === 'akibaEki') { drawAkibaStation(x, b, tr('sign.akibaEki'), TILE); return; } // あきはばら駅（高架の 電車と 広告。art/akiba.js）
   if (b.kind === 'station') { drawStation(x, b); return; }
   if (b.kind === 'temple' || b.kind === 'shrine') { drawTemple(x, b); return; }
   // デパートの 中（art/depato.js）
