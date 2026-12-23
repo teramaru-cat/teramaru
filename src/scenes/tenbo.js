@@ -10,7 +10,7 @@ import { screen } from '../core/renderer.js';
 import { input, KEY } from '../core/input.js';
 import { drawText } from '../core/text.js';
 import { UI } from '../art/palette.js';
-import { drawVoiceBox, shownChars, totalChars } from '../game/voice.js';
+import { drawVoiceBox, shownChars, totalChars, typeTime } from '../game/voice.js';
 import { audio } from '../core/audio.js';
 import { save } from '../core/save.js';
 import { tr } from '../i18n/index.js';
@@ -20,15 +20,22 @@ const UP = 1.4; // のぼる 秒数
 const WARP = 0.9; // ワープの 白い ひかりの 秒数
 const TURN = 0.16; // ← → で まわる はやさ（1秒で 何しゅう）
 const START = 0.25; // さいしょに むいている 向き（東）
-const NEAR = 0.03; // 見どころが まん中に きた と みなす ずれ（しゅう）
+const NEAR = 0.025; // 見どころが まん中に きた と みなす ずれ（しゅう）
+const HOLD = 1.2; // ひとことを 出しきってから また まわれるまでの 秒数（コメントの あいだは 少し 止まる。2026-12-24 ユーザー）
 
 // 見どころ：a は 向き（北が 0、時計まわり）。スカイツリーから 見た だいたいの 方角
+// （2026-12-24 ユーザー：もう少し いろいろ → 東京タワー・ひこうき・うえの・あきはばら・しんじゅくを たした）
 export const SPOTS = [
   { id: 'tsukuba', a: 0.08 }, // 北東：つくば山（ふたつの あたま）
+  { id: 'hikouki', a: 0.38 }, // 南東：空港へ おりていく ひこうき
   { id: 'umi', a: 0.47 }, // 南：東京湾の 海と 船
+  { id: 'tokyoTower', a: 0.54 }, // 南南西：赤と 白の 東京タワー
   { id: 'kokugikan', a: 0.6 }, // 南西：川の むこうの 国技館（みどりの やね）
-  { id: 'fuji', a: 0.68 }, // 西南西：富士山
-  { id: 'asakusa', a: 0.77 }, // 西：あさくさ（かみなりもん・五重塔）
+  { id: 'fuji', a: 0.67 }, // 西南西：富士山
+  { id: 'akihabara', a: 0.72 }, // 西南西：あきはばらの 電気街（看板の ビル）
+  { id: 'asakusa', a: 0.78 }, // 西：あさくさ（かみなりもん・五重塔）
+  { id: 'ueno', a: 0.84 }, // 西：うえの（動物園の 森と 不忍池）
+  { id: 'shinjuku', a: 0.91 }, // 西北西：とおくの しんじゅくの 高い ビル
 ];
 
 const wrap = (d) => d - Math.round(d); // -0.5〜0.5
@@ -52,9 +59,11 @@ export class TenboScene {
 
   enter() { input.releaseAll(); }
 
-  speak(key) {
+  // stop：読む あいだ 止まる（見どころの ひとこと）。はじめの「見わたすにゃ」は 止めない
+  // a：その 見どころの 向き（止まる あいだに まん中へ すっと よせる）
+  speak(key, stop = true, a = null) {
     const lines = tr(key);
-    this.say = { lines, t: 0 };
+    this.say = { lines, t: 0, stop, a };
   }
 
   update(dt) {
@@ -65,7 +74,7 @@ export class TenboScene {
       if (this.t >= UP) {
         this.phase = 'look';
         this.t = 0;
-        this.speak(this.again ? 'tenbo.startShort' : input.lastDevice === 'keyboard' ? 'tenbo.startKey' : 'tenbo.startTouch');
+        this.speak(this.again ? 'tenbo.startShort' : input.lastDevice === 'keyboard' ? 'tenbo.startKey' : 'tenbo.startTouch', false);
       }
       return;
     }
@@ -78,6 +87,15 @@ export class TenboScene {
   }
 
   updateLook(dt) {
+    // ひとことの あいだは 止まる（読みおわって HOLD 秒 たったら また まわれる）
+    const busy = this.say?.stop && this.say.t < typeTime(this.say.lines) + HOLD;
+    if (busy) {
+      if (this.say.a !== null) { this.ang += wrap(this.say.a - this.ang) * Math.min(1, dt * 5); this.ang -= Math.floor(this.ang); }
+      for (const p of input.fresh()) { p.role = 'tenbo'; p.data.lx = p.x; }
+      for (const p of input.withRole('tenbo')) p.data.lx = p.x;
+      if (Math.floor((this.say.t - dt) * 18) < Math.floor(this.say.t * 18) && shownChars(this.say.t) <= totalChars(this.say.lines)) audio.sfx('voice');
+      return;
+    }
     // ← → で まわる
     const k = (input.down(KEY.right) ? 1 : 0) - (input.down(KEY.left) ? 1 : 0);
     this.ang += k * TURN * dt;
@@ -102,13 +120,13 @@ export class TenboScene {
         audio.sfx('ui');
       } else if (!this.seen.has('kokugikanEarly')) {
         this.seen.add('kokugikanEarly');
-        this.speak('tenbo.spot.kokugikanEarly');
+        this.speak('tenbo.spot.kokugikanEarly', true, s.a);
       }
       return;
     }
     if (this.seen.has(s.id)) return;
     this.seen.add(s.id);
-    this.speak(`tenbo.spot.${s.id}`);
+    this.speak(`tenbo.spot.${s.id}`, true, s.a);
   }
 
   updateTalk(dt) {

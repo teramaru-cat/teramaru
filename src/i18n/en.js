@@ -182,6 +182,11 @@ export default {
       tsukuba: ['A mountain with two peaks, far away…', "That's Mt. Tsukuba, nya."],
       asakusa: ["It's the Kaminarimon in Asakusa, nya!", 'We played there before.'],
       kokugikanEarly: ['A green roof across the river…?', 'I wonder what that is, nya.'],
+      hikouki: ['A plane is coming down, nya.', 'There must be an airport~'],
+      tokyoTower: ['A red and white tower, nya!', "That's Tokyo Tower."],
+      akihabara: ['Those buildings with the big signs…', 'Akihabara, nya! The crane games were fun.'],
+      ueno: ['I can see a forest and a pond, nya.', "That's the zoo in Ueno!"],
+      shinjuku: ['Lots of tall buildings far away…', "That's Shinjuku, nya."],
     },
     lines: [
       ['Oh… that building across the river', 'with the green roof…'],
