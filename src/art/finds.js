@@ -123,4 +123,21 @@ export const FIND_ROWS = {
     ],
     pal: { o: INK, l: '#f4d8a8', d: '#8a6a4a' },
   },
+  // ねこの ぬいぐるみ（あきはばらの クレーンゲームの 景品。顔だけの まるい クッション。てらまるに にせた 柄：顔は 左が 黒・右が 茶、まん中に 白い すじ、目は 茶と 黄緑）
+  nuigurumi: {
+    rows: [
+      '.o........o.',
+      'obo......oco',
+      'obbo....occo',
+      'obbbooooccco',
+      'obbbbwwcccco',
+      'obebbwwccgco',
+      'obbbwwwwccco',
+      'owbwwppwwcwo',
+      'owwwwwwwwwwo',
+      '.oowwwwwwoo.',
+      '...oooooo...',
+    ],
+    pal: { o: INK, w: '#f6f2ea', c: '#d9893c', b: '#3d3430', p: '#ec9ca0', e: '#8a5a2a', g: '#b5cf3a' },
+  },
 };

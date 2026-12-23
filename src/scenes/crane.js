@@ -3,7 +3,7 @@
 // アームが 左右に 動いて いるので、けってい・タップで おろす。景品の まん中に 近いほど つかめる（BAL.crane）。
 // つかめたら 左の とりだし口まで はこんで おとす → とれた 景品は play.onCraneEnd（ぬいぐるみは おとしもの・おかしは ご飯）。
 // 1だいで 1回だけ（play.checkCrane）。
-// 絵は かり（ヴィジュアル班）：半分の こまかさの キャンバスに かいて 2倍に する（ドットの 大きさを そろえる）
+// 絵は ヴィジュアル班（drawMachine・drawPrize）：半分の こまかさの キャンバスに かいて 2倍に する（ドットの 大きさを そろえる）
 
 import { screen, makeCanvas } from '../core/renderer.js';
 import { input, KEY } from '../core/input.js';
@@ -14,6 +14,7 @@ import { SPR } from '../art/sprites.js';
 import { BAL } from '../data/balance.js';
 import { Effects, PopText } from '../game/effects.js';
 import { tr } from '../i18n/index.js';
+import { CRANE_COLORS } from '../art/akiba.js';
 
 const PW = 240; // 枠の 大きさ（画面の ドット）
 const PH = 124;
@@ -208,57 +209,67 @@ export class CraneScene {
     this.fx.draw(ctx);
   }
 
-  // 半分の こまかさで かく（かり の 絵）
+  // 半分の こまかさで かく。台の 色は ふれた 台と 同じ（地図の art → CRANE_COLORS。街の 台の 絵と おなじ デザイン）
   drawMachine() {
     const [, x] = this.canvas;
     const R = (px, py, w, h, c) => { x.fillStyle = c; x.fillRect(Math.round(px), Math.round(py), w, h); };
-    // 台の わく
-    R(0, 0, W, H, '#e04a6a');
-    R(2, 2, W - 4, H - 4, '#f080a0');
-    // ガラスの 中
-    R(4, 4, W - 8, H - 8, '#3a3050');
-    R(5, 5, W - 10, H - 10, '#4a4068');
+    const col = CRANE_COLORS[this.machine?.art] ?? CRANE_COLORS.craneGame;
+    const INK = '#2a1d17';
+    const glass = '#3a3050';
+    // 上の 看板（見出しの 字が のる）：電球が ならんで、交互に ひかる
+    R(0, 0, W, H, INK);
+    R(1, 1, W - 2, RAIL - 4, col.sign);
+    const blink = Math.floor(this.pt * 3) % 2;
+    for (let i = 0, bx = 4; bx < W - 4; bx += 6, i++) {
+      const on = (i + blink) % 2 === 0;
+      R(bx, 2, 2, 1, on ? '#ffffff' : col.frameL);
+      R(bx, RAIL - 5, 2, 1, on ? col.frameL : '#ffffff');
+    }
+    // わく
+    R(1, RAIL - 2, W - 2, H - RAIL + 1, col.frame);
+    R(2, RAIL - 2, W - 4, 1, col.frameL);
+    // ガラスの 中（うす暗い。おくの かべに たての すじ）
+    R(3, RAIL - 1, W - 6, H - RAIL - 2, INK);
+    R(4, RAIL - 1, W - 8, H - RAIL - 3, glass);
+    for (let sx = 12; sx < W - 6; sx += 10) R(sx, RAIL, 1, FLOOR - RAIL, '#423858');
     // 床
-    R(5, FLOOR, W - 10, H - FLOOR - 5, '#5a5080');
-    // とりだし口（左）：しきりと 黒い あな
-    R(5, FLOOR, WALL - 6, H - FLOOR - 5, '#1a1424');
-    R(WALL - 1, FLOOR - 10, 2, H - FLOOR + 5, '#c8c8d8');
-    // ガラスの ひかり
-    R(8, RAIL + 3, 1, 10, '#8a80b0');
-    R(10, RAIL + 3, 1, 5, '#8a80b0');
+    R(4, FLOOR, W - 8, H - FLOOR - 4, '#5a5080');
+    R(4, FLOOR, W - 8, 1, '#6a6090');
+    // とりだし口（左）：くらい あなと とうめいな しきり。上に 黄色い ↓
+    R(4, FLOOR, WALL - 5, H - FLOOR - 4, '#1a1424');
+    R(WALL - 1, FLOOR - 10, 2, H - FLOOR + 6, '#c8c8d8');
+    R(WALL - 1, FLOOR - 10, 2, 1, '#ffffff');
+    const ay0 = FLOOR - 16 + (blink ? 1 : 0);
+    R(CHUTE - 1, ay0, 2, 3, '#f8d060'); R(CHUTE - 3, ay0 + 3, 6, 1, '#f8d060'); R(CHUTE - 2, ay0 + 4, 4, 1, '#f8d060'); R(CHUTE - 1, ay0 + 5, 2, 1, '#f8d060');
+    // ガラスの ひかり（ななめ）
+    for (let i = 0; i < 6; i++) R(W - 20 + i, RAIL + 10 - i, 1, 2, '#5a5078');
+    for (let i = 0; i < 3; i++) R(W - 16 + i, RAIL + 10 - i, 1, 2, '#5a5078');
     // レール
-    R(5, RAIL - 2, W - 10, 2, '#9a9aa8');
+    R(4, RAIL - 2, W - 8, 2, '#9a9aa8');
+    R(4, RAIL - 1, W - 8, 1, '#7a7a88');
     // 景品
     for (const p of this.prizes) this.drawPrize(x, R, p);
-    // アーム
+    // アーム：レールの 上の 台・ワイヤー・黄色い 頭・ひらく 2本の つめ（先は 内がわへ まがる）
     const a = this.arm;
     const ax = Math.round(a.x);
-    R(ax - 3, RAIL - 3, 6, 3, '#d8d8e0'); // レールの 上の 台
-    R(ax, RAIL, 1, Math.max(1, Math.round(a.y) - RAIL), '#c8c8d0'); // ワイヤー
     const ay = Math.round(a.y);
-    R(ax - 3, ay, 7, 3, '#e8c040'); // アームの 頭
+    R(ax - 4, RAIL - 3, 9, 3, INK); R(ax - 3, RAIL - 3, 7, 2, '#d8d8e0');
+    R(ax, RAIL, 1, Math.max(1, ay - RAIL), '#c8c8d0'); // ワイヤー
+    R(ax - 4, ay - 1, 9, 5, INK); R(ax - 3, ay, 7, 3, '#e8c040'); R(ax - 3, ay, 7, 1, '#f8e080'); // 頭
     const s = Math.round(2 + a.open * 3); // つめの ひらき
-    R(ax - s, ay + 3, 1, 5, '#d8d8e0');
-    R(ax + s, ay + 3, 1, 5, '#d8d8e0');
-    R(ax - s, ay + 7, 2, 1, '#d8d8e0');
-    R(ax + s - 1, ay + 7, 2, 1, '#d8d8e0');
+    for (const d of [-1, 1]) {
+      const cx = ax + d * s, tx = cx - d; // tx：つめの 先（内がわ）
+      R(cx - 1, ay + 3, 3, 6, INK); R(tx - 1, ay + 6, 3, 3, INK);
+    }
+    for (const d of [-1, 1]) {
+      const cx = ax + d * s, tx = cx - d;
+      R(cx, ay + 3, 1, 5, '#d8d8e0'); R(tx, ay + 7, 1, 1, '#d8d8e0');
+    }
   }
 
+  // 景品：ねこの ぬいぐるみ（SPR.finds.nuigurumi）・おかしの はこ（SPR.food.okashi）。下の はしを 床に あわせて まん中に
   drawPrize(x, R, p) {
-    const px = Math.round(p.x - p.w / 2);
-    const py = Math.round(p.y - p.h);
     const img = p.id === 'nuigurumi' ? SPR.finds?.nuigurumi : SPR.food?.okashi;
-    if (img) { x.drawImage(img, Math.round(p.x - img.width / 2), Math.round(p.y - img.height)); return; }
-    if (p.id === 'nuigurumi') {
-      // ねこの ぬいぐるみ（かり）：白い 顔に 茶と 黒の もよう
-      R(px, py + 2, p.w, p.h - 2, '#f6f2ea');
-      R(px, py, 3, 3, '#e8a040');
-      R(px + p.w - 3, py, 3, 3, '#2a2420');
-      R(px + 2, py + 4, 1, 1, '#2a2420');
-      R(px + p.w - 3, py + 4, 1, 1, '#2a2420');
-    } else {
-      R(px, py, p.w, p.h, '#e04a4a');
-      R(px + 1, py + 2, p.w - 2, 2, '#f8d040');
-    }
+    if (img) x.drawImage(img, Math.round(p.x - img.width / 2), Math.round(p.y - img.height));
   }
 }

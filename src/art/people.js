@@ -1313,6 +1313,22 @@ FOOD_ROWS.okashi = {
   pal: { o: INK, p: '#e0708e', y: '#f6d860' },
 };
 
+// メイドカフェ：オムライス（白い お皿に 黄色い たまご、ケチャップで ハート）
+FOOD_ROWS.omurice = {
+  rows: [
+    '....ooooo....',
+    '..ooyyyyyoo..',
+    '.oyyrryrryyo.',
+    '.oyyrrrrryyo.',
+    'ooyyyrrryyyoo',
+    'owoyyyryyyowo',
+    'owwooooooowwo',
+    '.owwwwwwwwwo.',
+    '..ooooooooo..',
+  ],
+  pal: { o: INK, y: '#f6d050', r: '#e04040', w: '#f6f2ea' },
+};
+
 // 人形焼き屋さん：人形焼き（あさくさの ちょうちんの 形。こがね色に やけた カステラ、上下は こげ色、ちょうちんの ほね）
 FOOD_ROWS.ningyoyaki = {
   rows: [

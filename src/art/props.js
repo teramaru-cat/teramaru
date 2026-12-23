@@ -7,7 +7,7 @@ import { dohyoProp, tsuriyaneProp, masuProp } from './dohyo.js';
 import { escalatorProp, waterServerProp, pillarProp, paperCupProp } from './depato.js';
 import { kaminarimonProp, gojunotoProp, jokoroProp, jinrikishaProp } from './asakusa.js';
 import { zooFenceProp, zoomonProp, swanBoatProp, boatDockProp } from './ueno.js';
-import { craneGameProp, gachaProp } from './akiba.js';
+import { craneGameProp, gachaProp, CRANE_COLORS } from './akiba.js';
 import { TARGETS } from '../data/targets.js';
 import { drawText } from '../core/text.js';
 
@@ -1177,9 +1177,9 @@ export function buildProps() {
     tsuriyane: tsuriyaneProp(), // 土俵の 上の つり屋根（x, y は 土俵と 同じ）
     masu: masuProp('#7a3a8a'), // ますせき（24×17。ざぶとん 4まい）
     // あきはばらの クレーンゲームの 台（色ちがい 3つを まぜて ならべる。art/akiba.js）と ガチャガチャ（白い わく。カードと カプセルの ならびが ちがう 6つ）
-    craneGame: craneGameProp(),
-    craneGameB: craneGameProp({ frame: '#3a9ad8', frameL: '#7ac8f0', sign: '#f8a0c8' }),
-    craneGameC: craneGameProp({ frame: '#e8a020', frameL: '#f8d060', sign: '#f06050' }),
+    craneGame: craneGameProp(CRANE_COLORS.craneGame),
+    craneGameB: craneGameProp(CRANE_COLORS.craneGameB),
+    craneGameC: craneGameProp(CRANE_COLORS.craneGameC),
     ...Object.fromEntries([0, 1, 2, 3, 4, 5].map((k) => [k ? `gacha${k + 1}` : 'gacha', gachaProp({ seed: k })])),
     zooFence: zooFenceProp(), // うえのの 動物園の さく（drawH・drawV。game/ueno.js）・表門（看板）・スワンボート（2コマ）・ボート乗り場（art/ueno.js）
     zoomon: zoomonProp(),

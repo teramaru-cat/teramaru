@@ -16,6 +16,13 @@ function boxer(x) {
   return [R, B];
 }
 
+// クレーンゲームの 台の 色（地図の art の 名前 → わく・わくの 明るい 色・看板）。台の 絵と クレーンゲームの 画面で 同じ 色
+export const CRANE_COLORS = {
+  craneGame: { frame: '#e04a6a', frameL: '#f080a0', sign: '#f8e070' },
+  craneGameB: { frame: '#3a9ad8', frameL: '#7ac8f0', sign: '#f8a0c8' },
+  craneGameC: { frame: '#e8a020', frameL: '#f8d060', sign: '#f06050' },
+};
+
 // クレーンゲームの 台（高さ 約190cm・はば 約90cm → 34×18）：
 // 上に 光る 看板、ガラスの 中に つり下がった アームと ぬいぐるみの 山、手前に ボタンの 台、下に とりだし口。
 // o.frame：わくの 色  o.sign：看板の 色  o.glass：ガラスの 中
