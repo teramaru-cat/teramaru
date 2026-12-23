@@ -8,6 +8,8 @@ import { escalatorProp, waterServerProp, pillarProp, paperCupProp } from './depa
 import { kaminarimonProp, gojunotoProp, jokoroProp, jinrikishaProp } from './asakusa.js';
 import { zooFenceProp, zoomonProp, swanBoatProp, boatDockProp } from './ueno.js';
 import { craneGameProp, gachaProp, CRANE_COLORS } from './akiba.js';
+import { kitchenCarProp, subwayEntranceProp, TAIYAKI_GOODS, SOFT_GOODS } from './skytree.js';
+import { tr } from '../i18n/index.js';
 import { TARGETS } from '../data/targets.js';
 import { drawText } from '../core/text.js';
 
@@ -1189,6 +1191,10 @@ export function buildProps() {
     gojunoto: gojunotoProp(),
     jokoro: jokoroProp(),
     jinrikisha: jinrikishaProp(),
+    // スカイツリーの ふもと（art/skytree.js）：キッチンカー（yatai〇〇 なので 前に お店の 人が 立つ）と 押上駅の 入口
+    yataiTaiyaki: kitchenCarProp('#f0a040', tr('sign.taiyaki'), TAIYAKI_GOODS),
+    yataiSoftcream: kitchenCarProp('#f6c8d8', tr('sign.softcream'), SOFT_GOODS),
+    subway: subwayEntranceProp(tr('sign.oshiage')),
     escalator: escalatorProp(), // デパートの エスカレーター（art/depato.js）
     waterServer: waterServerProp(), // デパートの ウォーターサーバー（水のみ）
     pillar: pillarProp(), // デパートの はしら（下に 麻ひも。爪とぎ）

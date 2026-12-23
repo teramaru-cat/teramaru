@@ -483,6 +483,9 @@ export default {
     cosplayerB: { name: 'Knight Cosplayer', words: ['Have at thee!', 'Clank'] },
     cameraman: { name: 'Photographer', words: ['Nice~', 'One more shot!'] },
     cameramanB: { name: 'Photographer', words: ['Look over here~', 'Great face!'] },
+    taiyakiya: { name: 'Taiyaki Vendor', words: ['Fresh off the grill!', 'Packed with bean paste'] },
+    softcreamya: { name: 'Soft Serve Vendor', words: ['Nice and cool!', 'Swirl, swirl~'] },
+    hashicamera: { name: 'Bridge Photographer', words: ['Got the whole tower!', 'What a view~'] },
     robo: { name: 'Shop Robot', winText: 'Beep boop… ♪', words: ['WELCOME', 'Whirr'] },
     yopparai: { name: 'Tipsy Salaryman', words: ['Hic!', 'Kitty~'] },
     yopparaiB: { name: 'Tipsy Guy in Glasses', words: ['Hic!', 'One more round...'] },
@@ -557,6 +560,7 @@ export default {
     meat: 'Meat', tomato: 'Tomato', jerky: 'Jerky', crumbs: 'Crumbs', ekiben: 'Ekiben Lunch', dango: 'Dango', okashi: 'Gift Box of Sweets', ningyoyaki: 'Ningyo-yaki', melonpan: 'Melon Bread', pandaman: 'Panda Bun', softcream: 'Soft Serve', omurice: 'Omurice', taiyaki: 'Taiyaki', manju: 'Manju Bun', yakitori: 'Yakitori', yakiimo: 'Sweet Potato', amazake: 'Amazake', onsentamago: 'Onsen Egg', ramen: 'Ramen', oden: 'Oden', takoyaki: 'Takoyaki', okonomiyaki: 'Okonomiyaki', ame: 'Candy', kakigori: 'Strawberry Ice', kakigoriB: 'Melon Ice', kakigoriC: 'Blue Hawaii Ice', yakisoba: 'Yakisoba', karaage: 'Fried Chicken', frank: 'Frankfurter', ramune: 'Ramune Soda', kaisendon: 'Seafood Bowl',
   },
   sign: {
+    sweets: 'SWEETS', taiyaki: 'TAIYAKI', softcream: 'SOFT SERVE', oshiage: 'OSHIAGE STA.',
     bakery: 'BAKERY', fish: 'FISH', cafe: 'CAFE', books: 'BOOKS', flowers: 'FLOWERS', market: 'MARKET',
     fuku: 'NYANEL', bag: 'NYERMES', cosme: 'DIONYA', hoseki: 'NYAFFANY', kutsu: 'ONITSUKA NYAIGER', tokei: 'NYOLEX', cosmeB: 'NYANCOM', hosekiB: 'NYARTIER', annai: 'INFO',
     hospital: 'HOSPITAL', doubutsubyouin: 'ANIMAL HOSPITAL', uenozoo: 'UENO ZOO', ramen: 'RAMEN', pharmacy: 'PHARMACY', kiosk: 'KIOSK',

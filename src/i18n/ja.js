@@ -499,6 +499,9 @@ export default {
     cosplayerB: { name: 'きしの コスプレの 人', words: ['いざ！', 'ガシャン'] },
     cameraman: { name: 'カメラの 人', words: ['いいね〜', 'もう 1まい！'] },
     cameramanB: { name: 'カメラの 人', words: ['こっち むいて〜', 'いい かお！'] },
+    taiyakiya: { name: 'たいやき屋さん', words: ['やきたてだよ', 'あんこ たっぷり'] },
+    softcreamya: { name: 'ソフトクリーム屋さん', words: ['ひんやり どうぞ', 'まきまき〜'] },
+    hashicamera: { name: 'はしの カメラの 人', words: ['タワーが ぜんぶ はいった', 'いい けしき〜'] },
     robo: { name: '店番の ロボット', winText: 'ピピッ…♪', words: ['イラッシャイマセ', 'ウィーン'] },
     yopparai: { name: 'よっぱらいの 会社員', words: ['ういっく', 'ねこちゃ〜ん'] },
     yopparaiB: { name: 'メガネの よっぱらい', words: ['ういっく', 'もう 一けん…'] },
@@ -576,6 +579,7 @@ export default {
   },
   // 街の看板
   sign: {
+    sweets: 'スイーツ', taiyaki: 'たいやき', softcream: 'ソフトクリーム', oshiage: 'おしあげえき',
     bakery: 'パン', fish: 'さかな', cafe: 'カフェ', books: 'ほん', flowers: 'はな', market: 'スーパー',
     hospital: 'びょういん', doubutsubyouin: 'どうぶつびょういん', uenozoo: 'うえの どうぶつえん', ramen: 'ラーメン', pharmacy: 'くすり', kiosk: 'ばいてん',
     konbini: 'コンビニ', hotel: 'ホテル', station: 'えき',

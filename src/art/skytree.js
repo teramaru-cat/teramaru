@@ -1,8 +1,9 @@
 // スカイツリー（かくしステージ skytree）の 絵：足もとの ビルと 上へ のびる タワー、てんぼうだいからの ながめ
 // ベタ塗り・ふちは 1ドット（INK）。
 import { drawText, textWidth } from '../core/text.js';
-import { shade } from '../core/renderer.js';
+import { shade, makeCanvas, fillCircle } from '../core/renderer.js';
 import { girlArt } from './akiba.js';
+import { tr } from '../i18n/index.js';
 
 const INK = '#2a1d17';
 // タワーの 色（青みの ある 白い 鉄骨。すきまから 中の 柱が 見える）
@@ -60,6 +61,95 @@ export function drawSkytree(x, b, label, TILE = 16) {
   R(cx - 15, baseY + 28, 30, h - (baseY - py) - 28, '#c8e8f4');
   R(cx, baseY + 28, 1, h - (baseY - py) - 28, INK);
   R(cx - 13, baseY + 30, 3, 1, '#ffffff'); R(cx + 3, baseY + 30, 3, 1, '#ffffff');
+}
+
+// ---- ソラマチ（タワーの 左右に つながる 長い たてもの。b.sola。2026-12-24 ユーザー：かべ 1）----
+// 本物の 外がわに ちかく：白い パネルの あいだに 横長の まど（上の 階）。1かいは 店（b.doors：{ c, w, sign, awning }）の 看板・しまの ひさし・ガラスの ドア
+export function drawSolamachi(x, b, TILE = 16) {
+  const R = (a, c, ww, hh, col) => { x.fillStyle = col; x.fillRect(a, c, ww, hh); };
+  const px = b.c * TILE, py = b.r * TILE, w = b.w * TILE, h = b.h * TILE;
+  const shopH = 46; // 1かいの 店の 高さ
+  const upY = py + 6, upB = py + h - shopH; // 上の 階
+  R(px + 2, py + h, w, 3, 'rgba(40,30,20,0.22)'); // 影
+  R(px, py, w, h, INK);
+  R(px + 1, py + 1, w - 2, 4, '#8aa0b8'); // やね
+  R(px + 1, py + 5, w - 2, 1, '#6a8098');
+  // 上の 階：白い パネルと 横長の まど
+  R(px + 1, upY, w - 2, upB - upY, '#f2f4f6');
+  for (let yy = upY + 5; yy + 8 < upB; yy += 15) {
+    R(px + 1, yy, w - 2, 8, '#7a98b4');
+    R(px + 1, yy + 1, w - 2, 6, '#a8d4e8');
+    for (let xx = px + 8; xx < px + w - 2; xx += 12) R(xx, yy + 1, 1, 6, '#7a98b4');
+  }
+  // 1かいと 上の 階の さかいの 白い 帯、店の ない ところは うすい グレーの かべ
+  R(px + 1, upB, w - 2, 4, '#e4e8ec'); R(px + 1, upB + 4, w - 2, 1, '#b8c0c8');
+  R(px + 1, upB + 5, w - 2, shopH - 5, '#d8dce0');
+  for (const d of b.doors ?? []) {
+    const sx = d.c * TILE + 2, sw = d.w * TILE - 4, top = upB + 5, mid = sx + Math.floor(sw / 2);
+    const label = tr(`sign.${d.sign}`);
+    const tw = textWidth(label, 'small');
+    R(mid - Math.floor(tw / 2) - 4, top + 2, tw + 8, 11, INK); // 看板
+    R(mid - Math.floor(tw / 2) - 3, top + 3, tw + 6, 9, '#ffffff');
+    drawText(x, label, mid, top + 4, { font: 'small', color: d.awning, align: 'center' });
+    R(sx, top + 15, sw, 6, INK); // ひさし（しま）
+    for (let xx = 0; xx < sw - 2; xx++) R(sx + 1 + xx, top + 16, 1, 4, Math.floor(xx / 4) % 2 ? '#ffffff' : d.awning);
+    R(sx, top + 21, sw, py + h - (top + 21), INK); // ショーウィンドウ
+    R(sx + 1, top + 22, sw - 2, py + h - (top + 22), '#a8d4e8');
+    R(mid - 7, top + 23, 14, py + h - (top + 23), INK); // ドア
+    R(mid - 6, top + 24, 12, py + h - (top + 24), '#d0ecf6');
+    R(mid, top + 24, 1, py + h - (top + 24), INK);
+    R(sx + 3, top + 24, 3, 1, '#e4f6fc');
+  }
+}
+
+// ---- キッチンカー（地図の 小物 yataiTaiyaki・yataiSoftcream：前に お店の 人が 立つ。game/target.js）----
+// 軽トラックの キッチンカー：長さ 約3.4m・高さ 約2.3m（1ドット 約5.5cm → 62×41）。横から 見て 左が 運転席、右の 荷台の 横が ひらいて カウンター。やねに 品物の 看板
+export function kitchenCarProp(body, label, goods) {
+  const [c, x] = makeCanvas(66, 54);
+  const R = (a, b, w, h, col) => { x.fillStyle = col; x.fillRect(a, b, w, h); };
+  const B = (a, b, w, h, col) => { R(a, b, w, h, INK); R(a + 1, b + 1, w - 2, h - 2, col); };
+  const tw = textWidth(label, 'small');
+  B(33 - Math.floor(tw / 2) - 4, 0, tw + 8, 12, '#ffffff'); // 看板
+  drawText(x, label, 33, 2, { font: 'small', color: shade(body, -0.35), align: 'center' });
+  B(20, 12, 44, 35, body); // 荷台
+  B(2, 22, 20, 25, body); // 運転席
+  B(5, 25, 13, 9, '#a8d4e8'); R(7, 27, 3, 1, '#e4f6fc'); // まど
+  R(2, 39, 3, 3, '#f8e8a0'); // ライト
+  R(23, 15, 38, 5, INK); // ひさし（しま）
+  for (let i = 0; i < 36; i++) R(24 + i, 16, 1, 3, Math.floor(i / 4) % 2 ? '#ffffff' : shade(body, -0.25));
+  B(25, 20, 34, 14, '#5a4a40'); // ひらいた 窓（中は くらい）
+  B(23, 33, 38, 4, '#ffffff'); // カウンター
+  goods(R);
+  R(3, 43, 60, 2, shade(body, -0.25)); // 下の 帯と タイヤ
+  x.fillStyle = INK; fillCircle(x, 12, 47, 5); fillCircle(x, 52, 47, 5);
+  x.fillStyle = '#8a8e96'; fillCircle(x, 12, 47, 2); fillCircle(x, 52, 47, 2);
+  return { img: c, ox: 33, oy: 52, solid: { w: 60, h: 8 } };
+}
+export const TAIYAKI_GOODS = (R) => { for (const gx of [28, 39, 50]) { R(gx, 29, 8, 4, INK); R(gx + 1, 30, 6, 2, '#e0a050'); R(gx + 2, 30, 1, 1, INK); } };
+export const SOFT_GOODS = (R) => { for (const gx of [30, 40, 50]) { R(gx, 23, 5, 6, INK); R(gx + 1, 24, 3, 4, '#fbf8f0'); R(gx + 1, 29, 3, 4, '#e4ac64'); R(gx + 1, 29, 3, 1, INK); } };
+
+// ---- 押上駅の 入口（イーストヤードの 東の はし。地下へ おりる かいだんの 屋根と 看板。はば 約3m → 54ドット）----
+export function subwayEntranceProp(label) {
+  const [c, x] = makeCanvas(56, 46);
+  const R = (a, b, w, h, col) => { x.fillStyle = col; x.fillRect(a, b, w, h); };
+  const tw = textWidth(label, 'small');
+  R(28 - Math.floor(tw / 2) - 3, 0, tw + 6, 11, INK);
+  R(28 - Math.floor(tw / 2) - 2, 1, tw + 4, 9, '#ffffff');
+  drawText(x, label, 28, 2, { font: 'small', color: '#2a5a9a', align: 'center' });
+  R(0, 11, 56, 5, INK); R(1, 12, 54, 3, '#8a96a4'); // 屋根
+  R(2, 16, 2, 28, INK); R(52, 16, 2, 28, INK); // 柱
+  R(4, 17, 48, 27, INK); R(5, 18, 46, 26, '#5a5a62'); // 中は くらい
+  for (let i = 0; i < 6; i++) R(5, 21 + i * 4, 46, 1, '#8a8a92'); // かいだん
+  R(2, 43, 52, 3, INK);
+  return { img: c, ox: 28, oy: 45, solid: { w: 52, h: 6 } };
+}
+
+// ---- 橋の てすり（地図の bridges：{ c0, c1, r0, r1 }。左右の はしに、川の 上だけ）----
+export function drawBridgeRails(x, br, TILE = 16) {
+  for (const cx of [br.c0 * TILE, (br.c1 + 1) * TILE - 3]) {
+    x.fillStyle = INK; x.fillRect(cx, br.r0 * TILE, 3, (br.r1 - br.r0 + 1) * TILE);
+    x.fillStyle = '#e8e4dc'; x.fillRect(cx + 1, br.r0 * TILE, 1, (br.r1 - br.r0 + 1) * TILE);
+  }
 }
 
 // ---- てんぼうだいの ながめ（360度。SPR.tenbo.drawPano(ctx, W, H, t, ang, PW)）----

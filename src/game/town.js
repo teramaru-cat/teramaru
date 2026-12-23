@@ -11,7 +11,7 @@ import { drawText, textWidth } from '../core/text.js';
 import { makeRng } from '../core/rng.js';
 import { tr, onLangChange } from '../i18n/index.js';
 import { drawTower, drawAkibaShop, AKIBA_SHOPS, drawAkibaStation } from '../art/akiba.js';
-import { drawSkytree } from '../art/skytree.js';
+import { drawSkytree, drawSolamachi, drawBridgeRails } from '../art/skytree.js';
 
 export const TILE = 16;
 // 雪（Y）・こおり（Z）の もよう（見くらべ用に きりかえ できる）
@@ -311,6 +311,8 @@ export class Town {
     const [g, gctx] = makeCanvas(this.w, this.h);
     gctx.drawImage(c, 0, 0);
     this.groundImage = g;
+    // 橋の てすり（地図の bridges。スカイツリーの おしなり橋）
+    for (const br of this.stage.bridges ?? []) drawBridgeRails(x, br, TILE);
     // 建物
     for (const b of this.stage.buildings) drawBuilding(x, b);
     return c;
@@ -731,6 +733,7 @@ function drawBuilding(x, b) {
   if (b.kind === 'island') { drawIsland(x, b, b.c * TILE, b.r * TILE, b.w * TILE, b.h * TILE); return; }
   if (b.kind === 'nakamise') { drawNakamise(x, b, b.c * TILE, b.r * TILE, b.w * TILE, b.h * TILE); return; } // あさくさの なかみせ（art/asakusa.js）
   if (b.kind === 'annai') { drawAnnai(x, b, b.c * TILE, b.r * TILE, b.w * TILE, b.h * TILE); return; }
+  if (b.sola) { drawSolamachi(x, b, TILE); return; } // スカイツリーの 左右の ソラマチ（長い たてもの。art/skytree.js）
   if (b.skytree) { drawSkytree(x, b, tr(`sign.${b.sign}`), TILE); return; } // スカイツリーの 足もとの ビルと タワー（art/skytree.js）
   if (b.tower) { drawTower(x, b, tr(`sign.${b.sign}`), TILE); return; } // あきはばらの 電気街の 高い ビル（縦長の 看板。art/akiba.js）
   if (b.kind === 'shop' && AKIBA_SHOPS.includes(b.sign)) { drawAkibaShop(x, b, tr(`sign.${b.sign}`), TILE); return; } // 電気街の 小さな 店（ロボット・メイドカフェ・パーツ・ジャンク・パソコン・アニメ。art/akiba.js）

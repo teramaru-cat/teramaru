@@ -1324,6 +1324,47 @@ export const TARGETS = {
     wander: 10,
     onedari: { base: 0.4, perTp: 0.01 },
   },
+  // スカイツリーの ふもと：おしなり橋の 上から タワーを とる カメラの 人（地図の fixedTargets。ずっと 橋の 上。2026-12-24 ユーザー）。
+  // 本物も 北十間川の 橋は タワーを とる 人が 多い。中身は cameraman と 同じ（てらまるが 近くに 来ると パシャ）
+  hashicamera: {
+    kind: 'human',
+    durability: 3,
+    tp: 11,
+    drops: { item: 'taiyaki', count: 2 },
+    motion: 'still',
+    legs: [{ x: -16, y: 0, r: 7 }, { x: 16, y: 0, r: 7 }],
+    look: { skin: '#e8b890', hair: '#5a4a40', male: true, hat: 'cap', capColor: '#4a6a9a', top: '#7a8a9a', bottom: '#3a3a4a', shoes: '#3a3a3a', garment: 'coat', camera: '#2a2a30', backpack: '#6a5a4a', photoPose: true },
+    photo: true,
+    fixed: true,
+    wander: 0,
+    leaves: false,
+    onedari: { base: 0.4, perTp: 0.01 },
+  },
+  // スカイツリーの ふもとの キッチンカーの 人（地図の 小物 yataiTaiyaki・yataiSoftcream の 前に 立つ）。たいやき・ソフトクリームを くれる
+  taiyakiya: {
+    kind: 'human',
+    durability: 3,
+    tp: 10,
+    drops: { item: 'taiyaki', count: 3 },
+    shop: 'taiyaki',
+    motion: 'stomp',
+    period: 1.6,
+    legs: [{ x: -16, y: 0, r: 7 }, { x: 16, y: 0, r: 7 }],
+    look: { skin: '#e8b890', hair: '#2a2a30', male: true, hat: 'band', bandColor: '#f6f2ea', top: '#f6f2ea', apron: '#f0a040', apronLen: 'thigh', bottom: '#3a3a4a', shoes: '#3a2a20', garment: 'apron' }, // キッチンカーと 同じ オレンジの エプロン
+    onedari: { base: 0.5, perTp: 0.01 },
+  },
+  softcreamya: {
+    kind: 'human',
+    durability: 3,
+    tp: 10,
+    drops: { item: 'softcream', count: 3 },
+    shop: 'softcream',
+    motion: 'stomp',
+    period: 1.8,
+    legs: [{ x: -16, y: 0, r: 7 }, { x: 16, y: 0, r: 7 }],
+    look: { skin: '#f2c9a0', hair: '#6a4a30', ponytail: true, hat: 'cap', capColor: '#e890b0', top: '#f6f2ea', apron: '#e890b0', apronLen: 'thigh', bottom: '#3a3a4a', shoes: '#f6f2ea', garment: 'apron' }, // キッチンカーと 同じ ピンクの ぼうしと エプロン
+    onedari: { base: 0.5, perTp: 0.01 },
+  },
   // 店番の ロボット：ロボットの 店の 前に 立つ（fixed）。カシャン カシャンと 足ぶみ。おねだりは できない・1回 メロメロに したら おわり
   robo: {
     kind: 'animal',
