@@ -1,6 +1,7 @@
 // スカイツリーの てんぼうだい（かくしステージ skytree の 入口に ふれると。2026-12-23・24 ユーザー）
 // エレベーターで のぼる → まどの 外を ぐるっと 見わたせる（← → か ゆびで よこに。360度 つながっている）。
 // 見どころ（SPOTS）を おす（キーは まん中の ものを けってい）と、そこを まん中へ よせて ウィルニャが ひとこと（2026-12-24 ストーリー班：クリックしたら しゃべる）。
+// まだ 聞いていない 見どころの 上に「…」の ふきだし（聞いたら きえる）。
 // ぐるっと 1しゅう 見わたすと 国技館（みどりの やね）へ 向きを よせて 目じるしを 出す。そのあと 国技館を おすと「ファクタの けはい」→ 白く ひかって ワープ → つぎの ステージ（stage.next：どすこい よこづな）。
 // 目じるしが 出てからも ほかの 見どころを おせば ふつうに しゃべる。1しゅう する まえに 国技館を おしたときは「なんだろう」と 言うだけ。
 // ↓ か「したを 見る」で ガラスの 床から ま下の まち。
@@ -45,6 +46,27 @@ export const SPOTS = [
 ];
 
 const wrap = (d) => d - Math.round(d); // -0.5〜0.5
+const riverY = (a) => 86 + Math.round(6 * Math.sin(a * Math.PI * 2 * 3) + 3 * Math.sin(a * Math.PI * 2 * 5 + 1)); // art/skytree.js と 同じ
+
+// 見どころの 絵の てっぺんの 画面の y（art/skytree.js の 絵に あわせる）。ひこうきは うごくので x も
+const TOPS = {
+  tsukuba: () => 44, umi: () => 52, rainbow: () => 46, fuji: () => 35, shinjuku: () => 30, dome: () => 69,
+  kokugikan: () => riverY(0.631) + 1, ueno: () => riverY(0.77) - 21, asakusa: () => riverY(0.812) - 13,
+  hikouki: (t) => { const k = (t * 0.05) % 1; return { a: 0.51 + k * 0.02, y: 12 + Math.round(k * 30) }; },
+};
+export function spotPos(sp, t) {
+  const v = TOPS[sp.id](t);
+  return typeof v === 'number' ? { a: sp.a, y: v } : v;
+}
+
+// ウィルニャが しゃべる 見どころの 目じるし：「…」の ふきだし（2コマで 上下。x：まん中、by：絵の てっぺん。2026-12-24 ユーザー：A案）
+export function drawSpotHint(ctx, x, by, now) {
+  const R = (a, b, w, h, c) => { ctx.fillStyle = c; ctx.fillRect(a, b, w, h); };
+  const y = by - 12 - (Math.floor(now * 3) % 2);
+  R(x - 6, y, 13, 8, UI.ink); R(x - 5, y + 1, 11, 6, '#ffffff');
+  for (const dx of [-3, 0, 3]) R(x + dx, y + 4, 1, 1, UI.ink);
+  R(x - 2, y + 8, 3, 1, UI.ink); R(x - 1, y + 7, 1, 1, '#ffffff'); R(x - 1, y + 9, 1, 1, UI.ink);
+}
 
 export class TenboScene {
   constructor(game, play) {
@@ -55,6 +77,7 @@ export class TenboScene {
     this.t = 0;
     this.now = 0;
     this.ang = START;
+    this.heard = new Set(); // ウィルニャが もう しゃべった 見どころ（目じるしを けす）
     this.bins = new Set(); // 見わたした 向き（まん中の 向きを BINS に わけた ばんごう）
     this.focus = false; // 1しゅう 見わたして 国技館に 目じるしが 出た
     this.again = (game.save.seenIntro ?? []).includes('tenbo'); // 2回目からは セリフを 短く
@@ -170,6 +193,7 @@ export class TenboScene {
       return;
     }
     audio.sfx('ui');
+    this.heard.add(s.id);
     this.speak(s.id === 'kokugikan' ? 'tenbo.spot.kokugikanEarly' : `tenbo.spot.${s.id}`, true, s.a);
   }
 
@@ -232,6 +256,7 @@ export class TenboScene {
           ctx.fillRect(W - 10 - i, my - i, 1, i * 2 + 2);
         }
       }
+      if (!this.floor) this.drawHints(ctx, W);
       if (this.focus && !this.floor) this.drawMark(ctx, W);
       if (this.say) drawVoiceBox(ctx, this.say.lines, { x: bx, y: H - h - 8, w, t: this.say.t, now: this.now, align: 'left' });
     } else if (this.phase === 'talk') {
@@ -241,6 +266,16 @@ export class TenboScene {
       const k = Math.min(1, this.t / WARP);
       ctx.fillStyle = `rgba(255,250,240,${k})`;
       ctx.fillRect(0, 0, W, H);
+    }
+  }
+
+  // まだ しゃべっていない 見どころの 目じるし（目じるしの 出た 国技館は drawMark）
+  drawHints(ctx, W) {
+    for (const sp of SPOTS) {
+      if (this.heard.has(sp.id) || (sp.id === 'kokugikan' && this.focus)) continue;
+      const p = spotPos(sp, this.now);
+      const x = Math.round(W / 2 + wrap(p.a - this.ang) * this.PW);
+      if (x > -10 && x < W + 10) drawSpotHint(ctx, x, p.y, this.now);
     }
   }
 
