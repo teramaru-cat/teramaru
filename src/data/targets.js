@@ -1332,7 +1332,8 @@ export const TARGETS = {
     drops: null,
     motion: 'stomp',
     period: 1.2,
-    legs: [{ x: -18, y: 0, r: 8 }, { x: 18, y: 0, r: 8 }], // 街の 足の まん中（x=4・10、まん中 7 から ±3）× てらまりんぐの 6ピクセル
+    legs: [{ x: -12, y: 0, r: 6 }, { x: 12, y: 0, r: 6 }], // 街の 足の まん中（x=4・10、まん中 7 から ±3）× てらまりんぐの 4ピクセル
+    ringDrop: 20, // てらまりんぐの 地面を 下げる（背が 高いので 頭が 時計の わくに かからないように）
     look: { type: 'robo' }, // 絵は art/akiba.js（drawRobo）
     fixed: true,
     leaves: false,

@@ -281,8 +281,8 @@ export const makeRobo = () => [roboRender(1, {}), roboRender(1, { step: true })]
 // かまって：[ふだん, なでなで（目を ^ に）]
 export const makeRoboHD = () => [roboRender(3, {}), roboRender(3, { happy: true })].map((c) => Object.assign(c, { hd: true }));
 
-// てらまりんぐ画面：街の 1ドットが 6ピクセル（半分の こまかさ S=3 で 作って 2倍）。足は 1本ずつ（足ぶみで 上がる）
-const RU = 3;
+// てらまりんぐ画面：街の 1ドットが 4ピクセル（半分の こまかさ S=2 で 作って 2倍。地面を ringDrop で 下げて、頭の てっぺんが 時計より 下に くる）。足は 1本ずつ（足ぶみで 上がる）
+const RU = 2;
 const roboRing = {};
 // 1本の 足（x：画面の 足の まん中、y：地面、lift：上げた 高さ）。左足の 絵を 左右 どちらにも 使う
 export function drawRoboLeg(ctx, leg, x, y, lift) {
