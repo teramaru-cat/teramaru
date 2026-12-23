@@ -173,8 +173,10 @@ export default {
   },
   tenbo: {
     up: 'Going up in the elevator, nya…',
-    startKey: ['So high, nya~! You can see all of Tokyo.', 'Look around with ← →, nya.', 'Press ↓ to look at your feet, too.'],
-    startTouch: ['So high, nya~! You can see all of Tokyo.', 'Slide your finger to look around, nya.', 'The top button lets you look down, too.'],
+    startKey: ['So high, nya~! Look around with ← →.', "Press confirm and I'll tell you what's in the middle.", 'Press ↓ to look at your feet, too.'],
+    startTouch: ['So high, nya~! Slide to look around.', "Tap anything and I'll tell you about it.", 'The top button lets you look down, too.'],
+    focusKey: ["We've looked all around… huh?", "That green roof by the river…", 'Center it and press confirm, nya.'],
+    focusTouch: ["We've looked all around… huh?", "That green roof by the river…", 'Try tapping it, nya.'],
     floorBtn: 'Look down',
     backBtn: 'Back',
     floor: ['The floor here is glass, nya!', 'You can see the town right below…', "It's a little scary~"],

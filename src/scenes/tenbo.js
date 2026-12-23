@@ -1,8 +1,9 @@
 // スカイツリーの てんぼうだい（かくしステージ skytree の 入口に ふれると。2026-12-23・24 ユーザー）
 // エレベーターで のぼる → まどの 外を ぐるっと 見わたせる（← → か ゆびで よこに。360度 つながっている）。
-// 見どころ（SPOTS）が まん中に くると 少し 止まって ウィルニャが ひとこと。↓ か「したを 見る」で ガラスの 床から ま下の まち。
-// 富士山を 見たあとで 国技館（みどりの やね）が まん中に くると「ファクタの けはい」→ 白く ひかって ワープ → つぎの ステージ（stage.next：どすこい よこづな）。
-// 富士山より 先に 国技館を 見たときは「なんだろう」と 言うだけ（2026-12-24 ユーザー：上ってから 少し くるくる 見渡したい・富士山が 見えるにゃ）。
+// 見どころ（SPOTS）を おす（キーは まん中の ものを けってい）と、そこを まん中へ よせて ウィルニャが ひとこと（2026-12-24 ストーリー班：クリックしたら しゃべる）。
+// ぐるっと 1しゅう 見わたすと 国技館（みどりの やね）へ 向きを よせて 目じるしを 出す。そのあと 国技館を おすと「ファクタの けはい」→ 白く ひかって ワープ → つぎの ステージ（stage.next：どすこい よこづな）。
+// 目じるしが 出てからも ほかの 見どころを おせば ふつうに しゃべる。1しゅう する まえに 国技館を おしたときは「なんだろう」と 言うだけ。
+// ↓ か「したを 見る」で ガラスの 床から ま下の まち。
 // ながめの 絵は ヴィジュアル班：SPR.tenbo.drawPano(ctx, W, H, t, ang, PW) が あれば それ（ang：まん中の 向き 0〜1、北から 時計まわり。PW：1しゅうの はば）。
 // ない ときは かりの ベタぬり。まどの わく・てすりは 見わたしても 動かない。てらまるは しゃべらない。セリフは i18n の tenbo
 
@@ -21,7 +22,9 @@ const UP = 1.4; // のぼる 秒数
 const WARP = 0.9; // ワープの 白い ひかりの 秒数
 const TURN = 0.16; // ← → で まわる はやさ（1秒で 何しゅう）
 const START = 0.25; // さいしょに むいている 向き（東）
-const NEAR = 0.012; // 見どころが まん中に きた と みなす ずれ（しゅう。見どころが ちかいので せまく）
+const NEAR = 0.03; // けってい（キー）で まん中の 見どころを えらぶ ずれ（しゅう）
+const TAPR = 0.035; // おした ところから 見どころを えらぶ ずれ（しゅう。画面の はばの 14%）
+const BINS = 24; // 1しゅう 見わたしたかを 向きを 24に わけて しらべる
 const HOLD = 1.2; // ひとことを 出しきってから また まわれるまでの 秒数（コメントの あいだは 少し 止まる。2026-12-24 ユーザー）
 
 // 見どころ：a は 向き（北が 0、時計まわり）。スカイツリーから 見た だいたいの 方角
@@ -52,7 +55,8 @@ export class TenboScene {
     this.t = 0;
     this.now = 0;
     this.ang = START;
-    this.seen = new Set();
+    this.bins = new Set(); // 見わたした 向き（まん中の 向きを BINS に わけた ばんごう）
+    this.focus = false; // 1しゅう 見わたして 国技館に 目じるしが 出た
     this.again = (game.save.seenIntro ?? []).includes('tenbo'); // 2回目からは セリフを 短く
     this.say = null; // いまの ひとこと { lines, t }（見わたしながら 読める）
     this.talk = null; // ファクタの セリフ（けっていで すすむ）{ pages, i, t }
@@ -109,50 +113,64 @@ export class TenboScene {
       if (this.say && Math.floor((this.say.t - dt) * 18) < Math.floor(this.say.t * 18) && shownChars(this.say.t) <= totalChars(this.say.lines)) audio.sfx('voice');
       return;
     }
-    // ひとことの あいだは 止まる（読みおわって HOLD 秒 たったら また まわれる）
+    // ゆびや マウス：よこに ひっぱると まわる。うごかさずに はなすと「おした」
+    for (const p of input.fresh()) { p.role = 'tenbo'; p.data.lx = p.x; p.data.far = 0; p.data.t0 = this.now; }
+    let tapAt = null; // おした 向き
+    for (const p of input.withRole('tenbo')) {
+      p.data.far = Math.max(p.data.far, Math.abs(p.x - p.sx) + Math.abs(p.y - p.sy));
+      if (p.up && p.data.far < 6 && this.now - p.data.t0 < 0.6) tapAt = this.ang + (p.sx - screen.W / 2) / this.PW;
+    }
+    let pick = tapAt !== null ? this.spotNear(tapAt, TAPR) : null;
+    if (tapAt === null && input.hit(KEY.confirm)) pick = this.spotNear(this.ang, NEAR);
+    if (pick) { this.choose(pick); if (this.phase !== 'look') return; }
+    if (this.say && Math.floor((this.say.t - dt) * 18) < Math.floor(this.say.t * 18) && shownChars(this.say.t) > 0 && shownChars(this.say.t) <= totalChars(this.say.lines)) audio.sfx('voice');
+    // ひとことの あいだは 止まる（読みおわって HOLD 秒 たったら また まわれる）。その 見どころを まん中へ すっと よせる
     const busy = this.say?.stop && this.say.t < typeTime(this.say.lines) + HOLD;
     if (busy) {
       if (this.say.a !== null) { this.ang += wrap(this.say.a - this.ang) * Math.min(1, dt * 5); this.ang -= Math.floor(this.ang); }
-      for (const p of input.fresh()) { p.role = 'tenbo'; p.data.lx = p.x; }
       for (const p of input.withRole('tenbo')) p.data.lx = p.x;
-      if (Math.floor((this.say.t - dt) * 18) < Math.floor(this.say.t * 18) && shownChars(this.say.t) <= totalChars(this.say.lines)) audio.sfx('voice');
       return;
     }
     // ← → で まわる
     const k = (input.down(KEY.right) ? 1 : 0) - (input.down(KEY.left) ? 1 : 0);
     this.ang += k * TURN * dt;
-    // ゆびや マウスで よこに ひっぱる（けしきを つかんで うごかす）
-    for (const p of input.fresh()) { p.role = 'tenbo'; p.data.lx = p.x; }
     for (const p of input.withRole('tenbo')) {
       this.ang -= (p.x - p.data.lx) / this.PW;
       p.data.lx = p.x;
     }
     this.ang -= Math.floor(this.ang);
-    if (this.say && shownChars(this.say.t) > 0 && Math.floor((this.say.t - dt) * 18) < Math.floor(this.say.t * 18) && shownChars(this.say.t) <= totalChars(this.say.lines)) audio.sfx('voice');
-    // まん中に きた 見どころ
-    let s = null; // いちばん まん中に ちかい 見どころ
-    for (const sp of SPOTS) {
-      const d = Math.abs(wrap(sp.a - this.ang));
-      if (d < NEAR && (!s || d < Math.abs(wrap(s.a - this.ang)))) s = sp;
+    // 1しゅう 見わたしたら 国技館へ 向きを よせて 目じるし
+    this.bins.add(Math.floor(this.ang * BINS) % BINS);
+    if (!this.focus && this.bins.size >= BINS) {
+      this.focus = true;
+      audio.sfx('ui');
+      this.speak(input.lastDevice === 'keyboard' ? 'tenbo.focusKey' : 'tenbo.focusTouch', true, SPOTS.find((sp) => sp.id === 'kokugikan').a);
     }
-    if (!s) return;
-    if (s.id === 'kokugikan') {
-      if (this.seen.has('fuji')) {
-        this.phase = 'talk';
-        this.t = 0;
-        this.say = null;
-        input.releaseAll();
-        this.talk = { pages: tr(this.again ? 'tenbo.short' : 'tenbo.lines'), i: 0, t: 0 };
-        audio.sfx('ui');
-      } else if (!this.seen.has('kokugikanEarly')) {
-        this.seen.add('kokugikanEarly');
-        this.speak('tenbo.spot.kokugikanEarly', true, s.a);
-      }
+  }
+
+  // 向き a に いちばん ちかい 見どころ（r しゅう いない）
+  spotNear(a, r) {
+    let s = null;
+    for (const sp of SPOTS) {
+      const d = Math.abs(wrap(sp.a - a));
+      if (d < r && (!s || d < Math.abs(wrap(s.a - a)))) s = sp;
+    }
+    return s;
+  }
+
+  // 見どころを おした：ひとこと。目じるしの 出た 国技館なら ファクタの セリフ → ワープ
+  choose(s) {
+    if (s.id === 'kokugikan' && this.focus) {
+      this.phase = 'talk';
+      this.t = 0;
+      this.say = null;
+      input.releaseAll();
+      this.talk = { pages: tr(this.again ? 'tenbo.short' : 'tenbo.lines'), i: 0, t: 0 };
+      audio.sfx('ui');
       return;
     }
-    if (this.seen.has(s.id)) return;
-    this.seen.add(s.id);
-    this.speak(`tenbo.spot.${s.id}`, true, s.a);
+    audio.sfx('ui');
+    this.speak(s.id === 'kokugikan' ? 'tenbo.spot.kokugikanEarly' : `tenbo.spot.${s.id}`, true, s.a);
   }
 
   updateTalk(dt) {
@@ -214,14 +232,33 @@ export class TenboScene {
           ctx.fillRect(W - 10 - i, my - i, 1, i * 2 + 2);
         }
       }
+      if (this.focus && !this.floor) this.drawMark(ctx, W);
       if (this.say) drawVoiceBox(ctx, this.say.lines, { x: bx, y: H - h - 8, w, t: this.say.t, now: this.now, align: 'left' });
     } else if (this.phase === 'talk') {
+      this.drawMark(ctx, W);
       drawVoiceBox(ctx, this.talk.pages[this.talk.i], { x: bx, y: H - h - 8, w, t: this.talk.t, now: this.now, align: 'left', more: true });
     } else {
       const k = Math.min(1, this.t / WARP);
       ctx.fillStyle = `rgba(255,250,240,${k})`;
       ctx.fillRect(0, 0, W, H);
     }
+  }
+
+  // 国技館の 上の 目じるし（きいろい 下むきの 三角。2コマで 上下に はねる）
+  drawMark(ctx, W) {
+    const a = SPOTS.find((sp) => sp.id === 'kokugikan').a;
+    const x = Math.round(W / 2 + wrap(a - this.ang) * this.PW);
+    if (x < -10 || x > W + 10) return;
+    // 国技館の やねの てっぺん（art/skytree.js の riverY(a) + 14 - 13 と 同じ たかさ）
+    const top = 86 + Math.round(6 * Math.sin(a * Math.PI * 2 * 3) + 3 * Math.sin(a * Math.PI * 2 * 5 + 1)) + 1;
+    const y = top - 9 - (Math.floor(this.now * 3) % 2 ? 2 : 0); // 先が やねの 3ドット上（高いと 東京タワーを さして 見える）
+    for (let i = 0; i < 6; i++) {
+      ctx.fillStyle = UI.ink;
+      ctx.fillRect(x - 6 + i, y + i, 13 - i * 2, 1);
+      if (i < 5) { ctx.fillStyle = '#f8d040'; ctx.fillRect(x - 5 + i, y + i, 11 - i * 2, 1); }
+    }
+    ctx.fillStyle = UI.ink;
+    ctx.fillRect(x - 6, y - 1, 13, 1);
   }
 
   // かりの ガラスの 床（ベタぬり）：ま上から 見た まち
