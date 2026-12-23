@@ -15,7 +15,7 @@ import { PlayScene } from './scenes/play.js';
 import { StageSelectScene } from './scenes/stageselect.js';
 import { ShopScene } from './scenes/shop.js';
 import { ArchiveScene } from './scenes/archive.js';
-import { isReady } from './data/areas.js';
+import { isReady, STAGES } from './data/areas.js';
 import { setLang, detectLang, onLangChange, tr } from './i18n/index.js';
 
 const STEP = 1 / 60;
@@ -30,6 +30,8 @@ const game = {
   fps: 0,
   alpha: 0, // 前回の更新から次の更新までの割合（描画の補間用）
   startPlay(stageId) { this.scenes.replace(new PlayScene(this, stageId)); },
+  // ステージ選択から 入る：まえに あそぶ ところ（prelude。よこづなの まえの スカイツリー）が あれば そこから
+  startStage(stageId) { this.startPlay(STAGES[stageId]?.prelude ?? stageId); },
   toTitle() { this.scenes.replace(new TitleScene(this)); },
   toStageSelect() { this.scenes.replace(new StageSelectScene(this)); },
   toShop() { this.scenes.replace(new ShopScene(this)); },

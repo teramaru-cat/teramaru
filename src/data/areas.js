@@ -31,6 +31,7 @@ import { YUKIGUNI } from './maps/yukiguni.js';
 import { KUIDAORE } from './maps/kuidaore.js';
 import { UMIBE } from './maps/umibe.js';
 import { DOHYO } from './maps/dohyo.js';
+import { SKYTREE } from './maps/skytree.js';
 import { tr } from '../i18n/index.js';
 
 // しくみ（ステージごとに、オン・オフや数を変える）
@@ -205,10 +206,13 @@ export const AREAS = [
       {
         id: 'yokozuna',
         boss: 'yokozuna',
-        // どすこい よこづな（game/yokozuna.js）：スカイツリーで 少し あそんで「のぼろう」→ 上から 国技館が 見えて「ファクタの けはい」→ ワープ（これから）。
+        // どすこい よこづな（game/yokozuna.js）：ステージ選択から 入ると、まず スカイツリーの ふもと（prelude：かくしステージ skytree）で 少し あそんで
+        // 入口から「のぼろう」→ てんぼうだいから 国技館が 見えて「ファクタの けはい」→ ワープ（scenes/tenbo.js）→ ここ。
+        // やりなおし（けっか・ポーズの もういちど）は 土俵から
         //：すもうの かいじょうで 大きな おすもうさんと。はじめの セリフの あと すぐ てらまりんぐ画面（土俵）。
         // 土俵から 出たら「おしだし」で まけ（1回で。2026-12-14 ユーザー）。しこで すべる。ハートが 半分で ほんき（つっぱり）。
         // はじめての つっぱりを 見たあと てらまるパンチを おぼえる。お水・ご飯・ほかの猫は なし（ずっと 土俵の 上）
+        prelude: 'skytree',
         map: DOHYO,
         targets: {},
         rules: { water: false, food: false, fever: false, scratch: false, onedari: false, voice: false },
@@ -283,6 +287,21 @@ STAGES.renshu = {
   area: AREAS[AREAS.length - 1],
   areaNo: AREAS.length - 1,
   get name() { return tr('stage.renshu'); },
+};
+
+// スカイツリーの ふもと（どすこい よこづなの まえ。ステージ選択には 出ない。時間なし・点なし。
+// 入口（地図の gate）に ふれると てんぼうだいへ のぼって、そのまま よこづなへ ワープ。2026-12-23 ユーザー）
+STAGES.skytree = {
+  id: 'skytree',
+  next: 'yokozuna',
+  map: SKYTREE,
+  targets: { kankokyaku: 2, kankokyakuB: 1, cameraman: 1, cameramanB: 1, traveler: 1, family: 2, child: 2, salaryman: 2, student: 2, studentB: 1 },
+  rules: { ...RULES, fever: true, voice: true, timer: false },
+  intro: ['skytree'],
+  area: STAGES.yokozuna.area,
+  areaNo: STAGES.yokozuna.areaNo,
+  get name() { return tr('stage.skytree'); },
+  get label() { return STAGES.yokozuna.label; },
 };
 
 export const FIRST_STAGE = 'home'; // 最初のステージ（チュートリアル）

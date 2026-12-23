@@ -56,7 +56,7 @@ export class StageSelectScene {
   choose(id) {
     if (this.isOpen(id)) {
       audio.sfx('ui');
-      this.game.startPlay(id);
+      this.game.startStage(id);
     } else {
       audio.sfx('no');
       this.shake = 0.3;

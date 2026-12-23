@@ -23,6 +23,7 @@ import { liveScore } from '../game/score.js';
 import { RingingScene } from './ringing.js';
 import { KamatteScene } from './kamatte.js';
 import { CraneScene } from './crane.js';
+import { TenboScene } from './tenbo.js';
 import { audio } from '../core/audio.js';
 import { ResultScene } from './result.js';
 import { PauseScene } from './pause.js';
@@ -366,6 +367,7 @@ export class PlayScene {
     this.checkFinds(dt);
     if (this.checkCrane()) return; // あきはばらの クレーンゲーム
     this.checkGacha(); // あきはばらの ガチャガチャ
+    if (this.checkGate()) return; // スカイツリーの 入口
 
     // ねこずきの人：トイレフィーバー中は さわるだけで メロメロ。ふだんは つかまると なでられて しばらく 動けない
     if (this.state.toilet > 0) {
@@ -466,6 +468,29 @@ export class PlayScene {
     this.cat.stop();
     this.game.scenes.push(new CraneScene(this.game, this, p));
     return true;
+  }
+
+  // スカイツリーの 入口（地図の gate）：ふれたら てんぼうだいへ のぼる（scenes/tenbo.js）→ そのまま つぎの ステージ（よこづな）へ
+  checkGate() {
+    const g = this.town.stage.gate;
+    if (!g || !this.stage.next || this.intro) return false;
+    if (Math.hypot(this.cat.x - g.x, this.cat.y - g.y) > g.r) return false;
+    this.cat.stop();
+    audio.sfx('ui');
+    this.game.scenes.push(new TenboScene(this.game, this));
+    return true;
+  }
+
+  // 入口の 上の「のぼる ↑」（ゆっくり 上下）
+  drawGate(ctx, cx, cy) {
+    const g = this.town.stage.gate;
+    if (!g || !this.stage.next) return;
+    const bob = Math.floor(this.t * 2) % 2;
+    const x = Math.round(g.x - cx);
+    const y = Math.round(g.y - cy) - 30 - bob;
+    drawText(ctx, tr('skytree.gate'), x, y, { font: 'small', color: UI.orangeD, outline: UI.white, align: 'center' });
+    ctx.fillStyle = UI.orangeD;
+    for (let i = 0; i < 4; i++) ctx.fillRect(x - i, y + 12 + i, i * 2 + 1, 1); // ▼
   }
 
   // あきはばらの ガチャガチャ（地図の gacha）：ふれたら 1回 まわす。1だい 1回。カプセルから あめか TP
@@ -1422,6 +1447,7 @@ export class PlayScene {
     ctx.translate(-cx, -cy);
     this.fx.draw(ctx);
     ctx.restore();
+    this.drawGate(ctx, cx, cy);
 
     if (this.bubble > 0) this.drawBubble(ctx, cx, cy);
     if (this.aim) this.drawAim(ctx, cx, cy);
