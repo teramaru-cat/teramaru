@@ -63,7 +63,7 @@ export class RingingScene {
     this.result = null;
     this.fx = new Effects();
     this.pauseBtn = new Button('pause', '', { icon: 'pause', pad: 6 });
-    this.ground = { blocked: (x, y) => y < TOP_LIMIT };
+    this.ground = { blocked: (x, y) => y < this.TOP };
     // おやぶんの 足ぶみ：wait（つぎまで）→ up（「おやおや！」足が 上がる）→ 下ろす
     this.big = this.def.bigStomp ? { state: 'wait', t: BAL.oyabun.stompFirst, leg: null } : null;
     this.outWait = 0; // おやぶんの 足ぶみで アウト：少し 見せてから 街へ
@@ -77,6 +77,9 @@ export class RingingScene {
   }
 
   get gx() { return Math.round(screen.W / 2); }
+  // 足の 地面と てらまるが 入れない 上の はし。せの 高い 相手（ロボット）は ringDrop だけ 下げて 頭を 画面に おさめる
+  get GY() { return GROUND_Y + (this.def.ringDrop ?? 0); }
+  get TOP() { return TOP_LIMIT + (this.def.ringDrop ?? 0); }
 
   // 街で押していた指・キーはそのまま使えるようにする（入ってすぐ動ける）
   enter() {}
@@ -202,7 +205,7 @@ export class RingingScene {
       if (this.big?.leg === L) lift = this.bigLift();
       if (this.dohyo?.shiko.state === 'up' && this.dohyo.shiko.leg === L) lift = this.shikoLift();
       const nx = this.gx + L.base.x + bx + dx;
-      const ny = GROUND_Y + L.base.y + by;
+      const ny = this.GY + L.base.y + by;
       if (L.ready) {
         L.vx = (nx - L.x) / dt;
         L.vy = (ny - L.y) / dt;
@@ -238,7 +241,7 @@ export class RingingScene {
         const speed = Math.hypot(L.vx, L.vy);
         if ((speed > 12 || landed) && this.immune <= 0) this.hit(dx / d, dy / d, landed);
         c.x = L.x + (dx / d) * min;
-        c.y = Math.max(TOP_LIMIT, L.y + (dy / d) * min);
+        c.y = Math.max(this.TOP, L.y + (dy / d) * min);
       } else if (landed && d < min + 4 && this.immune <= 0) {
         this.hit(dx / d, dy / d, true);
       }
@@ -264,7 +267,7 @@ export class RingingScene {
     most.credit = Math.max(0, (most.credit ?? 0) - BAL.ring.hitPenalty);
     this.gauge = this.legs.reduce((s, l) => s + (l.credit ?? 0), 0);
     this.cat.x += nx * 8;
-    this.cat.y = Math.max(TOP_LIMIT, this.cat.y + ny * 8);
+    this.cat.y = Math.max(this.TOP, this.cat.y + ny * 8);
     this.fx.add(new PopText(this.cat.x, this.cat.y - 44, stomped ? tr('ring.stomp') : tr('ring.bump'), UI.red));
     audio.sfx('hit');
     audio.buzz(40);
@@ -284,7 +287,7 @@ export class RingingScene {
       g.leg = Math.random() < 0.7 ? near : pick(legs);
       g.state = 'up';
       g.t = B.stompWarn;
-      this.fx.add(new PopText(g.leg.x, GROUND_Y - 70, tr('oyabun.stompWarn'), UI.red, B.stompWarn));
+      this.fx.add(new PopText(g.leg.x, this.GY - 70, tr('oyabun.stompWarn'), UI.red, B.stompWarn));
       audio.sfx('warn');
       return false;
     }
@@ -351,7 +354,7 @@ export class RingingScene {
     // すべり（しこ・つっぱりで おされた いきおい。だんだん 止まる）
     if (D.slide.x || D.slide.y) {
       c.x += D.slide.x * dt;
-      c.y = Math.max(TOP_LIMIT, c.y + D.slide.y * dt);
+      c.y = Math.max(this.TOP, c.y + D.slide.y * dt);
       const k = Math.exp(-Y.slideStop * dt);
       D.slide.x *= k;
       D.slide.y *= k;
@@ -397,7 +400,7 @@ export class RingingScene {
       g.leg = Math.random() < 0.6 ? this.nearLeg() : pick(this.legs);
       g.state = 'up';
       g.t = Y.shikoWarn;
-      this.fx.add(new PopText(g.leg.x, GROUND_Y - 70, tr('yokozuna.shiko'), UI.red, Y.shikoWarn));
+      this.fx.add(new PopText(g.leg.x, this.GY - 70, tr('yokozuna.shiko'), UI.red, Y.shikoWarn));
       audio.sfx('warn');
       return;
     }
@@ -413,7 +416,7 @@ export class RingingScene {
     g.t = this.shikoNext();
     audio.sfx('hit');
     audio.buzz(30);
-    this.fx.add(new PopText(L.x, GROUND_Y - 40, tr('yokozuna.zushin'), UI.orangeD, 0.8));
+    this.fx.add(new PopText(L.x, this.GY - 40, tr('yokozuna.zushin'), UI.orangeD, 0.8));
     const near = this.inShiko(L);
     const dx = this.cat.x - L.x;
     const dy = this.cat.y - L.y;
@@ -443,7 +446,7 @@ export class RingingScene {
       if (D.tsuT > 0) return;
       const [rx] = Y.dohyo;
       D.tsu = { state: 'warn', t: Y.tsuppariWarn, x: Math.max(this.gx - rx + 40, Math.min(this.gx + rx - 40, c.x)) };
-      this.fx.add(new PopText(D.tsu.x, GROUND_Y - 70, tr('yokozuna.tsuppari'), UI.red, Y.tsuppariWarn));
+      this.fx.add(new PopText(D.tsu.x, this.GY - 70, tr('yokozuna.tsuppari'), UI.red, Y.tsuppariWarn));
       audio.sfx('warn');
       return;
     }
@@ -528,7 +531,7 @@ export class RingingScene {
       this.big.t = Math.max(this.big.t, P.wobble + 0.5);
     }
     for (const o of this.legs) o.lift = o.prevLift = 0;
-    this.fx.add(new PopText(L.x, GROUND_Y - 48, tr('ring.wobble'), UI.pink, 1.2)); // かわいすぎて「きゅん！」
+    this.fx.add(new PopText(L.x, this.GY - 48, tr('ring.wobble'), UI.pink, 1.2)); // かわいすぎて「きゅん！」
   }
 
   // 必殺技の 文字：画面の 上の ほうに「てらまるパンチ！！」（てらまるに かぶらない よう 上に、トイレフィーバーより ひかえめに。2026-12-14 ユーザー）
@@ -590,7 +593,7 @@ export class RingingScene {
       const x0 = Math.round(D.tsu.x - w / 2);
       if (D.tsu.state === 'warn') {
         ctx.fillStyle = blink ? 'rgba(224,72,72,0.22)' : 'rgba(224,72,72,0.12)';
-        ctx.fillRect(x0, TOP_LIMIT, w, screen.H - TOP_LIMIT);
+        ctx.fillRect(x0, this.TOP, w, screen.H - this.TOP);
       }
     }
   }
@@ -693,7 +696,7 @@ export class RingingScene {
     const n = Math.max(3, Math.min(12, tp));
     for (let i = 0; i < n; i++) {
       const v = Math.floor(tp / n) + (i < tp % n ? 1 : 0);
-      this.fx.add(heartAbsorb(mid + (Math.random() - 0.5) * 50, GROUND_Y - 30 - Math.random() * 20, () => this.catCenter(), () => {
+      this.fx.add(heartAbsorb(mid + (Math.random() - 0.5) * 50, this.GY - 30 - Math.random() * 20, () => this.catCenter(), () => {
         if (v > 0) {
           play.addTp(v);
           this.fx.add(new PopText(this.cat.x + (Math.random() - 0.5) * 16, this.cat.y - 42, `+${v}TP`, UI.pink, 0.7));
@@ -712,7 +715,7 @@ export class RingingScene {
           img: SPR.food[item] ?? SPR.food.candy,
           scale: BAL.ring.zoom,
           x: mid + (Math.random() - 0.5) * 20,
-          y: GROUND_Y + 8,
+          y: this.GY + 8,
           vx: Math.cos(a) * v,
           vy: Math.sin(a) * v * 0.5,
           floor: 0,
@@ -746,7 +749,7 @@ export class RingingScene {
       ctx.fillStyle = '#d8c8a8'; // 街の外が見えても黒くならないように
       ctx.fillRect(0, 0, W, H);
       ctx.save();
-      ctx.translate(ts.x + (this.gx - ts.x) * e, ts.y + (GROUND_Y - ts.y) * e);
+      ctx.translate(ts.x + (this.gx - ts.x) * e, ts.y + (this.GY - ts.y) * e);
       ctx.scale(z, z);
       ctx.translate(-ts.x, -ts.y);
       this.play.drawWorld(ctx);
@@ -780,13 +783,13 @@ export class RingingScene {
     const sw = W / Z;
     const sh = H / Z;
     const sx = Math.round(Math.max(0, Math.min(town.w - sw, this.target.x - this.gx / Z)));
-    const sy = Math.round(Math.max(0, Math.min(town.h - sh, this.target.y - GROUND_Y / Z)));
+    const sy = Math.round(Math.max(0, Math.min(town.h - sh, this.target.y - this.GY / Z)));
     ctx.drawImage(town.groundImage, sx, sy, sw, sh, 0, 0, W, H);
     if (this.dohyo) this.drawDohyo(ctx);
     // 人の体の影（ここに立っている感じを出す）
     const bx = Math.round((this.gx + this.bx) / 2) * 2;
     ctx.fillStyle = 'rgba(40,30,20,0.18)';
-    for (const [hw, hy] of [[30, -2], [36, 0], [38, 2], [36, 4], [30, 6]]) ctx.fillRect(bx - hw, GROUND_Y + this.by - 4 + hy, hw * 2, 2);
+    for (const [hw, hy] of [[30, -2], [36, 0], [38, 2], [36, 4], [30, 6]]) ctx.fillRect(bx - hw, this.GY + this.by - 4 + hy, hw * 2, 2);
 
     // 足のまわりの輪：回った分だけ点が光る
     for (const L of this.legs) this.drawRing(ctx, L);
@@ -816,7 +819,7 @@ export class RingingScene {
     items.push({ y: this.cat.y, draw: () => this.drawCat(ctx) });
     items.sort((a, b) => a.y - b.y);
     for (const it of items) it.draw();
-    drawGarment(ctx, look, this.gx + (this.def.bodyX ?? 0), this.bx, this.by, GROUND_Y);
+    drawGarment(ctx, look, this.gx + (this.def.bodyX ?? 0), this.bx, this.by, this.GY);
     // 鼻の 手前に いる ときは、体の 絵（鼻）より 手前に てらまるを かきなおす
     const trunk = this.legs.find((L) => L.base.trunk);
     if (trunk && this.cat.y > trunk.y && Math.abs(this.cat.x - trunk.x) < 40) this.drawCat(ctx);
