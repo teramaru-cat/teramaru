@@ -1644,19 +1644,21 @@ FOOD_ROWS.softcream = {
   pal: { o: INK, w: '#fbf8f0', s: '#e0d6c0', c: '#e4ac64', d: '#c08440' },
 };
 
-// スカイツリー（ソラマチの 食べあるき）：たいやき（約15cm。左むきの 魚。目と うろこの もよう、右に しっぽ）
+// スカイツリー（ソラマチの 食べあるき）：たいやき（約15cm・1ドット 約1cm。左むきの 魚。上と 下の ひれの すじ・口の きれこみ・えら・うろこ・しっぽの すじ。
+// やけて ふくらんだ すじは こい 色。2026-12-24 ユーザー 案A）
 FOOD_ROWS.taiyaki = {
   rows: [
-    '...oooooo.....',
-    '..oyyyyyyo..oo',
-    '.oykyxyxyyooyo',
-    'oyyyyxyxyyyyyo',
-    'oyyyxyxyxyyyyo',
-    '.oyyyyyyyyooyo',
-    '..ooyyyyyo..oo',
-    '....ooooo.....',
+    '....oooooo......',
+    '..ooxyxyxyoo..oo',
+    '.oyyyyyyyyyyooxo',
+    'oyykyxyyxyyxyxyo',
+    '.oyyyxyyyxyyxyyo',
+    'oyyyyxyyxyyxyxyo',
+    '.oyyyyyyyyyyooxo',
+    '..ooyxyxyyoo..oo',
+    '....oooooo......',
   ],
-  pal: { o: INK, y: '#d8984a', x: '#b8763a', k: INK },
+  pal: { o: INK, y: '#e0a050', x: '#b0702e', k: INK },
 };
 
 // HUD の「ご飯」アイコン（猫のごはん皿）
