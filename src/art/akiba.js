@@ -223,6 +223,155 @@ export function drawTower(x, b, label, TILE = 16) {
   x.fillStyle = INK; x.fillRect(dx + 6, py + h - 14, 1, 14);
 }
 
+// ---- 電気街の 小さな 店（ロボット・メイドカフェ・パーツ・ジャンク・パソコン・アニメ）----
+// ふつうの 店の 形（平らな 屋上・2かいの 窓・1かいの 店先）に、店ごとの 店先を 描く。label は 店の 名前（i18n）
+export const AKIBA_SHOPS = ['robot', 'maidcafe', 'parts', 'junk', 'pc', 'anime'];
+export function drawAkibaShop(x, b, label, TILE = 16) {
+  const px = b.c * TILE, py = b.r * TILE, w = b.w * TILE, h = b.h * TILE;
+  const [R, B] = boxer(x);
+  R(px + 2, py + h, w, 3, 'rgba(40,30,20,0.22)'); // 影
+  // かべ・屋上の ふち
+  R(px, py, w, h, b.wall);
+  R(px, py, 1, h, shade(b.wall, -0.15)); R(px + w - 1, py, 1, h, shade(b.wall, -0.15));
+  R(px, py, w, 3, b.roof); R(px, py + 3, w, 1, shade(b.roof, -0.25));
+  const storeY = py + h - 28; // 1かいの 店先（高さ 28）
+  const win = (wx, wy, ww, wh, glass = '#a8d4e8') => { R(wx - 1, wy - 1, ww + 2, wh + 2, shade(b.wall, -0.4)); R(wx, wy, ww, wh, glass); R(wx + 1, wy + 1, 2, 1, '#e4f6fc'); };
+  const cx = px + Math.floor(w / 2);
+  const kind = b.sign;
+
+  if (kind === 'robot') {
+    // 上：こい 青の 大きな 看板（左に ロボットの 顔）・2かいは 横長の ガラス
+    B(px + 4, py + 6, w - 8, 18, '#24344e');
+    // 店番の ロボットと 同じ 顔（白い 頭・黒い まどに 水色の 目・アンテナ）
+    R(px + 15, py + 7, 1, 2, '#c2cad2'); R(px + 14, py + 7, 3, 1, '#5ad8f0');
+    B(px + 8, py + 9, 15, 13, '#eef2f6'); R(px + 7, py + 13, 1, 4, '#c2cad2'); R(px + 23, py + 13, 1, 4, '#c2cad2');
+    R(px + 10, py + 12, 11, 6, '#1e2a36'); R(px + 12, py + 14, 2, 2, '#5ad8f0'); R(px + 17, py + 14, 2, 2, '#5ad8f0');
+    drawText(x, label, px + 32, py + 9, { font: 'small', scale: 2, color: '#ffffff' });
+    for (let wx = px + 6; wx + 14 <= px + w - 4; wx += 18) win(wx, py + 30, 14, storeY - py - 34);
+    // 1かい：銀の ひさし・大きな ショーウィンドウに 小さな ロボットの ならび・自動ドア
+    R(px + 2, storeY, w - 4, 4, '#9aa6b2'); R(px + 2, storeY, w - 4, 1, '#c8d2dc'); R(px + 2, storeY + 3, w - 4, 1, '#6a7682');
+    B(px + 4, storeY + 6, w - 8, 22, '#cfeaf6');
+    R(px + 5, storeY + 22, w - 10, 2, '#e8eef4'); // 台
+    const bots = [];
+    for (let bx = px + 10; bx < px + w - 12; bx += 14) if (Math.abs(bx + 3 - cx) > 12) bots.push(bx);
+    bots.forEach((bx, i) => {
+      const col = ['#f6f2ea', '#f0c040', '#7ac8f0', '#f080a8'][i % 4];
+      R(bx + 1, storeY + 10, 1, 1, '#5a6a7a'); // アンテナ
+      B(bx - 1, storeY + 11, 7, 5, col); R(bx, storeY + 12, 5, 2, '#1e2a36'); R(bx + 1, storeY + 12, 1, 1, '#5ad8f0'); R(bx + 3, storeY + 12, 1, 1, '#5ad8f0');
+      B(bx, storeY + 16, 5, 5, col); R(bx + 1, storeY + 21, 1, 1, INK); R(bx + 3, storeY + 21, 1, 1, INK);
+    });
+    B(cx - 8, storeY + 8, 16, 20, '#b8dcec'); R(cx, storeY + 9, 1, 19, INK);
+  }
+
+  if (kind === 'maidcafe') {
+    // 上：レースの ふちの 看板（りょうはしに ハート）・2かいは ピンクの カーテンの 窓
+    const sw = Math.min(w - 16, textWidth(label, 'small') * 2 + 40);
+    const sx = cx - Math.floor(sw / 2);
+    B(sx, py + 6, sw, 18, WHITE);
+    for (let xx = sx + 1; xx < sx + sw - 1; xx += 2) { R(xx, py + 7, 1, 1, '#f0a0c0'); R(xx, py + 22, 1, 1, '#f0a0c0'); }
+    drawText(x, label, cx, py + 10, { font: 'small', scale: 2, color: '#e0508a', align: 'center' });
+    for (const hx of [sx + 5, sx + sw - 14]) heart(x, hx, py + 11, '#f06090');
+    for (let wx = px + 8; wx + 14 <= px + w - 6; wx += 20) {
+      win(wx, py + 30, 14, 12, '#fff0f6');
+      R(wx, py + 30, 14, 2, '#f8b8d0'); R(wx, py + 32, 3, 8, '#f8b8d0'); R(wx + 11, py + 32, 3, 8, '#f8b8d0');
+    }
+    // 1かい：まるい フリルの ひさし（ピンクと 白）・カーテンの まど・ハートの まどの ドア・黒板の たて看板
+    R(px + 2, storeY, w - 4, 5, b.awning);
+    for (let xx = px + 2; xx < px + w - 2; xx += 4) { R(xx, storeY + 5, 4, 1, b.awning); R(xx + 1, storeY + 6, 2, 1, b.awning); R(xx + 1, storeY + 2, 2, 1, WHITE); }
+    R(px + 2, storeY, w - 4, 1, shade(b.awning, -0.3));
+    for (const [wx, ww] of [[px + 6, cx - 14 - px - 6], [cx + 14, px + w - 6 - cx - 14]]) {
+      win(wx, storeY + 10, ww, 13, '#ffe4ee');
+      R(wx, storeY + 10, ww, 2, '#f8b8d0'); R(wx, storeY + 12, 3, 11, '#f8b8d0'); R(wx + ww - 3, storeY + 12, 3, 11, '#f8b8d0');
+      heart(x, wx + Math.floor(ww / 2) - 3, storeY + 15, '#f080a8');
+    }
+    B(cx - 7, storeY + 10, 14, 18, '#f8d8e4'); R(cx - 6, storeY + 11, 12, 1, '#e890b0');
+    heart(x, cx - 3, storeY + 14, '#f06090');
+    R(cx + 4, storeY + 19, 1, 2, '#f0d070');
+    // 黒板の たて看板（ドアの 右）
+    const kx = cx + 16;
+    R(kx + 1, storeY + 26, 1, 2, '#7a5236'); R(kx + 8, storeY + 26, 1, 2, '#7a5236');
+    B(kx, storeY + 16, 10, 11, '#2e4a3a'); R(kx + 2, storeY + 18, 6, 1, WHITE); R(kx + 2, storeY + 20, 4, 1, WHITE); heart(x, kx + 3, storeY + 22, '#f080a8');
+  }
+
+  if (kind === 'parts' || kind === 'junk') {
+    // 上：手書きの 看板（パーツは 緑、ジャンクは 黄色に 赤い 字）。2かいの 窓に 部品の はこ
+    const junk = kind === 'junk';
+    const sw = Math.min(w - 8, textWidth(label, 'small') * 2 + 12);
+    B(cx - Math.floor(sw / 2), py + 6, sw, 18, junk ? '#f8d850' : b.awning);
+    drawText(x, label, cx, py + 9, { font: 'small', scale: 2, color: junk ? '#d83030' : '#ffffff', align: 'center' });
+    for (let wx = px + 6; wx + 14 <= px + w - 4; wx += 20) if (storeY - py - 34 >= 6) win(wx, py + 30, 14, storeY - py - 34, '#d8d0c0');
+    // 1かい：しまの ひさし（ほかの 店と 同じ）の 下に、大きく 見える しなもの。
+    for (let xx = 2; xx < w - 2; xx++) { R(px + xx, storeY, 1, 6, Math.floor(xx / 4) % 2 ? '#ffffff' : b.awning); if (xx % 2 === 0) R(px + xx, storeY + 6, 1, 1, b.awning); }
+    R(px + 2, storeY, w - 4, 1, shade(b.awning, -0.3));
+    {
+      // ガラスの ショーケース（大きな 部品が ならぶ）と まん中の ひらいた 入口（くらい 中に カウンター）
+      for (const [gx, gw] of [[px + 4, cx - 11 - px - 4], [cx + 11, px + w - 4 - cx - 11]]) {
+        B(gx, storeY + 9, gw, 19, '#d8eef6');
+        R(gx + 1, storeY + 19, gw - 2, 1, '#a8b8c0'); // たな
+        const items = junk ? [monitor, keyboard, hdd, monitor] : [board, fan, coil, bulb, board];
+        let ix = gx + 3, k = gx;
+        for (;;) { const f = items[(k++ * 3) % items.length]; if (ix + ITEM_W.get(f) > gx + gw - 2) break; ix += f(R, B, ix, storeY + 19) + 3; }
+        for (let ix2 = gx + 3, kk = 0; ix2 + 14 < gx + gw; ix2 += 22, kk++) price(x, R, ix2, storeY + 20, junk);
+      }
+      R(cx - 10, storeY + 8, 20, 20, INK); R(cx - 9, storeY + 9, 18, 19, '#4a4038');
+      R(cx - 9, storeY + 21, 18, 7, '#8a7a60'); R(cx - 9, storeY + 21, 18, 1, '#a8987a'); // カウンター
+      for (let i = 0; i < 4; i++) R(cx - 7 + i * 4, storeY + 11, 3, 3, ['#e8a040', '#7ac8f0', '#8ad070', '#f6f2ea'][i]); // おくの 引き出し
+      for (let i = 0; i < 4; i++) R(cx - 7 + i * 4, storeY + 15, 3, 3, ['#7ac8f0', '#f6f2ea', '#e8a040', '#8ad070'][i]);
+    }
+  }
+
+  if (kind === 'pc' || kind === 'anime') {
+    // 上：店の 色の 看板。2かいの 窓。1かい：ポスターや ノートパソコンの ならぶ ガラス・赤い のぼり
+    const anime = kind === 'anime';
+    B(px + 4, py + 6, w - 8, 16, b.awning);
+    R(px + 5, py + 7, w - 10, 1, shade(b.awning, 0.3));
+    drawText(x, label, cx, py + 8, { font: 'small', scale: 2, color: '#ffffff', outline: shade(b.awning, -0.45), align: 'center' });
+    for (let wx = px + 6; wx + 14 <= px + w - 4; wx += 20) if (storeY - py - 30 >= 6) win(wx, py + 27, 14, storeY - py - 30);
+    R(px + 2, storeY, w - 4, 4, b.roof); R(px + 2, storeY + 3, w - 4, 1, shade(b.roof, -0.3));
+    B(px + 4, storeY + 6, w - 8, 22, '#fff8e8');
+    const slots = [];
+    for (let sx = px + 7; sx + 12 < px + w - 6; sx += 15) if (sx + 12 < cx - 8 || sx > cx + 8) slots.push(sx);
+    slots.forEach((sx, i) => {
+      if (anime) {
+        B(sx, storeY + 8, 12, 16, ['#fff0a0', '#c8e8f8', '#f8d0e0'][i % 3]); // ポスター（女の子）
+        girlArt(x, sx + 1, storeY + 9, 10, 14, ['#f070a0', '#7a8ae0', '#f0a030'][i % 3]);
+      } else {
+        B(sx, storeY + 12, 12, 8, '#9aa0a8'); R(sx + 1, storeY + 13, 10, 6, '#5a9ad8'); R(sx + 2, storeY + 14, 3, 1, '#a8d4f8'); // ノートパソコン
+        B(sx - 1, storeY + 19, 14, 3, '#c8ccd4');
+        R(sx + 3, storeY + 8, 6, 3, '#e03a3a'); R(sx + 4, storeY + 9, 4, 1, '#f8e070'); // ねふだ
+      }
+    });
+    B(cx - 7, storeY + 8, 14, 20, '#c8e8f4'); R(cx, storeY + 9, 1, 19, INK);
+    // のぼり（ドアの りょうがわ）
+    for (const nx of [cx - 12, cx + 9]) {
+      R(nx, storeY + 6, 1, 22, '#9a9aa0');
+      B(nx + 1, storeY + 7, 4, 15, anime ? '#f080a8' : '#e03a3a');
+      R(nx + 2, storeY + 9, 2, 1, WHITE); R(nx + 2, storeY + 12, 2, 1, WHITE); R(nx + 2, storeY + 15, 2, 1, WHITE);
+    }
+  }
+}
+
+// しなもの（下の はしを y に。はばを かえす）
+function board(R, B, x, y) { B(x, y - 7, 11, 7, '#3a8a4a'); R(x + 2, y - 5, 2, 2, INK); R(x + 6, y - 5, 3, 3, INK); R(x + 2, y - 2, 1, 1, '#f0c040'); R(x + 4, y - 2, 1, 1, '#f0c040'); R(x + 9, y - 6, 1, 1, '#f0c040'); return 11; } // 基板
+function fan(R, B, x, y) { B(x, y - 9, 9, 9, '#5a5a62'); R(x + 3, y - 7, 3, 5, '#9aa0a8'); R(x + 2, y - 6, 5, 3, '#9aa0a8'); R(x + 4, y - 5, 1, 1, INK); return 9; } // ファン
+function coil(R, B, x, y) { B(x, y - 8, 8, 8, '#c84040'); R(x + 2, y - 6, 4, 4, INK); R(x + 3, y - 5, 2, 2, '#4a4038'); return 8; } // コードの たば
+function bulb(R, B, x, y) { B(x, y - 8, 6, 6, '#f8e070'); R(x + 1, y - 7, 1, 1, '#ffffff'); B(x + 1, y - 3, 4, 3, '#9aa0a8'); return 6; } // 電球
+function monitor(R, B, x, y) { B(x, y - 11, 14, 10, '#d8d0c0'); R(x + 2, y - 9, 10, 6, '#2a4a7a'); R(x + 3, y - 8, 2, 1, '#7ab0e0'); B(x + 4, y - 2, 6, 2, '#b8b0a0'); return 14; } // ふるい テレビ・モニター
+function keyboard(R, B, x, y) { B(x, y - 4, 16, 4, '#c8c4bc'); for (let i = 2; i < 14; i += 2) R(x + i, y - 3, 1, 1, '#7a7670'); return 16; } // キーボード
+function hdd(R, B, x, y) { B(x, y - 9, 7, 9, '#9aa0a8'); R(x + 2, y - 7, 3, 3, '#c8ccd4'); R(x + 3, y - 6, 1, 1, INK); return 7; } // 部品の はこ
+const ITEM_W = new Map([[board, 11], [fan, 9], [coil, 8], [bulb, 6], [monitor, 14], [keyboard, 16], [hdd, 7]]);
+// 値札（黄色い 紙に 赤い「100」。ジャンクは だいだい色の 紙）
+function price(x, R, px, py, junk) {
+  R(px, py, 15, 9, INK); R(px + 1, py + 1, 13, 7, junk ? '#f8a040' : '#f8e070');
+  drawText(x, '100', px + 2, py + 1, { font: 'small', color: '#d83030' });
+}
+
+// 小さな ハート（はば 7・高さ 6）
+function heart(x, hx, hy, col) {
+  const R = (a, b2, w, h) => { x.fillStyle = col; x.fillRect(hx + a, hy + b2, w, h); };
+  R(1, 0, 2, 1); R(4, 0, 2, 1); R(0, 1, 7, 2); R(1, 3, 5, 1); R(2, 4, 3, 1); R(3, 5, 1, 1);
+}
+
 // ---- 店番の ロボット（ロボットの 店の 前。二足歩行・高さ 約143cm → 26ドット・正面むき）----
 // あきはばらの ロボットの 店に ある 二足歩行ロボットを もとに した、シンプルな 形の オリジナル。
 // アンテナ・横長の 黒い まどに 四角い 目・耳・肩の ある 白い 体（むねの まどに ピンクの ランプと 黄色い ボタン）・

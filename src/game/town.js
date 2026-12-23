@@ -10,7 +10,8 @@ import { makeCanvas, shade } from '../core/renderer.js';
 import { drawText, textWidth } from '../core/text.js';
 import { makeRng } from '../core/rng.js';
 import { tr, onLangChange } from '../i18n/index.js';
-import { drawTower } from '../art/akiba.js';
+import { drawTower, drawAkibaShop, AKIBA_SHOPS } from '../art/akiba.js';
+import { drawSkytree } from '../art/skytree.js';
 
 export const TILE = 16;
 // 雪（Y）・こおり（Z）の もよう（見くらべ用に きりかえ できる）
@@ -729,7 +730,9 @@ function drawBuilding(x, b) {
   if (b.kind === 'island') { drawIsland(x, b, b.c * TILE, b.r * TILE, b.w * TILE, b.h * TILE); return; }
   if (b.kind === 'nakamise') { drawNakamise(x, b, b.c * TILE, b.r * TILE, b.w * TILE, b.h * TILE); return; } // あさくさの なかみせ（art/asakusa.js）
   if (b.kind === 'annai') { drawAnnai(x, b, b.c * TILE, b.r * TILE, b.w * TILE, b.h * TILE); return; }
+  if (b.skytree) { drawSkytree(x, b, tr(`sign.${b.sign}`), TILE); return; } // スカイツリーの 足もとの ビルと タワー（art/skytree.js）
   if (b.tower) { drawTower(x, b, tr(`sign.${b.sign}`), TILE); return; } // あきはばらの 電気街の 高い ビル（縦長の 看板。art/akiba.js）
+  if (b.kind === 'shop' && AKIBA_SHOPS.includes(b.sign)) { drawAkibaShop(x, b, tr(`sign.${b.sign}`), TILE); return; } // 電気街の 小さな 店（ロボット・メイドカフェ・パーツ・ジャンク・パソコン・アニメ。art/akiba.js）
   const px = b.c * TILE;
   const py = b.r * TILE;
   const w = b.w * TILE;
