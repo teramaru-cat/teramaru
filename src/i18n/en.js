@@ -173,8 +173,17 @@ export default {
   },
   tenbo: {
     up: 'Going up in the elevator, nya…',
+    startKey: ['So high, nya~! You can see all of Tokyo.', 'Look around with ← →, nya.'],
+    startTouch: ['So high, nya~! You can see all of Tokyo.', 'Slide your finger to look around, nya.'],
+    startShort: ['Take a look around, nya.'],
+    spot: {
+      fuji: ['I can see Mt. Fuji, nya!', 'You can see so far from here~'],
+      umi: ['I can see the sea too, nya.', 'So many boats out there.'],
+      tsukuba: ['A mountain with two peaks, far away…', "That's Mt. Tsukuba, nya."],
+      asakusa: ["It's the Kaminarimon in Asakusa, nya!", 'We played there before.'],
+      kokugikanEarly: ['A green roof across the river…?', 'I wonder what that is, nya.'],
+    },
     lines: [
-      ['So high, nya~!', 'You can see all of Tokyo, nya.'],
       ['Oh… that building across the river', 'with the green roof…'],
       ['I sense a Facta over there, nya!', "Let's warp straight there, nya!"],
     ],
@@ -303,7 +312,7 @@ export default {
     umibe: ['The southern beach! So warm, nya!', 'The waves come in and go out, nya.', 'You move slowly in the waves, so be careful, nya.', 'Bump into a crab and you get bounced back, nya.'],
     kuidaore: ['Food Street! So many people, nya!', 'The candy lady gives you candy if she catches you', 'but she talks a lot, so you are stuck for a while, nya.'],
     yuki: ['We warped up north, nya!', 'Everything is white... Ice is slippery, nya.', 'You can use Teramaru Voice (V) too, nya.'],
-    skytree: ['We made it to the Skytree, nya!', 'Such a tall tower, nya~', 'No time limit here, so play as long as you like, nya.', 'When you are done, go up from the tower entrance, nya!'],
+    skytree: ['We made it to the Skytree, nya!', 'Such a tall tower, nya~', 'Take your time and play as long as you like here, nya.', 'When you are done, go up from the tower entrance, nya!'],
     akihabara: ['We made it to Akihabara, nya!', 'So many electronics shops and game shops, nya.', 'Touch a crane game in front of the arcade to play, nya.', 'Win a plushie or sweets! One try per machine, nya.', 'Teramaring works on maids and robots too, nya.'],
     ueno: ['We made it to Ueno in Tokyo, nya!', 'Ueno Zoo has all kinds of animals, nya.', 'You can slip in through the gaps in the fences, nya.', 'Teramaring works on the animals too! Once each, nya.', 'Swan boats float on Shinobazu Pond, nya.'],
     otera: ['We made it to Asakusa in Tokyo, nya!', 'The Kaminarimon gate is always lively, nya.', 'Bump into a running rickshaw and you get knocked back, nya.', 'Teramaring the puller works when he stops at the gate, nya.', 'You can use Teramaru Voice (V) too, nya.'],

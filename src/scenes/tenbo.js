@@ -1,8 +1,10 @@
-// スカイツリーの てんぼうだい（かくしステージ skytree の 入口に ふれると。2026-12-23 ユーザー）
-// エレベーターで のぼる → 上から 東京が 見えて、川の むこうに 国技館（みどりの やね）
-// → ウィルニャ「あそこに ファクタの けはいが するにゃ」→ 白く ひかって ワープ → つぎの ステージ（stage.next：どすこい よこづな）。
-// ながめの 絵は ヴィジュアル班（art の drawTenbo(ctx, W, H, t) が あれば それを。ない ときは かりの ベタぬり）。
-// てらまるは しゃべらない。セリフは i18n の tenbo
+// スカイツリーの てんぼうだい（かくしステージ skytree の 入口に ふれると。2026-12-23・24 ユーザー）
+// エレベーターで のぼる → まどの 外を ぐるっと 見わたせる（← → か ゆびで よこに。360度 つながっている）。
+// 見どころ（SPOTS）が まん中に くると ウィルニャが ひとこと（富士山・海・つくば山・あさくさ）。
+// 富士山を 見たあとで 国技館（みどりの やね）が まん中に くると「ファクタの けはい」→ 白く ひかって ワープ → つぎの ステージ（stage.next：どすこい よこづな）。
+// 富士山より 先に 国技館を 見たときは「なんだろう」と 言うだけ（2026-12-24 ユーザー：上ってから 少し くるくる 見渡したい・富士山が 見えるにゃ）。
+// ながめの 絵は ヴィジュアル班：SPR.tenbo.drawPano(ctx, W, H, t, ang, PW) が あれば それ（ang：まん中の 向き 0〜1、北から 時計まわり。PW：1しゅうの はば）。
+// ない ときは かりの ベタぬり。まどの わく・てすりは 見わたしても 動かない。てらまるは しゃべらない。セリフは i18n の tenbo
 
 import { screen } from '../core/renderer.js';
 import { input, KEY } from '../core/input.js';
@@ -16,6 +18,20 @@ import { SPR } from '../art/sprites.js';
 
 const UP = 1.4; // のぼる 秒数
 const WARP = 0.9; // ワープの 白い ひかりの 秒数
+const TURN = 0.16; // ← → で まわる はやさ（1秒で 何しゅう）
+const START = 0.25; // さいしょに むいている 向き（東）
+const NEAR = 0.03; // 見どころが まん中に きた と みなす ずれ（しゅう）
+
+// 見どころ：a は 向き（北が 0、時計まわり）。スカイツリーから 見た だいたいの 方角
+export const SPOTS = [
+  { id: 'tsukuba', a: 0.08 }, // 北東：つくば山（ふたつの あたま）
+  { id: 'umi', a: 0.47 }, // 南：東京湾の 海と 船
+  { id: 'kokugikan', a: 0.6 }, // 南西：川の むこうの 国技館（みどりの やね）
+  { id: 'fuji', a: 0.68 }, // 西南西：富士山
+  { id: 'asakusa', a: 0.77 }, // 西：あさくさ（かみなりもん・五重塔）
+];
+
+const wrap = (d) => d - Math.round(d); // -0.5〜0.5
 
 export class TenboScene {
   constructor(game, play) {
@@ -25,45 +41,95 @@ export class TenboScene {
     this.phase = 'up';
     this.t = 0;
     this.now = 0;
-    this.page = 0;
-    const sv = game.save;
-    // 2回目からは 短く
-    this.pages = tr((sv.seenIntro ?? []).includes('tenbo') ? 'tenbo.short' : 'tenbo.lines');
+    this.ang = START;
+    this.seen = new Set();
+    this.again = (game.save.seenIntro ?? []).includes('tenbo'); // 2回目からは セリフを 短く
+    this.say = null; // いまの ひとこと { lines, t }（見わたしながら 読める）
+    this.talk = null; // ファクタの セリフ（けっていで すすむ）{ pages, i, t }
   }
 
-  get overlay() { return false; }
+  get PW() { return screen.W * 4; } // 1しゅうの はば（画面 4まいぶん）
 
   enter() { input.releaseAll(); }
+
+  speak(key) {
+    const lines = tr(key);
+    this.say = { lines, t: 0 };
+  }
 
   update(dt) {
     this.t += dt;
     this.now += dt;
+    if (this.say) this.say.t += dt;
     if (this.phase === 'up') {
-      if (this.t >= UP) { this.phase = 'view'; this.t = 0; }
-      return;
-    }
-    if (this.phase === 'view') {
-      const lines = this.pages[this.page];
-      if (this.t > 0.05 && Math.floor((this.t - dt) * 18) < Math.floor(this.t * 18) && shownChars(this.t) <= totalChars(lines)) audio.sfx('voice');
-      let go = input.hit(KEY.confirm);
-      for (const p of input.fresh()) { p.role = 'none'; go = true; }
-      if (!go || this.t < 0.25) return;
-      if (shownChars(this.t) < totalChars(lines)) { this.t = 99; return; }
-      audio.sfx('ui');
-      this.page++;
-      this.t = 0;
-      if (this.page >= this.pages.length) {
-        const sv = this.game.save;
-        sv.seenIntro = [...new Set([...(sv.seenIntro ?? []), 'tenbo'])];
-        save(sv);
-        this.phase = 'warp';
-        audio.sfx('catch');
+      if (this.t >= UP) {
+        this.phase = 'look';
+        this.t = 0;
+        this.speak(this.again ? 'tenbo.startShort' : input.lastDevice === 'keyboard' ? 'tenbo.startKey' : 'tenbo.startTouch');
       }
       return;
     }
+    if (this.phase === 'look') { this.updateLook(dt); return; }
+    if (this.phase === 'talk') { this.updateTalk(dt); return; }
     if (this.phase === 'warp' && this.t >= WARP) {
       input.releaseAll();
       this.game.startPlay(this.next);
+    }
+  }
+
+  updateLook(dt) {
+    // ← → で まわる
+    const k = (input.down(KEY.right) ? 1 : 0) - (input.down(KEY.left) ? 1 : 0);
+    this.ang += k * TURN * dt;
+    // ゆびや マウスで よこに ひっぱる（けしきを つかんで うごかす）
+    for (const p of input.fresh()) { p.role = 'tenbo'; p.data.lx = p.x; }
+    for (const p of input.withRole('tenbo')) {
+      this.ang -= (p.x - p.data.lx) / this.PW;
+      p.data.lx = p.x;
+    }
+    this.ang -= Math.floor(this.ang);
+    if (this.say && shownChars(this.say.t) > 0 && Math.floor((this.say.t - dt) * 18) < Math.floor(this.say.t * 18) && shownChars(this.say.t) <= totalChars(this.say.lines)) audio.sfx('voice');
+    // まん中に きた 見どころ
+    const s = SPOTS.find((sp) => Math.abs(wrap(sp.a - this.ang)) < NEAR);
+    if (!s) return;
+    if (s.id === 'kokugikan') {
+      if (this.seen.has('fuji')) {
+        this.phase = 'talk';
+        this.t = 0;
+        this.say = null;
+        input.releaseAll();
+        this.talk = { pages: tr(this.again ? 'tenbo.short' : 'tenbo.lines'), i: 0, t: 0 };
+        audio.sfx('ui');
+      } else if (!this.seen.has('kokugikanEarly')) {
+        this.seen.add('kokugikanEarly');
+        this.speak('tenbo.spot.kokugikanEarly');
+      }
+      return;
+    }
+    if (this.seen.has(s.id)) return;
+    this.seen.add(s.id);
+    this.speak(`tenbo.spot.${s.id}`);
+  }
+
+  updateTalk(dt) {
+    const d = this.talk;
+    d.t += dt;
+    const lines = d.pages[d.i];
+    if (d.t > 0.05 && Math.floor((d.t - dt) * 18) < Math.floor(d.t * 18) && shownChars(d.t) <= totalChars(lines)) audio.sfx('voice');
+    let go = input.hit(KEY.confirm);
+    for (const p of input.fresh()) { p.role = 'none'; go = true; }
+    if (!go || d.t < 0.25) return;
+    if (shownChars(d.t) < totalChars(lines)) { d.t = 99; return; }
+    audio.sfx('ui');
+    d.i++;
+    d.t = 0;
+    if (d.i >= d.pages.length) {
+      const sv = this.game.save;
+      sv.seenIntro = [...new Set([...(sv.seenIntro ?? []), 'tenbo'])];
+      save(sv);
+      this.phase = 'warp';
+      this.t = 0;
+      audio.sfx('catch');
     }
   }
 
@@ -71,7 +137,7 @@ export class TenboScene {
     const W = screen.W;
     const H = screen.H;
     if (this.phase === 'up') {
-      // エレベーター：街の 絵が 下へ 流れて 空の 色へ
+      // エレベーター：街の 上に 空の 色が かぶさっていく
       const k = Math.min(1, this.t / UP);
       this.play.draw(ctx);
       ctx.fillStyle = `rgba(150,200,240,${k})`;
@@ -79,43 +145,82 @@ export class TenboScene {
       drawText(ctx, tr('tenbo.up'), W / 2, H / 2 - 4, { font: 'small', color: UI.white, outline: UI.ink, align: 'center' });
       return;
     }
-    this.drawView(ctx, W, H);
-    if (this.phase === 'view') {
-      const lines = this.pages[this.page];
-      const w = Math.min(W - 16, 300);
-      const h = 3 * 10 + 8;
-      drawVoiceBox(ctx, lines, { x: Math.round(W / 2 - w / 2), y: H - h - 8, w, t: this.t, now: this.now, align: 'left', more: true });
+    if (SPR.tenbo?.drawPano) SPR.tenbo.drawPano(ctx, W, H, this.now, this.ang, this.PW);
+    else this.drawPano(ctx, W, H);
+    const w = Math.min(W - 16, 300);
+    const h = 3 * 10 + 8;
+    const bx = Math.round(W / 2 - w / 2);
+    if (this.phase === 'look') {
+      // 見わたす あいだの 矢印（左右の はしで ゆっくり 点めつ）
+      if (Math.floor(this.now * 2) % 2 === 0) {
+        const my = Math.round(H / 2) - 16;
+        for (let i = 0; i < 7; i++) {
+          ctx.fillStyle = UI.ink;
+          ctx.fillRect(8 + i, my - i - 1, 2, i * 2 + 4);
+          ctx.fillRect(W - 10 - i, my - i - 1, 2, i * 2 + 4);
+          ctx.fillStyle = UI.white;
+          ctx.fillRect(9 + i, my - i, 1, i * 2 + 2);
+          ctx.fillRect(W - 10 - i, my - i, 1, i * 2 + 2);
+        }
+      }
+      if (this.say) drawVoiceBox(ctx, this.say.lines, { x: bx, y: H - h - 8, w, t: this.say.t, now: this.now, align: 'left' });
+    } else if (this.phase === 'talk') {
+      drawVoiceBox(ctx, this.talk.pages[this.talk.i], { x: bx, y: H - h - 8, w, t: this.talk.t, now: this.now, align: 'left', more: true });
     } else {
-      // ワープ：まん中から 白く ひろがる
       const k = Math.min(1, this.t / WARP);
       ctx.fillStyle = `rgba(255,250,240,${k})`;
       ctx.fillRect(0, 0, W, H);
     }
   }
 
-  // ながめ（ヴィジュアル班の 絵が あれば それ。ない ときは かり：空・とおくの まち・川・国技館の みどりの やね）
-  drawView(ctx, W, H) {
-    if (SPR.tenbo?.draw) { SPR.tenbo.draw(ctx, W, H, this.now); return; }
+  // かりの ながめ（ベタぬり）：空・とおくの まち・川、見どころは かんたんな 形
+  drawPano(ctx, W, H) {
+    const PW = this.PW;
+    const sx = (a) => Math.round(W / 2 + wrap(a - this.ang) * PW); // 向き a の 画面の x
     ctx.fillStyle = '#9ccfee';
     ctx.fillRect(0, 0, W, H);
     ctx.fillStyle = '#c8e4f6';
-    ctx.fillRect(0, 40, W, 20);
-    // とおくの ビル
+    ctx.fillRect(0, 44, W, 20);
+    // 海（南）
+    const ux = sx(0.47);
+    ctx.fillStyle = '#5a98c8';
+    ctx.fillRect(ux - 110, 60, 220, 10);
+    // 富士山（西南西）・つくば山（北東）
+    const fx = sx(0.68);
+    ctx.fillStyle = '#7a8aa8';
+    for (let i = 0; i < 24; i++) ctx.fillRect(fx - i * 2, 40 + i, i * 4 + 1, 1);
+    ctx.fillStyle = '#f6f8fa';
+    for (let i = 0; i < 7; i++) ctx.fillRect(fx - i * 2, 40 + i, i * 4 + 1, 1);
+    const tx = sx(0.08);
+    ctx.fillStyle = '#8a9a9a';
+    for (let i = 0; i < 10; i++) { ctx.fillRect(tx - 10 - i, 54 + i, i * 2 + 1, 1); ctx.fillRect(tx + 6 - i, 52 + i, i * 2 + 1, 1); }
+    // とおくの ビル（1しゅう つながる）
     ctx.fillStyle = '#a8b4c4';
-    for (let x = 0, i = 0; x < W; i++) { const w = 10 + ((i * 7) % 12); const h = 8 + ((i * 13) % 18); ctx.fillRect(x, 70 - h, w, h); x += w + 2; }
+    for (let i = 0; i < PW / 12; i++) {
+      const x = sx(i * 12 / PW);
+      if (x < -12 || x > W) continue;
+      const bh = 8 + ((i * 13) % 18);
+      ctx.fillRect(x, 74 - bh, 10, bh);
+    }
     ctx.fillStyle = '#c8ccd4';
-    ctx.fillRect(0, 70, W, H - 70);
+    ctx.fillRect(0, 74, W, H - 74);
     // 川
     ctx.fillStyle = '#6aa8d8';
-    ctx.fillRect(0, 92, W, 10);
+    ctx.fillRect(0, 94, W, 8);
+    // あさくさ（赤い 門）
+    const ax = sx(0.77);
+    ctx.fillStyle = '#c83a2a';
+    ctx.fillRect(ax - 8, 108, 16, 4);
+    ctx.fillRect(ax - 6, 112, 3, 8);
+    ctx.fillRect(ax + 3, 112, 3, 8);
     // 国技館（みどりの やね）
-    const cx = Math.round(W * 0.62);
+    const kx = sx(0.6);
     ctx.fillStyle = '#e8e4dc';
-    ctx.fillRect(cx - 22, 116, 44, 12);
+    ctx.fillRect(kx - 22, 116, 44, 12);
     ctx.fillStyle = '#4a9a7a';
-    ctx.fillRect(cx - 26, 108, 52, 8);
-    ctx.fillRect(cx - 18, 102, 36, 6);
-    // てまえの ガラスの わく
+    ctx.fillRect(kx - 26, 108, 52, 8);
+    ctx.fillRect(kx - 18, 102, 36, 6);
+    // まどの わく（動かない）
     ctx.fillStyle = '#5a6a7a';
     ctx.fillRect(0, 0, W, 4);
     ctx.fillRect(Math.round(W / 3) - 1, 0, 2, H);
