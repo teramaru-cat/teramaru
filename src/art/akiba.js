@@ -113,17 +113,21 @@ export function capsuleSprite(col = TOY[0]) {
 const TATE = [
   ['ゲーム', '#e03a3a', '#ffffff'], ['トレカ', '#f0c020', '#2a1d17'], ['ホビー', '#3a8ad0', '#ffffff'], ['アニメ', '#f080a8', '#ffffff'],
   ['プラモ', '#40a860', '#ffffff'], ['カード', '#ffffff', '#e03a3a'], ['DVD', '#2a2a40', '#f0c020'], ['パーツ', '#f08a30', '#ffffff'],
-  ['PC', '#ffffff', '#2a5a9a'], ['ドール', '#c890e0', '#ffffff'], ['でんき', '#e03a3a', '#f0c020'], ['フィギュア', '#2a2a40', '#ffffff'],
+  ['PC', '#ffffff', '#2a5a9a'], ['ドール', '#c890e0', '#ffffff'], ['でんき', '#e03a3a', '#f0c020'], ['CD', '#2a2a40', '#ffffff'],
 ];
 // ビル ごとの 上の 看板：girl（アニメの 女の子の 大きな 絵）| robo（ロボットの 大きな 絵）| name（店の 名前を 大きく）
 const TOWER_TOP = { denki: 'name', pc: 'name', anime: 'girl', figure: 'robo' };
 
-// 縦長の 看板 1まい（はば 10。字は 上から 1字ずつ）
+// 縦長の 看板 1まい（はば 10。字は 上から 1字ずつ）。はいる 字の 数より 長い ことばは つかわず、つぎの ことばに する（とちゅうで 切らない）
 function tateSign(x, sx, sy, k, maxH) {
-  const [word, bg, fg] = TATE[k % TATE.length];
-  const chars = [...(word.length > 3 && !/^[A-Z]+$/.test(word) ? word.slice(0, 4) : word)];
+  const cap = Math.floor((maxH - 4) / 8);
+  let j = 0;
+  while (j < TATE.length && [...TATE[(k + j) % TATE.length][0]].length > cap) j++;
+  if (j === TATE.length) return 0;
+  const [word, bg, fg] = TATE[(k + j) % TATE.length];
+  const chars = [...word];
   const latin = /^[A-Z]+$/.test(word);
-  const n = Math.min(chars.length, Math.floor((maxH - 4) / 8));
+  const n = chars.length;
   const h = n * 8 + 4;
   x.fillStyle = INK; x.fillRect(sx, sy, 10, h);
   x.fillStyle = bg; x.fillRect(sx + 1, sy + 1, 8, h - 2);
@@ -207,7 +211,7 @@ export function drawTower(x, b, label, TILE = 16) {
   const n = Math.floor((w - 4) / 12);
   const x0 = px + Math.floor((w - n * 12 + 2) / 2);
   const seed = { denki: 0, pc: 3, anime: 6, figure: 9 }[b.sign] ?? 0;
-  for (let i = 0; i < n; i++) tateSign(x, x0 + i * 12, sy + (i % 3 === 1 ? 2 : 0), seed + i * 5, maxH - 2 - (i % 2 ? 8 : 0));
+  for (let i = 0; i < n; i++) tateSign(x, x0 + i * 12, sy + (i % 3 === 1 ? 2 : 0), seed + i * 5, maxH - 2);
   // 1かい：店の 名前の よこ長の 看板・あかるい ガラスの 店先・入り口
   const storeY = py + h - 28;
   x.fillStyle = INK; x.fillRect(px + 2, storeY, w - 4, 11);
