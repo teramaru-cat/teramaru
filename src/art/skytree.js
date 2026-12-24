@@ -355,10 +355,16 @@ function drawPano(ctx, W, H, t, ang, PW) {
     R(gx - 10, gy - 10, 20, 10, INK); R(gx - 9, gy - 10, 18, 10, '#c83a2a');
     R(gx - 5, gy - 9, 10, 9, '#3a2a22'); R(gx - 3, gy - 8, 6, 6, INK); R(gx - 2, gy - 7, 4, 4, '#d83a2a'); // ちょうちん
   } }
-  // まどの わく（うごかない）：上の はり・たての 柱・ガラスの ひかり・下の てすり と 床
+  // まどの わく：たての 柱と ガラスの ひかりは ながめと いっしょに 流れる（てんぼうだいを 歩いて まわる ように。とまって 見えると 柱が ついてくる ように 見えた。2026-12-24 ユーザー）。
+  // 上の はり・下の てすりと 床は よこに つながって いるので うごかない
   R(0, 0, W, 6, '#4a5a6a'); R(0, 6, W, 1, INK);
-  for (const fx2 of [Math.round(W / 3), Math.round((W * 2) / 3)]) { R(fx2 - 2, 0, 4, H, '#4a5a6a'); R(fx2 - 3, 0, 1, H, INK); R(fx2 + 2, 0, 1, H, INK); }
-  for (const gx of [12, Math.round(W / 3) + 14, Math.round((W * 2) / 3) + 12]) for (let i = 0; i < 10; i++) R(gx + i, 22 + i, 1, 1, '#d8eefa');
+  const PANES = Math.max(6, Math.round(PW / 128)); // 1しゅうの まどの かず
+  for (let i = 0; i < PANES; i++) {
+    const fx2 = SX(i / PANES);
+    if (!onScreen(fx2, 150)) continue;
+    R(fx2 - 2, 0, 4, H, '#4a5a6a'); R(fx2 - 3, 0, 1, H, INK); R(fx2 + 2, 0, 1, H, INK);
+    for (let k = 0; k < 10; k++) R(fx2 + 14 + k, 22 + k, 1, 1, '#d8eefa'); // ガラスの ひかり（柱の すぐ 右）
+  }
   R(0, H - 46, W, 3, '#4a5a6a'); R(0, H - 46, W, 1, INK);
   R(0, H - 43, W, 43, '#3a4654');
 }
