@@ -1203,6 +1203,8 @@ export function buildProps() {
     lavaRockS: lavaRockProp(false),
     okumiya: okumiyaProp(tr('sign.okumiya')),
     yamagoya: yamagoyaProp(tr('sign.yamagoya')),
+    yubinkyoku: yamagoyaProp(tr('sign.yubin'), '#c83a3a'), // 富士山頂 郵便局（あかい やね）
+    kengamine: tozanguchiProp(tr('sign.kengamine'), tr('sign.kengamine2')), // 剣ヶ峰の 看板
     escalator: escalatorProp(), // デパートの エスカレーター（art/depato.js）
     waterServer: waterServerProp(), // デパートの ウォーターサーバー（水のみ）
     pillar: pillarProp(), // デパートの はしら（下に 麻ひも。爪とぎ）

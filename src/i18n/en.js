@@ -334,7 +334,7 @@ export default {
     kuidaore: ['Food Street! So many people, nya!', 'The candy lady gives you candy if she catches you', 'but she talks a lot, so you are stuck for a while, nya.'],
     yuki: ['We warped up north, nya!', 'Everything is white... Ice is slippery, nya.', 'You can use Teramaru Voice (V) too, nya.'],
     gogome: ['The warp bounced off with a zap,', 'and we landed at Mt. Fuji\'s 5th Station, nya!', 'Charm someone with a backpack,', 'and maybe they will carry us to the top, nya.'],
-    sakuya: ['We reached the top of Mt. Fuji, nya!', 'Circle the goddess\'s feet to charm her, nya.', 'Even if petals hide everything,', 'don\'t give up, nya.'],
+    sakuya: ['The summit of Mt. Fuji! Let\'s walk around, nya.', 'Up on the highest spot over there,', 'something is sparkling, nya...', 'Time does not run down here, nya.'],
     skytree: ['We made it to the Skytree, nya!', 'Such a tall tower, nya~', 'Take your time and play as long as you like here, nya.', 'When you are done, go up from the tower entrance, nya!'],
     akihabara: ['We made it to Akihabara, nya!', 'So many electronics shops and game shops, nya.', 'Touch a crane game in front of the arcade to play, nya.', 'Win a plushie or sweets! One try per machine, nya.', 'Teramaring works on maids and robots too, nya.'],
     ueno: ['We made it to Ueno in Tokyo, nya!', 'Ueno Zoo has all kinds of animals, nya.', 'You can slip in through the gaps in the fences, nya.', 'Teramaring works on the animals too! Once each, nya.', 'Swan boats float on Shinobazu Pond, nya.'],
@@ -436,7 +436,11 @@ export default {
   // Konohana Sakuya-hime (game/sakuya.js, scenes/ringing.js sakura)
   sakuya: {
     name: 'Sakuya-hime',
-    climb: [['Oh...? A tiny cat', 'in that backpack?']],
+    carrierArrive: [['Here we are, kitty!'], ['This is the summit', 'of Mt. Fuji!']],
+    thanks: [['Thank you', 'for the ride, nya!']],
+    carrierBye: [["You're welcome."], ['Have fun', 'and be careful~']],
+    explore: [['Something is sparkling', 'up on that high spot', 'over there, nya...']],
+    appear: [['Oh...?', 'A tiny cat has climbed', 'all the way up here?']],
     open: [
       ['Welcome to the summit of Fuji.'],
       ['I am Konohana Sakuya-hime,', 'goddess of the cherry blossoms', 'who watches over this mountain.'],
@@ -598,7 +602,7 @@ export default {
     meat: 'Meat', tomato: 'Tomato', jerky: 'Jerky', crumbs: 'Crumbs', ekiben: 'Ekiben Lunch', dango: 'Dango', okashi: 'Gift Box of Sweets', ningyoyaki: 'Ningyo-yaki', melonpan: 'Melon Bread', pandaman: 'Panda Bun', softcream: 'Soft Serve', omurice: 'Omurice', taiyaki: 'Taiyaki', manju: 'Manju Bun', yakitori: 'Yakitori', yakiimo: 'Sweet Potato', amazake: 'Amazake', onsentamago: 'Onsen Egg', ramen: 'Ramen', oden: 'Oden', takoyaki: 'Takoyaki', okonomiyaki: 'Okonomiyaki', ame: 'Candy', kakigori: 'Strawberry Ice', kakigoriB: 'Melon Ice', kakigoriC: 'Blue Hawaii Ice', yakisoba: 'Yakisoba', karaage: 'Fried Chicken', frank: 'Frankfurter', ramune: 'Ramune Soda', kaisendon: 'Seafood Bowl',
   },
   sign: {
-    sweets: 'SWEETS', taiyaki: 'TAIYAKI', softcream: 'SOFT SERVE', oshiage: 'OSHIAGE STA.', fujinomiyaguchi: 'FUJINOMIYA 5TH STN', gogome2400: 'ALT. 2400m', resthouse: 'REST HOUSE', okumiya: 'OKUMIYA', yamagoya: 'HUT',
+    sweets: 'SWEETS', taiyaki: 'TAIYAKI', softcream: 'SOFT SERVE', oshiage: 'OSHIAGE STA.', fujinomiyaguchi: 'FUJINOMIYA 5TH STN', gogome2400: 'ALT. 2400m', resthouse: 'REST HOUSE', okumiya: 'OKUMIYA', yamagoya: 'HUT', yubin: 'POST OFFICE', kengamine: 'KENGAMINE', kengamine2: 'ALT. 3776m',
     bakery: 'BAKERY', fish: 'FISH', cafe: 'CAFE', books: 'BOOKS', flowers: 'FLOWERS', market: 'MARKET',
     fuku: 'NYANEL', bag: 'NYERMES', cosme: 'DIONYA', hoseki: 'NYAFFANY', kutsu: 'ONITSUKA NYAIGER', tokei: 'NYOLEX', cosmeB: 'NYANCOM', hosekiB: 'NYARTIER', annai: 'INFO',
     hospital: 'HOSPITAL', doubutsubyouin: 'ANIMAL HOSPITAL', uenozoo: 'UENO ZOO', ramen: 'RAMEN', pharmacy: 'PHARMACY', kiosk: 'KIOSK',

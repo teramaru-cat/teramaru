@@ -1,6 +1,8 @@
 // コノハナノサクヤヒメ戦（4-ボス。地図は maps/okumiya.js「富士山の 山頂 奥宮」。2026-12-24 ユーザー）
 //
-// はじめの セリフの あと、すぐに サクヤヒメの てらまりんぐ画面へ（たたかいは ぜんぶ その中。scenes/ringing.js の sakura）。
+// 山頂に 着くと（五合目から リュックで きた ときは）のせて くれた 登山者に お礼（てらまるは 「にゃ」と すりよって ハート。ウィルニャが ことばに する）。
+// そのあと 山頂を 歩きまわれる（時間は 止まっている。phase 'explore'）。剣ヶ峰に キラキラが 出ていて、そこへ 行くと サクヤヒメが あらわれる（2026-12-25 ユーザー）。
+// あらわれた あとの セリフの あと、サクヤヒメの てらまりんぐ画面へ（たたかいは ぜんぶ その中。scenes/ringing.js の sakura）。
 // - てらまりんぐ画面に 桜の 花びらが だんだん つもって、てらまるも 足も 見えなくなる（BAL.sakuya.cover 秒で ほぼ まっしろ）
 // - ハートは 半分（BAL.sakuya.cap）までしか たまらない（「まだまだ ですね」）
 // - ほとんど 見えなくなると（BAL.sakuya.teachAt）ウィルニャが ゴロニャンを おしえる（保存データの learned.goronyan。つぎからは さいしょから。町でも つかえる）
@@ -18,8 +20,12 @@ import { Target } from './target.js';
 import { audio } from '../core/audio.js';
 import { save } from '../core/save.js';
 import { tr } from '../i18n/index.js';
+import { drawRisingSparks, drawSpark, sparkSize } from './voice.js';
+import { heartAbsorb } from './effects.js';
 
 const TAG = ['#f4b8cc', '#c86a8a', '#fff4f6']; // サクヤヒメの 名札の 色（さくら）
+const CARRIER_TAG = ['#d84a2a', '#8a2a1a', '#fff4f0']; // のせて くれた 登山者の 名札
+const FIND_R = 30; // キラキラに この きょりまで 近づくと サクヤヒメが あらわれる
 
 export class SakuyaBattle {
   constructor(play) {
@@ -36,16 +42,67 @@ export class SakuyaBattle {
     const o = play.town.stage.sakuya;
     this.cx = o.x;
     this.cy = o.y;
-    this.boss = new Target('sakuya', o.x, o.y);
+    this.boss = new Target('sakuya', o.x, o.y); // あらわれるまでは 町に 出さない
     this.boss.flip = false;
     this.boss.driven = true;
-    play.spawner.targets.push(this.boss);
-    const first = !(play.game.save.seenIntro ?? []).includes(play.stage.id);
+    this.phase = 'explore'; // arrive（お礼）→ explore（歩きまわる・時間は 止まる）→ appear（あらわれた）→ fight
     this.opening = true;
-    // 五合目から 登山者の リュックで のぼって きた ときは、まず サクヤヒメが 気づく（scenes/climb.js）
+    this.appearT = -1; // あらわれてからの 秒数（キラキラが はじける）
+    // 五合目から 登山者の リュックで のぼって きた ときは、のせて くれた 人に お礼（scenes/climb.js）
     const climb = play.game.arrival === 'climb';
+    const who = play.game.carrier ?? 'tozansha';
     play.game.arrival = null;
-    this.say([...(climb ? tr('sakuya.climb') : []), ...tr(first ? 'sakuya.open' : 'sakuya.openShort')], () => { this.opening = false; });
+    play.game.carrier = null;
+    this.first = !(play.game.save.seenIntro ?? []).includes(play.stage.id); // はじめてなら あそびかた（intro.sakuya）が 歩きかたを いう
+    if (climb) this.thank(who);
+    else this.hintExplore();
+  }
+
+  // 2回め からは ウィルニャが「キラキラが ある」と だけ いう（はじめては あそびかたで いう）
+  hintExplore() { if (!this.first) this.say(tr('sakuya.explore'), null, 'voice'); }
+
+  // のせて くれた 人に お礼：「ついたよ」→ てらまるが「にゃ」と すりよって ハート → ウィルニャ「ありがとうにゃ」→「どういたしまして」→ 歩いて いく
+  thank(id) {
+    const P = this.play;
+    this.phase = 'arrive';
+    const t = new Target(id, P.cat.x + 26, P.cat.y - 4);
+    t.flip = true;
+    t.driven = true;
+    t.bossHold = true; // お礼の あいだは てらまりんぐ しない
+    P.spawner.targets.push(t);
+    this.carrier = t;
+    this.carrierName = tr(`target.${id}.name`);
+    P.cat.dir = 'right';
+    this.say(tr('sakuya.carrierArrive'), () => {
+      P.bubble = 1.2;
+      audio.sfx('meow');
+      for (let i = 0; i < 5; i++) P.fx.add(heartAbsorb(P.cat.x, P.cat.y - 14, () => ({ x: t.x, y: t.y - 24 }), () => {}));
+      this.wait = 1.1;
+      this.afterWait = () => this.say(tr('sakuya.thanks'), () => this.say(tr('sakuya.carrierBye'), () => {
+        t.driven = false;
+        t.bossHold = false;
+        t.def = { ...t.def, leaves: true };
+        t.leave(P.cat.x, P.cat.y);
+        this.phase = 'explore';
+        this.hintExplore();
+      }, 'carrier'), 'voice');
+    }, 'carrier');
+  }
+
+  // 時間を 止める（歩きまわって いる あいだ）
+  holdTime() { return this.phase !== 'fight'; }
+
+  // 剣ヶ峰の キラキラに ついた：サクヤヒメが あらわれる
+  appear() {
+    const P = this.play;
+    this.phase = 'appear';
+    this.appearT = 0;
+    P.cat.stop();
+    if (Math.hypot(P.cat.x - this.cx, P.cat.y - this.cy) < 26) { P.cat.y = P.cat.py = this.cy + 28; P.cat.x = P.cat.px = this.cx; } // サクヤヒメと かさならない よう 少し 下に
+    P.cat.dir = 'up';
+    audio.sfx('sparkle');
+    P.spawner.targets.push(this.boss);
+    this.say([...tr('sakuya.appear'), ...tr(this.first ? 'sakuya.open' : 'sakuya.openShort')], () => { this.opening = false; this.phase = 'fight'; });
   }
 
   say(pages, done, who = 'sakuya') { this.dialog = { pages: pages.map((lines) => ({ lines, who })), i: 0, t: 0, done }; }
@@ -60,7 +117,14 @@ export class SakuyaBattle {
   update(dt) {
     this.now += dt;
     if (this.learnedBanner > 0) this.learnedBanner -= dt;
+    if (this.appearT >= 0) this.appearT += dt;
     if (this.dialog) { this.updateDialog(dt); return true; }
+    if (this.wait > 0) { // お礼の すりすり（ハートが とどくまで）
+      this.wait -= dt;
+      if (this.wait <= 0) this.afterWait?.();
+      return true;
+    }
+    if (this.phase === 'explore' && !this.play.intro && Math.hypot(this.play.cat.x - this.cx, this.play.cat.y - this.cy) < FIND_R) this.appear();
     return false;
   }
 
@@ -84,16 +148,26 @@ export class SakuyaBattle {
 
   tick() {
     const P = this.play;
-    if (this.started || this.opening || P.intro) return;
+    if (this.started || this.opening || P.intro || this.phase !== 'fight') return;
     this.started = true;
     P.ringWith(this.boss);
   }
 
   guards() { return false; }
   repel() { return false; }
-  camFocus() { return { x: this.cx, y: (this.cy + this.play.cat.y) / 2 - 8 }; }
+  camFocus() { return this.phase === 'appear' || this.phase === 'fight' ? { x: this.cx, y: (this.cy + this.play.cat.y) / 2 - 8 } : null; }
   things() { return []; }
-  drawZone() {}
+
+  // 剣ヶ峰の キラキラ（てんぼうだいの 国技館と 同じ）。あらわれた ときは はじける
+  drawZone(ctx, cx, cy) {
+    const x = Math.round(this.cx - cx), y = Math.round(this.cy - cy);
+    if (this.phase === 'explore' || this.phase === 'arrive') drawRisingSparks(ctx, x, y - 6, this.now, 1.2);
+    const h = this.appearT;
+    if (h >= 0 && h < 0.8) {
+      const rr = 6 + Math.floor(h * 8) * 4;
+      for (let i = 0; i < 8; i++) { const a = (i / 8) * Math.PI * 2; drawSpark(ctx, x + Math.cos(a) * rr, y - 16 + Math.sin(a) * rr * 0.6, sparkSize(h / 0.8 * 0.9)); }
+    }
+  }
 
   // ---- てらまりんぐ画面（ringing.js の sakura）から ----
 
@@ -167,7 +241,7 @@ export class SakuyaBattle {
     const page = d.pages[d.i];
     drawVoiceBox(ctx, page.lines, {
       x: Math.round(W / 2 - w / 2), y: H - h - 8, w, t: d.t, now: this.now, align: 'left', more: true,
-      ...(page.who === 'voice' ? {} : { label: tr('sakuya.name'), tag: TAG, sparkle: false }),
+      ...(page.who === 'voice' ? {} : page.who === 'carrier' ? { label: this.carrierName, tag: CARRIER_TAG, sparkle: false } : { label: tr('sakuya.name'), tag: TAG, sparkle: false }),
     });
   }
 }

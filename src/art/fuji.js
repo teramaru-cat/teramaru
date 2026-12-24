@@ -2,7 +2,7 @@
 // ベタ塗り・ふちは 1ドット（INK）。いまは かり（見くらべで きめる）。
 // 大きさは 1ドット 約 5.5cm（人の 背 30ドット）。
 import { drawText, textWidth } from '../core/text.js';
-import { makeCanvas } from '../core/renderer.js';
+import { makeCanvas, shade } from '../core/renderer.js';
 
 const INK = '#2a1d17';
 const WOOD = '#a8743e', WOOD_D = '#7a522a', BOARD = '#f0e2c0';
@@ -64,11 +64,11 @@ export function okumiyaProp(label) {
 }
 
 // 山小屋（頂上の 売店。トタンの やね・木の かべ・「やまごや」）
-export function yamagoyaProp(label) {
+export function yamagoyaProp(label, roof = '#5a6a8a') {
   const W = 96, H = 60;
   const [c, x] = makeCanvas(W, H);
   const R = (a, b, w, h, col) => { x.fillStyle = col; x.fillRect(a, b, w, h); };
-  R(0, 6, W, 12, INK); R(1, 7, W - 2, 10, '#5a6a8a'); for (let i = 4; i < W; i += 6) R(i, 7, 1, 10, '#4a5a7a');
+  R(0, 6, W, 12, INK); R(1, 7, W - 2, 10, roof); for (let i = 4; i < W; i += 6) R(i, 7, 1, 10, shade(roof, -0.15)); // トタンの なみ
   R(4, 18, W - 8, 40, INK); R(5, 18, W - 10, 39, '#c8a070');
   for (let i = 10; i < W - 6; i += 8) R(i, 18, 1, 39, '#b08858');
   R(W / 2 - 12, 34, 24, 23, INK); R(W / 2 - 11, 35, 22, 22, '#5a3a28');

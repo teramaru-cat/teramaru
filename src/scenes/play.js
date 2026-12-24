@@ -223,7 +223,7 @@ export class PlayScene {
     const prevThirst = st.thirst;
     // 水飲み・爪とぎ・トイレの動きの間は、時間もお水も止める
     const busy = ['drink', 'scratch', 'toilet'].includes(this.action?.kind);
-    if (this.rules.timer && !busy) st.timeLeft = Math.max(0, st.timeLeft - dt); // 時間なし（チュートリアル）なら減らない
+    if (this.rules.timer && !busy && !this.boss?.holdTime?.()) st.timeLeft = Math.max(0, st.timeLeft - dt); // 時間なし（チュートリアル）なら減らない
     if (this.boss && !busy && st.timeLeft > 0) this.boss.tick(dt); // ボスねこは時間が進んでいる間だけ動く
     if (thirst && this.rules.water && this.action?.kind !== 'faint' && !busy) st.thirst += dt;
     if (prevThirst < BAL.water.warn && st.thirst >= BAL.water.warn) audio.sfx('warn');
@@ -442,6 +442,7 @@ export class PlayScene {
     // 五合目：登山者を メロメロに すると リュックに 入れて もらえる → 少し して 山頂へ（scenes/climb.js）
     if (t.def.climber && this.stage.next && !(this.rideT > 0)) {
       this.rideT = BAL.gogome.ride;
+      this.game.carrier = t.id; // 山頂で お礼を いう 人（game/sakuya.js）
       this.fx.add(new PopText(t.x, t.y - 52, tr('gogome.ride'), UI.orangeD, BAL.gogome.ride));
     }
     if (this.boss && t.def.kind === 'human') this.boss.toPile(t, 'tera');
