@@ -247,6 +247,8 @@ export class PlayScene {
     this.fx.update(dt);
     if (this.flash > 0) this.flash -= dt;
     if (this.tutorial?.update(dt)) return; // セリフ・病院の間は止める
+    // ステージ名の 札は ボス戦の セリフの あいだも 進める（止まると すべりこむ 前の 半分 かくれた ところで 出た ままに なっていた）
+    if (this.banner > 0) this.banner -= dt;
     if (this.boss?.update(dt)) return; // ボスねこ戦のセリフ・くらべっこの間は止める
     if (this.intro) { this.updateIntro(dt); return; }
 
@@ -297,7 +299,6 @@ export class PlayScene {
     if (input.hit(KEY.voice)) this.useVoice();
 
     this.tick(dt);
-    if (this.banner > 0) this.banner -= dt;
     if (this.bubble > 0) this.bubble -= dt;
     if (this.voiceCool > 0) this.voiceCool -= dt;
     if (this.feverIntro > 0) this.feverIntro -= dt;
