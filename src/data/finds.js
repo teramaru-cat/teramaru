@@ -16,6 +16,7 @@ export const FINDS = [
   { id: 'kippu', stages: ['ekimae'] }, // きっぷ（えきまえ だけ）
   { id: 'omamori', stages: ['otera'] }, // おまもり（あさくさ だけ）
   { id: 'nuigurumi', stages: [], get: { stage: 'akihabara', how: 'crane' } }, // ねこの ぬいぐるみ（街には 落ちていない。あきはばらの クレーンゲームで とれる：scenes/crane.js）
+  { id: 'kanzashi', stages: [], get: { stage: 'fujisan', how: 'sakuya' } }, // さくらの かんざし（街には 落ちていない。サクヤヒメに かつと もらえる：game/sakuya.js）
   { id: 'minitree', stages: [], get: { stage: 'yokozuna', how: 'gacha' } }, // ミニスカイツリー（街には 落ちていない。スカイツリーの おみやげの ガチャで 出る：play.checkGacha）
 ];
 

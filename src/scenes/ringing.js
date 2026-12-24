@@ -4,6 +4,8 @@
 // 画面の端から出ると途中でやめる（そのターゲットにはしばらく近づけない）。
 // bigStomp の相手（おやおやおやぶん）：ときどき「おやおや！」と 足を 上げる。下ろしたとき 足もとの 赤い 輪の 中に いると「ふまれそう！」。2回で アウト（BAL.oyabun）
 // dohyo の相手（どすこい よこづな）：画面が 土俵に なる。出たら「おしだし」で まけ。しこで すべる・ほんきに なると つっぱりで 下へ おされる（BAL.yokozuna）
+// sakura の相手（コノハナノサクヤヒメ）：桜の 花びらが だんだん つもって 画面が 見えなくなる。ハートは 半分（BAL.sakuya.cap）までしか たまらない。
+//   ほとんど 見えなくなると ウィルニャが ゴロニャンを おしえる。ゴロニャンで 花びらが ふきとび、ハートが 一気に たまって ふさがりも なくなる（game/sakuya.js）
 // てらまるパンチ（play.punchOn()）：足を まわって ゲージを ためて、足の そばで 押すと 必殺技（ハートが 一気に たまり、相手が よろける。BAL.punch）
 
 import { screen, shade } from '../core/renderer.js';
@@ -15,6 +17,7 @@ import { UI } from '../art/palette.js';
 import { SPR } from '../art/sprites.js';
 import { drawLeg, drawGarment, box, E } from '../art/people.js';
 import { drawDohyoFloor, drawTsuppari } from '../art/dohyo.js';
+import { makeCanvas } from '../core/renderer.js';
 import { BAL } from '../data/balance.js';
 import { ITEMS, dropItem } from '../data/targets.js';
 import { Cat } from '../game/cat.js';
@@ -70,6 +73,9 @@ export class RingingScene {
     // よこづなの 土俵：しこ（wait → up「どすこい！」→ 下ろす。パンチで wobble）・つっぱり（warn → push）・すべり。画面は ゆらさない（酔う。2026-12-14 ユーザー）
     this.dohyo = this.def.dohyo ? { shiko: { state: 'wait', t: BAL.yokozuna.shikoFirst, leg: null }, tsu: null, tsuT: null, slide: { x: 0, y: 0 } } : null;
     this.punchBtn = new Button('punch', tr('ring.punchBtn'), { pad: 6 });
+    // サクヤヒメ：つもる 花びら（layer に 少しずつ かきたす）・ゴロニャン（blow：ふきとぶ とちゅう）
+    this.sakura = this.def.sakura ? { cover: 0, drawn: 0, layer: null, blow: 0, opened: false, cool: 0 } : null;
+    this.goroBtn = new Button('goronyan', tr('play.goroBtn'), { pad: 6 });
     this.punchCharge = 0; // パンチの ゲージ（まわった 周の 数。BAL.punch.charge で いっぱい）
     this.special = null; // 必殺技の とちゅう
     this.wobbleT = 0; // パンチで よろけている 秒数（足ぶみ・しこ・おやぶんの 足ぶみが 止まる）
@@ -94,13 +100,14 @@ export class RingingScene {
     this.pt += dt;
     this.pauseBtn.place(screen.W - 24, 4, 20, 16);
     this.punchBtn.place(screen.W - 58, screen.H - 30, 52, 22);
+    this.goroBtn.place(screen.W - 58, screen.H - (this.play.punchOn() ? 56 : 30), 52, 22);
     if (!this.placed) {
       this.cat.x = this.cat.px = this.gx;
       this.cat.y = this.cat.py = screen.H - 22;
       this.placed = true;
     }
     // よこづな戦の セリフ（ほんき・パンチを おしえる）の あいだは 止める
-    if (this.dohyo && this.phase === 'play' && this.play.boss?.update(dt)) return;
+    if ((this.dohyo || this.sakura) && this.phase === 'play' && this.play.boss?.update(dt)) return;
     if (!this.special) this.updateLegs(dt); // 必殺技の あいだは 足も 止まる
     this.fx.update(dt);
     if (this.phase !== 'out') this.play.tick(dt, false); // てらまりんぐ中も残り時間は減る（お水の時間は止まる）
@@ -137,14 +144,22 @@ export class RingingScene {
         this.punch();
         continue;
       }
+      if (this.sakura && this.play.goronyanOn() && this.goroBtn.contains(p.x, p.y)) {
+        p.role = 'button:goronyan';
+        this.goronyan();
+        continue;
+      }
       claimMove(p);
     }
     if (this.wobbleT > 0) this.wobbleT -= dt;
     if (input.hit(KEY.punch)) this.punch();
+    if (this.sakura && input.hit(KEY.goronyan)) this.goronyan();
+    if (this.sakura) this.updateSakura(dt);
     if (this.special) { this.updateSpecial(dt); return; } // 必殺技の あいだは ほかが 止まる
 
     let mv = moveVector(this.catScreen());
     if (this.stun > 0) { this.stun -= dt; mv = { x: 0, y: 0 }; }
+    if (this.goroT > 0) { this.goroT -= dt; mv = { x: 0, y: 0 }; }
     if (this.immune > 0) this.immune -= dt;
     this.cat.update(dt, mv, this.ground, BAL.ring.zoom * this.play.speedMul(), this.play.turnRate());
     this.collide();
@@ -509,9 +524,94 @@ export class RingingScene {
     this.addHeart(S.L, P.hearts);
   }
 
+  // ハートの 上限：サクヤヒメは ゴロニャンを 見せるまで BAL.sakuya.cap まで（「まだまだ じゃな」）
+  get gaugeCap() { return this.sakura && !this.sakura.opened ? BAL.sakuya.cap : this.def.durability; }
+
+  // ---- サクヤヒメの 桜 ----
+  updateSakura(dt) {
+    const S = this.sakura;
+    const Y = BAL.sakuya;
+    if (S.cool > 0) S.cool -= dt;
+    if (S.blow > 0) { S.blow -= dt; if (S.blow <= 0) { S.layer = null; S.drawn = 0; } return; }
+    S.cover = Math.min(1, S.cover + dt / Y.cover);
+    if (S.cover >= Y.teachAt && !this.play.goronyanOn()) this.play.boss?.teachGoronyan?.();
+  }
+
+  // 花びらの 1まい（いつも 同じ ならび：i から きまる）
+  petal(i) {
+    const r = (k) => { const v = Math.sin(i * 12.9898 + k * 78.233) * 43758.5453; return v - Math.floor(v); };
+    return { x: Math.floor(r(1) * (screen.W + 4)) - 2, y: Math.floor(r(2) * (screen.H + 4)) - 2, c: r(3) < 0.55 ? 0 : r(3) < 0.85 ? 1 : 2, f: r(4) < 0.5 };
+  }
+
+  // ゴロニャン（てらまりんぐ画面で）：花びらが ふきとび、ハートが 一気に たまる。はじめての ときは サクヤヒメが「なんと…！」
+  goronyan() {
+    const S = this.sakura;
+    if (!this.play.goronyanOn() || S.cool > 0 || this.special || this.stun > 0) return;
+    S.cool = BAL.sakuya.goroCool;
+    S.blow = BAL.sakuya.blow;
+    S.cover = 0;
+    const first = !S.opened;
+    S.opened = true;
+    audio.sfx('meow');
+    this.fx.add(new PopText(this.cat.x, this.cat.y - 50, tr('play.goronyan'), UI.pink, 1.4));
+    const L = this.legs.reduce((a, b) => (Math.hypot(a.x - this.cat.x, a.y - this.cat.y) < Math.hypot(b.x - this.cat.x, b.y - this.cat.y) ? a : b));
+    this.goroT = 0.9; // ゴロンと している あいだ 動けない（絵は drawCat）
+    this.addHeart(L, BAL.sakuya.goroHearts);
+    this.startWobble(L);
+    if (first) this.play.boss?.onGoronyan?.();
+  }
+
+  // つもった 花びら（画面いっぱい。cover が ふえた ぶんだけ layer に かきたす）・ふってくる 花びら
+  drawSakura(ctx) {
+    const S = this.sakura;
+    const W = screen.W;
+    const H = screen.H;
+    const PINK = ['#f8c8d8', '#f0a8c0', '#fff0f4'];
+    const total = Math.round((W * H) / 8 * BAL.sakuya.density); // 花びら 1まい 8ドット
+    if (!S.layer || S.layer.width !== W) { [S.layer] = makeCanvas(W, H); S.drawn = 0; }
+    const want = Math.floor(total * (S.blow > 0 ? 1 : S.cover));
+    if (S.blow <= 0 && want > S.drawn) {
+      const g = S.layer.getContext('2d');
+      for (let i = S.drawn; i < want; i++) {
+        const q = this.petal(i);
+        g.fillStyle = PINK[q.c];
+        if (q.f) { g.fillRect(q.x + 1, q.y, 2, 1); g.fillRect(q.x, q.y + 1, 4, 1); g.fillRect(q.x + 1, q.y + 2, 2, 1); }
+        else { g.fillRect(q.x, q.y, 2, 3); g.fillRect(q.x + 2, q.y + 1, 1, 2); }
+      }
+      S.drawn = want;
+    }
+    if (S.blow > 0) {
+      // ふきとぶ：てらまるから 外へ ひろがって きえる（ずらす だけ。1ドット きざみ）
+      const k = 1 - S.blow / BAL.sakuya.blow;
+      const d = Math.round(k * k * 220);
+      ctx.globalAlpha = 1 - k;
+      ctx.drawImage(S.layer, -d, -Math.round(d / 2));
+      ctx.drawImage(S.layer, d, -Math.round(d / 2));
+      ctx.globalAlpha = 1;
+    } else ctx.drawImage(S.layer, 0, 0);
+    // ふってくる 花びら（ひらひら：2コマ）
+    for (let i = 0; i < 26; i++) {
+      const q = this.petal(i + 99991);
+      const sp = 14 + (i % 5) * 4;
+      const y = Math.floor((q.y + this.t * sp) % (H + 8)) - 4;
+      const x = Math.floor(q.x + Math.sin(this.t * 1.5 + i) * 10);
+      ctx.fillStyle = PINK[q.c];
+      if (Math.floor(this.t * 3 + i) % 2) { ctx.fillRect(x, y, 3, 2); ctx.fillRect(x + 1, y + 2, 1, 1); }
+      else { ctx.fillRect(x, y, 2, 3); ctx.fillRect(x + 2, y + 1, 1, 1); }
+    }
+  }
+
+  drawGoroBtn(ctx) {
+    const cool = this.sakura.cool > 0;
+    this.goroBtn.label = cool ? `${Math.ceil(this.sakura.cool)}` : tr('play.goroBtn') + (input.lastDevice === 'keyboard' ? ' G' : '');
+    ctx.globalAlpha = cool ? 0.55 : 1;
+    this.goroBtn.draw(ctx, { pressed: this.goroBtn.isHeld(), lit: !cool && !this.sakura.opened && Math.floor(this.t * 4) % 2 === 0 });
+    ctx.globalAlpha = 1;
+  }
+
   // ハートを たす（ゲージの のこりを こえない）
   addHeart(L, n) {
-    const add = Math.min(n, this.def.durability - this.gauge);
+    const add = Math.min(n, this.gaugeCap - this.gauge);
     if (add <= 0.001) return;
     L.credit = (L.credit ?? 0) + add;
     L.gotAt = this.t;
@@ -635,7 +735,7 @@ export class RingingScene {
           // lapsPerLeg があれば、1本の足はその周回数まで（家族：1人2つずつ）
           const cap = this.def.lapsPerLeg ?? Infinity;
           // 増やす量は、ゲージの残りと足の上限をこえない（半分へった後でも足元とゲージがずれないように）
-          const add = Math.min(1, cap - (L.credit ?? 0), dur - this.gauge);
+          const add = Math.min(1, cap - (L.credit ?? 0), this.gaugeCap - this.gauge);
           if (add > 0.001) {
             L.credit = (L.credit ?? 0) + add;
             L.gotAt = this.t;
@@ -762,6 +862,7 @@ export class RingingScene {
 
     this.drawField(ctx);
     if (this.dohyo) this.play.boss?.drawRingCrowd?.(ctx); // ますせきの 観客（手前の すみ）
+    if (this.sakura) this.drawSakura(ctx); // 桜（てらまるも 足も かくれる。HUD は 上）
     this.fx.draw(ctx);
     this.drawHud(ctx);
 
@@ -857,6 +958,20 @@ export class RingingScene {
     const Z = BAL.ring.zoom;
     let x = Math.round(p.x);
     let y = Math.round(p.y);
+    // ゴロニャン：横むきを 90度ずつ たおして あおむけ（おなかを 見せて 足を ぱたぱた）→ もどる（コマ切り替え）
+    if (this.goroT > 0) {
+      const k = 1 - this.goroT / 0.9;
+      const step = k < 0.12 || k > 0.88 ? 1 : 2;
+      const g = SPR.cat.right[step === 2 ? 1 + (Math.floor(this.t * 8) % 2) : 0];
+      ctx.fillStyle = 'rgba(40,30,20,0.28)';
+      ctx.fillRect(x - 12, y - 2, 24, 4);
+      ctx.save();
+      ctx.translate(x, y - (g.height * Z) / 2);
+      ctx.rotate((Math.PI / 2) * step);
+      ctx.drawImage(g, -(g.width * Z) / 2, -(g.height * Z) / 2, g.width * Z, g.height * Z);
+      ctx.restore();
+      return;
+    }
     // 必殺技：たたく たびに 足の ほうへ とびこんで もどる（BAL.punch.hitAt の あと 0.12秒）。その あいだは 前足を 上げた コマ（SPR.catPunch。足の ほうを 向く）
     const S = this.special;
     if (S) {
@@ -902,7 +1017,9 @@ export class RingingScene {
       const f = Math.max(0, Math.min(1, this.gauge - i));
       const x = 10 + i * 9;
       const y = 18;
+      if (i >= this.gaugeCap) ctx.globalAlpha = 0.3; // サクヤヒメ：ゴロニャンを 見せるまで ここから 先は たまらない（うすく）
       ctx.drawImage(SPR.heartEmpty, x, y);
+      ctx.globalAlpha = 1;
       if (f >= 1) ctx.drawImage(SPR.heart, x, y);
       else if (f >= 0.5) ctx.drawImage(SPR.heart, 0, 0, 4, 6, x, y, 4, 6);
     }
@@ -918,7 +1035,7 @@ export class RingingScene {
       drawHowTo(ctx, tr('tutorial.howToRing'), 44);
     } else if (this.phase === 'play' && this.pt < 3.5) {
       drawText(ctx, tr('ring.hint1'), W / 2, H - 22, { font: 'small', color: UI.ink, outline: UI.white, align: 'center' });
-      drawText(ctx, tr(this.play.boss?.practice ? 'renshu.hint' : this.dohyo ? 'yokozuna.hint' : 'ring.hint2'), W / 2, H - 12, { font: 'small', color: UI.ink, outline: UI.white, align: 'center' });
+      drawText(ctx, tr(this.play.boss?.practice ? 'renshu.hint' : this.dohyo ? 'yokozuna.hint' : this.sakura ? 'sakuya.hint' : 'ring.hint2'), W / 2, H - 12, { font: 'small', color: UI.ink, outline: UI.white, align: 'center' });
     } else if (this.phase === 'play' && this.pt < 7 && this.legs.length > 1) { // 輪が 1つだけの 相手（ハシビロコウ）は「あいだ」が ない
       drawText(ctx, tr('ring.hint3', { n: BAL.ring.passTp }), W / 2, H - 12, { font: 'small', color: UI.ink, outline: UI.white, align: 'center' });
     }
@@ -930,12 +1047,13 @@ export class RingingScene {
     }
     // てらまるパンチ（おぼえたら 右下に ボタン）
     if (this.play.punchOn() && this.phase === 'play') this.drawPunchBtn(ctx);
+    if (this.sakura && this.play.goronyanOn() && this.phase === 'play') this.drawGoroBtn(ctx);
     this.drawSpecial(ctx);
     drawSticks(ctx);
     // パンチの れんしゅう：やりかた
     if (this.play.boss?.practice && this.phase === 'play' && !this.special) this.play.boss.drawRingHelp(ctx);
     // よこづな戦：「てらまるパンチを おぼえた！」と セリフ
-    if (this.dohyo) {
+    if (this.dohyo || this.sakura) {
       this.play.boss?.drawBanner?.(ctx);
       if (this.phase === 'play') this.play.boss?.drawOverlay?.(ctx);
     }

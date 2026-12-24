@@ -1324,6 +1324,51 @@ export const TARGETS = {
     wander: 10,
     onedari: { base: 0.4, perTp: 0.01 },
   },
+  // ---- 富士山 富士宮口 五合目（かくしステージ gogome）----
+  // 登山者：ぼうし・ウインドブレーカー・大きな リュック・登山ぐつ。メロメロに すると リュックに 入れて もらえて 山頂へ（climber。scenes/climb.js）
+  tozansha: {
+    kind: 'human',
+    durability: 4,
+    tp: 16,
+    drops: { item: 'onigiri', count: 3 },
+    motion: 'still',
+    legs: [{ x: -15, y: 0, r: 7 }, { x: 15, y: 0, r: 7 }],
+    look: { skin: '#e8b890', hair: '#2a2a30', male: true, hat: 'cap', capColor: '#3a5a3a', top: '#d84a2a', bottom: '#4a4a5a', legs: '#4a4a5a', shoes: '#6a4a30', garment: 'coat', backpack: '#3a6ac8' },
+    wander: 8,
+    climber: true,
+    onedari: { base: 0.30, perTp: 0.009 },
+  },
+  tozanshaB: {
+    kind: 'human',
+    durability: 4,
+    tp: 16,
+    drops: { item: 'onigiri', count: 3 },
+    motion: 'still',
+    legs: [{ x: -14, y: 0, r: 7 }, { x: 14, y: 0, r: 7 }],
+    look: { skin: '#f2c9a0', hair: '#5a3a28', longHair: true, hat: 'knit', capColor: '#e8c040', top: '#3a9ac8', bottom: '#3a3a48', legs: '#3a3a48', shoes: '#8a4a3a', garment: 'coat', backpack: '#e85a7a' },
+    wander: 8,
+    climber: true,
+    onedari: { base: 0.30, perTp: 0.009 },
+  },
+  // ---- 富士山の 山頂 奥宮（4-ボス）----
+  // コノハナノサクヤヒメ：富士山の かみさま（浅間大神）。さくら色の きもの・金の おび・さくらの かんざし。
+  // てらまりんぐ画面に 桜が つもって だんだん 見えなくなる（sakura。scenes/ringing.js・game/sakuya.js）
+  sakuya: {
+    kind: 'human',
+    durability: 10,
+    tp: 100,
+    drops: null,
+    motion: 'still',
+    legs: [{ x: 0, y: 0, r: 13, pair: [-7, 7] }],
+    look: { skin: '#f8dcc4', hair: '#1a1a24', bun: true, top: '#f4b8cc', kimono: '#fff4f6', obi: '#e8c048', kanzashi: '#ffd8e4', legs: '#fff4f6', shoes: '#c8402a', garment: 'kimono' },
+    fixed: true,
+    sakura: true,
+    noFever: true,
+    canOnedari: false,
+    scratchBonus: false,
+    leaves: false,
+    onedari: { base: 0, perTp: 0 },
+  },
   // スカイツリーの ふもと：おしなり橋の 上から タワーを とる カメラの 人（地図の fixedTargets。ずっと 橋の 上。2026-12-24 ユーザー）。
   // 本物も 北十間川の 橋は タワーを とる 人が 多い。中身は cameraman と 同じ（てらまるが 近くに 来ると パシャ）
   hashicamera: {

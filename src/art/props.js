@@ -8,6 +8,7 @@ import { escalatorProp, waterServerProp, pillarProp, paperCupProp } from './depa
 import { kaminarimonProp, gojunotoProp, jokoroProp, jinrikishaProp } from './asakusa.js';
 import { zooFenceProp, zoomonProp, swanBoatProp, boatDockProp } from './ueno.js';
 import { craneGameProp, gachaProp, CRANE_COLORS } from './akiba.js';
+import { tozanguchiProp, lavaRockProp, okumiyaProp, yamagoyaProp, resthouseProp } from './fuji.js';
 import { kitchenCarProp, subwayEntranceProp, TAIYAKI_GOODS, SOFT_GOODS } from './skytree.js';
 import { tr } from '../i18n/index.js';
 import { TARGETS } from '../data/targets.js';
@@ -1195,6 +1196,13 @@ export function buildProps() {
     yataiTaiyaki: kitchenCarProp('#f0a040', tr('sign.taiyaki'), TAIYAKI_GOODS),
     yataiSoftcream: kitchenCarProp('#f6c8d8', tr('sign.softcream'), SOFT_GOODS),
     subway: subwayEntranceProp(tr('sign.oshiage')),
+    // 富士山（art/fuji.js）：五合目の 登山口の 看板・レストハウス・岩、山頂の 奥宮・山小屋
+    tozanguchi: tozanguchiProp(tr('sign.fujinomiyaguchi'), tr('sign.gogome2400')),
+    resthouse: resthouseProp(tr('sign.resthouse')),
+    lavaRock: lavaRockProp(true),
+    lavaRockS: lavaRockProp(false),
+    okumiya: okumiyaProp(tr('sign.okumiya')),
+    yamagoya: yamagoyaProp(tr('sign.yamagoya')),
     escalator: escalatorProp(), // デパートの エスカレーター（art/depato.js）
     waterServer: waterServerProp(), // デパートの ウォーターサーバー（水のみ）
     pillar: pillarProp(), // デパートの はしら（下に 麻ひも。爪とぎ）

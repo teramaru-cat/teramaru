@@ -31,6 +31,8 @@ import { Tutorial, drawHowTo } from '../game/tutorial.js';
 import { BossBattle } from '../game/boss.js';
 import { OyabunBattle } from '../game/oyabun.js';
 import { YokozunaBattle } from '../game/yokozuna.js';
+import { SakuyaBattle } from '../game/sakuya.js';
+import { ClimbScene } from './climb.js';
 import { PunchPractice } from '../game/renshu.js';
 import { Finds } from '../game/finds.js';
 import { CatLovers } from '../game/catlover.js';
@@ -83,6 +85,9 @@ export class PlayScene {
     this.confirmBtn = new Button('confirm', tr('play.confirm'), { pad: 6 });
     this.voiceBtn = new Button('voice', tr('play.voiceBtn'), { pad: 6 }); // てらまるボイス（おぼえたら 出る）
     this.voiceCool = 0; // てらまるボイスが また つかえるまでの 秒数
+    this.goroBtn = new Button('goronyan', tr('play.goroBtn'), { pad: 6 }); // ゴロニャン（おぼえたら 出る）
+    this.goroCool = 0;
+    this.rideT = 0; // 五合目：登山者の リュックに 入れて もらってから のぼりはじめるまで
     // 1プレイ分の状態
     this.state = {
       timeLeft: BAL.playSeconds,
@@ -124,7 +129,7 @@ export class PlayScene {
     this.lastCam = { x: 0, y: 0 };
     this.tutorial = this.stage.tutorial ? new Tutorial(this) : null; // チュートリアルの流れ（game/tutorial.js）
     // ボス戦：ボスねこ（game/boss.js）・おやおやおやぶん（game/oyabun.js）
-    this.boss = this.stage.boss === 'oyabun' ? new OyabunBattle(this) : this.stage.boss === 'yokozuna' ? new YokozunaBattle(this) : this.stage.boss === 'renshu' ? new PunchPractice(this) : this.stage.boss ? new BossBattle(this) : null;
+    this.boss = this.stage.boss === 'oyabun' ? new OyabunBattle(this) : this.stage.boss === 'yokozuna' ? new YokozunaBattle(this) : this.stage.boss === 'sakuya' ? new SakuyaBattle(this) : this.stage.boss === 'renshu' ? new PunchPractice(this) : this.stage.boss ? new BossBattle(this) : null;
     // そのステージで初めて出てくる しくみ の「あそびかた」（はじめて遊ぶときだけ。読んでいる間は時間が止まる）
     const seen = game.save.seenIntro ?? [];
     this.intro = this.stage.intro && !seen.includes(this.stage.id) ? { pages: this.stage.intro, i: 0, t: 0 } : null;
@@ -144,6 +149,7 @@ export class PlayScene {
     this.pauseBtn.place(W - 24, 4, 20, 16);
     this.confirmBtn.place(W - 58, screen.H - 30, 52, 22);
     this.voiceBtn.place(W - 58, screen.H - 56, 52, 22);
+    this.goroBtn.place(W - 58, screen.H - (this.voiceOn() ? 82 : 56), 52, 22);
   }
 
   // てらまるの画面上の位置
@@ -283,6 +289,11 @@ export class PlayScene {
         this.useVoice();
         continue;
       }
+      if (this.goronyanOn() && this.goroBtn.contains(p.x, p.y)) {
+        p.role = 'button:goronyan';
+        this.useGoronyan();
+        continue;
+      }
       if (this.confirmBtn.contains(p.x, p.y)) {
         p.role = 'button:confirm';
         if (this.onConfirm({ button: p })) return;
@@ -297,10 +308,12 @@ export class PlayScene {
     }
     if (input.hit(KEY.confirm) && this.onConfirm({ key: true })) return;
     if (input.hit(KEY.voice)) this.useVoice();
+    if (input.hit(KEY.goronyan)) this.useGoronyan();
 
     this.tick(dt);
     if (this.bubble > 0) this.bubble -= dt;
     if (this.voiceCool > 0) this.voiceCool -= dt;
+    if (this.goroCool > 0) this.goroCool -= dt;
     if (this.feverIntro > 0) this.feverIntro -= dt;
 
     // 動けない動作（爪とぎ・トイレ・倒れる）
@@ -369,6 +382,10 @@ export class PlayScene {
     if (this.checkCrane()) return; // あきはばらの クレーンゲーム
     this.checkGacha(); // あきはばらの ガチャガチャ
     if (this.checkGate()) return; // スカイツリーの 入口
+    if (this.rideT > 0) { // 五合目：登山者の リュックへ
+      this.rideT -= dt;
+      if (this.rideT <= 0) { this.cat.stop(); this.game.scenes.replace(new ClimbScene(this.game, this.stage.next)); return; }
+    }
 
     // ねこずきの人：トイレフィーバー中は さわるだけで メロメロ。ふだんは つかまると なでられて しばらく 動けない
     if (this.state.toilet > 0) {
@@ -422,6 +439,11 @@ export class PlayScene {
   // メロメロにした相手：ふつうは満足して去っていく。ボスねこ戦では てらまるの山へ
   charmAway(t) {
     this.recordMet(t.id);
+    // 五合目：登山者を メロメロに すると リュックに 入れて もらえる → 少し して 山頂へ（scenes/climb.js）
+    if (t.def.climber && this.stage.next && !(this.rideT > 0)) {
+      this.rideT = BAL.gogome.ride;
+      this.fx.add(new PopText(t.x, t.y - 52, tr('gogome.ride'), UI.orangeD, BAL.gogome.ride));
+    }
     if (this.boss && t.def.kind === 'human') this.boss.toPile(t, 'tera');
     else t.leave(this.cat.x, this.cat.y);
   }
@@ -716,6 +738,8 @@ export class PlayScene {
   // てらまるパンチ（よこづな戦で おぼえる。てらまりんぐ中に 使う）
   punchOn() { return !!this.rules.punch && (this.boss?.punchLearned ?? !!this.game.save.learned?.punch); }
 
+  goronyanOn() { return !!this.rules.goronyan && (this.boss?.goronyanLearned ?? !!this.game.save.learned?.goronyan); }
+
   voiceOn() { return !!this.rules.voice && (this.boss?.voiceLearned ?? !!this.game.save.learned?.voice); }
 
   // 「にゃ〜ん」：まわりの 人が「てらまる〜？」と よってくる（とどくと てらまりんぐ）
@@ -734,6 +758,25 @@ export class PlayScene {
       t.callT = V.call;
       t.callTo = this.cat;
       if (said++ < 3) this.fx.add(new PopText(t.x, t.y - 36, tr(t.def.fixed ? 'play.voiceKobun' : 'play.voiceCome'), UI.orangeD, 1.2));
+    }
+  }
+
+  // ゴロニャン：ゴロンと あおむけに なって おなかを 見せる。まわり（BAL.goronyan.radius）の 人が いっせいに メロメロ（近い 人から max 人。TP も もらえる）
+  useGoronyan() {
+    if (!this.goronyanOn() || this.goroCool > 0 || this.action || this.aim || this.leap) return;
+    const G = BAL.goronyan;
+    this.goroCool = G.cooldown;
+    this.action = { kind: 'goronyan', t: 0 };
+    audio.sfx('meow');
+    this.fx.add(new PopText(this.cat.x, this.cat.y - 30, tr('play.goronyan'), UI.pink, 1.4));
+    const near = this.spawner.targets.filter((t) => t.state === 'idle' && !t.held && t.def.kind !== 'landmark' && !t.def.fixed && t.canRing?.() !== false
+      && Math.hypot(t.x - this.cat.x, t.y - this.cat.y) <= G.radius).sort((a, b) => Math.hypot(a.x - this.cat.x, a.y - this.cat.y) - Math.hypot(b.x - this.cat.x, b.y - this.cat.y)).slice(0, G.max);
+    const getCat = () => ({ x: this.cat.x, y: this.cat.y - 8 });
+    for (const t of near) {
+      const n = 4;
+      for (let i = 0; i < n; i++) this.fx.add(heartAbsorb(t.x, t.y - 20, getCat, () => this.addTp(t.def.tp / n)));
+      this.fx.add(new PopText(t.x, t.y - 40, t.def.winText ?? tr('kind.human.winText'), UI.pink, 1.2));
+      this.charmAway(t);
     }
   }
 
@@ -1181,6 +1224,8 @@ export class PlayScene {
         this.obachans.done(a.o);
         this.action = null;
       }
+    } else if (a.kind === 'goronyan') {
+      if (a.t >= BAL.goronyan.time) this.action = null;
     } else if (a.kind === 'petted') {
       if (a.t >= BAL.catlover.pet) {
         const n = BAL.catlover.tp;
@@ -1694,6 +1739,19 @@ export class PlayScene {
       return;
     }
 
+    // ゴロニャン：横むき → 90度 → あおむけ（180度）で おなかを 見せて 足を ぱたぱた → もどる（コマ切り替え）
+    if (a?.kind === 'goronyan') {
+      const k = a.t / BAL.goronyan.time;
+      const step = k < 0.12 || k > 0.88 ? 1 : 2; // 90度ずつ
+      const img = SPR.cat.right[step === 2 ? 1 + (Math.floor(a.t * 8) % 2) : 0];
+      ctx.save();
+      ctx.translate(Math.round(x), Math.round(y - img.height / 2));
+      ctx.rotate((Math.PI / 2) * step);
+      ctx.drawImage(img, -Math.floor(img.width / 2), -Math.floor(img.height / 2));
+      ctx.restore();
+      return;
+    }
+
     let img = this.cat.sprite();
     const lz = Math.round(this.leap?.z ?? 0); // おねだりで飛びつく高さ
     let yy = y;
@@ -1764,6 +1822,13 @@ export class PlayScene {
       this.voiceBtn.label = cool ? `${Math.ceil(this.voiceCool)}` : tr('play.voiceBtn');
       ctx.globalAlpha = cool ? 0.55 : 1;
       this.voiceBtn.draw(ctx, { pressed: this.voiceBtn.isHeld() });
+      ctx.globalAlpha = 1;
+    }
+    if (this.goronyanOn()) {
+      const cool = this.goroCool > 0;
+      this.goroBtn.label = cool ? `${Math.ceil(this.goroCool)}` : tr('play.goroBtn') + (input.lastDevice === 'keyboard' ? ' G' : '');
+      ctx.globalAlpha = cool ? 0.55 : 1;
+      this.goroBtn.draw(ctx, { pressed: this.goroBtn.isHeld() });
       ctx.globalAlpha = 1;
     }
     const ok = this.canOnedari();

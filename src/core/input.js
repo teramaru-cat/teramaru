@@ -19,6 +19,7 @@ export const KEY = {
   confirm: ['Enter', 'Space'],
   pause: ['Escape', 'KeyP'],
   voice: ['KeyV', 'KeyX'], // てらまるボイス
+  goronyan: ['KeyG'], // ゴロニャン（サクヤヒメ戦で おぼえる）
   punch: ['KeyZ', 'KeyC'], // てらまるパンチ（てらまりんぐ中）
 };
 

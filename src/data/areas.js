@@ -32,6 +32,8 @@ import { KUIDAORE } from './maps/kuidaore.js';
 import { UMIBE } from './maps/umibe.js';
 import { DOHYO } from './maps/dohyo.js';
 import { SKYTREE } from './maps/skytree.js';
+import { GOGOME } from './maps/gogome.js';
+import { OKUMIYA } from './maps/okumiya.js';
 import { tr } from '../i18n/index.js';
 
 // しくみ（ステージごとに、オン・オフや数を変える）
@@ -48,6 +50,7 @@ export const RULES = {
   critters: 0, // すなはまの カニ・ヤドカリの 数（半分ずつ。みなみの うみべ〜。ぶつかると 少し はじかれる。game/critters.js）
   obachan: 0, // あめちゃんの おばちゃんの 数（くいだおれ どおり〜。近づくと あめちゃんを くれるが、おしゃべりで 少し 動けない。game/obachan.js）
   voice: false, // てらまるボイス（まわりの 人を よびよせる。おやおやおやぶん戦で おぼえる。保存データの learned.voice）
+  goronyan: true, // ゴロニャン（まわりの 人を いっせいに メロメロ。サクヤヒメ戦で おぼえる。保存データの learned.goronyan。おぼえたら どこでも）
   punch: true, // てらまるパンチ（てらまりんぐ中に 足を れんだ。どすこい よこづな戦で おぼえる。保存データの learned.punch。おぼえたら どこでも 使える。2026-12-14 ユーザー）
   timer: true, // 制限時間（90秒）。false なら時間なし・スコアなし（チュートリアル）
 };
@@ -256,6 +259,21 @@ export const AREAS = [
         intro: ['umibe'],
         unlock: { after: 'kuidaore', score: 3000 },
       },
+      {
+        id: 'fujisan',
+        boss: 'sakuya',
+        // コノハナノサクヤヒメ（game/sakuya.js。2026-12-24 ユーザー）：ステージ選択から 入ると、まず 富士宮口 五合目（prelude：かくしステージ gogome）。
+        // 登山者を メロメロに すると リュックに 入れて もらえて のぼる（scenes/climb.js）→ 山頂の 奥宮で サクヤヒメ。
+        // はじめの セリフの あと すぐ てらまりんぐ画面。桜が だんだん つもって 見えなくなる。ハートは 半分までしか たまらない。
+        // ほとんど 見えなくなると ウィルニャが ゴロニャンを おしえる → ゴロニャンで 桜が ふきとび、ハートが 一気に たまって 逆転。
+        // お水・ご飯・ほかの猫は なし
+        prelude: 'gogome',
+        map: OKUMIYA,
+        targets: {},
+        rules: { water: false, food: false, fever: false, scratch: false, onedari: false, voice: false },
+        intro: ['sakuya'],
+        unlock: { after: 'umibe', score: 3000 },
+      },
     ],
   },
 ];
@@ -304,6 +322,21 @@ STAGES.skytree = {
   areaNo: STAGES.yokozuna.areaNo,
   get name() { return tr('stage.skytree'); },
   get label() { return STAGES.yokozuna.label; },
+};
+
+// 富士宮口 五合目（サクヤヒメの まえ。ステージ選択には 出ない。時間なし・点なし。
+// 登山者（climber）を メロメロに すると リュックに 入れて もらえて、山頂（stage.next）へ。2026-12-24 ユーザー）
+STAGES.gogome = {
+  id: 'gogome',
+  next: 'fujisan',
+  map: GOGOME,
+  targets: { tozansha: 3, tozanshaB: 3, traveler: 1, travelerC: 1, family: 1, child: 1, grandpa: 1 },
+  rules: { ...RULES, fever: true, voice: true, timer: false },
+  intro: ['gogome'],
+  area: STAGES.fujisan.area,
+  areaNo: STAGES.fujisan.areaNo,
+  get name() { return tr('stage.gogome'); },
+  get label() { return STAGES.fujisan.label; },
 };
 
 export const FIRST_STAGE = 'home'; // 最初のステージ（チュートリアル）

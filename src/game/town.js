@@ -29,6 +29,9 @@ const GROUND = {
   Y: { base: '#eef2f6', line: null, dot: ['#dfe6ee', '#fbfdff', '#d6dee8'] }, // 雪（ゆきの きたぐに）
   Z: { base: '#bfe0f0', line: null, dot: ['#d8eef8', '#a8d0e6', '#e8f6fc'] }, // こおり（上を 歩くと すべる）
   U: { base: '#4a9ad0', line: null, dot: ['#5aaadc', '#3e8cc2', '#8ccbe8'] }, // 海（入れない。池と ちがって 岸の 石は なし。みずのみ にも ならない）
+  V: { base: '#9a5a44', line: null, dot: ['#8a4c38', '#a86a52', '#6e3c2e'] }, // 火山の 砂れき（富士山。赤茶）
+  O: { base: '#5e4a44', line: null, dot: ['#4e3c36', '#6e5a52'] }, // 火口（入れない）
+  N: { base: '#b8aa98', line: '#a09280', dot: ['#c4b6a4', '#ac9e8c'] }, // 石を しいた 道（五合目・山頂）
   // 家の中（チュートリアル）
   F: { base: '#c8955a', line: '#a87840', dot: ['#d2a068', '#bb8a50'] }, // 板の床
   K: { base: '#efe6d2', line: '#d6cab0', dot: ['#f4ecdc'] }, // 台所のタイル
@@ -37,7 +40,7 @@ const GROUND = {
   // デパートの 中（かり。ヴィジュアル班）
   M: { base: '#ece6dc', line: '#d8d0c2', dot: ['#f4f0e8', '#e2dace'] }, // つるつるの 石の床
 };
-const SOLID_GROUND = ['W', 'X', 'U'];
+const SOLID_GROUND = ['W', 'X', 'U', 'O'];
 
 const towns = new Map();
 onLangChange(() => towns.clear()); // 看板の文字が変わるので描き直す

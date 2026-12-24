@@ -48,7 +48,7 @@ export default {
     whereMore: 'Found in {list}, and more',
     whereSep: ', ',
     whereLocked: 'Somewhere you cannot go yet',
-    how: { crane: 'Win it at the Akihabara crane game', gacha: 'Comes out of the Skytree gacha' },
+    how: { crane: 'Win it at the Akihabara crane game', gacha: 'Comes out of the Skytree gacha', sakuya: 'A gift from the goddess of Mt. Fuji' },
   },
 
   diary: {
@@ -70,6 +70,8 @@ export default {
     oyabunWin: 'Beat Oyaoya Oyabun, nya!',
     oyabunLose: 'Lost to Oyaoya Oyabun, nya...',
     yokozunaWin: 'Beat Dosukoi Yokozuna, nya!',
+    sakuyaWin: 'Beat Konohana Sakuya-hime, nya!',
+    sakuyaLose: 'Lost to Konohana Sakuya-hime, nya...',
     yokozunaLose: 'Lost to Dosukoi Yokozuna, nya...',
   },
 
@@ -107,6 +109,8 @@ export default {
     obachanTalk: ['Want some candy?', 'Where are you from?', 'Such a cute face~', 'Here, take this too'],
     obachanGive: 'Got candy!',
     voiceBtn: 'Call',
+    goroBtn: 'Roll',
+    goronyan: 'Roll-meow~',
     voiceMeow: 'Meow~',
     voiceCome: 'Teramaru?',
     voiceKobun: 'Kobu?',
@@ -262,6 +266,8 @@ export default {
       bossLose: [['The Boss Cat is tough…', 'Make good use of', 'Toilet Fever, nya'], ['Full tummy, litter box,', 'then Fever to', 'catch up fast, nya']],
       oyabunWin: [['You beat Oyaoya Oyabun!', 'Teramaru is number one', 'downtown too, nya'], ['That scary-looking boss', 'secretly loves cats,', 'nya~']],
       oyabunLose: [['The Kobun run away.', 'Call them over', 'with Teramaru Voice, nya.'], ['When you hear "Oyaoya!"', 'get away from that foot.', 'Two close calls = out.']],
+      sakuyaWin: [['Even the goddess of Mt. Fuji', 'is charmed, nya!'], ['That Roll-meow', 'was the best, nya~']],
+      sakuyaLose: [['When the petals hide everything,', 'blow them away with a Roll, nya'], ['After a Roll,', 'hearts fill up much more, nya']],
       yokozunaWin: [['You beat Dosukoi Yokozuna!', 'Teramaru is number one', 'in all of Japan, nya'], ['Your Teramaru Punch', 'was great too, nya~']],
       yokozunaLose: [['When he stomps "Dosukoi!"', 'stay away from that foot', 'and you slide less, nya.'], ["Don't get too close", 'to the edge of the ring, nya.'], ['Make his heart go kyun with', 'Teramaru Punch and he', 'stops stomping a while, nya.']],
     },
@@ -327,6 +333,8 @@ export default {
     umibe: ['The southern beach! So warm, nya!', 'The waves come in and go out, nya.', 'You move slowly in the waves, so be careful, nya.', 'Bump into a crab and you get bounced back, nya.'],
     kuidaore: ['Food Street! So many people, nya!', 'The candy lady gives you candy if she catches you', 'but she talks a lot, so you are stuck for a while, nya.'],
     yuki: ['We warped up north, nya!', 'Everything is white... Ice is slippery, nya.', 'You can use Teramaru Voice (V) too, nya.'],
+    gogome: ['The warp bounced off with a zap,', 'and we landed at Mt. Fuji\'s 5th Station, nya!', 'Charm someone with a backpack,', 'and maybe they will carry us to the top, nya.'],
+    sakuya: ['We reached the top of Mt. Fuji, nya!', 'Circle the goddess\'s feet to charm her, nya.', 'Even if petals hide everything,', 'don\'t give up, nya.'],
     skytree: ['We made it to the Skytree, nya!', 'Such a tall tower, nya~', 'Take your time and play as long as you like here, nya.', 'When you are done, go up from the tower entrance, nya!'],
     akihabara: ['We made it to Akihabara, nya!', 'So many electronics shops and game shops, nya.', 'Touch a crane game in front of the arcade to play, nya.', 'Win a plushie or sweets! One try per machine, nya.', 'Teramaring works on maids and robots too, nya.'],
     ueno: ['We made it to Ueno in Tokyo, nya!', 'Ueno Zoo has all kinds of animals, nya.', 'You can slip in through the gaps in the fences, nya.', 'Teramaring works on the animals too! Once each, nya.', 'Swan boats float on Shinobazu Pond, nya.'],
@@ -425,8 +433,33 @@ export default {
     loseStomp: [['Oyaoya, careful now.'], ['You came too close', 'to my feet.'], ["That's all for today.", 'Come again.']],
   },
 
+  // Konohana Sakuya-hime (game/sakuya.js, scenes/ringing.js sakura)
+  sakuya: {
+    name: 'Sakuya-hime',
+    climb: [['Oh...? A tiny cat', 'in that backpack?']],
+    open: [
+      ['Welcome to the summit of Fuji.'],
+      ['I am Konohana Sakuya-hime,', 'goddess of the cherry blossoms', 'who watches over this mountain.'],
+      ['Cat who holds the power of Facta,', 'let me test', 'how cute you truly are.'],
+    ],
+    openShort: [['You have come again.'], ['Now, let us dance', 'among the blossoms.']],
+    hint: 'Keep circling through the petals!',
+    blind: [['Hehe... buried in petals,', 'you cannot see a thing.']],
+    teach: [['Teramaru!', "Don't give up, nya!"], ['Roll onto your back', 'and show your belly, nya!'], ['A Roll-meow should blow', 'the petals away, nya!']],
+    learned: 'Learned Roll-meow!',
+    learnedSub: 'Roll (G) charms everyone nearby',
+    shock: [['W-what...!', 'Showing your belly...'], ['S-so cute...!']],
+    win: [['I... give up.'], ['I have never seen', 'such a cute cat...'], ['Little cat...', 'what is it you wish for?']],
+    wish: [['To charm everyone', 'in the whole world, nya!']],
+    gift: [['Hehe... a lovely wish.'], ['Take this', 'cherry blossom kanzashi.']],
+    after: [['We got the cherry', 'blossom kanzashi, nya!'], ['Another piece of Facta', 'has awakened, nya.'], ['There are still so many people', 'in the world to charm, nya.']],
+    lose: [['Your time is up.'], ['Climb up again', 'whenever you like.']],
+  },
+  gogome: { ride: 'Hopped into the backpack!' },
+  climb: { station: ['6th Stn', '7th Stn', '8th Stn', '9th Stn'] },
+
   area: { tutorial: 'Tutorial', kinjo: 'Neighborhood', machinaka: 'Downtown', tokyo: 'Tokyo', nippon: 'Japan Trip' },
-  stage: { home: "Teramaru's House", jutaku: 'Homes', park: 'Park', shotengai: 'Shops', bossneko: 'Boss Cat', ekimae: 'Station', otera: 'Asakusa', depato: 'Department Store', hankagai: 'Night Town', oyabun: 'Oyaoya Oyabun', ueno: 'Ueno', akihabara: 'Akihabara', yukiguni: 'Snow Country', kuidaore: 'Food Street', umibe: 'Southern Beach', yokozuna: 'Dosukoi Yokozuna', renshu: 'Punch Practice', skytree: 'Skytree' },
+  stage: { home: "Teramaru's House", jutaku: 'Homes', park: 'Park', shotengai: 'Shops', bossneko: 'Boss Cat', ekimae: 'Station', otera: 'Asakusa', depato: 'Department Store', hankagai: 'Night Town', oyabun: 'Oyaoya Oyabun', ueno: 'Ueno', akihabara: 'Akihabara', yukiguni: 'Snow Country', kuidaore: 'Food Street', umibe: 'Southern Beach', yokozuna: 'Dosukoi Yokozuna', renshu: 'Punch Practice', skytree: 'Skytree', fujisan: 'Sakuya-hime', gogome: 'Mt. Fuji 5th Station' },
 
   kind: {
     human: { winText: 'Smitten!', words: ['purr', 'pet pet'] },
@@ -486,6 +519,9 @@ export default {
     cameramanB: { name: 'Photographer', words: ['Look over here~', 'Great face!'] },
     taiyakiya: { name: 'Taiyaki Vendor', words: ['Fresh off the grill!', 'Packed with bean paste'] },
     softcreamya: { name: 'Soft Serve Vendor', words: ['Nice and cool!', 'Swirl, swirl~'] },
+    tozansha: { name: 'Climber', words: ['Heave-ho', 'Nice weather'] },
+    tozanshaB: { name: 'Climber', words: ['Want to see the sunrise', 'Keep going'] },
+    sakuya: { name: 'Sakuya-hime', winText: 'Oh... so cute...', words: ['Blossoms', 'Mt. Fuji'] },
     hashicamera: { name: 'Bridge Photographer', words: ['Got the whole tower!', 'What a view~'] },
     robo: { name: 'Shop Robot', winText: 'Beep boop… ♪', words: ['WELCOME', 'Whirr'] },
     yopparai: { name: 'Tipsy Salaryman', words: ['Hic!', 'Kitty~'] },
@@ -541,7 +577,7 @@ export default {
     catloverC: { name: 'Cat Lover' },
   },
   find: {
-    neji: 'Screw', button: 'Button', biidama: 'Marble', kagi: 'Key', donguri: 'Acorn', hane: 'Feather', pin: 'Hair Clip', kippu: 'Train Ticket', omamori: 'Charm', nuigurumi: 'Cat Plushie', minitree: 'Mini Skytree',
+    neji: 'Screw', button: 'Button', biidama: 'Marble', kagi: 'Key', donguri: 'Acorn', hane: 'Feather', pin: 'Hair Clip', kippu: 'Train Ticket', omamori: 'Charm', nuigurumi: 'Cat Plushie', minitree: 'Mini Skytree', kanzashi: 'Blossom Kanzashi',
   },
   findNote: {
     neji: "Fell off someone's bike, nya?",
@@ -555,13 +591,14 @@ export default {
     omamori: "Someone's wish is tucked inside, nya.",
     nuigurumi: 'Won it at the crane game! It looks like Teramaru, nya.',
     minitree: 'Got it from the gacha! The real one is 634 meters tall, nya.',
+    kanzashi: 'A gift from the goddess of Mt. Fuji. It smells nice, nya...',
   },
   item: {
     bread: 'Bread', onigiri: 'Rice Ball', candy: 'Candy', fish: 'Fish',
     meat: 'Meat', tomato: 'Tomato', jerky: 'Jerky', crumbs: 'Crumbs', ekiben: 'Ekiben Lunch', dango: 'Dango', okashi: 'Gift Box of Sweets', ningyoyaki: 'Ningyo-yaki', melonpan: 'Melon Bread', pandaman: 'Panda Bun', softcream: 'Soft Serve', omurice: 'Omurice', taiyaki: 'Taiyaki', manju: 'Manju Bun', yakitori: 'Yakitori', yakiimo: 'Sweet Potato', amazake: 'Amazake', onsentamago: 'Onsen Egg', ramen: 'Ramen', oden: 'Oden', takoyaki: 'Takoyaki', okonomiyaki: 'Okonomiyaki', ame: 'Candy', kakigori: 'Strawberry Ice', kakigoriB: 'Melon Ice', kakigoriC: 'Blue Hawaii Ice', yakisoba: 'Yakisoba', karaage: 'Fried Chicken', frank: 'Frankfurter', ramune: 'Ramune Soda', kaisendon: 'Seafood Bowl',
   },
   sign: {
-    sweets: 'SWEETS', taiyaki: 'TAIYAKI', softcream: 'SOFT SERVE', oshiage: 'OSHIAGE STA.',
+    sweets: 'SWEETS', taiyaki: 'TAIYAKI', softcream: 'SOFT SERVE', oshiage: 'OSHIAGE STA.', fujinomiyaguchi: 'FUJINOMIYA 5TH STN', gogome2400: 'ALT. 2400m', resthouse: 'REST HOUSE', okumiya: 'OKUMIYA', yamagoya: 'HUT',
     bakery: 'BAKERY', fish: 'FISH', cafe: 'CAFE', books: 'BOOKS', flowers: 'FLOWERS', market: 'MARKET',
     fuku: 'NYANEL', bag: 'NYERMES', cosme: 'DIONYA', hoseki: 'NYAFFANY', kutsu: 'ONITSUKA NYAIGER', tokei: 'NYOLEX', cosmeB: 'NYANCOM', hosekiB: 'NYARTIER', annai: 'INFO',
     hospital: 'HOSPITAL', doubutsubyouin: 'ANIMAL HOSPITAL', uenozoo: 'UENO ZOO', ramen: 'RAMEN', pharmacy: 'PHARMACY', kiosk: 'KIOSK',
