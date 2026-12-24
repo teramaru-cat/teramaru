@@ -6,6 +6,7 @@ import { makeCanvas, shade } from '../core/renderer.js';
 import { UI } from './palette.js';
 import { drawAnimalLeg, drawAnimalBody } from './animals.js';
 import { SHAFT } from './asakusa.js';
+import { makeSakuya } from './fuji.js';
 
 export const INK = '#2a1d17';
 // エプロンの 長さ（look.apronLen）：hip＝こしまで | thigh＝ももの まん中 | knee＝ひざの 少し 下 | shin＝長ぐつの 上まで | feet＝足もとまで。
@@ -472,6 +473,7 @@ function drawCostume(R, look, top, bot) {
 }
 
 export function makePerson(look, step = false, pose = null) {
+  if (look.sprite === 'sakuya') return makeSakuya(step); // コノハナノサクヤヒメ：ドット絵を 1まいずつ（art/fuji.js。2コマめは まばたき）
   const [c, ctx] = makeCanvas(PERSON_W + PAD(look) * 2, PERSON_H);
   const R0 = (x, y, w, h, col) => { ctx.fillStyle = col; ctx.fillRect(x + 1 + PAD(look), y + 1, w, h); };
   const R = (x, y, w, h, col) => R0(x, y + DY, w, h, col); // 体と足
@@ -1043,7 +1045,7 @@ export function drawGarment(ctx, look, cx, bx, by = 0, ground = 112) {
       const hem = ground - 18;
       box(ctx, x - 24, -4, 48, hem + 4, look.top);
       ctx.fillStyle = shade(look.top, KIMONO_SEAM.shade);
-      ctx.fillRect(E(x) - 18, 0, 2, hem - 2);
+      if (!look.kodai) ctx.fillRect(E(x) - 18, 0, 2, hem - 2); // 前の 合わせ（古い 時代の 衣には ない）
       const fl = (fx, fy) => {
         const X = E(x + fx);
         ctx.fillStyle = look.kimono;
@@ -1051,6 +1053,18 @@ export function drawGarment(ctx, look, cx, bx, by = 0, ground = 112) {
         ctx.fillStyle = look.obi;
         ctx.fillRect(X, fy, 2, 2);
       };
+      if (look.kodai) {
+        // 古い 時代の 衣と 裳（サクヤヒメ）：白い 上着の すそ（左右）、まん中に 赤い ひもの はし 2本、すそに 色とりどりの たての しま
+        const K = look.kodai;
+        box(ctx, x - 24, -4, 12, 46, K.over); // 上の 時計に かくれない よう ひざの 上まで
+        box(ctx, x + 12, -4, 12, 46, K.over);
+        ctx.fillStyle = K.sash;
+        ctx.fillRect(E(x) - 6, 0, 4, 54); ctx.fillRect(E(x) + 2, 0, 4, 48);
+        const sw = 6;
+        const order = [...K.stripes, ...[...K.stripes].reverse()]; // 左右 対称
+        order.forEach((col, i) => { ctx.fillStyle = col; ctx.fillRect(E(x) - 24 + i * sw, hem - 12, sw, 12); });
+        break;
+      }
       for (const [fx, fy] of [[-16, 8], [12, 22], [-12, 44], [14, 62], [-16, 78]]) if (fy < hem - 6) fl(fx, fy);
       if (look.tanzen) {
         // たんぜん（こしの 下まで）。前の あわせに えり

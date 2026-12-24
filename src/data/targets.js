@@ -1351,7 +1351,7 @@ export const TARGETS = {
     onedari: { base: 0.30, perTp: 0.009 },
   },
   // ---- 富士山の 山頂 奥宮（4-ボス）----
-  // コノハナノサクヤヒメ：富士山の かみさま（浅間大神）。さくら色の きもの・金の おび・さくらの かんざし。
+  // コノハナノサクヤヒメ：富士山の かみさま（浅間大神）。
   // てらまりんぐ画面に 桜が つもって だんだん 見えなくなる（sakura。scenes/ringing.js・game/sakuya.js）
   sakuya: {
     kind: 'human',
@@ -1360,7 +1360,9 @@ export const TARGETS = {
     drops: null,
     motion: 'still',
     legs: [{ x: 0, y: 0, r: 13, pair: [-7, 7] }],
-    look: { skin: '#f8dcc4', hair: '#1a1a24', bun: true, top: '#f4b8cc', kimono: '#fff4f6', obi: '#e8c048', kanzashi: '#ffd8e4', legs: '#fff4f6', shoes: '#c8402a', garment: 'kimono' },
+    // 見た目は いちばん 有名な 絵（安田靫彦 1953年）の 服に 近い 古い 時代の すがた（見くらべで 案D 2026-12-25）。街の 絵は art/fuji.js の makeSakuya
+    look: { sprite: 'sakuya', skin: '#f8dcc4', hair: '#1a1a24', longHair: true, top: '#f2e4a8', kimono: '#f2e4a8', obi: '#d84040', legs: '#f2e4a8', shoes: '#2a1d17', garment: 'kimono',
+      kodai: { over: '#fbf8ee', sash: '#d84040', stripes: ['#9a7ac8', '#d84a5a', '#f6f2ea', '#5a8ac8'] } },
     fixed: true,
     sakura: true,
     noFever: true,

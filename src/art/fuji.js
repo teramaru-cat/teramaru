@@ -95,3 +95,25 @@ export function resthouseProp(label) {
   drawText(x, label, W / 2, 2, { font: 'small', color: '#f6f2ea', align: 'center' });
   return { img: c, ox: W / 2, oy: H - 2, solid: { w: W - 8, h: 30 } };
 }
+
+// ---- コノハナノサクヤヒメ（街の 絵。16×30。見くらべで ユーザーが 案D 2026-12-25）----
+// いちばん 有名な 絵（安田靫彦 1953年）の 服に 近い 古い 時代の すがた：頭の 上に 黒い わが 2つ・長い 黒髪、
+// うすい 黄色の 長い 衣に 白い 上着、赤い ひもの おび（はしを たらす）、みどりの 玉の くびかざり、すそに 色とりどりの たての しま（裳）。
+// 左半分（8もじ）だけ 書いて 左右に うつす（いつも 真ん中）。2コマめは まばたき
+const SAKUYA_HALF = ['..ooo...', '.oh.ho..', '..ohhoo.', '....ohhh', '...oohhh', '..ohhhhh', '..ohhhhh',
+  '..ohssss', '..ohsoss', '..ohsoss', '..ohcsss', '..ohhsss',
+  '..ohhoss', '.ohwwgyy', '.owwwygg', 'owwwyyyy', 'oywwyyyy', 'oyowyyyy', 'oyorrrrr', 'osowyyrr', '..owyyyr', '..owyyyr',
+  '..owyyyy', '..oyyyyy', '..oyyyyy', '.oyyyyyy', '.oabcdab', '.oabcdab', '.ooooooo', '......oo'];
+export const SAKUYA_PAL = { o: INK, h: '#1a1a24', s: '#f8dcc4', c: '#f4a0b0', y: '#f2e4a8', w: '#fbf8ee', r: '#d84040', g: '#5aa878', a: '#9a7ac8', b: '#d84a5a', d: '#5a8ac8' };
+SAKUYA_PAL.c2 = '#f6f2ea';
+export function makeSakuya(blink = false) {
+  const half = SAKUYA_HALF.map((r, y) => (blink && y === 8 ? r.replace('soss', 'ssss') : r));
+  const rows = half.map((r) => r + [...r].reverse().join(''));
+  const [c, x] = makeCanvas(16, rows.length);
+  rows.forEach((row, yy) => [...row].forEach((ch, xx) => {
+    if (ch === '.') return;
+    x.fillStyle = ch === 'c' && (yy >= 26) ? SAKUYA_PAL.c2 : SAKUYA_PAL[ch];
+    x.fillRect(xx, yy, 1, 1);
+  }));
+  return c;
+}
