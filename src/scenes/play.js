@@ -486,7 +486,7 @@ export class PlayScene {
     const G = BAL.gogome;
     const tg = R.tg;
     const px = Math.round(tg.x - cx), py = Math.round(tg.y - cy);
-    const top = py - 34; // リュックの 口
+    const top = py - 30; // リュックの 口（のぼる 場面と 同じ はば 12・高さ 14。頭の 上に 4ドット 出る）
     if (R.t < G.hop) {
       const k = Math.floor((R.t / G.hop) * 8) / 8; // 1秒 8コマ くらいで 山なり
       const x = R.x0 - cx + (px - (R.x0 - cx)) * k, y = R.y0 - cy + (top - (R.y0 - cy)) * k - Math.sin(k * Math.PI) * 26;
@@ -496,15 +496,14 @@ export class PlayScene {
     }
     // リュック（頭の うしろ。登山者の リュックの 色）
     const col = tg.def.look.backpack ?? '#3a6ac8';
-    ctx.fillStyle = INK_LINE; ctx.fillRect(px - 8, top - 1, 16, 14);
-    ctx.fillStyle = col; ctx.fillRect(px - 7, top, 14, 13);
-    // てらまるの 顔（耳と 目まで。口の ふちから 上）
+    ctx.fillStyle = INK_LINE; ctx.fillRect(px - 6, top - 1, 12, 16);
+    ctx.fillStyle = col; ctx.fillRect(px - 5, top, 10, 14);
+    // てらまるの 顔（耳と 目まで。口の ふちから 上 7ドット：のぼる 場面と 同じ）
     const img = SPR.cat.down[0];
-    const peek = 9;
-    ctx.drawImage(img, 0, 0, img.width, peek, px - Math.floor(img.width / 2), top - peek + 1, img.width, peek);
-    // リュックの 口の ふち（てらまるの 前）
-    ctx.fillStyle = INK_LINE; ctx.fillRect(px - 8, top, 16, 1);
-    ctx.fillStyle = shade(col, -0.2); ctx.fillRect(px - 7, top + 1, 14, 2);
+    const peek = 7;
+    ctx.drawImage(img, 0, 0, img.width, peek, px - Math.floor(img.width / 2), top - peek, img.width, peek);
+    ctx.fillStyle = INK_LINE; ctx.fillRect(px - 6, top - 1, 12, 1); // 口の ふち（てらまるの 前）
+    ctx.fillStyle = shade(col, -0.2); ctx.fillRect(px - 5, top + 4, 10, 1); // ふたの さかい
   }
 
   // アーカイブの ずかんに のせる（メロメロにした回数）。とちゅうで やめても のこるよう、すぐ保存
