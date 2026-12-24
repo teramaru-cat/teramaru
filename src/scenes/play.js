@@ -1451,6 +1451,7 @@ export class PlayScene {
     this.layoutButtons();
     this.drawWorld(ctx);
     if (this.game.debug) this.drawDebug(ctx, this.lastCam.x, this.lastCam.y);
+    this.boss?.drawUnderHud?.(ctx); // サクヤヒメ戦の 画面を おおう 桜（文字や ボタンは その 上）
     this.drawHud(ctx);
     if (this.action?.kind === 'faint') this.drawFaint(ctx);
     if (this.flash > 0) {
@@ -1894,7 +1895,7 @@ export class PlayScene {
       const cool = this.goroCool > 0;
       this.goroBtn.label = cool ? `${Math.ceil(this.goroCool)}` : tr('play.goroBtn') + (input.lastDevice === 'keyboard' ? ' G' : '');
       ctx.globalAlpha = cool ? 0.55 : 1;
-      this.goroBtn.draw(ctx, { pressed: this.goroBtn.isHeld() });
+      this.goroBtn.draw(ctx, { pressed: this.goroBtn.isHeld(), lit: !cool && this.boss?.goroHint?.() && Math.floor(this.t * 4) % 2 === 0 }); // サクヤヒメ戦：桜が つもったら ひかって 知らせる
       ctx.globalAlpha = 1;
     }
     const ok = this.canOnedari();

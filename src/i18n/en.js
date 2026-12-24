@@ -455,7 +455,7 @@ export default {
     ],
     openShort: [['You have come again.'], ['Blossoms,', 'do not let this cat pass.']],
     blind: [['Hehe... buried in petals,', 'you cannot see a thing.']],
-    teach: [['Teramaru!', "Don't give up, nya!"], ['Roll onto your back', 'and show your belly, nya!'], ['A Roll-meow will blow away', 'the blossom figures and petals!']],
+    teach: [['Teramaru!', "Don't give up, nya!"], ['Roll onto your back', 'and show your belly, nya!'], ['A Roll-meow will blow away', 'the blossom figures and petals!'], ['Press the Roll button', 'at the bottom right, or G!']],
     learned: 'Learned Roll-meow!',
     learnedSub: 'Roll (G) blows the blossoms away',
     shock: [['W-what...!', 'Showing your belly...'], ['S-so cute...!']],

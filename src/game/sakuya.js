@@ -510,8 +510,8 @@ export class SakuyaBattle extends Talk {
     }
   }
 
-  drawOverlay(ctx) {
-    this.drawCover(ctx);
-    this.drawDialog(ctx);
-  }
+  drawUnderHud(ctx) { this.drawCover(ctx); } // HUD・ボタン・セリフは 桜の 上
+  goroHint() { return this.phase === 'fight' && this.cover.v >= 0.3; } // ゴロニャンの ボタンを ひからせる
+
+  drawOverlay(ctx) { this.drawDialog(ctx); }
 }
