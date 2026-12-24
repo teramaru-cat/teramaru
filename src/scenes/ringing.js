@@ -28,6 +28,19 @@ import { drawHowTo } from '../game/tutorial.js';
 import { tr } from '../i18n/index.js';
 
 const TAU = Math.PI * 2;
+// 桜の 花びら（5ドット。先が 切れこむ。4つの 向き。もも色 2色・白なし。見くらべで ユーザーが 案P1 2026-12-25）
+const PETAL = ['oo.oo', 'ooooo', 'ooooo', '.ooo.', '..o..'];
+const PETAL_ROT = (() => {
+  const rot = (rows) => [...rows[0]].map((_, i) => rows.map((r) => r[r.length - 1 - i]).join(''));
+  const a = [PETAL];
+  for (let i = 0; i < 3; i++) a.push(rot(a[a.length - 1]));
+  return a.map((rows) => rows.flatMap((r, y) => [...r].map((ch, x) => (ch === 'o' ? [x, y] : null)).filter(Boolean)));
+})();
+const PETAL_COL = ['#f8c0d4', '#ee98b4'];
+function drawPetal(g, q) {
+  g.fillStyle = PETAL_COL[q.c];
+  for (const [x, y] of PETAL_ROT[q.o]) g.fillRect(q.x + x, q.y + y, 1, 1);
+}
 const GROUND_Y = 112; // 足が地面に着いている高さ（画面）
 const TOP_LIMIT = 58; // てらまるはこれより上（服の中）には行けない
 const KID_TOP = 50; // 家族の子どもの足の上（半ズボンのすそ）
@@ -537,10 +550,10 @@ export class RingingScene {
     if (S.cover >= Y.teachAt && !this.play.goronyanOn()) this.play.boss?.teachGoronyan?.();
   }
 
-  // 花びらの 1まい（いつも 同じ ならび：i から きまる）
+  // 花びらの 1まい（いつも 同じ ならび：i から きまる）。o：向き（0〜3）、c：色
   petal(i) {
     const r = (k) => { const v = Math.sin(i * 12.9898 + k * 78.233) * 43758.5453; return v - Math.floor(v); };
-    return { x: Math.floor(r(1) * (screen.W + 4)) - 2, y: Math.floor(r(2) * (screen.H + 4)) - 2, c: r(3) < 0.55 ? 0 : r(3) < 0.85 ? 1 : 2, f: r(4) < 0.5 };
+    return { x: Math.floor(r(1) * (screen.W + 8)) - 4, y: Math.floor(r(2) * (screen.H + 8)) - 4, c: r(3) < 0.5 ? 0 : 1, o: Math.floor(r(4) * 4) };
   }
 
   // ゴロニャン（てらまりんぐ画面で）：花びらが ふきとび、ハートが 一気に たまる。はじめての ときは サクヤヒメが「なんと…！」
@@ -566,18 +579,12 @@ export class RingingScene {
     const S = this.sakura;
     const W = screen.W;
     const H = screen.H;
-    const PINK = ['#f8c8d8', '#f0a8c0', '#fff0f4'];
-    const total = Math.round((W * H) / 8 * BAL.sakuya.density); // 花びら 1まい 8ドット
+    const total = Math.round((W * H) / 14 * BAL.sakuya.density); // 花びら 1まいで 14ドット ぶん
     if (!S.layer || S.layer.width !== W) { [S.layer] = makeCanvas(W, H); S.drawn = 0; }
     const want = Math.floor(total * (S.blow > 0 ? 1 : S.cover));
     if (S.blow <= 0 && want > S.drawn) {
       const g = S.layer.getContext('2d');
-      for (let i = S.drawn; i < want; i++) {
-        const q = this.petal(i);
-        g.fillStyle = PINK[q.c];
-        if (q.f) { g.fillRect(q.x + 1, q.y, 2, 1); g.fillRect(q.x, q.y + 1, 4, 1); g.fillRect(q.x + 1, q.y + 2, 2, 1); }
-        else { g.fillRect(q.x, q.y, 2, 3); g.fillRect(q.x + 2, q.y + 1, 1, 2); }
-      }
+      for (let i = S.drawn; i < want; i++) drawPetal(g, this.petal(i));
       S.drawn = want;
     }
     if (S.blow > 0) {
@@ -589,15 +596,14 @@ export class RingingScene {
       ctx.drawImage(S.layer, d, -Math.round(d / 2));
       ctx.globalAlpha = 1;
     } else ctx.drawImage(S.layer, 0, 0);
-    // ふってくる 花びら（ひらひら：2コマ）
+    // ふってくる 花びら（ひらひら：向きを コマで かえる）
     for (let i = 0; i < 26; i++) {
       const q = this.petal(i + 99991);
       const sp = 14 + (i % 5) * 4;
-      const y = Math.floor((q.y + this.t * sp) % (H + 8)) - 4;
-      const x = Math.floor(q.x + Math.sin(this.t * 1.5 + i) * 10);
-      ctx.fillStyle = PINK[q.c];
-      if (Math.floor(this.t * 3 + i) % 2) { ctx.fillRect(x, y, 3, 2); ctx.fillRect(x + 1, y + 2, 1, 1); }
-      else { ctx.fillRect(x, y, 2, 3); ctx.fillRect(x + 2, y + 1, 1, 1); }
+      q.y = Math.floor((q.y + this.t * sp) % (H + 8)) - 4;
+      q.x = Math.floor(q.x + Math.sin(this.t * 1.5 + i) * 10);
+      q.o = (q.o + Math.floor(this.t * 3 + i)) % 4;
+      drawPetal(ctx, q);
     }
   }
 
