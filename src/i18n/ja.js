@@ -626,7 +626,7 @@ export default {
   },
   // 街の看板
   sign: {
-    sweets: 'スイーツ', taiyaki: 'たいやき', softcream: 'ソフトクリーム', oshiage: 'おしあげえき', fujinomiyaguchi: 'ふじのみやぐち 5ごうめ', gogome2400: 'ひょうこう 2400m', resthouse: 'レストハウス', okumiya: 'おくみや', yamagoya: 'やまごや', yubin: 'ゆうびんきょく', kengamine: 'けんがみね', kengamine2: 'ひょうこう 3776m',
+    sweets: 'スイーツ', taiyaki: 'たいやき', softcream: 'ソフトクリーム', oshiage: 'おしあげえき', fujinomiyaguchi: 'ふじのみやぐち 5ごうめ', gogome2400: 'ひょうこう 2400m', resthouse: 'レストハウス', okumiya: 'おくみや', yamagoya: 'やまごや', yubin: 'ゆうびんきょく', kengamine: 'にほん さいこうほう', kengamine2: 'ふじさん けんがみね', fujikan: 'ちょうじょう ふじかん', ginmeikan: 'ぎんめいかん', tokyoya: 'とうきょうや', kusushi: 'くすしじんじゃ',
     bakery: 'パン', fish: 'さかな', cafe: 'カフェ', books: 'ほん', flowers: 'はな', market: 'スーパー',
     hospital: 'びょういん', doubutsubyouin: 'どうぶつびょういん', uenozoo: 'うえの どうぶつえん', ramen: 'ラーメン', pharmacy: 'くすり', kiosk: 'ばいてん',
     konbini: 'コンビニ', hotel: 'ホテル', station: 'えき',

@@ -8,7 +8,7 @@ import { escalatorProp, waterServerProp, pillarProp, paperCupProp } from './depa
 import { kaminarimonProp, gojunotoProp, jokoroProp, jinrikishaProp } from './asakusa.js';
 import { zooFenceProp, zoomonProp, swanBoatProp, boatDockProp } from './ueno.js';
 import { craneGameProp, gachaProp, CRANE_COLORS } from './akiba.js';
-import { tozanguchiProp, lavaRockProp, okumiyaProp, yamagoyaProp, resthouseProp } from './fuji.js';
+import { tozanguchiProp, lavaRockProp, okumiyaProp, yamagoyaProp, resthouseProp, monumentProp, sokkojoProp, dakeProp } from './fuji.js';
 import { kitchenCarProp, subwayEntranceProp, TAIYAKI_GOODS, SOFT_GOODS } from './skytree.js';
 import { tr } from '../i18n/index.js';
 import { TARGETS } from '../data/targets.js';
@@ -1204,7 +1204,14 @@ export function buildProps() {
     okumiya: okumiyaProp(tr('sign.okumiya')),
     yamagoya: yamagoyaProp(tr('sign.yamagoya')),
     yubinkyoku: yamagoyaProp(tr('sign.yubin'), '#c83a3a'), // 富士山頂 郵便局（あかい やね）
-    kengamine: tozanguchiProp(tr('sign.kengamine'), tr('sign.kengamine2')), // 剣ヶ峰の 看板
+    kengamine: monumentProp(tr('sign.kengamine'), tr('sign.kengamine2')), // 剣ヶ峰の 石碑（日本最高峰）
+    sokkojo: sokkojoProp(), // 旧富士山測候所
+    dake: dakeProp(true), // 火口の ふちの 峰
+    dakeS: dakeProp(false),
+    fujikan: yamagoyaProp(tr('sign.fujikan')), // 頂上富士館
+    ginmeikan: yamagoyaProp(tr('sign.ginmeikan'), '#8a5a3a'), // 銀明館
+    tokyoya: yamagoyaProp(tr('sign.tokyoya'), '#3a7a5a'), // 東京屋（吉田口頂上）
+    kusushi: okumiyaProp(tr('sign.kusushi')), // 久須志神社（吉田口・須走口 頂上）
     escalator: escalatorProp(), // デパートの エスカレーター（art/depato.js）
     waterServer: waterServerProp(), // デパートの ウォーターサーバー（水のみ）
     pillar: pillarProp(), // デパートの はしら（下に 麻ひも。爪とぎ）

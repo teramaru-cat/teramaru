@@ -117,3 +117,43 @@ export function makeSakuya(blink = false) {
   }));
   return c;
 }
+
+// 剣ヶ峰の 石碑（「日本最高峰 富士山剣ケ峯」。灰色の 石。2行）
+export function monumentProp(line1, line2) {
+  const tw = Math.max(textWidth(line1, 'small'), textWidth(line2, 'small'));
+  const W = tw + 10, H = 34;
+  const [c, x] = makeCanvas(W, H);
+  const R = (a, b, w, h, col) => { x.fillStyle = col; x.fillRect(a, b, w, h); };
+  R(0, 0, W, 24, INK); R(1, 1, W - 2, 22, '#a8a4a0');
+  R(3, 26 - 2, W - 6, 10, INK); R(4, 25, W - 8, 8, '#8a8682'); // 台
+  drawText(x, line1, W / 2, 3, { font: 'small', color: INK, align: 'center' });
+  drawText(x, line2, W / 2, 12, { font: 'small', color: INK, align: 'center' });
+  return { img: c, ox: Math.floor(W / 2), oy: H - 1, solid: { w: W - 6, h: 6 } };
+}
+
+// 旧富士山測候所（剣ヶ峰の 上の コンクリートの たてもの。2かい・小さい まど）
+export function sokkojoProp() {
+  const W = 88, H = 60;
+  const [c, x] = makeCanvas(W, H);
+  const R = (a, b, w, h, col) => { x.fillStyle = col; x.fillRect(a, b, w, h); };
+  R(0, 4, W, 54, INK); R(1, 5, W - 2, 52, '#c8c4bc');
+  R(1, 5, W - 2, 4, '#a8a49c'); // やねの ふち
+  for (const wy of [14, 32]) for (let i = 0; i < 5; i++) { R(8 + i * 16, wy, 8, 8, INK); R(9 + i * 16, wy + 1, 6, 6, '#7a98b0'); }
+  R(W / 2 - 7, 42, 14, 15, INK); R(W / 2 - 6, 43, 12, 14, '#6a6660');
+  return { img: c, ox: W / 2, oy: H - 2, solid: { w: W - 4, h: 16 } };
+}
+
+// 火口の ふちの 峰（三島岳・駒ヶ岳 など）：ごつごつした 岩の 山（赤茶と 黒い 岩）
+export function dakeProp(big) {
+  const W = big ? 64 : 44, H = big ? 30 : 22;
+  const [c, x] = makeCanvas(W, H);
+  const R = (a, b, w, h, col) => { x.fillStyle = col; x.fillRect(a, b, w, h); };
+  const half = W / 2;
+  for (let y = 0; y < H; y++) { // 台形の 山（左右対称）
+    const hw = Math.round(6 + (half - 6) * (y / (H - 1)));
+    R(half - hw, y, hw * 2, 1, INK);
+    if (y > 0) R(half - hw + 1, y, hw * 2 - 2, 1, '#7a4636');
+  }
+  for (const [rx, ry, rw] of [[half - 4, 3, 8], [half - 14, H - 10, 10], [half + 4, H - 10, 10], [half - 6, H - 17, 12]]) { R(rx, ry, rw, 4, INK); R(rx + 1, ry + 1, rw - 2, 2, '#4e3e3a'); }
+  return { img: c, ox: half, oy: H - 1, solid: { w: W - 8, h: 8 } };
+}
