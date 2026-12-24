@@ -221,7 +221,15 @@ export class TenboScene {
     }
   }
 
+  // かく ときは 向きを 1ドット きざみに そろえる（見どころを まん中へ よせる とちゅうで、山・ビル・目じるしが 1つずつ ちがう ところで
+  // 四捨五入されて ばらばらに ゆれていた。2026-12-24 ユーザー）
   draw(ctx) {
+    const real = this.ang;
+    this.ang = Math.round(real * this.PW) / this.PW;
+    try { this.drawScene(ctx); } finally { this.ang = real; }
+  }
+
+  drawScene(ctx) {
     const W = screen.W;
     const H = screen.H;
     if (this.phase === 'up') {
@@ -241,10 +249,11 @@ export class TenboScene {
     const w = Math.min(W - 16, 300);
     const h = 3 * 10 + 8;
     const bx = Math.round(W / 2 - w / 2);
+    const boxY = H - h - 8 - 22; // ことばの わく（その 下に「したを 見る」ボタン）
     if (this.phase === 'look') {
-      // 「したを 見る」／「もどる」ボタン（上の まん中）
+      // 「したを 見る」／「もどる」ボタン（ことばの わくの 下の まん中。2026-12-24 ユーザー）
       const bw = 72;
-      this.floorBtn.place(Math.round(W / 2 - bw / 2), 8, bw, 18);
+      this.floorBtn.place(Math.round(W / 2 - bw / 2), H - 18 - 6, bw, 18);
       this.floorBtn.draw(ctx);
       // 見わたす あいだの 矢印（左右の はしで ゆっくり 点めつ）
       if (!this.floor && Math.floor(this.now * 2) % 2 === 0) {
@@ -260,10 +269,10 @@ export class TenboScene {
       }
       if (!this.floor) this.drawHints(ctx, W);
       if (this.focus && !this.floor) this.drawMark(ctx, W);
-      if (this.say) drawVoiceBox(ctx, this.say.lines, { x: bx, y: H - h - 8, w, t: this.say.t, now: this.now, align: 'left' });
+      if (this.say) drawVoiceBox(ctx, this.say.lines, { x: bx, y: boxY, w, t: this.say.t, now: this.now, align: 'left' });
     } else if (this.phase === 'talk') {
       this.drawMark(ctx, W);
-      drawVoiceBox(ctx, this.talk.pages[this.talk.i], { x: bx, y: H - h - 8, w, t: this.talk.t, now: this.now, align: 'left', more: true });
+      drawVoiceBox(ctx, this.talk.pages[this.talk.i], { x: bx, y: boxY, w, t: this.talk.t, now: this.now, align: 'left', more: true });
     } else {
       const k = Math.min(1, this.t / WARP);
       ctx.fillStyle = `rgba(255,250,240,${k})`;
