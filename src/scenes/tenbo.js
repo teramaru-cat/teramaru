@@ -2,7 +2,7 @@
 // エレベーターで のぼる → まどの 外を ぐるっと 見わたせる（← → か ゆびで よこに。360度 つながっている）。
 // 見どころ（SPOTS）を おす（キーは まん中の ものを けってい）と、そこを まん中へ よせて ウィルニャが ひとこと（2026-12-24 ストーリー班：クリックしたら しゃべる）。
 // まだ 聞いていない 見どころの 上に「…」の ふきだし（聞いたら きえる）。
-// ぐるっと 1しゅう 見わたすと 国技館（みどりの やね）へ 向きを よせて 目じるしを 出す。そのあと 国技館を おすと「ファクタの けはい」→ 白く ひかって ワープ → つぎの ステージ（stage.next：どすこい よこづな）。
+// ぐるっと 1しゅう 見わたすと 国技館（みどりの やね）へ 向きを よせて 目じるしを 出す。そのあと 国技館を おすと「ファクタの けはい」→ 白く ひかって ワープ → ながれぼしに なって とぶ（scenes/meteor.js）→ つぎの ステージ（stage.next：どすこい よこづな）。
 // 目じるしが 出てからも ほかの 見どころを おせば ふつうに しゃべる。1しゅう する まえに 国技館を おしたときは「なんだろう」と 言うだけ。
 // ↓ か「したを 見る」で ガラスの 床から ま下の まち。
 // ながめの 絵は ヴィジュアル班：SPR.tenbo.drawPano(ctx, W, H, t, ang, PW) が あれば それ（ang：まん中の 向き 0〜1、北から 時計まわり。PW：1しゅうの はば）。
@@ -12,12 +12,13 @@ import { screen } from '../core/renderer.js';
 import { input, KEY } from '../core/input.js';
 import { drawText } from '../core/text.js';
 import { UI } from '../art/palette.js';
-import { drawVoiceBox, drawSpark, shownChars, totalChars, typeTime } from '../game/voice.js';
+import { drawVoiceBox, drawSpark, drawRisingSparks, shownChars, totalChars, typeTime } from '../game/voice.js';
 import { audio } from '../core/audio.js';
 import { save } from '../core/save.js';
 import { tr } from '../i18n/index.js';
 import { SPR } from '../art/sprites.js';
 import { Button } from '../core/ui.js';
+import { MeteorScene } from './meteor.js';
 
 const UP = 1.4; // のぼる 秒数
 const WARP = 0.9; // ワープの 白い ひかりの 秒数
@@ -45,7 +46,6 @@ export const SPOTS = [
   { id: 'asakusa', a: 0.812 }, // 西：あさくさ（浅草寺・かみなりもん・五重塔）
 ];
 // 目じるしの 光の つぶ：国技館の まん中からの x と はじまりの ずれ
-const MARK_RISE = [[-20, 0], [-8, 0.45], [4, 0.2], [15, 0.7], [24, 0.35]];
 
 const wrap = (d) => d - Math.round(d); // -0.5〜0.5
 const riverY = (a) => (SPR.tenbo?.riverY ? SPR.tenbo.riverY(a) : 85); // art/skytree.js の 川の 高さ（絵を かえても ずれない）
@@ -124,7 +124,7 @@ export class TenboScene {
     if (this.phase === 'talk') { this.updateTalk(dt); return; }
     if (this.phase === 'warp' && this.t >= WARP) {
       input.releaseAll();
-      this.game.startPlay(this.next);
+      this.game.scenes.replace(new MeteorScene(this.game, this.next)); // ながれぼしに なって 国技館へ（scenes/meteor.js）
     }
   }
 
@@ -296,11 +296,7 @@ export class TenboScene {
     const x = Math.round(W / 2 + wrap(a - this.ang) * this.PW);
     if (x < -40 || x > W + 40) return;
     const ky = riverY(a) + 14; // 国技館の 下の やね（art/skytree.js）
-    const t = Math.floor(this.now * 8) / 8;
-    for (const [dx, ph] of MARK_RISE) {
-      const k = (t * 0.6 + ph) % 1;
-      drawSpark(ctx, x + dx, ky - 8 - Math.floor(k * 12) * 2, k < 0.15 ? 1 : k < 0.7 ? 2 : k < 0.9 ? 1 : 0);
-    }
+    drawRisingSparks(ctx, x, ky - 8, this.now);
   }
 
   // かりの ガラスの 床（ベタぬり）：ま上から 見た まち

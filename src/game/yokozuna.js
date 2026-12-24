@@ -55,7 +55,10 @@ export class YokozunaBattle {
     const sv = play.game.save;
     const first = !(sv.seenIntro ?? []).includes(play.stage.id);
     this.opening = true;
-    this.say(tr(first ? 'yokozuna.open' : 'yokozuna.openShort'), () => { this.opening = false; });
+    // てんぼうだいから ながれぼしで きた ときは、まず よこづなが おどろく（scenes/meteor.js。2026-12-24 ユーザー：いきなり すぎる）
+    const star = play.game.arrival === 'star';
+    play.game.arrival = null;
+    this.say([...(star ? tr('yokozuna.star') : []), ...tr(first ? 'yokozuna.open' : 'yokozuna.openShort')], () => { this.opening = false; });
   }
 
   say(pages, done, who = 'yokozuna') { this.dialog = { pages: pages.map((lines) => ({ lines, who })), i: 0, t: 0, done }; }

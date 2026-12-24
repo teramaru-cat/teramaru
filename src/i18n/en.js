@@ -378,6 +378,7 @@ export default {
       ['Can you charm me', 'in this ring?', 'Step out and you lose!'],
     ],
     openShort: [['Dosukoi! Back again?'], ['Then let us', 'have a fair bout!']],
+    star: [['Hm!? Something just', 'fell from the sky!']],
     hint: 'Step out of the ring = lose!',
     shiko: 'Dosukoi!',
     zushin: 'THUD!',

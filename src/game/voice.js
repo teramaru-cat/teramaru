@@ -100,6 +100,16 @@ export function drawSparkle3(ctx, cx, cy, t) {
   drawSpark(ctx, cx - 6, cy + 5, sparkSize(t + 0.6) ? 2 : 1);
 }
 
+// 目じるしの キラキラ：小さな キラキラが のぼって きえる（1秒 8コマで 2ドットずつ）。てんぼうだいの 国技館と ながれぼしの 国技館で 同じ（spread：よこの ひろがり）
+const MARK_RISE = [[-20, 0], [-8, 0.45], [4, 0.2], [15, 0.7], [24, 0.35]];
+export function drawRisingSparks(ctx, x, y, now, spread = 1) {
+  const t = Math.floor(now * 8) / 8;
+  for (const [dx, ph] of MARK_RISE) {
+    const k = (t * 0.6 + ph) % 1;
+    drawSpark(ctx, x + Math.round(dx * spread), y - Math.floor(k * 12) * 2, k < 0.15 ? 1 : k < 0.7 ? 2 : k < 0.9 ? 1 : 0);
+  }
+}
+
 // 小→大→小の大きさ（k＝0〜1）
 export function sparkSize(k) { return [1, 2, 3, 4, 3, 2, 1, 0][Math.floor(((k % 1) + 1) % 1 * 8)]; }
 
