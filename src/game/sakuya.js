@@ -26,9 +26,21 @@ import { drawRisingSparks, drawSpark, sparkSize } from './voice.js';
 import { heartAbsorb } from './effects.js';
 import { SPR } from '../art/sprites.js';
 
-const GHOST_LEN = 1.4; // うっすら 見えて きえるまでの 秒数
-// うっすらの こさ（なめらかに せず 3だんで かえる）
-const ghostAlpha = (t) => (t < 0.2 ? 0.2 : t < 0.95 ? 0.45 : t < GHOST_LEN ? 0.2 : 0);
+const GHOST_LEN = 1.4; // うっすら 見えて きえるまでの 秒数（地図で len・peak を かえられる）
+// うっすらの こさ（なめらかに せず だんで かえる）。peak：いちばん こい ところ
+function ghostAlpha(t, len = GHOST_LEN, peak = 0.45) {
+  if (t >= len) return 0;
+  const a = [0.2, 0.45, peak, 0.45, 0.2];
+  const edge = Math.min(0.25, len / 6); // はじめと おわりの だんの ながさ
+  if (t < edge) return a[0];
+  if (t < edge * 2) return a[1];
+  if (t > len - edge) return a[4];
+  if (t > len - edge * 2) return a[3];
+  return a[2];
+}
+// あらわれる えんしゅつ（2026-12-25 ユーザー：着いてから あらわれるまでが はやい。ドラマが ほしい）
+//   キラキラに つくと しずかに なり、花びらが うずを まいて あつまる → 空から ひかりの はしら → すがたが だんだん こく → はじけて あらわれる → ひと呼吸 おいて ことば
+const SUMMON = { swirl: 1.8, pillar: 2.6, fade: 3.8, burst: 3.8, talk: 4.7 };
 // 花びら（てらまりんぐ画面と 同じ 形。けはいの まわりに ひらひら）
 const PETAL = ['oo.oo', 'ooooo', 'ooooo', '.ooo.', '..o..'];
 function drawPetal(ctx, x, y, flip) {
@@ -64,6 +76,7 @@ export class SakuyaBattle {
     this.glimpses = play.town.stage.glimpses ?? [];
     this.gi = 0; // つぎに 見える けはいの 番号
     this.ghost = null; // いま うっすら 見えている すがた { x, y, t, line }
+    this.summonT = -1; // あらわれる えんしゅつの 秒数（-1：していない）
     // 五合目から 登山者の リュックで のぼって きた ときは、のせて くれた 人に お礼（scenes/climb.js）
     const climb = play.game.arrival === 'climb';
     const who = play.game.carrier ?? 'tozansha';
@@ -117,9 +130,27 @@ export class SakuyaBattle {
     P.cat.stop();
     if (Math.hypot(P.cat.x - this.cx, P.cat.y - this.cy) < 26) { P.cat.y = P.cat.py = this.cy + 28; P.cat.x = P.cat.px = this.cx; } // サクヤヒメと かさならない よう 少し 下に
     P.cat.dir = 'up';
+    this.appearT = -1;
+    this.summonT = 0; // ここから SUMMON の じかんわりで すすむ（update）
     audio.sfx('sparkle');
-    P.spawner.targets.push(this.boss);
-    this.say([...tr('sakuya.appear'), ...tr(this.first ? 'sakuya.open' : 'sakuya.openShort')], () => { this.opening = false; this.phase = 'fight'; });
+  }
+
+  // あらわれる えんしゅつ（appear の あと。セリフまで）
+  updateSummon(dt) {
+    const P = this.play;
+    const t0 = this.summonT;
+    const t = (this.summonT += dt);
+    const at = (k) => t0 < k && t >= k;
+    if (at(SUMMON.swirl)) audio.sfx('sparkle');
+    if (at(SUMMON.burst)) { // はじけて あらわれる
+      audio.sfx('best');
+      P.spawner.targets.push(this.boss);
+      this.appearT = 0;
+    }
+    if (at(SUMMON.talk)) {
+      this.summonT = -1;
+      this.say([...tr('sakuya.appear'), ...tr(this.first ? 'sakuya.open' : 'sakuya.openShort')], () => { this.opening = false; this.phase = 'fight'; });
+    }
   }
 
   say(pages, done, who = 'sakuya') { this.dialog = { pages: pages.map((lines) => ({ lines, who })), i: 0, t: 0, done }; }
@@ -136,6 +167,7 @@ export class SakuyaBattle {
     if (this.learnedBanner > 0) this.learnedBanner -= dt;
     if (this.appearT >= 0) this.appearT += dt;
     if (this.dialog) { this.updateDialog(dt); return true; }
+    if (this.summonT >= 0) { this.updateSummon(dt); return true; }
     if (this.wait > 0) { // お礼の すりすり（ハートが とどくまで）
       this.wait -= dt;
       if (this.wait <= 0) this.afterWait?.();
@@ -146,13 +178,13 @@ export class SakuyaBattle {
     // けはい：うっすら 見えて スッと きえる → きえたあと ウィルニャが ひとこと
     if (this.ghost) {
       this.ghost.t += dt;
-      if (this.ghost.t >= GHOST_LEN) { const line = this.ghost.line; this.ghost = null; this.say(tr(line), null, 'voice'); }
+      if (this.ghost.t >= (this.ghost.len ?? GHOST_LEN)) { const line = this.ghost.line; this.ghost = null; this.say(tr(line), null, 'voice'); }
       return false;
     }
     const g = this.glimpses[this.gi];
     if (g && Math.hypot(c.x - g.x, c.y - g.y) < g.r) {
       this.gi++;
-      this.ghost = { x: g.sx, y: g.sy, t: 0, dx: g.dx, line: g.line };
+      this.ghost = { x: g.sx, y: g.sy, t: 0, dx: g.dx, line: g.line, len: g.len, peak: g.peak };
       audio.sfx('sparkle');
       return false;
     }
@@ -188,22 +220,69 @@ export class SakuyaBattle {
   guards() { return false; }
   repel() { return false; }
   camFocus() { return this.phase === 'appear' || this.phase === 'fight' ? { x: this.cx, y: (this.cy + this.play.cat.y) / 2 - 8 } : null; }
+
+  // サクヤヒメの すがた（うっすら。alpha）と まわりの 花びら
+  drawFigure(ctx, gx, gy, alpha, t, petals = 4) {
+    const img = SPR.people.sakuya[0];
+    ctx.globalAlpha = alpha;
+    ctx.drawImage(img, gx - Math.floor(img.width / 2), gy - img.height + 1);
+    ctx.globalAlpha = 1;
+    for (let i = 0; i < petals; i++) { // 花びらが ひらひら おちる
+      const k = (t * 0.7 + i * (1 / petals)) % 1;
+      drawPetal(ctx, gx - 14 + i * Math.round(36 / petals) + Math.round(Math.sin(t * 4 + i) * 3), gy - 34 + Math.floor(k * 30), Math.floor(t * 4 + i) % 2 === 1);
+    }
+  }
+
+  // あらわれる えんしゅつの 絵（うず・ひかりの はしら・すがた）
+  drawSummon(ctx, x, y) {
+    const t = this.summonT;
+    const st = Math.floor(t * 10) / 10; // 1秒 10コマ
+    // 花びらの うず：まわりながら だんだん 近づく
+    if (t < SUMMON.burst) {
+      const n = 14;
+      const r = Math.max(6, Math.round(70 * (1 - Math.min(1, st / SUMMON.pillar)) / 4) * 4 + 6);
+      for (let i = 0; i < n; i++) {
+        const a = (i / n) * Math.PI * 2 + st * 2.4;
+        drawPetal(ctx, Math.round(x + Math.cos(a) * r) - 2, Math.round(y - 16 + Math.sin(a) * r * 0.55) - 2, (i + Math.floor(st * 4)) % 2 === 1);
+      }
+    }
+    // ひかりの はしら（空から。はばは だんで ふとく → ほそく）
+    if (t >= SUMMON.swirl && t < SUMMON.burst + 0.3) {
+      const k = t - SUMMON.swirl;
+      const w = t >= SUMMON.burst ? 2 : k < 0.2 ? 2 : k < 0.4 ? 6 : k < 1.2 ? 12 : 8;
+      ctx.fillStyle = 'rgba(255,240,246,0.55)';
+      ctx.fillRect(x - w / 2, 0, w, y + 1);
+      ctx.fillStyle = 'rgba(255,255,255,0.7)';
+      ctx.fillRect(x - Math.max(1, w / 4), 0, Math.max(2, w / 2), y + 1);
+    }
+    // すがた：だんだん こく（0.2 → 0.45 → 0.75）
+    if (t >= SUMMON.pillar && t < SUMMON.burst) {
+      const k = (t - SUMMON.pillar) / (SUMMON.fade - SUMMON.pillar);
+      this.drawFigure(ctx, x, y, k < 0.33 ? 0.2 : k < 0.66 ? 0.45 : 0.75, t, 0);
+    }
+  }
   // けはい（うっすらの すがたと 花びら）：人や たてものと 前後を そろえて 描く
   things(ctx, cx, cy) {
+    if (this.summonT >= 0) return [{ y: this.cy, draw: () => this.drawSummon(ctx, Math.round(this.cx - cx), Math.round(this.cy - cy)) }];
     const G = this.ghost;
     if (!G) return [];
     return [{ y: G.y, draw: () => {
-      const img = SPR.people.sakuya[0];
       const gx = Math.round(G.x - cx + G.dx * Math.floor(G.t * 10)); // スッと よこへ（1ドット きざみ）
-      const gy = Math.round(G.y - cy);
-      ctx.globalAlpha = ghostAlpha(G.t);
-      ctx.drawImage(img, gx - Math.floor(img.width / 2), gy - img.height + 1);
-      ctx.globalAlpha = 1;
-      for (let i = 0; i < 4; i++) { // 花びらが ひらひら おちる
-        const k = (G.t * 0.7 + i * 0.25) % 1;
-        drawPetal(ctx, gx - 14 + i * 9 + Math.round(Math.sin(G.t * 4 + i) * 3), gy - 34 + Math.floor(k * 30), Math.floor(G.t * 4 + i) % 2 === 1);
-      }
+      this.drawFigure(ctx, gx, Math.round(G.y - cy), ghostAlpha(G.t, G.len, G.peak), G.t);
     } }];
+  }
+
+  // 山頂に 舞う 花びら（けはいを 見るたびに ふえる。画面に そのまま）
+  drawDrift(ctx) {
+    const n = this.summonT >= 0 ? 0 : this.phase === 'explore' || this.phase === 'arrive' ? [0, 3, 7][Math.min(2, this.gi)] + (this.sparkling() ? 4 : 0) : 0;
+    const W = screen.W, H = screen.H;
+    const t = Math.floor(this.now * 8) / 8;
+    for (let i = 0; i < n; i++) {
+      const sp = 14 + (i * 7) % 11; // おちる はやさ
+      const y = ((t * sp + i * 53) % (H + 20)) - 10;
+      const x = ((i * 97 + t * (10 + (i % 4) * 3)) % (W + 20)) - 10 + Math.round(Math.sin(t * 2 + i) * 4);
+      drawPetal(ctx, Math.round(x), Math.round(y), (i + Math.floor(t * 3)) % 2 === 1);
+    }
   }
 
   // 剣ヶ峰の キラキラは けはいを ぜんぶ 見たあと
@@ -283,6 +362,7 @@ export class SakuyaBattle {
   }
 
   drawOverlay(ctx) {
+    this.drawDrift(ctx);
     const d = this.dialog;
     if (!d) return;
     const W = screen.W;
