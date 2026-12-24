@@ -1,6 +1,6 @@
 // プレイ画面（街を歩く・てらまりんぐ・お水・爪とぎ・トイレ・倒れて病院・ポーズ）
 
-import { screen, snapPx } from '../core/renderer.js';
+import { screen, snapPx, shade } from '../core/renderer.js';
 import { input, KEY } from '../core/input.js';
 import { drawText, textWidth } from '../core/text.js';
 import { Button, panel } from '../core/ui.js';
@@ -61,6 +61,8 @@ class VoiceRing {
     }
   }
 }
+
+const INK_LINE = '#2a1d17'; // ふち（リュックの 絵）
 
 export class PlayScene {
   constructor(game, stageId = FIRST_STAGE) {
@@ -477,24 +479,32 @@ export class PlayScene {
     if (R.t >= G.hop + G.wait + G.walk) { this.cat.stop(); this.game.scenes.replace(new ClimbScene(this.game, this.stage.next)); }
   }
 
-  // リュックへ とぶ／リュックから 顔を 出す てらまる（drawCat から）
+  // リュックへ とぶ／リュックから 顔を 出す てらまる（drawCat から。登山者より 先に 描くので 登山者の 頭の うしろに なる）
+  // 大きな リュックは 登山者の 頭の うしろから 上に はみ出して 見える（口の ふちに てらまるが あごを のせる）
   drawRide(ctx, cx, cy) {
     const R = this.ride;
     const G = BAL.gogome;
     const tg = R.tg;
-    const bx = tg.x + (tg.flip ? 6 : -6), by = tg.y - 22; // 肩の うしろ（リュックの 口）
+    const px = Math.round(tg.x - cx), py = Math.round(tg.y - cy);
+    const top = py - 34; // リュックの 口
     if (R.t < G.hop) {
       const k = Math.floor((R.t / G.hop) * 8) / 8; // 1秒 8コマ くらいで 山なり
-      const x = R.x0 + (bx - R.x0) * k, y = R.y0 + (by + 8 - R.y0) * k - Math.sin(k * Math.PI) * 26;
-      const img = SPR.cat[bx < R.x0 ? 'left' : 'right'][1];
-      ctx.drawImage(img, Math.round(x - img.width / 2 - cx), Math.round(y - img.height - cy));
+      const x = R.x0 - cx + (px - (R.x0 - cx)) * k, y = R.y0 - cy + (top - (R.y0 - cy)) * k - Math.sin(k * Math.PI) * 26;
+      const img = SPR.cat[px < R.x0 - cx ? 'left' : 'right'][1];
+      ctx.drawImage(img, Math.round(x - img.width / 2), Math.round(y - img.height));
       return;
     }
-    // 顔だけ（耳と 目まで）
+    // リュック（頭の うしろ。登山者の リュックの 色）
+    const col = tg.def.look.backpack ?? '#3a6ac8';
+    ctx.fillStyle = INK_LINE; ctx.fillRect(px - 8, top - 1, 16, 14);
+    ctx.fillStyle = col; ctx.fillRect(px - 7, top, 14, 13);
+    // てらまるの 顔（耳と 目まで。口の ふちから 上）
     const img = SPR.cat.down[0];
-    const peek = 12;
-    const x = Math.round(bx - img.width / 2 - cx), y = Math.round(by - peek - cy);
-    ctx.drawImage(img, 0, 0, img.width, peek, x, y, img.width, peek);
+    const peek = 9;
+    ctx.drawImage(img, 0, 0, img.width, peek, px - Math.floor(img.width / 2), top - peek + 1, img.width, peek);
+    // リュックの 口の ふち（てらまるの 前）
+    ctx.fillStyle = INK_LINE; ctx.fillRect(px - 8, top, 16, 1);
+    ctx.fillStyle = shade(col, -0.2); ctx.fillRect(px - 7, top + 1, 14, 2);
   }
 
   // アーカイブの ずかんに のせる（メロメロにした回数）。とちゅうで やめても のこるよう、すぐ保存
