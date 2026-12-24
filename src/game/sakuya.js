@@ -11,6 +11,8 @@
 //   - 画面は 桜の 花びらで だんだん おおわれて 見えなく なる（BAL.sakuya.cover 秒で ほぼ まっしろ）
 //   - ほとんど 見えなく なると（BAL.sakuya.teachAt）ウィルニャが ゴロニャンを おしえる（保存データの learned.goronyan。町でも つかえる）
 //   - ゴロニャン（G）：まわりの さくらびとを こわし、画面の 花びらを ふきとばす（ひと休み BAL.sakuya.goroCool 秒）
+//   - 参道を ふさぐ 桜の かべ（3つ。地図の walls）は ゴロニャンで しか こわせない。おぼえる まえに かべの 前に くると 桜が 一気に つもる
+//     （2026-12-25 ユーザー：ゴロニャン なしでも いけた）
 //   - サクヤヒメに たどりつくと ゴロニャンを 見せて、かわいさに 姫が キュン → 勝ち。のぞみを きかれ、ウィルニャが
 //     「せかいじゅうの みんなを メロメロに するんだにゃ」。さくらの かんざし（おとしもの）を もらう。時間切れは まけ
 // play.js からは ほかの ボス戦と 同じ よばれ方を する。数値は BAL.sakuya、言葉は i18n の sakuya。
@@ -285,6 +287,8 @@ export class SakuyaSummit extends Talk {
 const REACH = 26; // サクヤヒメに ここまで 近づけば 勝ち
 const FORM = 0.6; // さくらびとが 花びらから かたちに なる 秒数
 const POOF = 0.45; // さくらびとが 花びらに もどって ちる 秒数
+const WALL_GAP = 6; // 桜の かべの 下の はしから これより 上へは いけない
+const WALL_POOF = 0.8; // 桜の かべが ちる 秒数
 
 export class SakuyaBattle extends Talk {
   constructor(play) {
@@ -305,6 +309,8 @@ export class SakuyaBattle extends Talk {
     this.boss.bossHold = true; // ふつうの てらまりんぐは しない
     play.spawner.targets.push(this.boss);
     this.bito = []; // さくらびと { x, y, t, state: 'form'|'walk'|'poof', f }
+    this.walls = (st.walls ?? []).map((y) => ({ y, up: true, t: 0 })); // 桜の かべ（up：ある。こわれると t で ちる）
+    this.mapW = play.town.w;
     this.spawnT = 1.5;
     this.bitoMax = BAL.sakuya.bitoMax; // ゴロニャンで キュン死 させるたびに へる
     this.cover = { v: 0, drawn: 0, layer: null, blow: 0 }; // 画面を おおう 花びら
@@ -325,6 +331,7 @@ export class SakuyaBattle extends Talk {
   update(dt) {
     if (this.learnedBanner > 0) this.learnedBanner -= dt;
     for (const b of this.bito) if (b.state === 'poof') b.t += dt; // ちる 花びらは セリフ中も うごく
+    for (const w of this.walls) if (!w.up) w.t += dt;
     this.bito = this.bito.filter((b) => b.state !== 'poof' || b.t < POOF);
     if (this.cover.blow > 0) { this.cover.blow -= dt; if (this.cover.blow <= 0) { this.cover.layer = null; this.cover.drawn = 0; } }
     if (this.updateTalk(dt)) return true;
@@ -342,8 +349,12 @@ export class SakuyaBattle extends Talk {
       if (this.kb.t <= 0) this.kb = null;
       return true;
     }
-    // 花びらが つもる
-    if (this.cover.blow <= 0) this.cover.v = Math.min(1, this.cover.v + dt / Y.cover);
+    // 桜の かべ：こえられない（てらまるを かべの 下へ もどす）
+    const wall = this.nextWall();
+    if (wall && c.y < wall.y + WALL_GAP) { c.y = c.py = wall.y + WALL_GAP; }
+    const atWall = wall && c.y - wall.y < 48;
+    // 花びらが つもる（ゴロニャンを おぼえる まえに かべの 前に くると 一気に）
+    if (this.cover.blow <= 0) this.cover.v = Math.min(1, this.cover.v + dt / Y.cover * (atWall && !this.goronyanLearned ? Y.wallRush : 1));
     if (this.cover.v >= Y.teachAt && !this.goronyanLearned) { this.teachGoronyan(); return true; }
     // さくらびとが あらわれる（てらまるの 前・参道の まわり）
     this.spawnT -= dt;
@@ -353,7 +364,7 @@ export class SakuyaBattle extends Talk {
       for (let tries = 0; tries < 6; tries++) {
         const x = (this.path.x0 + this.path.x1) / 2 + (Math.random() * 2 - 1) * Y.bitoSpread;
         const y = c.y - 60 - Math.random() * 70;
-        if (y < this.cy + 30 || Math.hypot(x - c.x, y - c.y) < 50 || P.town.blocked(x, y, 8, 4)) continue;
+        if (y < this.cy + 30 || (wall && y < wall.y + 12) || Math.hypot(x - c.x, y - c.y) < 50 || P.town.blocked(x, y, 8, 4)) continue;
         this.bito.push({ x, y, t: 0, state: 'form', f: 0 });
         break;
       }
@@ -382,6 +393,8 @@ export class SakuyaBattle extends Talk {
   }
 
   poof(b) { b.state = 'poof'; b.t = 0; }
+  // まだ ある 桜の かべで、てらまるの すぐ 上の もの
+  nextWall() { return this.walls.filter((w) => w.up && w.y < this.play.cat.y + 4).sort((a, b) => b.y - a.y)[0] ?? null; }
 
   // ゴロニャン（play.useGoronyan から。2026-12-25 ユーザー：キュン死で 数が へる・長い あいだ うごけない）
   //   近くの さくらびとは キュン死（ハートを 出して 花びらに もどる）。キュン死 させると この あと 出る 数が 1つ へる
@@ -402,6 +415,8 @@ export class SakuyaBattle extends Talk {
       } else if (d <= 240) b.stun = BAL.sakuya.bitoStun;
     }
     if (kyun) this.bitoMax = Math.max(BAL.sakuya.bitoMin, this.bitoMax - 1);
+    const w = this.nextWall(); // 近くの 桜の かべが ちる
+    if (w && c.y - w.y <= R) { w.up = false; w.t = 0; audio.sfx('sparkle'); }
     if (this.cover.v > 0) { this.cover.blow = BAL.sakuya.blow; this.cover.v = 0; }
   }
 
@@ -457,9 +472,32 @@ export class SakuyaBattle extends Talk {
 
   // ---- 描画 ----
 
-  // さくらびと（人や 木と 前後を そろえて 描く）
+  // 桜の かべ（よこ いっぱいの 花びらの 生けがき。こわれると 上へ ちって きえる）
+  drawWall(ctx, w, cx, cy) {
+    const y = Math.round(w.y - cy);
+    const x0 = Math.max(0, Math.floor(cx / 6) * 6), x1 = Math.min(this.mapW, cx + screen.W + 6);
+    if (!w.up) {
+      if (w.t > WALL_POOF) return;
+      const k = Math.floor((w.t / WALL_POOF) * 6) / 6;
+      for (let x = x0; x < x1; x += 8) for (let r = 0; r < 3; r++) petal(ctx, Math.round(x - cx + Math.sin(x + r) * k * 12), y - 8 - r * 10 - Math.round(k * 50 + ((x * 7 + r * 5) % 13) * k), (x / 8 + r) % 2 === 1);
+      return;
+    }
+    ctx.fillStyle = '#b85a7a';
+    ctx.fillRect(0, y - 31, screen.W, 32);
+    ctx.fillStyle = '#ee98b4';
+    ctx.fillRect(0, y - 30, screen.W, 29);
+    ctx.fillStyle = '#f4b0c8';
+    ctx.fillRect(0, y - 30, screen.W, 22);
+    for (let x = x0; x < x1; x += 6) for (let r = 0; r < 7; r++) {
+      const j = ((x / 6) * 7 + r * 3) % 5;
+      petal(ctx, Math.round(x - cx + (r % 2) * 3), y - 33 + r * 4 + (j % 2), (j + r) % 2 === 1);
+    }
+  }
+
+  // さくらびと・桜の かべ（人や 木と 前後を そろえて 描く）
   things(ctx, cx, cy) {
-    return this.bito.map((b) => ({ y: b.y, draw: () => {
+    const walls = this.walls.map((w) => ({ y: w.y, draw: () => this.drawWall(ctx, w, cx, cy) }));
+    return [...walls, ...this.bito.map((b) => ({ y: b.y, draw: () => {
       const x = Math.round(b.x - cx), y = Math.round(b.y - cy);
       if (b.state === 'poof') { // 花びらに もどって ちる
         const k = Math.floor((b.t / POOF) * 5) / 5;
@@ -487,7 +525,7 @@ export class SakuyaBattle extends Talk {
       }
       const k = (this.now * 1.2 + b.x * 0.01) % 1; // からだから 花びらが ひらり
       petal(ctx, x + 5 - Math.floor(k * 8), y - 20 + Math.floor(k * 16), Math.floor(this.now * 4) % 2 === 1);
-    } }));
+    } }))];
   }
 
   // 「ゴロニャンを おぼえた！」
