@@ -478,7 +478,7 @@ export default {
   climb: { station: ['6ごうめ', '7ごうめ', '8ごうめ', '9ごうめ'] },
 
   area: { tutorial: 'チュートリアル', kinjo: 'きんじょ', machinaka: 'まちなか', tokyo: 'とうきょう', nippon: 'にっぽん たび' },
-  stage: { home: 'てらまるのいえ', jutaku: 'じゅうたくち', park: 'こうえん', shotengai: 'しょうてんがい', bossneko: 'ボスねこ', ekimae: 'えきまえ', otera: 'あさくさ', depato: 'デパート', hankagai: 'よるの はんかがい', oyabun: 'おやおやおやぶん', ueno: 'うえの', akihabara: 'あきはばら', yukiguni: 'ゆきの きたぐに', kuidaore: 'くいだおれ どおり', umibe: 'みなみの うみべ', yokozuna: 'どすこい よこづな', renshu: 'パンチの れんしゅう', skytree: 'スカイツリー', fujisan: 'コノハナノサクヤヒメ', gogome: 'ふじさん 5ごうめ' },
+  stage: { home: 'てらまるのいえ', jutaku: 'じゅうたくち', park: 'こうえん', shotengai: 'しょうてんがい', bossneko: 'ボスねこ', ekimae: 'えきまえ', otera: 'あさくさ', depato: 'デパート', hankagai: 'よるの はんかがい', oyabun: 'おやおやおやぶん', ueno: 'うえの', akihabara: 'あきはばら', yukiguni: 'ゆきの きたぐに', kuidaore: 'くいだおれ どおり', umibe: 'みなみの うみべ', yokozuna: 'どすこい よこづな', renshu: 'パンチの れんしゅう', skytree: 'スカイツリー', fujisan: 'ふじさん', gogome: 'ふじさん 5ごうめ' },
 
   // ターゲットの種類ごとのふつうの言葉（targets.js の KINDS）
   kind: {
@@ -543,6 +543,8 @@ export default {
     softcreamya: { name: 'ソフトクリーム屋さん', words: ['ひんやり どうぞ', 'まきまき〜'] },
     tozansha: { name: 'とざんしゃ', words: ['よいしょ', 'いい てんき'] },
     tozanshaB: { name: 'とざんしゃ', words: ['ごらいこう みたいな', 'がんばろう'] },
+    tozanshaC: { name: 'とざんしゃ', words: ['あと すこし', 'くもが したに ある'] },
+    tozanshaD: { name: 'とざんしゃ', words: ['かぜが つめたい', 'やったね〜'] },
     sakuya: { name: 'コノハナノサクヤヒメ', winText: 'まあ… かわいい…', words: ['さくら', 'ふじの やま'] },
     hashicamera: { name: 'はしの カメラの 人', words: ['タワーが ぜんぶ はいった', 'いい けしき〜'] },
     robo: { name: '店番の ロボット', winText: 'ピピッ…♪', words: ['イラッシャイマセ', 'ウィーン'] },

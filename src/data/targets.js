@@ -1350,6 +1350,31 @@ export const TARGETS = {
     climber: true,
     onedari: { base: 0.30, perTp: 0.009 },
   },
+  // 登山者（色ちがい）：ニットぼうの おじさん・ハットの おばさん
+  tozanshaC: {
+    kind: 'human',
+    durability: 4,
+    tp: 16,
+    drops: { item: 'onigiri', count: 3 },
+    motion: 'still',
+    legs: [{ x: -15, y: 0, r: 7 }, { x: 15, y: 0, r: 7 }],
+    look: { skin: '#e8b890', hair: '#8a8a90', male: true, hat: 'knit', capColor: '#d84a4a', top: '#e8c040', bottom: '#3a3a48', legs: '#3a3a48', shoes: '#6a4a30', garment: 'coat', backpack: '#4a7a4a' },
+    wander: 8,
+    climber: true,
+    onedari: { base: 0.30, perTp: 0.009 },
+  },
+  tozanshaD: {
+    kind: 'human',
+    durability: 4,
+    tp: 16,
+    drops: { item: 'onigiri', count: 3 },
+    motion: 'still',
+    legs: [{ x: -14, y: 0, r: 7 }, { x: 14, y: 0, r: 7 }],
+    look: { skin: '#f2c9a0', hair: '#3a2a24', hat: 'straw', capColor: '#e8dcc0', ribbonColor: '#3a8a6a', top: '#8a5ac8', bottom: '#4a4a5a', legs: '#4a4a5a', shoes: '#8a4a3a', garment: 'coat', backpack: '#e88a3a' },
+    wander: 8,
+    climber: true,
+    onedari: { base: 0.30, perTp: 0.009 },
+  },
   // ---- 富士山の 山頂 奥宮（4-ボス）----
   // コノハナノサクヤヒメ：富士山の かみさま（浅間大神）。
   // てらまりんぐ画面に 桜が つもって だんだん 見えなくなる（sakura。scenes/ringing.js・game/sakuya.js）

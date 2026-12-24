@@ -279,7 +279,7 @@ export class Spawner {
     for (let r = 0; r < town.rows; r++) {
       for (let c = 0; c < town.cols; c++) {
         const g = town.grid[r][c];
-        if (g !== 'S' && g !== 'P' && g !== 'G' && g !== 'Y' && g !== 'D' && g !== 'M') continue; // Y：雪 D：すな（すなはま） M：デパートの 床
+        if (!'SPGYDMVN'.includes(g)) continue; // Y：雪 D：すな（すなはま） M：デパートの 床 V：火山の 砂れき N：石の 道（富士山）
         const x = c * TILE + TILE / 2;
         const y = r * TILE + TILE - 2;
         if (!town.blocked(x, y, FOOT_W + 4, FOOT_H + 4) && !inCrowdOut(town, x, y) && !town.penAt(x, y)) this.spots.push({ x, y }); // さくの 中には 出ない

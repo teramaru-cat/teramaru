@@ -18,7 +18,7 @@ export const ZUKAN = [
   'yokozuna', // どすこい よこづな（すもうの かいじょう）
   'skier', 'skierB', 'yukikaki', 'tabibito', 'yukiko', 'yukikoB', 'onsenkyaku', 'onsenkyakuB', 'amazakeya', // ゆきの きたぐに
   'takoyakiya', 'okonomiyakiya', 'geinin', 'geininB', 'kankou', 'kankouB', // くいだおれ どおり
-  'tozansha', 'tozanshaB', 'sakuya', // 富士山（五合目・山頂）
+  'tozansha', 'tozanshaB', 'tozanshaC', 'tozanshaD', 'sakuya', // 富士山（五合目・山頂）
   'kaisuiyoku', 'kaisuiyokuB', 'kaisuiyokuC', 'kaisuiyokuD', 'sanshin', 'sunbather', 'sunbatherB', 'kakigoriya', 'yakisobaya', 'karaageya', 'nomimonoya', 'kaisenya', 'sandalya', // みなみの うみべ
 ];
 

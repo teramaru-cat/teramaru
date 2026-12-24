@@ -465,7 +465,7 @@ export default {
   climb: { station: ['6th Stn', '7th Stn', '8th Stn', '9th Stn'] },
 
   area: { tutorial: 'Tutorial', kinjo: 'Neighborhood', machinaka: 'Downtown', tokyo: 'Tokyo', nippon: 'Japan Trip' },
-  stage: { home: "Teramaru's House", jutaku: 'Homes', park: 'Park', shotengai: 'Shops', bossneko: 'Boss Cat', ekimae: 'Station', otera: 'Asakusa', depato: 'Department Store', hankagai: 'Night Town', oyabun: 'Oyaoya Oyabun', ueno: 'Ueno', akihabara: 'Akihabara', yukiguni: 'Snow Country', kuidaore: 'Food Street', umibe: 'Southern Beach', yokozuna: 'Dosukoi Yokozuna', renshu: 'Punch Practice', skytree: 'Skytree', fujisan: 'Sakuya-hime', gogome: 'Mt. Fuji 5th Station' },
+  stage: { home: "Teramaru's House", jutaku: 'Homes', park: 'Park', shotengai: 'Shops', bossneko: 'Boss Cat', ekimae: 'Station', otera: 'Asakusa', depato: 'Department Store', hankagai: 'Night Town', oyabun: 'Oyaoya Oyabun', ueno: 'Ueno', akihabara: 'Akihabara', yukiguni: 'Snow Country', kuidaore: 'Food Street', umibe: 'Southern Beach', yokozuna: 'Dosukoi Yokozuna', renshu: 'Punch Practice', skytree: 'Skytree', fujisan: 'Mt. Fuji', gogome: 'Mt. Fuji 5th Station' },
 
   kind: {
     human: { winText: 'Smitten!', words: ['purr', 'pet pet'] },
@@ -527,6 +527,8 @@ export default {
     softcreamya: { name: 'Soft Serve Vendor', words: ['Nice and cool!', 'Swirl, swirl~'] },
     tozansha: { name: 'Climber', words: ['Heave-ho', 'Nice weather'] },
     tozanshaB: { name: 'Climber', words: ['Want to see the sunrise', 'Keep going'] },
+    tozanshaC: { name: 'Climber', words: ['Almost there', 'Clouds below us'] },
+    tozanshaD: { name: 'Climber', words: ['Chilly wind', 'We made it~'] },
     sakuya: { name: 'Sakuya-hime', winText: 'Oh... so cute...', words: ['Blossoms', 'Mt. Fuji'] },
     hashicamera: { name: 'Bridge Photographer', words: ['Got the whole tower!', 'What a view~'] },
     robo: { name: 'Shop Robot', winText: 'Beep boop… ♪', words: ['WELCOME', 'Whirr'] },

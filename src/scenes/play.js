@@ -87,7 +87,7 @@ export class PlayScene {
     this.voiceCool = 0; // てらまるボイスが また つかえるまでの 秒数
     this.goroBtn = new Button('goronyan', tr('play.goroBtn'), { pad: 6 }); // ゴロニャン（おぼえたら 出る）
     this.goroCool = 0;
-    this.rideT = 0; // 五合目：登山者の リュックに 入れて もらってから のぼりはじめるまで
+    this.ride = null; // 五合目：登山者の リュックに 入れて もらう とちゅう（{ t, tg, x0, y0 }。updateRide・drawCat）
     // 1プレイ分の状態
     this.state = {
       timeLeft: BAL.playSeconds,
@@ -257,6 +257,7 @@ export class PlayScene {
     if (this.banner > 0) this.banner -= dt;
     if (this.boss?.update(dt)) return; // ボスねこ戦のセリフ・くらべっこの間は止める
     if (this.intro) { this.updateIntro(dt); return; }
+    if (this.ride) { this.bubble = 0; this.updateRide(dt); return; }
 
     // 時間切れ → 「おしまい！」を少し見せてからリザルトへ
     if (this.ending > 0) {
@@ -382,10 +383,6 @@ export class PlayScene {
     if (this.checkCrane()) return; // あきはばらの クレーンゲーム
     this.checkGacha(); // あきはばらの ガチャガチャ
     if (this.checkGate()) return; // スカイツリーの 入口
-    if (this.rideT > 0) { // 五合目：登山者の リュックへ
-      this.rideT -= dt;
-      if (this.rideT <= 0) { this.cat.stop(); this.game.scenes.replace(new ClimbScene(this.game, this.stage.next)); return; }
-    }
 
     // ねこずきの人：トイレフィーバー中は さわるだけで メロメロ。ふだんは つかまると なでられて しばらく 動けない
     if (this.state.toilet > 0) {
@@ -440,13 +437,56 @@ export class PlayScene {
   charmAway(t) {
     this.recordMet(t.id);
     // 五合目：登山者を メロメロに すると リュックに 入れて もらえる → 少し して 山頂へ（scenes/climb.js）
-    if (t.def.climber && this.stage.next && !(this.rideT > 0)) {
-      this.rideT = BAL.gogome.ride;
+    if (t.def.climber && this.stage.next && !this.ride) {
       this.game.carrier = t.id; // 山頂で お礼を いう 人（game/sakuya.js）
-      this.fx.add(new PopText(t.x, t.y - 52, tr('gogome.ride'), UI.orangeD, BAL.gogome.ride));
+      this.cat.stop();
+      t.driven = true; // その場で まって くれる（去って いかない）
+      t.bossHold = true;
+      t.flip = this.cat.x < t.x;
+      this.ride = { t: 0, tg: t, x0: this.cat.x, y0: this.cat.y };
+      this.bubble = 0; // 「にゃ」の ふきだしが 顔に かぶらない よう
+      this.fx.add(new PopText(t.x, t.y - 52, tr('gogome.ride'), UI.orangeD, 1.6));
+      return;
     }
     if (this.boss && t.def.kind === 'human') this.boss.toPile(t, 'tera');
     else t.leave(this.cat.x, this.cat.y);
+  }
+
+  // 五合目：登山者の リュックに 入れて もらう（2026-12-25 ユーザー）。
+  // BAL.gogome：hop 秒で てらまるが ぴょんと 山なりに とんで リュックへ → 肩の うしろから 顔を 出したまま、登山者が 登山口の ほう（上）へ 歩いて いく → 白く なって scenes/climb.js
+  updateRide(dt) {
+    const R = this.ride;
+    const G = BAL.gogome;
+    R.t += dt;
+    const tg = R.tg;
+    if (R.t >= G.hop + G.wait) { // 歩きだす
+      tg.walking = true;
+      const ny = tg.y - G.walkSpeed * dt;
+      if (!this.town.blocked(tg.x, ny, 10, 4)) tg.y = ny;
+    }
+    tg.update(dt, this.town);
+    if (R.t >= G.hop) { this.cat.x = this.cat.px = tg.x; this.cat.y = this.cat.py = tg.y - 1; } // リュックの 中（カメラも ついていく。登山者の うしろに 描く）
+    if (R.t >= G.hop + G.wait + G.walk) { this.cat.stop(); this.game.scenes.replace(new ClimbScene(this.game, this.stage.next)); }
+  }
+
+  // リュックへ とぶ／リュックから 顔を 出す てらまる（drawCat から）
+  drawRide(ctx, cx, cy) {
+    const R = this.ride;
+    const G = BAL.gogome;
+    const tg = R.tg;
+    const bx = tg.x + (tg.flip ? 6 : -6), by = tg.y - 22; // 肩の うしろ（リュックの 口）
+    if (R.t < G.hop) {
+      const k = Math.floor((R.t / G.hop) * 8) / 8; // 1秒 8コマ くらいで 山なり
+      const x = R.x0 + (bx - R.x0) * k, y = R.y0 + (by + 8 - R.y0) * k - Math.sin(k * Math.PI) * 26;
+      const img = SPR.cat[bx < R.x0 ? 'left' : 'right'][1];
+      ctx.drawImage(img, Math.round(x - img.width / 2 - cx), Math.round(y - img.height - cy));
+      return;
+    }
+    // 顔だけ（耳と 目まで）
+    const img = SPR.cat.down[0];
+    const peek = 12;
+    const x = Math.round(bx - img.width / 2 - cx), y = Math.round(by - peek - cy);
+    ctx.drawImage(img, 0, 0, img.width, peek, x, y, img.width, peek);
   }
 
   // アーカイブの ずかんに のせる（メロメロにした回数）。とちゅうで やめても のこるよう、すぐ保存
@@ -1364,7 +1404,8 @@ export class PlayScene {
     it.t += dt;
     let next = input.hit(KEY.confirm);
     for (const p of input.fresh()) { p.role = 'none'; next = true; }
-    if (!next || it.t < 0.4) return;
+    // ボス戦の セリフの すぐ あとに 出る ときは、セリフを おくる タップの つづきで とばして しまわない よう 長めに まつ（2026-12-25 ユーザー：はやく きえて 読めない）
+    if (!next || it.t < (this.boss ? 1.2 : 0.4)) return;
     audio.sfx('ui');
     it.i++;
     it.t = 0;
@@ -1397,6 +1438,11 @@ export class PlayScene {
     if (this.flash > 0) {
       ctx.fillStyle = `rgba(255,250,240,${Math.min(1, this.flash / 0.3)})`;
       ctx.fillRect(0, 0, screen.W, screen.H);
+    }
+    if (this.ride) { // 五合目：歩いて いく おわりに 白く なって のぼる 場面へ
+      const G = BAL.gogome;
+      const w = (this.ride.t - (G.hop + G.wait + G.walk - 0.4)) / 0.4;
+      if (w > 0) { ctx.fillStyle = `rgba(255,250,240,${Math.min(1, w)})`; ctx.fillRect(0, 0, screen.W, screen.H); }
     }
     this.tutorial?.draw(ctx);
     if (this.intro && !this.boss?.dialog) this.drawIntro(ctx); // ボスねこのセリフのあとに出す
@@ -1716,6 +1762,7 @@ export class PlayScene {
   }
 
   drawCat(ctx, cx, cy) {
+    if (this.ride) { this.drawRide(ctx, cx, cy); return; }
     let x = snapPx(this.drawPosCat.x - cx);
     const y = snapPx(this.drawPosCat.y - cy);
     const a = this.action;

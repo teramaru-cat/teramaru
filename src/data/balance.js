@@ -178,7 +178,7 @@ export const BAL = {
     goroCool: 9, // てらまりんぐ画面の ゴロニャンの まち時間
   },
   // 五合目（かくしステージ gogome）：登山者を メロメロに すると リュックに 入れて もらえて のぼる（scenes/climb.js）
-  gogome: { ride: 1.4 }, // メロメロに してから のぼりはじめるまでの 秒数
+  gogome: { hop: 0.5, wait: 0.7, walk: 1.6, walkSpeed: 26 }, // ぴょんと とぶ・リュックで ひと休み・登山者が 歩く 秒数と はやさ（play.updateRide）
   // どすこい よこづな戦（3-ボス。game/yokozuna.js・scenes/ringing.js の dohyo）
   yokozuna: {
     dohyo: [190, 62], // 土俵の だ円（よこ・たての 半径。てらまりんぐ画面の ドット）。てらまるの 足もとが ここから 出たら まけ

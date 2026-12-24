@@ -269,7 +269,7 @@ export const AREAS = [
         // お水・ご飯・ほかの猫は なし
         prelude: 'gogome',
         map: OKUMIYA,
-        targets: {},
+        targets: { tozansha: 3, tozanshaB: 3, tozanshaC: 3, tozanshaD: 3 }, // 山頂にも 登山者が いっぱい（2026-12-25 ユーザー）
         rules: { water: false, food: false, fever: false, scratch: false, onedari: false, voice: false },
         intro: ['sakuya'],
         unlock: { after: 'umibe', score: 3000 },
@@ -330,7 +330,7 @@ STAGES.gogome = {
   id: 'gogome',
   next: 'fujisan',
   map: GOGOME,
-  targets: { tozansha: 3, tozanshaB: 3, traveler: 1, travelerC: 1, family: 1, child: 1, grandpa: 1 },
+  targets: { tozansha: 3, tozanshaB: 3, tozanshaC: 2, tozanshaD: 2, traveler: 1, travelerC: 1, family: 1, child: 1, grandpa: 1 },
   rules: { ...RULES, fever: true, voice: true, timer: false },
   intro: ['gogome'],
   area: STAGES.fujisan.area,
