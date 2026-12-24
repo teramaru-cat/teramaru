@@ -463,7 +463,10 @@ export default {
   },
   gogome: { ride: 'Hopped into the backpack!' },
   cutin: { title: 'BOSS BATTLE!', tera: 'Teramaru' }, // boss cut-in (scenes/cutin.js)
-  climb: { station: ['6th Stn', '7th Stn', '8th Stn', '9th Stn'] },
+  climb: {
+    station: ['New 6th Stn', 'New 7th Stn', 'Old 7th Stn', '8th Stn', '9th Stn', '9.5th Stn'],
+    huts: ['UNKAISO', 'GORAIKO SANSO', 'YAMAGUCHI SANSO', 'IKEDAKAN', 'MANNENYUKI SANSO', 'MUNATSUKI SANSO'],
+  },
 
   area: { tutorial: 'Tutorial', kinjo: 'Neighborhood', machinaka: 'Downtown', tokyo: 'Tokyo', nippon: 'Japan Trip' },
   stage: { home: "Teramaru's House", jutaku: 'Homes', park: 'Park', shotengai: 'Shops', bossneko: 'Boss Cat', ekimae: 'Station', otera: 'Asakusa', depato: 'Department Store', hankagai: 'Night Town', oyabun: 'Oyaoya Oyabun', ueno: 'Ueno', akihabara: 'Akihabara', yukiguni: 'Snow Country', kuidaore: 'Food Street', umibe: 'Southern Beach', yokozuna: 'Dosukoi Yokozuna', renshu: 'Punch Practice', skytree: 'Skytree', fujisan: 'Mt. Fuji', gogome: 'Mt. Fuji 5th Station' },

@@ -476,7 +476,10 @@ export default {
   },
   gogome: { ride: 'リュックに いれて もらった！' },
   cutin: { title: 'ボスせん！', tera: 'てらまる' }, // ボス戦の カットイン（scenes/cutin.js）
-  climb: { station: ['6ごうめ', '7ごうめ', '8ごうめ', '9ごうめ'] },
+  climb: {
+    station: ['しん6ごうめ', 'しん7ごうめ', 'がんそ7ごうめ', '8ごうめ', '9ごうめ', '9ごう5しゃく'],
+    huts: ['うんかいそう', 'ごらいこうさんそう', 'やまぐちさんそう', 'いけだかん', 'まんねんゆきさんそう', 'むなつきさんそう'],
+  },
 
   area: { tutorial: 'チュートリアル', kinjo: 'きんじょ', machinaka: 'まちなか', tokyo: 'とうきょう', nippon: 'にっぽん たび' },
   stage: { home: 'てらまるのいえ', jutaku: 'じゅうたくち', park: 'こうえん', shotengai: 'しょうてんがい', bossneko: 'ボスねこ', ekimae: 'えきまえ', otera: 'あさくさ', depato: 'デパート', hankagai: 'よるの はんかがい', oyabun: 'おやおやおやぶん', ueno: 'うえの', akihabara: 'あきはばら', yukiguni: 'ゆきの きたぐに', kuidaore: 'くいだおれ どおり', umibe: 'みなみの うみべ', yokozuna: 'どすこい よこづな', renshu: 'パンチの れんしゅう', skytree: 'スカイツリー', fujisan: 'ふじさん', gogome: 'ふじさん 5ごうめ' },
