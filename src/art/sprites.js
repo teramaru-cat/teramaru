@@ -14,6 +14,7 @@ import { dress, wearPal, itemRows } from './wear.js';
 import { FIND_ROWS } from './finds.js';
 import { capsuleSprite, makeRobo, makeRoboHD } from './akiba.js';
 import { tenbo } from './skytree.js';
+import { makeSakurabito } from './fuji.js';
 
 function hexToRgb(hex) {
   const n = parseInt(hex.slice(1), 16);
@@ -1628,6 +1629,7 @@ export function buildSprites() {
   SPR.finds = {};
   for (const [k, f] of Object.entries(FIND_ROWS)) SPR.finds[k] = makeSprite(f.rows, f.pal); // おとしもの
   SPR.tenbo = tenbo; // スカイツリーの てんぼうだいの ながめ（scenes/tenbo.js。art/skytree.js）
+  SPR.sakurabito = makeSakurabito(); // 桜の 人型（サクヤヒメ戦。art/fuji.js）
   SPR.people = {};
   for (const [id, t] of Object.entries(TARGETS)) {
     // 街の絵：[立ち, あるき, しゃがんで なでる（腕を のばす）, ただ しゃがむ（両手 ひざ）]

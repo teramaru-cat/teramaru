@@ -34,6 +34,7 @@ import { DOHYO } from './maps/dohyo.js';
 import { SKYTREE } from './maps/skytree.js';
 import { GOGOME } from './maps/gogome.js';
 import { OKUMIYA } from './maps/okumiya.js';
+import { SAKURAKAI } from './maps/sakurakai.js';
 import { tr } from '../i18n/index.js';
 
 // しくみ（ステージごとに、オン・オフや数を変える）
@@ -262,15 +263,15 @@ export const AREAS = [
       {
         id: 'fujisan',
         boss: 'sakuya',
-        // コノハナノサクヤヒメ（game/sakuya.js。2026-12-24 ユーザー）：ステージ選択から 入ると、まず 富士宮口 五合目（prelude：かくしステージ gogome）。
-        // 登山者を メロメロに すると リュックに 入れて もらえて のぼる（scenes/climb.js）→ 山頂の 奥宮で サクヤヒメ。
-        // はじめの セリフの あと すぐ てらまりんぐ画面。桜が だんだん つもって 見えなくなる。ハートは 半分までしか たまらない。
-        // ほとんど 見えなくなると ウィルニャが ゴロニャンを おしえる → ゴロニャンで 桜が ふきとび、ハートが 一気に たまって 逆転。
+        // コノハナノサクヤヒメ（game/sakuya.js。2026-12-25 ユーザー：連絡.txt の とおりに 作りなおし）：ステージ選択から 入ると、まず 富士宮口 五合目（prelude：かくしステージ gogome）。
+        // 登山者を メロメロに すると リュックに 入れて もらえて のぼる（scenes/climb.js）→ 山頂（かくしステージ sancho）→ 奥宮に 入ると ここ（奥宮の 奥の 桜の せかい）。
+        // 参道を すすんで いちばん 奥の サクヤヒメに たどりつけば 勝ち。桜の 人型（さくらびと）が じゃまを して、画面は 桜で だんだん 見えなく なる。
+        // ほとんど 見えなく なると ウィルニャが ゴロニャンを おしえる → ゴロニャンで さくらびとを こわし、花びらを ふきとばす。
         // お水・ご飯・ほかの猫は なし
         prelude: 'gogome',
-        map: OKUMIYA,
-        targets: { tozansha: 3, tozanshaB: 3, tozanshaC: 3, tozanshaD: 3 }, // 山頂にも 登山者が いっぱい（2026-12-25 ユーザー）
-        rules: { water: false, food: false, fever: false, scratch: false, onedari: false, voice: false },
+        map: SAKURAKAI,
+        targets: {},
+        rules: { water: false, food: false, fever: false, scratch: false, onedari: false, voice: false, strays: 0, catlover: 0, critters: 0 },
         intro: ['sakuya'],
         unlock: { after: 'umibe', score: 3000 },
       },
@@ -328,7 +329,7 @@ STAGES.skytree = {
 // 登山者（climber）を メロメロに すると リュックに 入れて もらえて、山頂（stage.next）へ。2026-12-24 ユーザー）
 STAGES.gogome = {
   id: 'gogome',
-  next: 'fujisan',
+  next: 'sancho',
   map: GOGOME,
   targets: { tozansha: 3, tozanshaB: 3, tozanshaC: 2, tozanshaD: 2, traveler: 1, travelerC: 1, family: 1, child: 1, grandpa: 1 },
   rules: { ...RULES, fever: true, voice: true, timer: false },
@@ -336,6 +337,22 @@ STAGES.gogome = {
   area: STAGES.fujisan.area,
   areaNo: STAGES.fujisan.areaNo,
   get name() { return tr('stage.gogome'); },
+  get label() { return STAGES.fujisan.label; },
+};
+
+// 富士山の 山頂（サクヤヒメの まえ。ステージ選択には 出ない。時間なし・点なし。2026-12-25 ユーザー）
+// のせて くれた 人に お礼 → 歩くと 姫の けはい → 奥宮の 入口で くんくん →「入っちゃ ダメ」→ 入ると 桜の せかい（stage.next）。game/sakuya.js の SakuyaSummit
+STAGES.sancho = {
+  id: 'sancho',
+  boss: 'sakuyaSummit',
+  next: 'fujisan',
+  map: OKUMIYA,
+  targets: { tozansha: 3, tozanshaB: 3, tozanshaC: 3, tozanshaD: 3 }, // 山頂にも 登山者が いっぱい（2026-12-25 ユーザー）
+  rules: { ...RULES, water: false, food: false, fever: false, scratch: false, onedari: false, voice: false, timer: false },
+  intro: ['sancho'],
+  area: STAGES.fujisan.area,
+  areaNo: STAGES.fujisan.areaNo,
+  get name() { return tr('stage.sancho'); },
   get label() { return STAGES.fujisan.label; },
 };
 

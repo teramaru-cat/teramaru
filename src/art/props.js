@@ -8,7 +8,7 @@ import { escalatorProp, waterServerProp, pillarProp, paperCupProp } from './depa
 import { kaminarimonProp, gojunotoProp, jokoroProp, jinrikishaProp } from './asakusa.js';
 import { zooFenceProp, zoomonProp, swanBoatProp, boatDockProp } from './ueno.js';
 import { craneGameProp, gachaProp, CRANE_COLORS } from './akiba.js';
-import { tozanguchiProp, lavaRockProp, okumiyaProp, yamagoyaProp, resthouseProp, monumentProp, sokkojoProp, dakeProp } from './fuji.js';
+import { tozanguchiProp, lavaRockProp, okumiyaProp, yamagoyaProp, resthouseProp, monumentProp, sokkojoProp, dakeProp, sakuraTreeProp } from './fuji.js';
 import { kitchenCarProp, subwayEntranceProp, TAIYAKI_GOODS, SOFT_GOODS } from './skytree.js';
 import { tr } from '../i18n/index.js';
 import { TARGETS } from '../data/targets.js';
@@ -1212,6 +1212,8 @@ export function buildProps() {
     ginmeikan: yamagoyaProp(tr('sign.ginmeikan'), '#8a5a3a'), // 銀明館
     tokyoya: yamagoyaProp(tr('sign.tokyoya'), '#3a7a5a'), // 東京屋（吉田口頂上）
     kusushi: okumiyaProp(tr('sign.kusushi')), // 久須志神社（吉田口・須走口 頂上）
+    sakuraTree: sakuraTreeProp(false), // 奥宮の 奥の 桜の せかい
+    sakuraTreeBig: sakuraTreeProp(true),
     escalator: escalatorProp(), // デパートの エスカレーター（art/depato.js）
     waterServer: waterServerProp(), // デパートの ウォーターサーバー（水のみ）
     pillar: pillarProp(), // デパートの はしら（下に 麻ひも。爪とぎ）

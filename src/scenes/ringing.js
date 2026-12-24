@@ -26,21 +26,9 @@ import { Effects, PopText, Absorb, heartAbsorb } from '../game/effects.js';
 import { PauseScene } from './pause.js';
 import { drawHowTo } from '../game/tutorial.js';
 import { tr } from '../i18n/index.js';
+import { drawPetal, petalAt } from '../art/petal.js';
 
 const TAU = Math.PI * 2;
-// 桜の 花びら（5ドット。先が 切れこむ。4つの 向き。もも色 2色・白なし。見くらべで ユーザーが 案P1 2026-12-25）
-const PETAL = ['oo.oo', 'ooooo', 'ooooo', '.ooo.', '..o..'];
-const PETAL_ROT = (() => {
-  const rot = (rows) => [...rows[0]].map((_, i) => rows.map((r) => r[r.length - 1 - i]).join(''));
-  const a = [PETAL];
-  for (let i = 0; i < 3; i++) a.push(rot(a[a.length - 1]));
-  return a.map((rows) => rows.flatMap((r, y) => [...r].map((ch, x) => (ch === 'o' ? [x, y] : null)).filter(Boolean)));
-})();
-const PETAL_COL = ['#f8c0d4', '#ee98b4'];
-function drawPetal(g, q) {
-  g.fillStyle = PETAL_COL[q.c];
-  for (const [x, y] of PETAL_ROT[q.o]) g.fillRect(q.x + x, q.y + y, 1, 1);
-}
 const GROUND_Y = 112; // 足が地面に着いている高さ（画面）
 const TOP_LIMIT = 58; // てらまるはこれより上（服の中）には行けない
 const KID_TOP = 50; // 家族の子どもの足の上（半ズボンのすそ）
@@ -550,11 +538,7 @@ export class RingingScene {
     if (S.cover >= Y.teachAt && !this.play.goronyanOn()) this.play.boss?.teachGoronyan?.();
   }
 
-  // 花びらの 1まい（いつも 同じ ならび：i から きまる）。o：向き（0〜3）、c：色
-  petal(i) {
-    const r = (k) => { const v = Math.sin(i * 12.9898 + k * 78.233) * 43758.5453; return v - Math.floor(v); };
-    return { x: Math.floor(r(1) * (screen.W + 8)) - 4, y: Math.floor(r(2) * (screen.H + 8)) - 4, c: r(3) < 0.5 ? 0 : 1, o: Math.floor(r(4) * 4) };
-  }
+  petal(i) { return petalAt(i, screen.W, screen.H); } // 花びらの 1まい（art/petal.js）
 
   // ゴロニャン（てらまりんぐ画面で）：花びらが ふきとび、ハートが 一気に たまる。はじめての ときは サクヤヒメが「なんと…！」
   goronyan() {

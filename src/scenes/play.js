@@ -31,7 +31,7 @@ import { Tutorial, drawHowTo } from '../game/tutorial.js';
 import { BossBattle } from '../game/boss.js';
 import { OyabunBattle } from '../game/oyabun.js';
 import { YokozunaBattle } from '../game/yokozuna.js';
-import { SakuyaBattle } from '../game/sakuya.js';
+import { SakuyaBattle, SakuyaSummit } from '../game/sakuya.js';
 import { ClimbScene } from './climb.js';
 import { CutinScene } from './cutin.js';
 import { PunchPractice } from '../game/renshu.js';
@@ -132,7 +132,7 @@ export class PlayScene {
     this.lastCam = { x: 0, y: 0 };
     this.tutorial = this.stage.tutorial ? new Tutorial(this) : null; // チュートリアルの流れ（game/tutorial.js）
     // ボス戦：ボスねこ（game/boss.js）・おやおやおやぶん（game/oyabun.js）
-    this.boss = this.stage.boss === 'oyabun' ? new OyabunBattle(this) : this.stage.boss === 'yokozuna' ? new YokozunaBattle(this) : this.stage.boss === 'sakuya' ? new SakuyaBattle(this) : this.stage.boss === 'renshu' ? new PunchPractice(this) : this.stage.boss ? new BossBattle(this) : null;
+    this.boss = this.stage.boss === 'oyabun' ? new OyabunBattle(this) : this.stage.boss === 'yokozuna' ? new YokozunaBattle(this) : this.stage.boss === 'sakuya' ? new SakuyaBattle(this) : this.stage.boss === 'sakuyaSummit' ? new SakuyaSummit(this) : this.stage.boss === 'renshu' ? new PunchPractice(this) : this.stage.boss ? new BossBattle(this) : null;
     // そのステージで初めて出てくる しくみ の「あそびかた」（はじめて遊ぶときだけ。読んでいる間は時間が止まる）
     const seen = game.save.seenIntro ?? [];
     this.intro = this.stage.intro && !seen.includes(this.stage.id) ? { pages: this.stage.intro, i: 0, t: 0 } : null;
@@ -823,8 +823,9 @@ export class PlayScene {
   useGoronyan() {
     if (!this.goronyanOn() || this.goroCool > 0 || this.action || this.aim || this.leap) return;
     const G = BAL.goronyan;
-    this.goroCool = G.cooldown;
+    this.goroCool = this.boss?.goroCooldown ?? G.cooldown; // サクヤヒメ戦は みじかい（BAL.sakuya.goroCool）
     this.action = { kind: 'goronyan', t: 0 };
+    this.boss?.onGoronyanUse?.(); // サクヤヒメ戦：さくらびとを こわし、画面の 花びらを ふきとばす
     audio.sfx('meow');
     this.fx.add(new PopText(this.cat.x, this.cat.y - 30, tr('play.goronyan'), UI.pink, 1.4));
     const near = this.spawner.targets.filter((t) => t.state === 'idle' && !t.held && t.def.kind !== 'landmark' && !t.def.fixed && t.canRing?.() !== false

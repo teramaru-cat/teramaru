@@ -32,6 +32,7 @@ const GROUND = {
   V: { base: '#9a5a44', line: null, dot: ['#8a4c38', '#a86a52', '#6e3c2e'] }, // 火山の 砂れき（富士山。赤茶）
   O: { base: '#5e4a44', line: null, dot: ['#4e3c36', '#6e5a52'] }, // 火口（入れない）
   N: { base: '#b8aa98', line: '#a09280', dot: ['#c4b6a4', '#ac9e8c'] }, // 石を しいた 道（五合目・山頂）
+  H: { base: '#f6d8e2', line: null, dot: ['#f0c0d2', '#fae6ee', '#ee98b4'] }, // 花びらの じゅうたん（奥宮の 奥の 桜の せかい）
   // 家の中（チュートリアル）
   F: { base: '#c8955a', line: '#a87840', dot: ['#d2a068', '#bb8a50'] }, // 板の床
   K: { base: '#efe6d2', line: '#d6cab0', dot: ['#f4ecdc'] }, // 台所のタイル

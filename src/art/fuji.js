@@ -157,3 +157,65 @@ export function dakeProp(big) {
   for (const [rx, ry, rw] of [[half - 4, 3, 8], [half - 14, H - 10, 10], [half + 4, H - 10, 10], [half - 6, H - 17, 12]]) { R(rx, ry, rw, 4, INK); R(rx + 1, ry + 1, rw - 2, 2, '#4e3e3a'); }
   return { img: c, ox: half, oy: H - 1, solid: { w: W - 8, h: 8 } };
 }
+
+// ---- 奥宮の 奥の 桜の せかい（サクヤヒメ戦。2026-12-25 ユーザー）----
+const SK = '#f4b0c8', SK_D = '#e888a8', SK_L = '#fad4e2', SK_LINE = '#b85a7a', TRUNK = '#6a4a3a';
+// もじの 絵（. は とうめい）を pal で ぬり、まわりに 1ドットの line を つける
+function gridArt(rows, pal, line) {
+  const w = rows[0].length + 2, h = rows.length + 2;
+  const [c, x] = makeCanvas(w, h);
+  const on = (i, j) => j >= 0 && j < rows.length && i >= 0 && i < rows[0].length && rows[j][i] !== '.';
+  for (let j = -1; j <= rows.length; j++) for (let i = -1; i <= rows[0].length; i++) {
+    if (on(i, j)) { x.fillStyle = pal[rows[j][i]]; x.fillRect(i + 1, j + 1, 1, 1); }
+    else if (on(i - 1, j) || on(i + 1, j) || on(i, j - 1) || on(i, j + 1)) { x.fillStyle = line; x.fillRect(i + 1, j + 1, 1, 1); }
+  }
+  return c;
+}
+// 花の かたまり（まるい 形を ベタ塗り。花びらの もようを ちらす。左右 対称）
+function blossom(x, cx, cy, r, seed) {
+  const pts = [];
+  for (let y = -r; y <= r; y++) for (let dx = 0; dx <= r; dx++) if (dx * dx + y * y <= r * r + r) pts.push([dx, y]);
+  x.fillStyle = SK_LINE;
+  for (const [dx, y] of pts) { x.fillRect(cx + dx, cy + y - 1, 1, 3); x.fillRect(cx - dx - 1, cy + y - 1, 1, 3); x.fillRect(cx + dx + 1, cy + y, 1, 1); x.fillRect(cx - dx - 2, cy + y, 1, 1); }
+  x.fillStyle = SK;
+  for (const [dx, y] of pts) { x.fillRect(cx + dx, cy + y, 1, 1); x.fillRect(cx - dx - 1, cy + y, 1, 1); }
+  for (const [dx, y] of pts) {
+    const h = ((dx * 7 + y * 13 + seed) * 2654435761 >>> 0) % 23;
+    if (h === 0 || h === 1) { x.fillStyle = h ? SK_D : SK_L; x.fillRect(cx + dx, cy + y, 1, 1); x.fillRect(cx - dx - 1, cy + y, 1, 1); }
+  }
+}
+// 桜の 木（big：姫の うしろの 大きな 木）
+export function sakuraTreeProp(big) {
+  const W = big ? 72 : 32, H = big ? 70 : 40;
+  const [c, x] = makeCanvas(W, H);
+  const tw = big ? 8 : 4, th = big ? 26 : 14;
+  x.fillStyle = INK; x.fillRect(W / 2 - tw / 2 - 1, H - th - 1, tw + 2, th + 1);
+  x.fillStyle = TRUNK; x.fillRect(W / 2 - tw / 2, H - th, tw, th - 1);
+  if (big) {
+    blossom(x, W / 2, 24, 20, 3);
+    blossom(x, W / 2 - 18, 32, 12, 5);
+    blossom(x, W / 2 + 18, 32, 12, 5);
+  } else blossom(x, W / 2, 14, 12, 1);
+  return { img: c, ox: W / 2, oy: H - 1, solid: { w: tw + 4, h: 4 } };
+}
+// 桜の 人型（さくらびと）：花びらで できた 人の かたち。顔は ない。2コマ（足）
+const BITO_TOP = [
+  '....oooo....', '...oooooo...', '..oooooooo..', '..oooooooo..', '..oooooooo..', '..oooooooo..', '...oooooo...', '....oooo....', '.....oo.....',
+  '..oooooooo..', '.oooooooooo.', 'oooooooooooo', 'oo.oooooo.oo', 'oo.oooooo.oo', 'oo.oooooo.oo', 'oo.oooooo.oo', '...oooooo...', '...oooooo...', '...oooooo...',
+];
+const BITO_LEGS = [
+  ['...oo..oo...', '...oo..oo...', '...oo..oo...', '...oo..oo...', '...oo..oo...', '...oo..oo...'],
+  ['...oo..oo...', '...oo..oo...', '...oo..oo...', '...oo..oo...', '...oo.......', '............'],
+];
+export function makeSakurabito() {
+  return BITO_LEGS.map((legs, f) => {
+    // 花びらの もよう（左右 対称）
+    const rows = [...BITO_TOP, ...legs].map((r, j) => [...r].map((ch, i) => {
+      if (ch !== 'o') return '.';
+      const m = Math.min(i, 11 - i);
+      const h = ((m * 5 + j * 11 + 3) * 2654435761 >>> 0) % 9;
+      return h === 0 ? 'd' : h === 1 ? 'l' : 'o';
+    }).join(''));
+    return gridArt(rows, { o: SK, d: SK_D, l: SK_L }, SK_LINE);
+  });
+}
