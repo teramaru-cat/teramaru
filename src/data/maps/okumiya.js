@@ -38,6 +38,11 @@ export const OKUMIYA = {
     ...[[2, 20], [9, 25], [28, 22], [35, 19], [3, 9], [36, 8], [26, 27], [14, 21], [37, 27], [11, 4]].map(([c, r], i) => ({ type: i % 2 ? 'lavaRockS' : 'lavaRock', ...at(c, r) })),
   ],
   sakuya: PEAK,
+  // けはい（game/sakuya.js）：てらまるが x, y の r 以内に 来ると、sx, sy に サクヤヒメが うっすら 見えて dx の 向きへ スッと きえる。じゅんばんに 1回ずつ
+  glimpses: [
+    { ...at(20, 19), r: 24, sx: 17 * T + 8, sy: 16 * T + 12, dx: -1, line: 'sakuya.glimpse1' }, // 鳥居を くぐると 奥宮の まえ（左よこ）に。西（剣ヶ峰の ほう）へ スッと
+    { ...at(10, 16), r: 30, sx: 7 * T + 8, sy: 14 * T + 8, dx: 0, line: 'sakuya.glimpse2' }, // 剣ヶ峰への のぼり口に
+  ],
   start: at(20, 27),
   hospital: at(20, 28),
 };

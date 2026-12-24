@@ -1,7 +1,9 @@
 // コノハナノサクヤヒメ戦（4-ボス。地図は maps/okumiya.js「富士山の 山頂 奥宮」。2026-12-24 ユーザー）
 //
 // 山頂に 着くと（五合目から リュックで きた ときは）のせて くれた 登山者に お礼（てらまるは 「にゃ」と すりよって ハート。ウィルニャが ことばに する）。
-// そのあと 山頂を 歩きまわれる（時間は 止まっている。phase 'explore'）。剣ヶ峰に キラキラが 出ていて、そこへ 行くと サクヤヒメが あらわれる（2026-12-25 ユーザー）。
+// そのあと 山頂を 歩きまわれる（時間は 止まっている。phase 'explore'）。
+// 歩いていると サクヤヒメの すがたが うっすら 見えて スッと きえる（けはい。奥宮の まえ → 剣ヶ峰への 道。地図の glimpses）。
+// 2回 見えたあと 剣ヶ峰に キラキラが 出て、そこへ 行くと サクヤヒメが あらわれる（2026-12-25 ユーザー：ミステリアスで ワクワク）。
 // あらわれた あとの セリフの あと、サクヤヒメの てらまりんぐ画面へ（たたかいは ぜんぶ その中。scenes/ringing.js の sakura）。
 // - てらまりんぐ画面に 桜の 花びらが だんだん つもって、てらまるも 足も 見えなくなる（BAL.sakuya.cover 秒で ほぼ まっしろ）
 // - ハートは 半分（BAL.sakuya.cap）までしか たまらない（「まだまだ ですね」）
@@ -22,6 +24,17 @@ import { save } from '../core/save.js';
 import { tr } from '../i18n/index.js';
 import { drawRisingSparks, drawSpark, sparkSize } from './voice.js';
 import { heartAbsorb } from './effects.js';
+import { SPR } from '../art/sprites.js';
+
+const GHOST_LEN = 1.4; // うっすら 見えて きえるまでの 秒数
+// うっすらの こさ（なめらかに せず 3だんで かえる）
+const ghostAlpha = (t) => (t < 0.2 ? 0.2 : t < 0.95 ? 0.45 : t < GHOST_LEN ? 0.2 : 0);
+// 花びら（てらまりんぐ画面と 同じ 形。けはいの まわりに ひらひら）
+const PETAL = ['oo.oo', 'ooooo', 'ooooo', '.ooo.', '..o..'];
+function drawPetal(ctx, x, y, flip) {
+  ctx.fillStyle = flip ? '#ee98b4' : '#f8c0d4';
+  PETAL.forEach((r, yy) => [...r].forEach((ch, xx) => { if (ch === 'o') ctx.fillRect(x + (flip ? 4 - xx : xx), y + (flip ? 4 - yy : yy), 1, 1); }));
+}
 
 const TAG = ['#f4b8cc', '#c86a8a', '#fff4f6']; // サクヤヒメの 名札の 色（さくら）
 const CARRIER_TAG = ['#d84a2a', '#8a2a1a', '#fff4f0']; // のせて くれた 登山者の 名札
@@ -48,6 +61,9 @@ export class SakuyaBattle {
     this.phase = 'explore'; // arrive（お礼）→ explore（歩きまわる・時間は 止まる）→ appear（あらわれた）→ fight
     this.opening = true;
     this.appearT = -1; // あらわれてからの 秒数（キラキラが はじける）
+    this.glimpses = play.town.stage.glimpses ?? [];
+    this.gi = 0; // つぎに 見える けはいの 番号
+    this.ghost = null; // いま うっすら 見えている すがた { x, y, t, line }
     // 五合目から 登山者の リュックで のぼって きた ときは、のせて くれた 人に お礼（scenes/climb.js）
     const climb = play.game.arrival === 'climb';
     const who = play.game.carrier ?? 'tozansha';
@@ -124,7 +140,22 @@ export class SakuyaBattle {
       if (this.wait <= 0) this.afterWait?.();
       return true;
     }
-    if (this.phase === 'explore' && !this.play.intro && Math.hypot(this.play.cat.x - this.cx, this.play.cat.y - this.cy) < FIND_R) this.appear();
+    if (this.phase !== 'explore' || this.play.intro) return false;
+    const c = this.play.cat;
+    // けはい：うっすら 見えて スッと きえる → きえたあと ウィルニャが ひとこと
+    if (this.ghost) {
+      this.ghost.t += dt;
+      if (this.ghost.t >= GHOST_LEN) { const line = this.ghost.line; this.ghost = null; this.say(tr(line), null, 'voice'); }
+      return false;
+    }
+    const g = this.glimpses[this.gi];
+    if (g && Math.hypot(c.x - g.x, c.y - g.y) < g.r) {
+      this.gi++;
+      this.ghost = { x: g.sx, y: g.sy, t: 0, dx: g.dx, line: g.line };
+      audio.sfx('sparkle');
+      return false;
+    }
+    if (this.sparkling() && Math.hypot(c.x - this.cx, c.y - this.cy) < FIND_R) this.appear();
     return false;
   }
 
@@ -156,12 +187,31 @@ export class SakuyaBattle {
   guards() { return false; }
   repel() { return false; }
   camFocus() { return this.phase === 'appear' || this.phase === 'fight' ? { x: this.cx, y: (this.cy + this.play.cat.y) / 2 - 8 } : null; }
-  things() { return []; }
+  // けはい（うっすらの すがたと 花びら）：人や たてものと 前後を そろえて 描く
+  things(ctx, cx, cy) {
+    const G = this.ghost;
+    if (!G) return [];
+    return [{ y: G.y, draw: () => {
+      const img = SPR.people.sakuya[0];
+      const gx = Math.round(G.x - cx + G.dx * Math.floor(G.t * 10)); // スッと よこへ（1ドット きざみ）
+      const gy = Math.round(G.y - cy);
+      ctx.globalAlpha = ghostAlpha(G.t);
+      ctx.drawImage(img, gx - Math.floor(img.width / 2), gy - img.height + 1);
+      ctx.globalAlpha = 1;
+      for (let i = 0; i < 4; i++) { // 花びらが ひらひら おちる
+        const k = (G.t * 0.7 + i * 0.25) % 1;
+        drawPetal(ctx, gx - 14 + i * 9 + Math.round(Math.sin(G.t * 4 + i) * 3), gy - 34 + Math.floor(k * 30), Math.floor(G.t * 4 + i) % 2 === 1);
+      }
+    } }];
+  }
 
-  // 剣ヶ峰の キラキラ（てんぼうだいの 国技館と 同じ）。あらわれた ときは はじける
+  // 剣ヶ峰の キラキラは けはいを ぜんぶ 見たあと
+  sparkling() { return this.phase === 'explore' && this.gi >= this.glimpses.length && !this.ghost; }
+
+  // 剣ヶ峰の キラキラ（てんぼうだいの 国技館と 同じ）。あらわれた ときは はじける。けはい（うっすらの すがたと 花びら）
   drawZone(ctx, cx, cy) {
     const x = Math.round(this.cx - cx), y = Math.round(this.cy - cy);
-    if (this.phase === 'explore' || this.phase === 'arrive') drawRisingSparks(ctx, x, y - 6, this.now, 1.2);
+    if (this.sparkling()) drawRisingSparks(ctx, x, y - 6, this.now, 1.2);
     const h = this.appearT;
     if (h >= 0 && h < 0.8) {
       const rr = 6 + Math.floor(h * 8) * 4;
