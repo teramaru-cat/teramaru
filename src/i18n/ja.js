@@ -475,6 +475,7 @@ export default {
     lose: [['じかんぎれ ですね'], ['また いつでも', 'のぼって いらっしゃい']],
   },
   gogome: { ride: 'リュックに いれて もらった！' },
+  cutin: { title: 'ボスせん！', tera: 'てらまる' }, // ボス戦の カットイン（scenes/cutin.js）
   climb: { station: ['6ごうめ', '7ごうめ', '8ごうめ', '9ごうめ'] },
 
   area: { tutorial: 'チュートリアル', kinjo: 'きんじょ', machinaka: 'まちなか', tokyo: 'とうきょう', nippon: 'にっぽん たび' },

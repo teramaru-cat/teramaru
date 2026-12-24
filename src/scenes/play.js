@@ -33,6 +33,7 @@ import { OyabunBattle } from '../game/oyabun.js';
 import { YokozunaBattle } from '../game/yokozuna.js';
 import { SakuyaBattle } from '../game/sakuya.js';
 import { ClimbScene } from './climb.js';
+import { CutinScene } from './cutin.js';
 import { PunchPractice } from '../game/renshu.js';
 import { Finds } from '../game/finds.js';
 import { CatLovers } from '../game/catlover.js';
@@ -258,6 +259,13 @@ export class PlayScene {
     if (this.boss?.update(dt)) return; // ボスねこ戦のセリフ・くらべっこの間は止める
     if (this.intro) { this.updateIntro(dt); return; }
     if (this.ride) { this.bubble = 0; this.updateRide(dt); return; }
+    // ボス戦の カットイン：はじめの セリフと あそびかたの あと、たたかいが はじまる まえに 1回（サクヤヒメは あらわれた あと。boss.readyToFight）
+    if (this.boss && !this.boss.practice && !this.cutinDone && (this.boss.readyToFight?.() ?? true)) {
+      this.cutinDone = true;
+      this.cat.stop();
+      this.game.scenes.push(new CutinScene(this.game, this));
+      return;
+    }
 
     // 時間切れ → 「おしまい！」を少し見せてからリザルトへ
     if (this.ending > 0) {

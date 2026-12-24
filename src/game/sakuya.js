@@ -107,6 +107,7 @@ export class SakuyaBattle {
 
   // 時間を 止める（歩きまわって いる あいだ）
   holdTime() { return this.phase !== 'fight'; }
+  readyToFight() { return this.phase === 'fight'; } // カットインは あらわれた あと（play.js）
 
   // 剣ヶ峰の キラキラに ついた：サクヤヒメが あらわれる
   appear() {

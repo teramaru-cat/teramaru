@@ -462,6 +462,7 @@ export default {
     lose: [['Your time is up.'], ['Climb up again', 'whenever you like.']],
   },
   gogome: { ride: 'Hopped into the backpack!' },
+  cutin: { title: 'BOSS BATTLE!', tera: 'Teramaru' }, // boss cut-in (scenes/cutin.js)
   climb: { station: ['6th Stn', '7th Stn', '8th Stn', '9th Stn'] },
 
   area: { tutorial: 'Tutorial', kinjo: 'Neighborhood', machinaka: 'Downtown', tokyo: 'Tokyo', nippon: 'Japan Trip' },
