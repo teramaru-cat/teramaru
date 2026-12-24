@@ -306,6 +306,7 @@ export class SakuyaBattle extends Talk {
     play.spawner.targets.push(this.boss);
     this.bito = []; // さくらびと { x, y, t, state: 'form'|'walk'|'poof', f }
     this.spawnT = 1.5;
+    this.bitoMax = BAL.sakuya.bitoMax; // ゴロニャンで キュン死 させるたびに へる
     this.cover = { v: 0, drawn: 0, layer: null, blow: 0 }; // 画面を おおう 花びら
     this.kb = null; // おしもどし { vx, vy, t }
     this.phase = 'open'; // open（はじめの ことば）→ fight → win
@@ -347,7 +348,7 @@ export class SakuyaBattle extends Talk {
     // さくらびとが あらわれる（てらまるの 前・参道の まわり）
     this.spawnT -= dt;
     const alive = this.bito.filter((b) => b.state !== 'poof').length;
-    if (this.spawnT <= 0 && alive < Y.bitoMax) {
+    if (this.spawnT <= 0 && alive < this.bitoMax) {
       this.spawnT = Y.bitoEvery;
       for (let tries = 0; tries < 6; tries++) {
         const x = (this.path.x0 + this.path.x1) / 2 + (Math.random() * 2 - 1) * Y.bitoSpread;
@@ -362,10 +363,11 @@ export class SakuyaBattle extends Talk {
       if (b.state === 'poof') continue;
       b.t += dt;
       if (b.state === 'form') { if (b.t >= FORM) { b.state = 'walk'; b.t = 0; } continue; }
+      if (b.stun > 0) { b.stun -= dt; continue; } // メロメロで うごけない（ぶつかっても おされない）
       const dx = c.x - b.x, dy = c.y - b.y, d = Math.hypot(dx, dy) || 1;
       b.x += (dx / d) * Y.bitoSpeed * dt;
       b.y += (dy / d) * Y.bitoSpeed * dt;
-      if (d < 11 && !P.action) {
+      if (d < 11 && !P.action && !(b.stun > 0)) {
         this.poof(b);
         this.kb = { vx: (dx / d) * 150, vy: Math.max(60, (dy / d) * 150 + 90), t: 0.22 }; // うしろ（下）へ
         this.cover.v = Math.min(1, this.cover.v + Y.hitCover);
@@ -381,11 +383,25 @@ export class SakuyaBattle extends Talk {
 
   poof(b) { b.state = 'poof'; b.t = 0; }
 
-  // ゴロニャン（play.useGoronyan から）：まわりの さくらびとが ちって、画面の 花びらが ふきとぶ
+  // ゴロニャン（play.useGoronyan から。2026-12-25 ユーザー：キュン死で 数が へる・長い あいだ うごけない）
+  //   近くの さくらびとは キュン死（ハートを 出して 花びらに もどる）。キュン死 させると この あと 出る 数が 1つ へる
+  //   はなれた ところ（画面の 中）の さくらびとは メロメロで BAL.sakuya.bitoStun 秒 うごけない。画面の 花びらも ふきとぶ
   onGoronyanUse() {
-    const c = this.play.cat;
+    const P = this.play;
+    const c = P.cat;
     const R = BAL.goronyan.radius;
-    for (const b of this.bito) if (b.state !== 'poof' && Math.hypot(b.x - c.x, b.y - c.y) <= R) this.poof(b);
+    let kyun = 0;
+    for (const b of this.bito) {
+      if (b.state === 'poof') continue;
+      const d = Math.hypot(b.x - c.x, b.y - c.y);
+      if (d <= R) {
+        kyun++;
+        for (let i = 0; i < 3; i++) P.fx.add(heartAbsorb(b.x, b.y - 16, () => ({ x: c.x, y: c.y - 8 }), () => {}));
+        if (kyun <= 2) P.fx.add(new PopText(b.x, b.y - 34, tr('sakuya.kyun'), UI.pink, 1.0));
+        this.poof(b);
+      } else if (d <= 240) b.stun = BAL.sakuya.bitoStun;
+    }
+    if (kyun) this.bitoMax = Math.max(BAL.sakuya.bitoMin, this.bitoMax - 1);
     if (this.cover.v > 0) { this.cover.blow = BAL.sakuya.blow; this.cover.v = 0; }
   }
 
@@ -464,6 +480,11 @@ export class SakuyaBattle extends Talk {
         return;
       }
       ctx.drawImage(img, x - Math.floor(img.width / 2), y - img.height + 1);
+      if (b.stun > 0) { // メロメロ：あたまの 上に ハート（コマで うく）
+        const f = Math.floor(this.now * 3) % 2;
+        ctx.drawImage(SPR.heart, x - Math.floor(SPR.heart.width / 2), y - img.height - 8 - f);
+        return;
+      }
       const k = (this.now * 1.2 + b.x * 0.01) % 1; // からだから 花びらが ひらり
       petal(ctx, x + 5 - Math.floor(k * 8), y - 20 + Math.floor(k * 16), Math.floor(this.now * 4) % 2 === 1);
     } }));
@@ -510,7 +531,12 @@ export class SakuyaBattle extends Talk {
     }
   }
 
-  drawUnderHud(ctx) { this.drawCover(ctx); } // HUD・ボタン・セリフは 桜の 上
+  // HUD・ボタン・セリフは 桜の 上。ゴロニャンの あいだは てらまるも 桜の 上に もう いちど 描く（2026-12-25 ユーザー：桜で かくれて 見えない）
+  drawUnderHud(ctx) {
+    this.drawCover(ctx);
+    const P = this.play;
+    if (P.action?.kind === 'goronyan' && P.lastCam) P.drawCat(ctx, P.lastCam.x, P.lastCam.y);
+  }
   goroHint() { return this.phase === 'fight' && this.cover.v >= 0.3; } // ゴロニャンの ボタンを ひからせる
 
   drawOverlay(ctx) { this.drawDialog(ctx); }
