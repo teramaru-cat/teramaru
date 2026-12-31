@@ -10,6 +10,7 @@ import { makeCanvas, shade } from '../core/renderer.js';
 import { drawText, textWidth } from '../core/text.js';
 import { makeRng } from '../core/rng.js';
 import { tr, onLangChange } from '../i18n/index.js';
+import { MACHI, treeKind, drawGroundNew, drawHomeNew, drawBuildingNew } from '../art/machi.js';
 import { drawTower, drawAkibaShop, AKIBA_SHOPS, drawAkibaStation } from '../art/akiba.js';
 import { drawSkytree, drawSolamachi, drawBridgeRails } from '../art/skytree.js';
 
@@ -75,7 +76,7 @@ export class Town {
     }
     // alt：絵が まだ ない 小物の かわり（ヴィジュアル班の 絵が できたら つかわれなく なる）
     // 絵は art（1つずつ ちがう 絵）→ type → alt（絵が まだの あいだの かわり）の 順に さがす
-    const propDef = (p) => PROPS[p.art] ?? PROPS[p.type] ?? PROPS[p.alt];
+    const propDef = (p) => (MACHI.on && PROPS[p.type]?.variants?.[treeKind(p, TILE)]) || (PROPS[p.art] ?? PROPS[p.type] ?? PROPS[p.alt]);
     this.props = stage.props.filter(propDef).map((p) => ({ ...p, def: propDef(p) }));
     this.makePens(stage.pens ?? []);
     this.image = this.render();
@@ -281,6 +282,7 @@ export class Town {
         }
       }
     }
+    if (MACHI.on) drawGroundNew(x, this.grid, TILE, this.stage.seed); // 新しい 背景（art/machi.js。?art=old で 前の 絵）
     // 中央線
     x.fillStyle = '#e8e4d8';
     for (const l of this.stage.centerLines) {
@@ -728,7 +730,7 @@ function drawKaisenFront(x, b, px, py, w, h) {
 
 function drawBuilding(x, b) {
   if (b.kind === 'uminoie') { drawUminoie(x, b); return; }
-  if (b.kind === 'home') { drawHome(x, b); return; }
+  if (b.kind === 'home') { if (MACHI.on) drawHomeNew(x, b, TILE); else drawHome(x, b); return; }
   if (b.kind === 'station' && b.sign === 'akibaEki') { drawAkibaStation(x, b, tr('sign.akibaEki'), TILE); return; } // あきはばら駅（高架の 電車と 広告。art/akiba.js）
   if (b.kind === 'station') { drawStation(x, b); return; }
   if (b.kind === 'temple' || b.kind === 'shrine') { drawTemple(x, b); return; }
@@ -745,6 +747,11 @@ function drawBuilding(x, b) {
   const py = b.r * TILE;
   const w = b.w * TILE;
   const h = b.h * TILE;
+  if (MACHI.on && b.h >= 4) { // 新しい 背景（art/machi.js。?art=old で 前の 絵）
+    const front = b.sign === 'surf' ? drawSurfFront : b.sign === 'kaisen' ? drawKaisenFront : null;
+    drawBuildingNew(x, b, TILE, b.sign && tr(`sign.${b.sign}`), front && ((...a) => front(x, b, ...a)));
+    return;
+  }
 
   // 影
   x.fillStyle = 'rgba(40,30,20,0.22)';

@@ -10,6 +10,7 @@ import { zooFenceProp, zoomonProp, swanBoatProp, boatDockProp } from './ueno.js'
 import { craneGameProp, gachaProp, CRANE_COLORS } from './akiba.js';
 import { tozanguchiProp, lavaRockProp, okumiyaProp, yamagoyaProp, resthouseProp, monumentProp, sokkojoProp, dakeProp, sakuraTreeProp } from './fuji.js';
 import { kitchenCarProp, subwayEntranceProp, TAIYAKI_GOODS, SOFT_GOODS } from './skytree.js';
+import { MACHI, treeNew, hedgeNew, flowerpotNew } from './machi.js';
 import { tr } from '../i18n/index.js';
 import { TARGETS } from '../data/targets.js';
 import { drawText } from '../core/text.js';
@@ -1124,14 +1125,14 @@ export const PROPS = {};
 
 export function buildProps() {
   Object.assign(PROPS, {
-    tree: tree(),
+    tree: MACHI.on ? { ...treeNew(0), variants: [treeNew(0), treeNew(1)] } : tree(),
     scratch: scratchPole(),
     water: waterBowl(),
     litter: litterBox(),
     bench: makeBench(),
     vending: vending(),
     fountain: fountain(),
-    flowerpot: flowerpot(),
+    flowerpot: MACHI.on ? flowerpotNew() : flowerpot(),
     sofaBack: sofaBack(),
     tv: tv(),
     lowTable: lowTable(),
@@ -1139,7 +1140,7 @@ export function buildProps() {
     fridge: fridge(),
     diningTable: diningTable(),
     cage: cage(),
-    hedge: hedge(),
+    hedge: MACHI.on ? hedgeNew() : hedge(),
     mailbox: mailbox(),
     bicycle: bicycle(),
     cageSide: cageSide(),
