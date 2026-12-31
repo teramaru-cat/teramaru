@@ -241,3 +241,47 @@ Object.assign(SCENES, {
     const q = o.ww - 11; o.R(q, 12, 7, 6, C[1]); o.R(q - 0, 17, 7, 1, WHITE); o.R(q + 1, 19, 5, 1, O); o.R(q, 18, 1, 1, O); o.R(q + 6, 18, 1, 1, O);
   },
 });
+
+// なかみせの 店先（うしろの たな＋前の 台。art/nakamise.js）。台の 高さ 8ドット、たなは 15ドット目
+const stand = (o, wall, cloth) => { room(o, wall, '#b8a890'); o.R(0, 0, o.ww, 8, shade(cloth, -0.3)); o.R(0, 1, o.ww, 5, cloth); o.R(0, 7, o.ww, 2, WOOD_L); board(o, 16); };
+const jar = (o, col) => [6, (a, y) => { o.R(a, y, 6, 5, '#cfe6ea'); o.R(a + 1, y, 4, 4, col); o.R(a + 1, y + 5, 4, 1, O); }];
+const tin = (o, w, h, col) => [w, (a, y) => { o.R(a, y, w, h, col); o.R(a, y + h - 1, w, 1, shade(col, -0.35)); o.R(a + 1, y + 1, w - 2, 2, WHITE); }];
+const pileOf = (o, w, col, dark, rows) => [w, (a, y) => { for (let r = 0; r < rows; r++) for (let i = 0; i * 4 + 3 <= w - r * 4; i++) { o.R(a + r * 2 + i * 4, y + r * 2, 3, 2, (i + r) % 3 ? col : dark); } }];
+Object.assign(SCENES, {
+  dango: (o) => { // さらに くしだんご（三色・みたらし）・のぼり
+    stand(o, '#f8e0d4', '#d86a8a');
+    const kushi = (cs) => [13, (a, y) => { o.R(a, y, 13, 1, WHITE); for (let i = 0; i < 3; i++) { const b = a + 1 + i * 4; o.R(b + 1, y + 1, 1, 9 - (i % 2), WOOD); cs.forEach((c, k) => o.R(b, y + 2 + k * 2 + (i % 2 ? 0 : 1), 3, 2, c)); } }];
+    const san = kushi(['#9ac870', WHITE, '#f4a0b8']), mita = kushi(['#c88438', '#e0a858', '#c88438']);
+    pack(o, 9, o.side ? [mita, san] : [san, mita, san], { gap: 4, empty: 0 });
+    pack(o, 18, [tin(o, 7, 4, '#d86a8a'), tin(o, 4, 5, '#9ac870')], { gap: 6, empty: 0.2 });
+  },
+  senbei: (o) => { // ガラスの びん・大きな せんべい・やき網
+    stand(o, '#f4e0bc', '#c87a3a');
+    const big = [8, (a, y) => { o.R(a + 1, y, 6, 7, '#c88a48'); o.R(a, y + 1, 8, 5, '#c88a48'); o.R(a + 2, y + 1, 4, 5, '#4a3a34'); }];
+    if (o.side) { o.R(2, 9, 20, 2, '#4a4a52'); for (const [a, c] of [[3, '#e0b070'], [9, '#c88a48'], [15, '#e0b070']]) o.R(a, 11, 5, 2, c); pack(o, 9, [big, jar(o, '#c88a48')], { x0: 25, empty: 0 }); }
+    else pack(o, 9, [jar(o, '#c88a48'), big, jar(o, '#4a6a4a'), jar(o, '#e0b070')], { gap: 3, empty: 0 });
+    pack(o, 18, [jar(o, '#e0b070'), tin(o, 9, 4, '#c8402a'), jar(o, '#a86a34')], { gap: 4, empty: 0.15 });
+  },
+  melonpan: (o) => { // 山もりの メロンパン・トレイ・紙ぶくろ
+    stand(o, '#fbeccc', '#e8a040');
+    const pan = (a, y) => { o.R(a, y, 8, 2, '#d89848'); o.R(a, y + 2, 8, 2, '#f0d878'); o.R(a + 1, y + 4, 6, 1, '#f0d878'); o.R(a + 2, y + 2, 1, 3, '#d0b050'); o.R(a + 5, y + 2, 1, 3, '#d0b050'); };
+    const heap = [26, (a, y) => { for (const [d, e] of [[0, 0], [9, 0], [18, 0], [5, 4], [14, 4]]) pan(a + d, y + e); }];
+    const bag = [6, (a, y) => { o.R(a, y, 6, 7, WHITE); o.R(a + 2, y + 2, 2, 2, '#e8a040'); }];
+    if (o.side) { heap[1](4, 9); bag[1](34, 9); bag[1](42, 9); } else { bag[1](3, 9); pan(13, 9); pan(13, 13); heap[1](25, 9); }
+    pack(o, 18, [[8, pan], tin(o, 5, 5, '#5a9a78')], { gap: 5, empty: 0.2 });
+  },
+  ocha: (o) => { // 茶づつ・きゅうす・ゆのみ
+    stand(o, '#eee8cc', '#3a8a5a');
+    const kyusu = [10, (a, y) => { o.R(a, y, 7, 5, '#8a4a34'); o.R(a + 1, y + 5, 5, 1, '#8a4a34'); o.R(a + 3, y + 6, 1, 1, O); o.R(a + 7, y + 2, 3, 2, '#8a4a34'); }];
+    const yunomi = [4, (a, y) => { o.R(a, y, 4, 4, '#5a80a8'); o.R(a, y + 2, 4, 1, WHITE); }];
+    const sack = [7, (a, y) => { o.R(a, y, 7, 7, '#86a860'); o.R(a + 1, y + 7, 5, 1, '#5a7a44'); o.R(a + 2, y + 2, 3, 3, WHITE); }];
+    pack(o, 9, o.side ? [sack, yunomi, kyusu] : [kyusu, yunomi, tin(o, 5, 7, '#3a7a4a'), yunomi], { gap: 3, empty: 0 });
+    pack(o, 18, [tin(o, 4, 5, '#3a7a4a'), tin(o, 5, 4, '#c8402a'), tin(o, 4, 6, '#d8b048'), tin(o, 5, 5, '#2f5a6a')], { gap: 2 });
+  },
+  kimono: (o) => { // かけた きもの・たたんだ 反物・帯
+    room(o, '#f4e4dc', '#b8a890'); o.R(2, 22, o.ww - 4, 1, O);
+    const C = [['#d86a8a', '#f4d45a'], ['#3a5a9a', '#e8a0b0'], ['#8a5ab0', '#f0c860']];
+    for (let a = 4, i = 0; a + 17 < o.ww; a += 21, i++) { const [c, obi] = C[(i + o.side) % 3]; o.R(a, 13, 17, 8, c); o.R(a + 4, 3, 9, 18, c); o.R(a + 4, 11, 9, 3, obi); o.R(a + 7, 17, 1, 4, WHITE); o.R(a + 9, 17, 1, 4, WHITE); o.R(a + 8, 15, 1, 3, WHITE); for (const [d, e] of [[2, 15], [14, 17], [6, 6], [10, 4]]) o.R(a + d, e, 2, 1, WHITE); }
+    o.R(0, 0, o.ww, 3, WOOD); pack(o, 3, [[6, (a, y) => { o.R(a, y, 6, 2, '#5a9a88'); o.R(a, y + 2, 6, 1, WHITE); }], [5, (a, y) => { o.R(a, y, 5, 2, '#e8a040'); o.R(a, y + 2, 5, 2, '#c85a6a'); }]], { gap: 6, empty: 0.2 });
+  },
+});

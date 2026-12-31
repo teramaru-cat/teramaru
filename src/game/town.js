@@ -12,6 +12,7 @@ import { makeRng } from '../core/rng.js';
 import { tr, onLangChange } from '../i18n/index.js';
 import { MACHI, treeKind, drawGroundNew, drawHomeNew, drawBuildingNew } from '../art/machi.js';
 import { drawStationNew, drawTempleNew, drawUminoieNew } from '../art/tatemono.js';
+import { drawNakamiseNew } from '../art/nakamise.js';
 import { drawTower, drawAkibaShop, AKIBA_SHOPS, drawAkibaStation } from '../art/akiba.js';
 import { drawSkytree, drawSolamachi, drawBridgeRails } from '../art/skytree.js';
 
@@ -743,6 +744,7 @@ function drawBuilding(x, b) {
   // デパートの 中（art/depato.js）
   if (b.kind === 'boutique') { drawBoutique(x, b, b.c * TILE, b.r * TILE, b.w * TILE, b.h * TILE); return; }
   if (b.kind === 'island') { drawIsland(x, b, b.c * TILE, b.r * TILE, b.w * TILE, b.h * TILE); return; }
+  if (b.kind === 'nakamise' && MACHI.on) { drawNakamiseNew(x, b, TILE); return; } // art/nakamise.js
   if (b.kind === 'nakamise') { drawNakamise(x, b, b.c * TILE, b.r * TILE, b.w * TILE, b.h * TILE); return; } // あさくさの なかみせ（art/asakusa.js）
   if (b.kind === 'annai') { drawAnnai(x, b, b.c * TILE, b.r * TILE, b.w * TILE, b.h * TILE); return; }
   if (b.sola) { drawSolamachi(x, b, TILE); return; } // スカイツリーの 左右の ソラマチ（長い たてもの。art/skytree.js）
