@@ -285,3 +285,64 @@ Object.assign(SCENES, {
     o.R(0, 0, o.ww, 3, WOOD); pack(o, 3, [[6, (a, y) => { o.R(a, y, 6, 2, '#5a9a88'); o.R(a, y + 2, 6, 1, WHITE); }], [5, (a, y) => { o.R(a, y, 5, 2, '#e8a040'); o.R(a, y + 2, 5, 2, '#c85a6a'); }]], { gap: 6, empty: 0.2 });
   },
 });
+
+// あきはばら（art/denkigai.js）：でんき・パソコン・アニメ・フィギュア・ロボット・メイドカフェ・パーツ・ジャンク
+const SCREEN = '#33475f';
+const tv = (o, w, h, col) => [w, (a, y) => { o.R(a, y + 2, w, h, SCREEN); o.R(a + 1, y + 3, w - 2, h - 2, col); o.R(a + 1, y + 3, w - 2, (h - 2) >> 1, shade(col, -0.2)); o.R(a + (w >> 1) - 2, y, 4, 2, SCREEN); }];
+const laptop = (o, col) => [10, (a, y) => { o.R(a + 1, y + 1, 8, 6, SCREEN); o.R(a + 2, y + 2, 6, 4, col); o.R(a, y, 10, 1, METAL); }];
+const towerPc = (o, col, lit) => [6, (a, y) => { o.R(a, y, 6, 10, shade(col, -0.35)); o.R(a + 1, y + 1, 4, 8, col); o.R(a + 2, y + 6, 2, 2, lit); o.R(a + 2, y + 2, 2, 1, WHITE); }];
+const figure = (o, hair, dress) => [5, (a, y) => { o.R(a, y, 5, 1, O); o.R(a + 1, y + 1, 1, 2, '#f4d4b0'); o.R(a + 3, y + 1, 1, 2, '#f4d4b0'); o.R(a, y + 3, 5, 2, dress); o.R(a + 1, y + 5, 3, 1, dress); o.R(a, y + 6, 5, 4, hair); o.R(a + 1, y + 6, 3, 2, '#f8dcc4'); }];
+const robo = (o, col, big) => { const w = big ? 9 : 5; return [w, (a, y) => { if (big) { o.R(a + 2, y, 2, 3, SCREEN); o.R(a + 5, y, 2, 3, SCREEN); o.R(a + 1, y + 3, 7, 4, col); o.R(a, y + 3, 1, 3, METAL); o.R(a + 8, y + 3, 1, 3, METAL); o.R(a + 1, y + 8, 7, 5, col); o.R(a + 2, y + 9, 5, 2, SCREEN); o.R(a + 3, y + 10, 1, 1, '#5ad8f0'); o.R(a + 5, y + 10, 1, 1, '#5ad8f0'); o.R(a + 4, y + 13, 1, 2, METAL); } else { o.R(a + 1, y, 1, 1, SCREEN); o.R(a + 3, y, 1, 1, SCREEN); o.R(a + 1, y + 1, 3, 2, col); o.R(a, y + 3, 5, 3, col); o.R(a + 1, y + 4, 1, 1, SCREEN); o.R(a + 3, y + 4, 1, 1, SCREEN); } }]; };
+const roboDog = (o, col) => [9, (a, y) => { o.R(a + 1, y, 1, 2, SCREEN); o.R(a + 5, y, 1, 2, SCREEN); o.R(a + 1, y + 2, 5, 3, col); o.R(a, y + 4, 1, 3, col); o.R(a + 5, y + 4, 4, 4, col); o.R(a + 6, y + 5, 3, 1, SCREEN); o.R(a + 5, y + 8, 1, 1, SCREEN); }];
+const poster = (o, bg, hair, w = 11) => [w, (a, y) => { const m = a + (w >> 1); o.R(a, y, w, 14, shade(bg, -0.3)); o.R(a + 1, y + 1, w - 2, 12, bg); o.R(m - 3, y + 3, 7, 7, hair); o.R(m - 3, y + 10, 2, 1, hair); o.R(m + 2, y + 10, 2, 1, hair); o.R(m - 2, y + 3, 5, 4, '#f8dcc4'); o.R(m - 1, y + 5, 1, 1, O); o.R(m + 1, y + 5, 1, 1, O); }];
+Object.assign(SCENES, {
+  denki: (o) => { // テレビ・せんたくき・れいぞうこ・せんぷうき
+    room(o, '#f6f0e2', '#c4ccd0');
+    const wash = [9, (a, y) => { o.R(a, y, 9, 10, METAL); o.R(a + 1, y + 1, 7, 8, WHITE); o.R(a + 2, y + 2, 5, 4, SCREEN); o.R(a + 3, y + 3, 3, 2, '#a9d2e4'); }];
+    const fridge = [8, (a, y) => { o.R(a, y, 8, 17, METAL); o.R(a + 1, y + 1, 6, 9, WHITE); o.R(a + 1, y + 11, 6, 5, WHITE); o.R(a + 2, y + 5, 1, 3, METAL); }];
+    const fan = [7, (a, y) => { o.R(a + 1, y, 5, 1, '#5a80b8'); o.R(a + 3, y + 1, 1, 5, METAL); o.R(a + 1, y + 6, 5, 7, '#5a80b8'); o.R(a, y + 7, 7, 5, '#5a80b8'); o.R(a + 1, y + 7, 5, 5, '#d6edf6'); o.R(a + 3, y + 9, 1, 1, '#5a80b8'); }];
+    if (o.side) pack(o, 3, [fridge, wash, fan], { gap: 4, empty: 0 });
+    else { board(o, 11, 0, o.ww, METAL); pack(o, 13, [tv(o, 15, 9, '#7ac0e8'), tv(o, 11, 7, '#8ac878')], { gap: 4, empty: 0 }); pack(o, 3, [boxy(o, 8, 5, '#e8a040', WHITE), boxy(o, 5, 6, '#5a80b8', WHITE), boxy(o, 10, 4, '#d86a5a', WHITE)], { gap: 4 }); }
+  },
+  pc: (o) => { // ノートパソコン・モニター・本体・キーボードの 箱
+    room(o, '#e8f0f6', '#b8c4d0'); board(o, 12, 0, o.ww, METAL); board(o, 1, 0, o.ww, METAL);
+    if (o.side) { pack(o, 14, [laptop(o, '#7ac0e8'), laptop(o, '#8ad0a8')], { gap: 4, empty: 0 }); pack(o, 3, [boxy(o, 12, 4, '#5a80b8', WHITE), boxy(o, 6, 7, '#e8a040', WHITE), boxy(o, 8, 5, '#d86a5a')], { gap: 3, empty: 0.1 }); }
+    else { pack(o, 3, [tv(o, 12, 7, '#7ac0e8'), towerPc(o, '#4a5464', '#e05a8a'), tv(o, 9, 6, '#b898dc'), towerPc(o, '#e4e8ec', '#58b8e8')], { gap: 3, empty: 0 }); pack(o, 14, [boxy(o, 9, 5, '#5a80b8', WHITE), boxy(o, 5, 7, '#6ab070', WHITE)], { gap: 5, empty: 0.2 }); }
+  },
+  anime: (o) => { // ポスター／まんがの たなと アクリルスタンド
+    room(o, '#fdf0f2', '#d8a8b8');
+    if (!o.side) pack(o, 7, [poster(o, '#fbeeb0', '#f07aa4'), poster(o, '#cfe6f4', '#8492e0', 13), poster(o, '#f6d4e0', '#e8a040')], { gap: 4, empty: 0 });
+    else { board(o, 13); pack(o, 15, [figure(o, '#f07aa4', '#5a80b8'), boxy(o, 7, 5, '#b898dc', WHITE), figure(o, '#8492e0', '#f0c040')], { gap: 4, empty: 0.1 }); const C = ['#e87a9a', '#5a80b8', '#f0c860', '#6ab0a0', WHITE]; let a = 1, k = o.rng.int(5); while (a + 2 < o.ww) { const n = 3 + o.rng.int(4); for (let i = 0; i < n && a + 2 < o.ww; i++, a += 2) { o.R(a, 3, 2, 7 + (k % 2), C[k % 5]); o.R(a + 1, 3, 1, 7 + (k % 2), shade(C[k % 5], -0.2)); o.R(a, 7, 1, 1, k % 5 === 4 ? O : WHITE); } a += 1 + o.rng.int(3); k += 1 + o.rng.int(3); } }
+  },
+  figure: (o) => { // ガラスの ケース（たな 2だん）に フィギュア・ロボット・箱
+    room(o, '#dcecf4', '#a8b8c4'); board(o, 12, 0, o.ww, METAL);
+    const a = figure(o, '#f07aa4', '#fbf8f0'), b = figure(o, '#e8b040', '#5a80b8'), c = figure(o, '#6aa0a8', '#d86a5a');
+    pack(o, 14, o.side ? [robo(o, '#e8c040'), a, boxy(o, 8, 7, '#b898dc', WHITE), c] : [b, boxy(o, 6, 8, '#e8a040', WHITE), a], { gap: 4, empty: 0.1 });
+    pack(o, 3, o.side ? [b, c, boxy(o, 10, 6, '#6ab070', WHITE)] : [c, robo(o, '#d86a5a'), robo(o, '#7ab0d8'), boxy(o, 9, 7, '#f0c860', WHITE)], { gap: 4, empty: 0.1 });
+  },
+  robot: (o) => { // 大きい ロボット・ロボットの 犬・小さい ロボット・道具
+    room(o, '#e0eef4', '#a8b8c4');
+    if (!o.side) { pack(o, 3, [robo(o, WHITE, true), roboDog(o, '#e8c040'), robo(o, '#7ab0d8', true), robo(o, '#d86a5a')], { gap: 5, empty: 0 }); }
+    else { board(o, 12, 0, o.ww, METAL); pack(o, 14, [robo(o, '#e8a040'), roboDog(o, WHITE), robo(o, '#7ab0d8')], { gap: 5, empty: 0 }); pack(o, 3, [boxy(o, 9, 6, '#5a80b8', WHITE), boxy(o, 6, 4, '#e8a040'), roboDog(o, '#b0b8c4')], { gap: 5, empty: 0.1 }); }
+  },
+  maidcafe: (o) => { // レースの カーテン・テーブルの オムライス／パフェと ケーキの カウンター
+    room(o, '#f6cfdd', '#d898b0');
+    if (!o.side) { const n = o.ww > 50 ? 2 : 1, w = Math.floor(o.ww / n); for (let i = 0; i < n; i++) { const m = i * w + (w >> 1); lamp(o, m - 2, 2, '#f080a8'); o.R(m - 8, 9, 16, 1, WHITE); for (let q = 0; q < 16; q += 4) { o.R(m - 8 + q, 6, 3, 3, WHITE); } o.R(m - 1, 0, 2, 6, '#c87898'); if (i) { o.R(m - 3, 10, 5, 2, '#a9d2e4'); o.R(m - 3, 12, 5, 2, '#f4a0b8'); o.R(m - 1, 14, 2, 1, '#d84a5a'); } else { o.R(m - 5, 10, 9, 1, '#a9d2e4'); o.R(m - 4, 11, 7, 3, '#f4c840'); o.R(m - 2, 12, 3, 1, '#d84a3a'); } for (const d of [-14, 11]) { o.R(m + d, 0, 3, 13, '#e890b0'); } } }
+    else { o.R(0, 0, o.ww, 9, '#f4b0c8'); for (let a = 0; a < o.ww; a += 6) o.R(a, 6, 5, 2, WHITE); o.R(0, 9, o.ww, 2, WHITE);
+      const parfait = [5, (a, y) => { o.R(a + 1, y, 3, 1, '#a9d2e4'); o.R(a + 1, y + 1, 3, 3, '#f4a0b8'); o.R(a, y + 4, 5, 2, WHITE); o.R(a + 1, y + 6, 3, 1, WHITE); o.R(a + 2, y + 7, 1, 1, '#d84a5a'); }], cake = [7, (a, y) => { o.R(a, y, 7, 1, '#a9d2e4'); o.R(a + 1, y + 1, 5, 2, '#f8e0a8'); o.R(a + 1, y + 3, 5, 1, '#ee8098'); o.R(a + 3, y + 4, 2, 1, '#d84a5a'); }], cup = [6, (a, y) => { o.R(a, y, 5, 3, WHITE); o.R(a + 5, y + 1, 1, 1, WHITE); o.R(a + 1, y + 3, 3, 1, '#a8643a'); }];
+      pack(o, 11, [parfait, cake, cup], { gap: 5, empty: 0 }); if (o.ww > 30) { o.R(o.ww - 15, 17, 12, 5, '#3f5f50'); o.R(o.ww - 13, 19, 7, 1, WHITE); } }
+  },
+  parts: (o) => { // 小さい 引き出しの かべ・基板・コードの たば
+    room(o, '#ece4d0', '#a8a090'); const C = ['#5a80b8', '#e8a040', '#6ab070', '#d86a5a', '#c8c0b0'];
+    const green = [10, (a, y) => { o.R(a, y, 10, 7, '#3f8a50'); o.R(a + 2, y + 2, 3, 3, '#2c4a3a'); o.R(a + 6, y + 4, 2, 2, '#e8d070'); o.R(a + 6, y + 1, 3, 1, '#e8d070'); }], coil = [7, (a, y) => { const c = C[o.rng.int(4)]; o.R(a + 1, y, 5, 7, c); o.R(a, y + 1, 7, 5, c); o.R(a + 2, y + 2, 3, 3, '#ece4d0'); }];
+    if (o.side) { const n = Math.floor((o.ww - 2) / 6); for (let r = 0; r < 3; r++) for (let i = 0; i < n; i++) { const a = ((o.ww - n * 6 + 1) >> 1) + i * 6, y = 8 + r * 5; o.R(a, y, 5, 4, '#b8b0a0'); if (o.rng() > 0.2) o.R(a + 1, y + 1, 3, 2, C[o.rng.int(5)]); } o.R(0, 3, o.ww, 4, WOOD_L); o.R(0, 6, o.ww, 1, WOOD); }
+    else { board(o, 11); pack(o, 13, [coil, green], { gap: 4, empty: 0 }); pack(o, 3, [boxy(o, 9, 5, '#c8c0b0', '#e8a040'), green, boxy(o, 5, 6, '#5a80b8', WHITE)], { gap: 4, empty: 0.1 }); }
+  },
+  junk: (o) => { // ふるい モニター・キーボード・コードの はこ（ねふだつき）
+    room(o, '#e4d8c0', '#a09078');
+    const crt = [13, (a, y) => { o.R(a + 3, y, 7, 2, '#a89c84'); o.R(a, y + 2, 13, 10, '#a89c84'); o.R(a + 1, y + 3, 11, 8, '#d8ceb8'); o.R(a + 2, y + 5, 9, 5, SCREEN); o.R(a + 3, y + 8, 3, 1, '#7a98b0'); }];
+    const keys = [12, (a, y) => { o.R(a, y, 12, 4, '#a89c84'); for (let i = 1; i < 11; i += 2) { o.R(a + i, y + 2, 1, 1, WHITE); o.R(a + i, y + 1, 1, 1, WHITE); } }];
+    const cords = [11, (a, y) => { o.R(a + 1, y + 5, 3, 3, SCREEN); o.R(a + 5, y + 5, 2, 4, '#d86a5a'); o.R(a + 8, y + 5, 2, 2, '#5a80b8'); o.R(a, y, 11, 6, WOOD); o.R(a + 1, y + 1, 9, 4, WOOD_L); o.R(a + 3, y + 1, 5, 3, '#f4d050'); o.R(a + 4, y + 2, 3, 1, '#b8342a'); }];
+    board(o, 15); if (o.side) { pack(o, 3, [cords, crt], { gap: 4, empty: 0 }); pack(o, 17, [keys, boxy(o, 6, 4, '#8a94a0')], { gap: 4, empty: 0 }); } else { pack(o, 3, [crt, cords], { gap: 4, empty: 0 }); pack(o, 17, [boxy(o, 7, 5, '#8a94a0', WHITE), keys], { gap: 5, empty: 0.1 }); }
+  },
+});

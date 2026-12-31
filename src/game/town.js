@@ -10,6 +10,7 @@ import { makeCanvas, shade } from '../core/renderer.js';
 import { drawText, textWidth } from '../core/text.js';
 import { makeRng } from '../core/rng.js';
 import { tr, onLangChange } from '../i18n/index.js';
+import { drawAkibaStationNew, drawTowerNew, drawAkibaShopNew } from '../art/denkigai.js';
 import { MACHI, treeKind, drawGroundNew, drawHomeNew, drawBuildingNew } from '../art/machi.js';
 import { drawStationNew, drawTempleNew, drawUminoieNew } from '../art/tatemono.js';
 import { drawNakamiseNew } from '../art/nakamise.js';
@@ -735,6 +736,10 @@ function drawBuilding(x, b) {
     if (b.kind === 'uminoie') { drawUminoieNew(x, b, TILE); return; }
     if (b.kind === 'station' && b.sign !== 'akibaEki') { drawStationNew(x, b, TILE); return; }
     if (b.kind === 'temple' || b.kind === 'shrine') { drawTempleNew(x, b, TILE); return; }
+    // あきはばら（art/denkigai.js）
+    if (b.sign === 'akibaEki') { drawAkibaStationNew(x, b, tr('sign.akibaEki'), TILE); return; }
+    if (b.tower) { drawTowerNew(x, b, tr(`sign.${b.sign}`), TILE); return; }
+    if (b.kind === 'shop' && AKIBA_SHOPS.includes(b.sign)) { drawAkibaShopNew(x, b, tr(`sign.${b.sign}`), TILE); return; }
   }
   if (b.kind === 'uminoie') { drawUminoie(x, b); return; }
   if (b.kind === 'home') { if (MACHI.on) drawHomeNew(x, b, TILE); else drawHome(x, b); return; }

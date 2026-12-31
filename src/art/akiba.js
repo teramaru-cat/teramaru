@@ -110,7 +110,7 @@ export function capsuleSprite(col = TOY[0]) {
 
 // ---- 電気街の 高い ビル（tower。ラジオ会館のような：かべ いっぱいに 縦長の 看板。上に 大きな 看板） ----
 // 縦長の 看板の ことば（店の なまえ では ない ふつうの ことば）と 色（地・字）
-const TATE = [
+export const TATE = [
   ['ゲーム', '#e03a3a', '#ffffff'], ['トレカ', '#f0c020', '#2a1d17'], ['ホビー', '#3a8ad0', '#ffffff'], ['アニメ', '#f080a8', '#ffffff'],
   ['プラモ', '#40a860', '#ffffff'], ['カード', '#ffffff', '#e03a3a'], ['DVD', '#2a2a40', '#f0c020'], ['パーツ', '#f08a30', '#ffffff'],
   ['PC', '#ffffff', '#2a5a9a'], ['ドール', '#c890e0', '#ffffff'], ['でんき', '#e03a3a', '#f0c020'], ['CD', '#2a2a40', '#ffffff'],
@@ -162,7 +162,7 @@ export function girlArt(x, bx, by, w, h, hair = '#f070a0') {
 }
 
 // ロボットの 大きな 絵（どこかの 作品では ない）：白い 頭・黄色い つの・緑の 目
-function roboArt(x, bx, by, w, h) {
+export function roboArt(x, bx, by, w, h) {
   const cx = Math.round(bx + w / 2), top = Math.round(by + h - 16);
   x.fillStyle = '#e8a020'; // つの（V）
   for (let i = 0; i < 5; i++) { x.fillRect(cx - 2 - i * 2, top - 1 - i, 2, 1); x.fillRect(cx + i * 2, top - 1 - i, 2, 1); }
