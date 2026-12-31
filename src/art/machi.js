@@ -11,12 +11,12 @@ import { shopInside } from './mise.js';
 
 export const MACHI = { on: typeof location === 'undefined' || new URLSearchParams(location.search).get('art') !== 'old' };
 
-const pen = (x) => (xx, yy, ww, hh, col) => { x.fillStyle = col; x.fillRect(xx, yy, ww, hh); };
+export const pen = (x) => (xx, yy, ww, hh, col) => { x.fillStyle = col; x.fillRect(xx, yy, ww, hh); };
 // 文字の 表を そのまま 置く
-function stamp(x, rows, px, py, pal) {
+export function stamp(x, rows, px, py, pal) {
   rows.forEach((r, j) => [...r].forEach((ch, i) => { if (pal[ch]) { x.fillStyle = pal[ch]; x.fillRect(px + i, py + j, 1, 1); } }));
 }
-const hash = (a, b) => { let h = Math.imul(a + 11, 0x9e3779b1) ^ Math.imul(b + 7, 0x85ebca6b); h = Math.imul(h ^ (h >>> 15), 0xc2b2ae35); return (h ^ (h >>> 13)) >>> 0; };
+export const hash = (a, b) => { let h = Math.imul(a + 11, 0x9e3779b1) ^ Math.imul(b + 7, 0x85ebca6b); h = Math.imul(h ^ (h >>> 15), 0xc2b2ae35); return (h ^ (h >>> 13)) >>> 0; };
 // 木の しゅるい（場所で きまる）
 export const treeKind = (p, T) => hash(Math.round(p.x / T), Math.round(p.y / T)) % 2;
 
@@ -132,7 +132,7 @@ function drawPond(x, grid, T, seed) {
     if (lf) R(px + 4, py + (up ? 4 : 0), 1, T - (up ? 4 : 0) - (dn ? 4 : 0), LINE);
     if (rt) R(px + T - 5, py + (up ? 4 : 0), 1, T - (up ? 4 : 0) - (dn ? 4 : 0), LINE);
     // 外の かどを となりの 地面の 色で けずり、内がわにも 石を たす
-    const land = { G: G.base, P: '#cb9f7c', S: '#d8c9aa', D: '#e4cf9e' };
+    const land = { G: G.base, P: '#cb9f7c', S: '#d8c9aa', D: '#e4cf9e', J: '#dcd6ca', I: '#b4b0a8', N: '#b8aa98', Y: '#eef2f6' };
     for (const [v, sv, hz, sh] of [[up, -1, lf, -1], [up, -1, rt, 1], [dn, 1, lf, -1], [dn, 1, rt, 1]]) {
       if (!v || !hz) continue;
       const col = land[at(r + sv, c)] ?? land.G;
@@ -160,13 +160,13 @@ function drawPond(x, grid, T, seed) {
 
 // ---- 建物の 部品 ----
 // 屋根の かわら：段ごとに 半分 ずらした U字（ベタ塗り＋1色の 線）
-function tiles(R, x0, x1, y, k, col) { // k：上から なんドット目か
+export function tiles(R, x0, x1, y, k, col) { // k：上から なんドット目か
   if (k % 5 === 4) R(x0, y, x1 - x0, 1, col);
   else { const off = Math.floor(k / 5) % 2 ? 4 : 0; for (let xx = Math.ceil((x0 - off) / 8) * 8 + off; xx < x1; xx += 8) R(xx, y, 1, 1, col); }
 }
-const GLASS = '#a9d2e4', SHINE = '#d6edf6', FRAME = '#fbf8f0';
+export const GLASS = '#a9d2e4', SHINE = '#d6edf6', FRAME = '#fbf8f0';
 // 窓（白い わく・カーテン）
-function windowNew(R, wx, wy, w, h, line, curtain) {
+export function windowNew(R, wx, wy, w, h, line, curtain) {
   R(wx - 2, wy - 2, w + 4, h + 4, line); R(wx - 1, wy - 1, w + 2, h + 2, FRAME); R(wx, wy, w, h, GLASS);
   if (curtain) { R(wx, wy, 3, h, curtain); R(wx + w - 3, wy, 3, h, curtain); R(wx, wy, w, 2, curtain); }
   const m = wx + (w >> 1);
@@ -181,7 +181,7 @@ function door(R, cx, bottom, col, h = 34, glass = false) {
   else { R(x0 + 3, y0 + 4, 8, 9, L); R(x0 + 4, y0 + 5, 6, 7, GLASS); R(x0 + 3, y0 + 17, 8, 1, L); R(x0 + 3, y0 + 29, 8, 1, L); R(x0 + 3, y0 + 17, 1, 12, L); R(x0 + 10, y0 + 17, 1, 12, L); }
   R(x0 + 11, y0 + 19 - (34 - h >> 1), 2, 3, '#f0d070');
 }
-const GROUND_SHADE = 'rgba(40,30,20,0.2)';
+export const GROUND_SHADE = 'rgba(40,30,20,0.2)';
 
 // 一軒家：りんかくは 前と 同じ 台形（当たり判定も 同じ）。家ごとに 壁・窓まわり・庭先が かわる（4しゅるい）
 export function drawHomeNew(x, b, T) {

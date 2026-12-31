@@ -214,3 +214,30 @@ const SCENES = {
   },
 };
 SCENES.kaisen = SCENES.fish;
+
+// 海の家の 売り場（木の 小屋の 中。art/tatemono.js）
+const hut = (o, col) => { room(o, '#e6cc9c', '#b8885a'); for (let a = 7; a < o.ww; a += 12) o.R(a, 3, 1, 21, '#d6b884'); o.R(0, 3, o.ww, 7, col); o.R(0, 10, o.ww, 2, WOOD_L); };
+Object.assign(SCENES, {
+  yakisoba: (o) => { // 鉄板に やきそばの 山・ヘラ・ソース
+    hut(o, '#c8603a'); const w = Math.min(38, o.ww - 18); o.R(3, 12, w, 3, '#4a4a52');
+    for (const [a, n] of [[6, 13], [23, 9]]) if (a + n < w + 2) { o.R(a, 15, n, 2, '#b8743a'); o.R(a + 2, 17, n - 4, 1, '#d09050'); o.R(a + 3, 16, 2, 1, '#86b95e'); o.R(a + n - 4, 15, 2, 1, '#e05a4a'); }
+    o.R(w - 2, 15, 1, 5, METAL); o.R(w - 3, 15, 3, 1, METAL);
+    bottle(o, w + 6, 12, '#7a3a24', 7); bottle(o, w + 10, 12, '#e05a4a', 5);
+  },
+  karaage: (o) => { // あげなべ・からあげの 山・フランクフルト
+    hut(o, '#e0a040'); o.R(3, 12, 15, 5, METAL); o.R(4, 16, 13, 2, '#e8b840'); o.R(6, 18, 3, 1, '#b86a2a'); o.R(12, 18, 3, 1, '#b86a2a');
+    o.R(22, 12, 18, 1, WHITE); for (const [q, y] of [[23, 13], [27, 13], [31, 13], [35, 13], [25, 15], [29, 15], [33, 15], [28, 17]]) o.R(q, y, 4, 2, (q + y) % 3 ? '#c07a34' : '#a8602a');
+    for (let q = 45, i = 0; q + 3 < o.ww; q += 5 + (i % 2), i++) { o.R(q + 1, 12, 1, 3, WOOD); o.R(q, 14, 3, 6 - (i % 2), '#c8503a'); o.R(q + 1, 15, 1, 3, '#f0c040'); }
+  },
+  nomimono: (o) => { // 氷の たらいに ラムネ・ビールの ジョッキ・サーバー
+    hut(o, '#4a90c0'); o.R(3, 12, 25, 5, '#c0d4dc'); for (let q = 5, i = 0; q < 26; q += 4 + (i % 2), i++) bottle(o, q, 15, i % 3 ? '#7ad0d8' : '#6ab070', 7 - (i % 2)); o.R(3, 12, 25, 4, METAL); o.R(4, 16, 23, 1, WHITE);
+    for (let q = 33, i = 0; q + 7 < o.ww - 12; q += 9, i++) { o.R(q, 12, 5, 6, '#f0b030'); o.R(q, 18 - (i % 2), 5, 2, WHITE); o.R(q + 5, 13, 2, 1, WHITE); o.R(q + 6, 13, 1, 4, WHITE); o.R(q + 5, 16, 2, 1, WHITE); }
+    o.R(o.ww - 11, 12, 8, 9, '#e8ecec'); o.R(o.ww - 9, 21, 4, 1, O); o.R(o.ww - 8, 16, 2, 4, '#f0c040');
+  },
+  sandal: (o) => { // うきわ・ビーサン・バケツと スコップ
+    hut(o, '#58a890'); const C = ['#e05a5a', '#3a8ad0', '#f0c020', '#ee8098'];
+    for (const [q, c] of [[4, C[0]], [17, C[2]]]) { o.R(q + 2, 12, 7, 11, c); o.R(q, 14, 11, 7, c); o.R(q + 1, 13, 9, 9, c); o.R(q + 4, 15, 3, 5, '#e6cc9c'); o.R(q + 3, 16, 5, 3, '#e6cc9c'); o.R(q + 4, 12, 3, 2, WHITE); o.R(q + 4, 21, 3, 2, WHITE); o.R(q, 16, 2, 3, WHITE); o.R(q + 9, 16, 2, 3, WHITE); }
+    for (let q = 32, i = 0; q + 7 < o.ww - 12; q += 9, i++) { for (const d of [0, 4]) { o.R(q + d, 12, 3, 6, C[(i + 1) % 4]); o.R(q + d + 1, 15, 1, 2, WHITE); } }
+    const q = o.ww - 11; o.R(q, 12, 7, 6, C[1]); o.R(q - 0, 17, 7, 1, WHITE); o.R(q + 1, 19, 5, 1, O); o.R(q, 18, 1, 1, O); o.R(q + 6, 18, 1, 1, O);
+  },
+});

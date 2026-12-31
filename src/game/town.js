@@ -11,6 +11,7 @@ import { drawText, textWidth } from '../core/text.js';
 import { makeRng } from '../core/rng.js';
 import { tr, onLangChange } from '../i18n/index.js';
 import { MACHI, treeKind, drawGroundNew, drawHomeNew, drawBuildingNew } from '../art/machi.js';
+import { drawStationNew, drawTempleNew, drawUminoieNew } from '../art/tatemono.js';
 import { drawTower, drawAkibaShop, AKIBA_SHOPS, drawAkibaStation } from '../art/akiba.js';
 import { drawSkytree, drawSolamachi, drawBridgeRails } from '../art/skytree.js';
 
@@ -729,6 +730,11 @@ function drawKaisenFront(x, b, px, py, w, h) {
 }
 
 function drawBuilding(x, b) {
+  if (MACHI.on) { // 駅・お寺・海の家（art/tatemono.js）
+    if (b.kind === 'uminoie') { drawUminoieNew(x, b, TILE); return; }
+    if (b.kind === 'station' && b.sign !== 'akibaEki') { drawStationNew(x, b, TILE); return; }
+    if (b.kind === 'temple' || b.kind === 'shrine') { drawTempleNew(x, b, TILE); return; }
+  }
   if (b.kind === 'uminoie') { drawUminoie(x, b); return; }
   if (b.kind === 'home') { if (MACHI.on) drawHomeNew(x, b, TILE); else drawHome(x, b); return; }
   if (b.kind === 'station' && b.sign === 'akibaEki') { drawAkibaStation(x, b, tr('sign.akibaEki'), TILE); return; } // あきはばら駅（高架の 電車と 広告。art/akiba.js）
