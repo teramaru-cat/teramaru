@@ -4,6 +4,7 @@
 import { makeCanvas, fillCircle, fillEllipse } from '../core/renderer.js';
 import { drawText, textWidth } from '../core/text.js';
 import { tr } from '../i18n/index.js';
+import { gateRoof, towerRoof } from './tatemono.js';
 
 const INK = '#2a1d17';
 const RED = '#c8402a'; // 朱色の 柱（山門と 同じ）
@@ -21,10 +22,12 @@ function outline(c) {
   const { width: W, height: H } = c;
   const d = x.getImageData(0, 0, W, H).data;
   const A = (i, j) => i >= 0 && j >= 0 && i < W && j < H && d[(j * W + i) * 4 + 3] > 0;
+  x.save(); x.setTransform(1, 0, 0, 1, 0, 0); // 絵を ずらして 描いて いても 線は ずらさない
   x.fillStyle = INK;
   for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) {
     if (!A(i, j) && (A(i - 1, j) || A(i + 1, j) || A(i, j - 1) || A(i, j + 1))) x.fillRect(i, j, 1, 1);
   }
+  x.restore();
   return c;
 }
 
@@ -42,17 +45,21 @@ function roof(x, cx, y, wTop, wBot, h) {
 
 // ---- かみなりもん ----
 // 山門（宝蔵門）との ちがい：左右に 風神・雷神の 部屋（格子の 中に 像）、まん中に もっと 大きい ちょうちん（上下が 黒い 金具、「雷門」の 字）
-export function kaminarimonProp() {
-  const W = 96, H = 66;
-  const [c, x] = makeCanvas(W + 2, H + 1);
+// up：新しい 屋根（切妻造。art/tatemono.js）を 上へ 何ドット 高く するか。null なら 前の 屋根
+export function kaminarimonProp(up = null) {
+  const W = 96, H = 66, top0 = up === null ? 0 : up + 2; // 2 は むねの かざりの 分
+  const [c, x] = makeCanvas(W + 2, H + 1 + top0);
+  x.translate(0, top0);
   const o = (X, Y, w, h, col) => rect(x, X + 1, Y + 1, w, h, col);
-  // 屋根
+  // 前の 屋根
+  if (up === null) {
   for (let i = 0; i < 16; i++) {
     const k = Math.floor(12 * (1 - i / 15));
     o(k, i + 1, W - k * 2, 1, i % 4 === 3 ? ROOF_D : ROOF);
   }
   o(12, 0, W - 24, 2, ROOF_L); // むね
   o(10, 0, 3, 3, ROOF_D); o(W - 13, 0, 3, 3, ROOF_D); // むねの 両はしの かざり
+  }
   // はり（赤）と のきの 下の 白い かべ
   o(0, 17, W, 5, RED);
   o(2, 22, W - 4, 2, '#e8dcc8');
@@ -77,11 +84,12 @@ export function kaminarimonProp() {
   // 「雷門」（黒い 字。ほんものと 同じ たて書き：雷の 下に 門）
   for (const [ch, dy] of [['雷', 6], ['門', 18]]) drawText(x, ch, lx + 1 - Math.floor(textWidth(ch, 'body') / 2), top + 1 + dy, { font: 'body', color: INK }); // 8×12 の 大きい 字（8×8 では 雷が つぶれる）
   outline(c);
-  return { img: c, ox: 49, oy: H, solid: null };
+  if (up !== null) gateRoof(x, 0, -up, W + 2, 18 + up, 'kirizuma'); // ふちは 屋根の 色なので 線を つけた あとに 描く
+  return { img: c, ox: 49, oy: H + top0, solid: null };
 }
 
 // ---- 五重塔（本堂の 左。5つの 屋根。上に 金の 相輪） ----
-export function gojunotoProp() {
+export function gojunotoProp(newRoof = false) {
   const W = 50, H = 118;
   const [c, x] = makeCanvas(W + 2, H + 1);
   const cx = 26;
@@ -92,10 +100,12 @@ export function gojunotoProp() {
   rect(x, cx - 4, 22, 8, 2, '#8a6a30');
   // 5つの 層（上ほど 小さい）
   let y = 24;
+  const roofs = [];
   for (let t = 0; t < 5; t++) {
     const rw = 34 + t * 4; // 屋根の はば（いちばん下 50）
     const bw = rw - 16; // かべの はば
-    roof(x, cx, y, rw - 12, rw, 5);
+    if (newRoof) roofs.push([y - 1, rw + 2]); else roof(x, cx, y, rw - 12, rw, 5);
+    if (newRoof) rect(x, cx - Math.floor(bw / 2), y, bw, 5, RED); // 屋根の うしろ
     y += 5;
     const bh = t === 4 ? 14 : 12;
     rect(x, cx - Math.floor(bw / 2), y, bw, bh, RED);
@@ -109,6 +119,7 @@ export function gojunotoProp() {
   rect(x, cx - 22, y, 44, 4, '#a8a49c');
   rect(x, cx - 22, y + 3, 44, 1, '#8a867e');
   outline(c);
+  for (const [ry, rw] of roofs) towerRoof(x, cx, ry, rw);
   return { img: c, ox: cx, oy: y + 4, solid: { w: 44, h: 16 } };
 }
 

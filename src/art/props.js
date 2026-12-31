@@ -10,6 +10,7 @@ import { zooFenceProp, zoomonProp, swanBoatProp, boatDockProp } from './ueno.js'
 import { craneGameProp, gachaProp, CRANE_COLORS } from './akiba.js';
 import { tozanguchiProp, lavaRockProp, okumiyaProp, yamagoyaProp, resthouseProp, monumentProp, sokkojoProp, dakeProp, sakuraTreeProp } from './fuji.js';
 import { kitchenCarProp, subwayEntranceProp, TAIYAKI_GOODS, SOFT_GOODS } from './skytree.js';
+import { gateRoof } from './tatemono.js';
 import { MACHI, treeNew, hedgeNew, flowerpotNew } from './machi.js';
 import { tr } from '../i18n/index.js';
 import { TARGETS } from '../data/targets.js';
@@ -692,9 +693,11 @@ function clockPole() {
 }
 
 // お寺の 山門（参道を またぐ 門。かわらの 屋根と 朱色の 柱 4本。くぐれる）
-function sanmon() {
-  const W = 96, H = 56;
-  const [c, x] = makeCanvas(W, H);
+// newRoof：入母屋造の 新しい 屋根（art/tatemono.js）
+export function sanmon(newRoof = false) {
+  const W = 96, H = 56, up = newRoof ? 2 : 0; // むねの かざりの 分
+  const [c, x] = makeCanvas(W, H + up);
+  x.translate(0, up);
   const RED = '#c8402a';
   // 柱（外に 2本、内に 2本。内の 2本の 間を 通る）
   for (const cx of [6, 24, 68, 86]) {
@@ -709,6 +712,8 @@ function sanmon() {
   x.fillStyle = RED;
   x.fillRect(3, 18, 90, 4);
   // 屋根（上が せまい）
+  if (newRoof) gateRoof(x, 0, 0, W, 18, 'irimoya');
+  else {
   const roof = '#4a4e58';
   for (let yy = 0; yy < 16; yy++) {
     const k = Math.floor(14 * (1 - yy / 15));
@@ -720,6 +725,7 @@ function sanmon() {
   x.fillRect(0, 17, W, 1);
   x.fillStyle = '#6a6e78';
   x.fillRect(14, 1, W - 28, 2); // むね
+  }
   // まん中の 大きな ちょうちん
   x.fillStyle = INK;
   fillEllipse(x, 48, 30, 8, 9);
@@ -730,7 +736,7 @@ function sanmon() {
   x.fillStyle = INK;
   x.fillRect(44, 21, 9, 2);
   x.fillRect(44, 38, 9, 2);
-  return { img: c, ox: 48, oy: 55, solid: null };
+  return { img: c, ox: 48, oy: 55 + up, solid: null };
 }
 
 // 神社の 鳥居（朱色。くぐれる）
@@ -1152,7 +1158,7 @@ export function buildProps() {
     pipes: pipes(),
     busStop: busStop(),
     clockPole: clockPole(),
-    sanmon: sanmon(),
+    sanmon: sanmon(MACHI.on),
     torii: torii(),
     tourou: tourou(),
     chochin: chochin(),
@@ -1189,8 +1195,8 @@ export function buildProps() {
     zoomon: zoomonProp(),
     swanBoat: swanBoatProp(),
     boatDock: boatDockProp(),
-    kaminarimon: kaminarimonProp(), // あさくさの かみなりもん・五重塔・常香炉（けむり 3コマ）・人力車（車輪 2コマ）（art/asakusa.js）
-    gojunoto: gojunotoProp(),
+    kaminarimon: kaminarimonProp(MACHI.on ? 8 : null), // あさくさの かみなりもん・五重塔・常香炉（けむり 3コマ）・人力車（車輪 2コマ）（art/asakusa.js）
+    gojunoto: gojunotoProp(MACHI.on),
     jokoro: jokoroProp(),
     jinrikisha: jinrikishaProp(),
     // スカイツリーの ふもと（art/skytree.js）：キッチンカー（yatai〇〇 なので 前に お店の 人が 立つ）と 押上駅の 入口

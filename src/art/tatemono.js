@@ -94,6 +94,41 @@ function irimoya(R, px, py, w, h, top, mid) {
   R(px, py + h - 5, w, 5, TILE_O); R(px + 1, py + h - 4, w - 2, 2, TILE_L); for (let a = px + 4; a < px + w - 3; a += 6) R(a, py + h - 4, 2, 2, TILE_D);
   for (const [a, n] of [[px, 8], [px + w - 8, 8]]) R(a, py + h - 6, n, 1, TILE_O);
 }
+// ---- 門と 塔の 屋根（小さい 版。本堂と 同じ 色・同じ かわらの すじ） ----
+// kind：'kirizuma'＝切妻造（雷門。大むねが のきと ほぼ 同じ 長さ）／'irimoya'＝入母屋造（宝蔵門。とちゅうから 四方へ 広がる）
+export function gateRoof(x, px, py, w, h, kind) {
+  const R = pen(x), cx = px + (w >> 1), iri = kind === 'irimoya', top = iri ? 17 : 5, mid = iri ? 13 : 2, m = Math.round((h - 4) * 0.55);
+  for (let k = 0; k < h; k++) {
+    const ins = !iri ? Math.round(top * (1 - k / (h - 1)) ** 1.3) : k < m ? top - Math.floor((k * (top - mid)) / m) : Math.round((mid - 2) * (1 - (k - m) / (h - 1 - m)) ** 1.45);
+    const a = px + ins, q = px + w - ins;
+    R(a, py + k, q - a, 1, TILE_C); R(a, py + k, 1, 1, TILE_O); R(q - 1, py + k, 1, 1, TILE_O);
+    for (let d = 3; d < (q - a) / 2 - 4; d += 6) { R(cx + d, py + k, 1, 1, TILE_D); R(cx - d - 1, py + k, 1, 1, TILE_D); }
+    if (!iri || k < m) { R(a + 1, py + k, 2, 1, TILE_L); R(q - 3, py + k, 2, 1, TILE_L); } // くだりむね
+  }
+  if (iri) R(px + mid - 2, py + m, w - (mid - 2) * 2, 1, TILE_D);
+  // 大むねと 両はしの かざり
+  R(px + top - 2, py, w - top * 2 + 4, 4, TILE_O); R(px + top - 1, py + 1, w - top * 2 + 2, 2, TILE_L);
+  for (const a of [px + top - 2, px + w - top - 1]) R(a, py - 2, 3, 3, TILE_O);
+  eaves(R, px, py + h - 4, w, 4);
+}
+// のき先：丸い かわらの ならびと、両はしの そり
+function eaves(R, px, y, w, n) {
+  const cx = px + (w >> 1);
+  R(px, y, w, n, TILE_O); R(px + 1, y + 1, w - 2, n - 2, TILE_L);
+  for (let d = 2; d < (w >> 1) - 3; d += 6) { R(cx + d, y + 1, 2, n - 2, TILE_D); R(cx - d - 2, y + 1, 2, n - 2, TILE_D); }
+  R(px, y - 1, 4, 1, TILE_O); R(px + w - 4, y - 1, 4, 1, TILE_O);
+}
+// 五重塔の 1かい分の 屋根（四角い 塔なので 大むねは なし）。はば w、高さ 8
+export function towerRoof(x, cx, y, w) {
+  const R = pen(x), px = cx - (w >> 1), In = [9, 7, 5, 3, 2];
+  In.forEach((ins, k) => {
+    R(px + ins, y + k, w - ins * 2, 1, k ? TILE_C : TILE_O);
+    if (!k) return;
+    for (let d = 3; d < (w >> 1) - ins - 2; d += 6) { R(cx + d, y + k, 1, 1, TILE_D); R(cx - d - 1, y + k, 1, 1, TILE_D); }
+    R(px + ins, y + k, 1, 1, TILE_O); R(px + w - ins - 1, y + k, 1, 1, TILE_O);
+  });
+  eaves(R, px, y + 5, w, 3);
+}
 // 赤い 大ちょうちん（上下に 黒い 金具）。text は たて書き
 function bigLantern(R, x, cx, y, w, h, text) {
   for (let j = 0; j < h; j++) { const e = Math.min(j, h - 1 - j), ins = e < 2 ? 4 - e : e < 5 ? 2 : e < 8 ? 1 : 0; R(cx - (w >> 1) + ins, y + j, w - ins * 2, 1, RED_D); if (e) R(cx - (w >> 1) + ins + 1, y + j, w - ins * 2 - 2, 1, '#d8483a'); }
