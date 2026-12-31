@@ -7,6 +7,7 @@
 import { makeCanvas, shade } from '../core/renderer.js';
 import { makeRng } from '../core/rng.js';
 import { drawText, textWidth } from '../core/text.js';
+import { shopInside } from './mise.js';
 
 export const MACHI = { on: typeof location === 'undefined' || new URLSearchParams(location.search).get('art') !== 'old' };
 
@@ -223,20 +224,6 @@ export function drawHomeNew(x, b, T) {
   }
 }
 
-// 店先に ならぶ もの（看板ごと）。棚の 上に おく：1つ はば 8
-const GOODS = {
-  fish: [['...ooo..o', '.obbbboo.', 'obbbbbbo.', '.owwwwoo.', '..oooo..o'], [{ b: '#6f9cc0', w: '#e8eef4' }, { b: '#e07868', w: '#f8d8d0' }]],
-  bakery: [['.oooooo.', 'obcbcbbo', 'obbbbbbo', '.oooooo.'], [{ b: '#d9984e', c: '#f0c888' }, { b: '#c07a3c', c: '#e8b070' }]],
-  flowers: [['.bb.bb..', 'bybbyb..', '.bbgbb..', '..ggg...', '..ooo...', '..ooo...'], [{ b: '#f08aa4', y: '#f8e080', g: '#5f9644' }, { b: '#f6d060', y: '#fff6e0', g: '#5f9644' }, { b: '#b898dc', y: '#fff6e0', g: '#5f9644' }]],
-  books: [['bbccbbww', 'bbccbbww', 'bbccbbww', 'bbccbbww', 'bbccbbww', 'bbccbbww'], [{ b: '#c85a5a', c: '#5a80b8', w: '#e8c860' }, { b: '#5a9a78', c: '#e0a050', w: '#8a6ab0' }]],
-  market: [['..gg....', '.obbbbo.', 'obbbbbbo', 'obbbbbbo', '.oooooo.'], [{ b: '#e05a4a', g: '#5f9644' }, { b: '#f0a030', g: '#5f9644' }, { b: '#8cc060', g: '#4a7a3a' }]],
-  cafe: [['..ww....', '........', 'owwwwoo.', 'owwwwo.o', 'owwwwoo.', '.oooo...'], [{ w: '#fbf8f0' }]],
-  ramen: [['........', 'oyyyyyyo', 'obbbbbbo', '.obwwbo.', '..oooo..'], [{ y: '#f0d080', b: '#d8483c', w: '#fbf8f0' }]],
-  box: [['.oooooo.', '.obccbo.', '.obccbo.', '.obccbo.', '.oooooo.'], [{ b: '#5a9ac8', c: '#fbf8f0' }, { b: '#e8a040', c: '#fbf8f0' }, { b: '#6ab070', c: '#fbf8f0' }]],
-};
-GOODS.takoyaki = GOODS.okonomiyaki = GOODS.udon = GOODS.oden = GOODS.ramen;
-GOODS.kaisen = GOODS.fish;
-
 // 店・アパート・家（平屋根の 建物）・びょういん。前と 同じ マスいっぱいの 四角。extras：前の 絵から ひきつぐ 店先（サーフボードなど）
 export function drawBuildingNew(x, b, T, sign, extras) {
   const R = pen(x), px = b.c * T, py = b.r * T, w = b.w * T, h = b.h * T, cx = px + (w >> 1), bot = py + h;
@@ -281,17 +268,11 @@ export function drawBuildingNew(x, b, T, sign, extras) {
     }
     if (shop) {
       const top = bot - 36, open = w >= 64;
-      const [rows, pals] = GOODS[b.sign] ?? GOODS.box;
-      // ショーウィンドウ：ドアの 左右 同じ。たなに 売りもの
+      // ショーウィンドウ：ドアの 左右 同じ 大きさ。中は 店ごと
       for (const s of [0, 1]) {
         const x0 = s ? cx + 10 : px + 5, x1 = s ? px + w - 5 : cx - 10, ww = x1 - x0;
         R(x0 - 1, top + 6, ww + 2, 26, WL); R(x0, top + 7, ww, 24, b.neon ? '#5a4a78' : '#cfe6ee');
-        R(x0, top + 20, ww, 2, '#94694a'); R(x0, top + 29, ww, 2, '#94694a');
-        const n = Math.floor((ww - 1) / 10), pad = Math.floor((ww - n * 10 + 2) / 2);
-        for (let sh = 0; sh < 2; sh++) for (let i = 0; i < n; i++) {
-          const g = rows.map((r) => r.slice(0, 9));
-          stamp(x, g, x0 + pad + i * 10, top + (sh ? 29 : 20) - rows.length, { o: '#5a4034', ...pals[(i + sh + s) % pals.length] });
-        }
+        shopInside(x, b.sign, x0, top + 7, ww, s, hash(b.c, b.r), b); // 店の 中（art/mise.js）
       }
       door(R, cx, bot, DOOR, 28, true);
       // 日よけ：しま（8ドット）と まるい すそ

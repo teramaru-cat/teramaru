@@ -1,0 +1,216 @@
+// 店の 中（ショーウィンドウごしに 見える ところ。高さ 24ドット）：店ごとに ちがう 場面を 描く
+// 売りものは 大きさ・数・あいだを そろえない（左右の 窓も ちがう もの）。食べ物屋は カウンターや 席、のれん。
+// きまり：ベタ塗り・立体の 影なし。1ドット≒6cm（小さい ものは 見えるように すこし 大きめ）
+
+import { shade } from '../core/renderer.js';
+import { makeRng } from '../core/rng.js';
+
+const H = 24;
+const O = '#5a4034', WOOD = '#94694a', WOOD_L = '#c0946a', WHITE = '#fbf8f0', GREEN = '#5f9644', METAL = '#a8b0b8';
+
+// 1つの 店の 窓。o：{ R(左から, 下から, はば, 高さ, 色), ww, side, rng }
+export function shopInside(x, sign, x0, y0, ww, side, seed, b) {
+  const rng = makeRng(seed + side * 977 + 5);
+  x.save(); x.beginPath(); x.rect(x0, y0, ww, H); x.clip();
+  // 下はしから 数える（yy：下から なんドット目が その 箱の 下か）
+  const R = (xx, yy, w, h, col) => { x.fillStyle = col; x.fillRect(x0 + xx, y0 + H - yy - h, w, h); };
+  const o = { R, ww, side, rng, b };
+  (SCENES[sign] ?? SCENES.kiosk)(o);
+  x.restore();
+}
+
+// ---- 部品 ----
+const room = (o, wall, floor = WOOD) => { o.R(0, 0, o.ww, H, wall); o.R(0, 0, o.ww, 3, floor); };
+const board = (o, y, x0 = 0, w = o.ww, col = WOOD) => o.R(x0, y, w, 2, col);
+// 品物を 左から つめて ならべる。items：[はば, 描く(xx, y)]。つづけて 同じ ものは さけ、ときどき 売り切れの あきを つくる
+function pack(o, y, items, { x0 = 1, x1 = o.ww - 1, gap = 2, empty = 0.12 } = {}) {
+  let xx = x0 + o.rng.int(2), last = -1;
+  while (xx < x1) {
+    if (o.rng() < empty) { xx += 4 + o.rng.int(4); continue; }
+    let k = o.rng.int(items.length);
+    if (k === last && items.length > 1) k = (k + 1) % items.length;
+    const [w, draw] = items[k];
+    if (xx + w > x1) { const f = items.find((it) => xx + it[0] <= x1); if (f && xx + f[0] <= x1) f[1](xx, y); break; }
+    draw(xx, y); last = k;
+    xx += w + 1 + o.rng.int(gap);
+  }
+}
+// ふちつきの 箱
+const boxy = (o, w, h, col, label) => [w, (xx, y) => { o.R(xx, y, w, h, shade(col, -0.35)); o.R(xx + 1, y, w - 2, h - 1, col); if (label) o.R(xx + 1, y + 1, w - 2, Math.max(1, h >> 2), label); }];
+const lamp = (o, xx, len, col) => { o.R(xx + 2, H - len, 1, len, O); o.R(xx + 1, H - len - 1, 3, 1, col); o.R(xx, H - len - 3, 5, 2, col); o.R(xx + 1, H - len - 4, 3, 1, '#fff0b0'); };
+const chochin = (o, xx, col = '#d8483c') => { o.R(xx + 1, H - 2, 3, 2, O); o.R(xx, H - 8, 5, 6, col); o.R(xx + 1, H - 9, 3, 1, O); o.R(xx + 2, H - 7, 1, 4, WHITE); };
+const noren = (o, col, len = 6) => { for (let xx = 0; xx < o.ww; xx += 8) { o.R(xx, H - len, 7, len, col); o.R(xx + 7, H - 2, 1, 2, col); } };
+const stool = (o, xx, col) => { o.R(xx, 7, 5, 2, col); o.R(xx + 2, 1, 1, 6, O); o.R(xx + 1, 0, 3, 1, O); };
+const bowl = (o, xx, y, col, food) => { o.R(xx, y + 2, 6, 1, food); o.R(xx, y + 1, 6, 1, col); o.R(xx + 1, y, 4, 1, col); };
+const bottle = (o, xx, y, col, h = 5) => { o.R(xx, y, 2, h - 2, col); o.R(xx, y + h - 2, 1, 2, col); };
+const menu = (o, xx, y, n) => { for (let i = 0; i < n; i++) { o.R(xx + i * 4, y + (i % 2), 3, 6 - (i % 2), WHITE); o.R(xx + i * 4 + 1, y + 2, 1, 3, O); } }; // かべの 短冊
+// 客席の カウンター：台・いす（いすの 数は 窓の はばで きまる）
+function counter(o, col, stoolCol, every = 11) {
+  o.R(0, 3, o.ww, 7, shade(col, -0.2)); o.R(0, 10, o.ww, 2, col);
+  for (let xx = 3 + o.side * 4; xx + 5 <= o.ww; xx += every) stool(o, xx, stoolCol);
+}
+const plant = (o, xx, y = 0) => { o.R(xx + 1, y, 5, 5, '#c4784e'); o.R(xx, y + 5, 7, 3, GREEN); o.R(xx + 1, y + 8, 2, 4, GREEN); o.R(xx + 4, y + 8, 2, 3, '#86b95e'); };
+// 木箱に 山もり（まるい もの）：r1 つぶの 大きさ
+function crate(o, xx, y, w, col, leaf, size = 3, rows = 2) {
+  const n = Math.floor((w - 2) / size), pad = (w - n * size + 1) >> 1;
+  for (let r = 0; r < rows; r++) for (let i = 0; i < n - r; i++) {
+    const a = xx + pad + i * size + ((r * size) >> 1), b = y + 3 + r * (size - 1);
+    o.R(a, b, size - 1, size - 1, (i + r) % 2 ? shade(col, 0.18) : col);
+    if (leaf && r === rows - 1) o.R(a, b + size - 1, 1, 1, leaf);
+  }
+  o.R(xx, y, w, 4, O); o.R(xx + 1, y + 1, w - 2, 2, WOOD_L);
+}
+
+// ---- 店ごと ----
+const food = (wall, col, stoolCol, extra) => (o) => { room(o, wall); counter(o, col, stoolCol); extra(o); };
+const izakaya = (col) => (o) => {
+  room(o, '#e8c890'); 
+  if (o.side) { // 酒の たなと カウンター
+    board(o, 14); pack(o, 16, [[2, (a, y) => bottle(o, a, y, '#4a7a4a', 6)], [2, (a, y) => bottle(o, a, y, '#8a5a34', 5)], [3, (a, y) => { o.R(a, y, 3, 4, '#e8e0d0'); o.R(a, y + 1, 3, 1, '#d8483c'); }]], { gap: 3 });
+    counter(o, '#a87850', col, 12);
+  } else { // 格子戸：木の たての 桟
+    o.R(0, 0, o.ww, 8, WOOD); for (let a = 2; a < o.ww; a += 4) o.R(a, 8, 1, 16, WOOD); o.R(0, 14, o.ww, 1, WOOD);
+  }
+  noren(o, col, 5);
+  if (!o.side) { chochin(o, 3); if (o.ww > 34) chochin(o, o.ww - 8); }
+};
+const night = (o) => { // バー・スナック：くらい 店内に びんの たな・グラス
+  room(o, '#4a3c66', '#33284a');
+  const glow = o.b.neon ?? '#f070c0';
+  if (o.side) { board(o, 13, 3, o.ww - 6, glow); pack(o, 15, [[2, (a, y) => bottle(o, a, y, '#7ac0a0', 6)], [2, (a, y) => bottle(o, a, y, '#e0a050', 4)], [2, (a, y) => bottle(o, a, y, '#c87090', 5)]], { x0: 4, x1: o.ww - 4, gap: 3, empty: 0.2 }); counter(o, '#8a6a9a', glow, 13); }
+  else { // ソファと テーブル
+    lamp(o, (o.ww >> 1) - 2, 6, glow);
+    o.R(2, 3, o.ww - 4, 5, '#a84a6a'); o.R(2, 8, o.ww - 4, 5, '#c0607e'); for (let a = 11; a < o.ww - 6; a += 10) o.R(a, 8, 1, 5, '#a84a6a');
+    o.R((o.ww >> 1) - 6, 5, 12, 2, WOOD_L); o.R((o.ww >> 1) - 1, 0, 2, 5, O); o.R((o.ww >> 1) - 4, 7, 2, 3, '#f0d070'); o.R((o.ww >> 1) + 2, 7, 2, 4, '#a9d2e4');
+  }
+};
+
+const SCENES = {
+  ramen: food('#f4dcb0', '#c8483c', '#d8483c', (o) => {
+    if (o.side) { o.R(3, 12, 11, 7, METAL); o.R(2, 18, 13, 1, '#7c868e'); o.R(6, 20, 1, 3, WHITE); o.R(10, 19, 1, 3, WHITE); if (o.ww > 28) bowl(o, 20, 12, '#d8483c', '#f0d080'); if (o.ww > 40) menu(o, o.ww - 13, 14, 3); } // 大なべと ゆげ
+    else { menu(o, 3, 14, Math.min(4, Math.floor(o.ww / 11))); bowl(o, o.ww - 12, 12, WHITE, '#f0d080'); o.R(o.ww - 4, 12, 2, 4, '#c8302a'); }
+  }),
+  udon: food('#f0e4cc', '#b88a5a', '#2a5a8a', (o) => { noren(o, '#2a5a8a', 5); if (o.side) { bowl(o, 5, 12, '#2a5a8a', WHITE); if (o.ww > 30) { o.R(16, 12, 12, 1, O); o.R(17, 13, 4, 2, '#e8b050'); o.R(23, 13, 3, 3, '#e8b050'); } } else { o.R(5, 12, 10, 4, WOOD_L); o.R(6, 16, 8, 1, WHITE); if (o.ww > 34) bowl(o, 25, 12, WHITE, '#e8c878'); } }),
+  okonomiyaki: (o) => { // 鉄板の テーブル席
+    room(o, '#f0d4a8'); const n = o.ww > 44 && o.side ? 2 : 1, w = Math.floor(o.ww / n);
+    for (let i = 0; i < n; i++) { const a = i * w + (w >> 1); o.R(a - 9, 8, 18, 2, '#4a4a52'); o.R(a - 1, 0, 2, 8, O); if (i || !o.side) { o.R(a - 4, 10, 8, 2, '#a8643a'); o.R(a - 3, 12, 5, 1, '#6a3a24'); } else { o.R(a - 6, 10, 4, 2, '#d9984e'); o.R(a + 2, 10, 5, 1, '#86b95e'); } o.R(a - 13, 3, 3, 9, '#c84040'); o.R(a + 10, 3, 3, 9, '#c84040'); lamp(o, a - 2, 3, '#e0a020'); }
+  },
+  takoyaki: (o) => { // 焼き台：たこやきの 列と 舟の いれもの
+    room(o, '#f8dcb0', '#d8483c'); o.R(0, 3, o.ww, 6, '#d8483c'); o.R(0, 9, o.ww, 3, '#4a4a52');
+    if (!o.side) { for (let a = 2; a + 3 < o.ww; a += 4) if (o.rng() > 0.15) { o.R(a, 11, 3, 2, '#d08a48'); o.R(a + 1, 13, 1, 1, '#8a4a2a'); } chochin(o, (o.ww >> 1) - 2); } 
+    else { o.R(3, 12, 13, 2, '#e8d0a0'); for (let a = 4; a < 15; a += 4) { o.R(a, 14, 3, 2, '#d08a48'); o.R(a, 16, 2, 1, '#7a3a24'); } if (o.ww > 28) { bottle(o, 21, 12, '#7a3a24', 6); bottle(o, 25, 12, '#f0d070', 5); } if (o.ww > 36) menu(o, o.ww - 9, 15, 2); }
+  },
+  kushikatsu: food('#f4dcb0', '#b88a5a', '#e0a020', (o) => { if (o.side) { o.R(3, 12, 12, 2, METAL); for (let i = 0; i < 4; i++) o.R(4 + i * 3, 14, 2, 3 + (i % 2), '#d9984e'); if (o.ww > 26) o.R(19, 12, 5, 3, '#7a3a24'); } else menu(o, 3, 15, Math.min(5, Math.floor(o.ww / 7))); noren(o, '#e0a020', 3); }),
+  yakitori: izakaya('#b83a34'), oden: izakaya('#2a5a8a'), izakaya: izakaya('#3a4a7a'),
+  bar: night, snack: night,
+  karaoke: (o) => { // 画面と マイク・ソファ
+    room(o, '#6a4a88', '#4a3466'); const a = o.ww >> 1;
+    if (o.side) { o.R(a - 10, 9, 20, 13, O); o.R(a - 9, 10, 18, 11, '#7ac0e8'); o.R(a - 6, 12, 12, 1, WHITE); o.R(a - 4, 14, 6, 1, '#f8d040'); o.R(a - 1, 3, 2, 6, O); }
+    else { o.R(3, 3, o.ww - 6, 5, '#d85a90'); o.R(3, 8, o.ww - 6, 5, '#f07aa8'); o.R(a, 5, 1, 9, METAL); o.R(a - 1, 14, 3, 3, '#f8d040'); }
+  },
+  game: (o) => { // ゲームの 台（色・画面が ちがう）
+    room(o, '#5a5088', '#403868'); const C = ['#e04a3a', '#3a8ad0', '#f0c020', '#6ab070']; let k = o.rng.int(4), i = 0;
+    for (let a = 2; a + 10 <= o.ww; i++, k++) { const h = [19, 16, 21][(i + o.side) % 3], c = C[k % 4]; o.R(a, 0, 10, h, shade(c, -0.4)); o.R(a + 1, 0, 8, h - 1, c); o.R(a + 2, h - 8, 6, 5, ['#2a2a44', '#7ae0d0', '#2a2a44'][k % 3]); o.R(a + 3, h - 6, 2 + (k % 3), 1, '#f8f0a0'); o.R(a + 2, h - 11, 2, 1, WHITE); o.R(a + 6, h - 11, 1, 1, '#f8d040'); a += 11 + (i % 2) * 3; }
+  },
+  cafe: (o) => { // 席・ランプ／ケーキの ケースと コーヒーの 道具
+    room(o, '#ecd8bc');
+    if (!o.side) {
+      const n = o.ww > 50 ? 2 : 1, w = Math.floor(o.ww / n);
+      for (let i = 0; i < n; i++) { const a = i * w + (w >> 1); lamp(o, a - 2, 4 + i * 2, '#2f8a5a'); o.R(a - 6, 9, 12, 1, WOOD); o.R(a, 1, 1, 8, O); o.R(a - 2, 0, 5, 1, O); for (const q of i ? [-11] : [-11, 9]) { o.R(a + q + (q < 0 ? 0 : 1), 6, 1, 8, WOOD); o.R(a + q - (q < 0 ? 0 : 1), 5, 3, 1, WOOD); o.R(a + q, 0, 1, 5, WOOD); o.R(a + q + 1, 0, 1, 5, WOOD); } o.R(a - 3 + i * 2, 10, 3, 2, WHITE); if (!i) { o.R(a + 2, 10, 3, 1, '#d9984e'); o.R(a + 2, 11, 2, 1, '#ee8098'); } }
+    } else {
+      o.R(0, 0, o.ww, 11, WOOD); o.R(2, 3, Math.min(20, o.ww - 4), 7, '#e4f2f4'); // ケース
+      o.R(3, 3, 4, 3, '#f6d8a0'); o.R(3, 6, 4, 1, '#ee8098'); o.R(9, 3, 3, 4, '#8a5a3a'); if (o.ww > 20) { o.R(14, 3, 6, 2, '#f0c040'); o.R(16, 5, 2, 1, WHITE); }
+      if (o.ww > 30) { o.R(25, 11, 8, 8, METAL); o.R(26, 13, 6, 3, O); o.R(28, 13, 2, 1, WHITE); }
+      if (o.ww > 42) { o.R(37, 17, o.ww - 39, 5, O); o.R(39, 19, o.ww - 44, 1, WHITE); } // 黒板の メニュー
+      else o.R(3, 15, 11, 6, O), o.R(5, 18, 6, 1, WHITE);
+    }
+  },
+  bakery: (o) => { // かごの 食パン・フランスパン・まるパン・クロワッサン
+    room(o, '#fae8c8'); board(o, 11);
+    const loaf = [7, (a, y) => { o.R(a, y, 7, 4, '#b0703a'); o.R(a, y + 4, 3, 1, '#b0703a'); o.R(a + 4, y + 4, 3, 1, '#b0703a'); o.R(a + 1, y + 1, 5, 2, '#f0d098'); }];
+    const bun = [4, (a, y) => { o.R(a, y, 4, 2, '#d9984e'); o.R(a + 1, y + 2, 2, 1, '#d9984e'); }];
+    const melon = [5, (a, y) => { o.R(a, y, 5, 3, '#ecc860'); o.R(a + 1, y + 3, 3, 1, '#ecc860'); o.R(a + 2, y, 1, 4, '#d0a040'); }];
+    const croi = [6, (a, y) => { o.R(a, y, 2, 2, '#c07a3c'); o.R(a + 4, y, 2, 2, '#c07a3c'); o.R(a + 1, y + 1, 4, 2, '#dc9a50'); }];
+    const basket = [10, (a, y) => { for (let i = 0; i < 4; i++) { o.R(a + 1 + i * 2, y + 3, 2, 5 + (i % 2) * 2, i % 2 ? '#c88444' : '#dca060'); } o.R(a, y, 10, 4, WOOD_L); o.R(a, y + 2, 10, 1, WOOD); }];
+    if (o.side) { pack(o, 13, [melon, croi, bun], { gap: 3 }); basket[1](2, 3); pack(o, 3, [bun, loaf], { x0: 15 }); }
+    else { pack(o, 13, [loaf, croi, loaf], { gap: 3 }); pack(o, 3, [melon, bun, croi, bun], { x1: o.ww - 12 }); basket[1](o.ww - 11, 3); }
+  },
+  market: (o) => { // 山もりの 木箱（はばと 高さが ちがう）・大きな やさい・値札
+    room(o, '#e4f0e4', '#b8c4b8');
+    const big = [[10, (a, y) => { o.R(a, y, 10, 5, '#4a8a44'); o.R(a + 1, y + 5, 8, 2, '#4a8a44'); o.R(a + 3, y, 1, 7, '#2f6a34'); o.R(a + 6, y, 1, 7, '#2f6a34'); }], [8, (a, y) => { o.R(a, y, 8, 5, '#a8d080'); o.R(a + 1, y + 5, 6, 1, '#a8d080'); o.R(a + 3, y, 1, 4, WHITE); }], [9, (a, y) => { for (let i = 0; i < 3; i++) { o.R(a + i * 3, y, 2, 6 - i, WHITE); o.R(a + i * 3, y + 6 - i, 2, 3, GREEN); } }]]; // すいか・キャベツ・だいこん
+    const cr = [[16, 'tomato', '#e05a4a', GREEN, 3, 3], [12, 'mikan', '#f0a030', null, 3, 4], [19, 'potato', '#c09060', null, 4, 2], [10, 'nasu', '#7a5a9a', GREEN, 4, 2], [15, 'apple', '#c83a44', GREEN, 4, 3]].map(([w, , c, l, z, n]) => [w, (a, y) => crate(o, a, y, w, c, l, z, n)]);
+    pack(o, 3, o.side ? cr : [...big, cr[1], cr[3]], { gap: 3, empty: 0 });
+    if (o.side) { board(o, 16, 0, o.ww, METAL); pack(o, 18, [boxy(o, 4, 6, '#f6f2ea', '#5a9ac8'), boxy(o, 6, 4, '#e8a040'), boxy(o, 3, 5, '#e05a4a', WHITE)], { gap: 4, empty: 0.25 }); }
+    else for (let a = 4; a + 9 < o.ww; a += 19) { o.R(a, 16, 10, 6, '#e04a3a'); o.R(a + 2, 18, 4, 2, '#fff0a0'); o.R(a + 7, 18, 1, 2, WHITE); } // とくばいの はり紙
+  },
+  konbini: (o) => {
+    room(o, '#eef4f4', '#c4ccd0');
+    if (!o.side) { // 雑誌の たな と はり紙
+      const C = ['#e05a5a', '#5a9ac8', '#f0c040', '#ee8098', '#6ab070']; let k = o.rng.int(5);
+      for (let a = 1; a + 4 < o.ww; a += 5, k += 2) { o.R(a, 5, 4, 5 + (k % 2), C[k % 5]); o.R(a + 1, 8, 2, 1, WHITE); }
+      o.R(0, 3, o.ww, 3, METAL); o.R(4, 14, 9, 8, '#f0c040'); o.R(6, 17, 5, 3, WHITE); if (o.ww > 34) { o.R(19, 15, 13, 6, '#e05a5a'); o.R(21, 17, 7, 1, WHITE); }
+    } else { // 飲みものの れいぞうこ と レジ
+      const f = Math.min(24, o.ww - 4); o.R(1, 0, f, 22, METAL); o.R(2, 2, f - 2, 19, '#d4eef6');
+      for (const y of [2, 9, 15]) { pack(o, y + 1, [[2, (a, q) => bottle(o, a, q, '#5a9a5a', 5)], [2, (a, q) => bottle(o, a, q, '#e0883a', 5)], [3, (a, q) => o.R(a, q, 3, 3, '#5a80c8')], [2, (a, q) => bottle(o, a, q, '#ffffff', 4)]], { x0: 2, x1: f - 1, gap: 2, empty: 0.15 }); o.R(2, y, f - 2, 1, METAL); } o.R(f >> 1, 2, 1, 19, METAL);
+      if (o.ww > 38) { o.R(f + 4, 0, o.ww - f - 5, 9, '#5a9ac8'); o.R(f + 6, 9, 7, 5, O); o.R(f + 7, 11, 5, 2, '#a8e0c0'); }
+    }
+  },
+  pharmacy: (o) => {
+    room(o, '#eef6f8', '#c4d4dc');
+    if (!o.side) { o.R(3, 3, 9, 14, '#f0c040'); o.R(5, 9, 5, 5, WHITE); o.R(7, 5, 1, 2, WHITE); pack(o, 3, [boxy(o, 7, 5, '#5a9ac8', WHITE), boxy(o, 4, 8, '#6ab070', WHITE), boxy(o, 9, 4, '#ee8098')], { x0: 15 }); board(o, 13, 15, o.ww - 15, METAL); pack(o, 15, [[2, (a, y) => bottle(o, a, y, '#8a5a34', 5)], boxy(o, 5, 3, '#e05a4a')], { x0: 16, gap: 4 }); }
+    else { board(o, 12, 0, o.ww, METAL); pack(o, 14, [boxy(o, 3, 6, '#6ab0d0', WHITE), boxy(o, 6, 3, '#f0a030'), [3, (a, y) => { o.R(a, y, 3, 4, WHITE); o.R(a, y + 4, 3, 1, '#5a9ac8'); }]], { gap: 3, empty: 0.2 }); pack(o, 3, [boxy(o, 11, 7, '#d8eef4', '#5a9ac8'), boxy(o, 6, 5, '#ee8098', WHITE)], { gap: 3 }); }
+  },
+  books: (o) => { // 背の 高さ・あつさ・たおれた 本、表紙を 見せる 平台
+    room(o, '#f0dcb8'); const C = ['#c85a5a', '#5a80b8', '#e8c860', '#5a9a78', '#8a6ab0', '#e0a050', WHITE, '#6a4a3a'];
+    const row = (y, x0, x1) => { let a = x0, last = -1; while (a < x1) { const v = o.rng(); if (v < 0.09 && a + 8 < x1) { o.R(a, y, 7, 2, C[1]); o.R(a + 1, y + 2, 6, 1, C[2]); a += 8; continue; } if (v < 0.16) { a += 3; continue; } let k = o.rng.int(8); if (k === last) k = (k + 3) % 8; last = k; const w = 1 + o.rng.int(3); o.R(a, y, Math.min(w, x1 - a), 5 + o.rng.int(3), C[k]); a += w; } };
+    board(o, 13); row(15, 1, o.ww - 1);
+    if (o.side) { board(o, 3); row(5, 1, o.ww - 1); } else { o.R(0, 0, o.ww, 5, WOOD_L); let k = 0; for (let a = 2; a + 6 <= o.ww; a += 8 + (k % 2) * 2, k++) { const c = C[(k * 3 + 1) % 8]; o.R(a, 5, 6, 7, shade(c, -0.3)); o.R(a, 5, 5, 7, c); o.R(a + 1, 9, 3, 1, k % 2 ? O : '#fff6e0'); } }
+  },
+  flowers: (o) => { // 高さの ちがう バケツの 花・はち植え
+    room(o, '#e8f2e4', '#c8b8a0'); const C = ['#ee8098', '#f4d45a', '#b898dc', WHITE, '#e05a5a', '#f0a060'];
+    // 花の たば：花は 3×3（まん中に しん）を かさねて こんもり。バケツごとに 1つの 色
+    let k = o.rng.int(6);
+    const bunch = (a, w, h, pot) => {
+      const c = C[k++ % 6], eye = c === '#f4d45a' ? '#a8643a' : '#f4d45a';
+      o.R(a + 1, 5, w - 2, h, GREEN);
+      for (let i = 0, q = a - 1; q + 3 <= a + w + 1; i++, q += 3) for (const up of [0, 4]) { if (up && (q < a || q + 3 > a + w)) continue; const y = 4 + h + up - (i % 2); o.R(q, y, 3, 3, c); o.R(q + 1, y + 1, 1, 1, eye); }
+      o.R(a, 1, w, 5, pot); o.R(a, 5, w, 1, shade(pot, -0.25));
+    };
+    const plan = o.side ? [[8, 8], [6, 3], [10, 5], [7, 9]] : [[10, 3], [7, 8], [6, 5], [9, 9]];
+    let a = 2;
+    for (const [w, h] of plan) { if (a + w + 1 > o.ww) break; bunch(a, w, h, ['#8fb0c0', '#c4784e', METAL][k % 3]); a += w + 3; }
+    if (a + 7 < o.ww) plant(o, a, 1);
+  },
+  fish: (o) => { // 氷の 台に 大きさの ちがう 魚・いか・かに
+    room(o, '#dcecf2', '#a8c0cc'); o.R(0, 0, o.ww, 5, '#5a90b0'); o.R(0, 5, o.ww, 2, WHITE); board(o, 14, 0, o.ww, WHITE);
+    const fish = (w, h, c) => [w, (a, y) => { o.R(a + 3, y, w - 4, h, c); o.R(a + 2, y + 1, w - 2, Math.max(1, h - 2), c); o.R(a, y, 1, h, c); o.R(a + 1, y + 1, 1, Math.max(1, h - 2), c); o.R(a + 4, y, w - 6, 1, '#e8eef4'); o.R(a + w - 2, y + h - 2, 1, 1, O); }];
+    const ika = [9, (a, y) => { o.R(a, y + 1, 6, 2, '#f8e4e0'); o.R(a + 1, y, 2, 4, '#f8e4e0'); o.R(a + 6, y, 3, 1, '#e8b8b8'); o.R(a + 6, y + 3, 3, 1, '#e8b8b8'); }];
+    const kani = [9, (a, y) => { o.R(a + 2, y + 1, 5, 3, '#d8483c'); o.R(a, y + 3, 2, 2, '#d8483c'); o.R(a + 7, y + 3, 2, 2, '#d8483c'); o.R(a + 1, y, 1, 2, '#d8483c'); o.R(a + 7, y, 1, 2, '#d8483c'); }];
+    pack(o, 7, o.side ? [fish(17, 5, '#6f9cc0'), kani] : [fish(11, 4, '#e07868'), ika, fish(9, 3, '#7a94a8')], { gap: 3, empty: 0 });
+    if (o.side) menu(o, 3, 16, Math.min(5, Math.floor(o.ww / 8))); else pack(o, 16, [fish(8, 3, '#5a7a9a'), boxy(o, 6, 4, '#e8a040', WHITE), ika], { gap: 5, empty: 0.2 });
+  },
+  kakigori: (o) => { // 氷の けずり機と シロップ／かき氷
+    room(o, '#dff0f6', '#a8c8d8'); o.R(0, 3, o.ww, 6, '#5aa0d0'); board(o, 9, 0, o.ww, WHITE); const C = ['#e83a4a', '#5ac040', '#3a9ae8', '#f0c030'];
+    if (!o.side) { o.R(4, 11, 9, 2, '#c83a3a'); o.R(4, 11, 2, 11, '#c83a3a'); o.R(4, 20, 9, 2, '#c83a3a'); o.R(8, 16, 5, 4, '#a8dcf0'); o.R(8, 13, 4, 2, WHITE); for (let i = 0; 18 + i * 5 + 3 < o.ww; i++) bottle(o, 18 + i * 5, 11, C[i % 4], [8, 6, 7][i % 3]); }
+    else for (let a = 4, i = 0; a + 8 < o.ww; i++, a += 11 + (i % 2) * 3) { o.R(a + 1, 11, 6, 3, '#a9d2e4'); o.R(a, 14, 8, 2, WHITE); o.R(a + 1, 16, 6, 2, C[i % 4]); o.R(a + 2, 18, 4, 1 + (i % 2), C[i % 4]); }
+  },
+  omiyage: (o) => { // おかしの 箱の 山・まねきねこ・こけし・ちょうちん
+    room(o, '#f8e4c4'); board(o, 13);
+    const kokeshi = [4, (a, y) => { o.R(a, y, 4, 5, '#d8483c'); o.R(a, y + 5, 4, 3, '#f4d4b0'); o.R(a, y + 7, 4, 1, O); }];
+    const neko = [7, (a, y) => { o.R(a, y, 6, 8, WHITE); o.R(a, y + 8, 1, 1, WHITE); o.R(a + 5, y + 8, 1, 1, WHITE); o.R(a + 6, y + 5, 1, 4, WHITE); o.R(a, y + 4, 6, 1, '#d8483c'); o.R(a + 1, y + 6, 1, 1, O); o.R(a + 4, y + 6, 1, 1, O); o.R(a + 2, y + 1, 2, 2, '#f0c040'); }];
+    const pile = [11, (a, y) => { o.R(a, y, 11, 3, '#5a80b8'); o.R(a + 1, y + 3, 9, 3, '#e8a0b0'); o.R(a + 1, y + 6, 8, 2, '#f0c860'); o.R(a + 4, y, 2, 8, WHITE); }];
+    pack(o, 3, o.side ? [pile, boxy(o, 8, 5, '#6ab070', WHITE)] : [neko, pile, kokeshi], { gap: 3, empty: 0 });
+    pack(o, 15, o.side ? [kokeshi, boxy(o, 9, 4, '#d8483c', WHITE), boxy(o, 5, 6, '#e8c860')] : [boxy(o, 7, 5, '#b898dc', WHITE), boxy(o, 4, 3, '#e07858')], { gap: 4, empty: 0.2 });
+  },
+  surf: (o) => { // Tシャツ・浮き輪
+    room(o, '#e4f4f8', '#d8c090'); o.R(0, 21, o.ww, 1, O); const C = ['#f0c030', '#40b8d8', '#f07080', WHITE];
+    for (let a = 2, i = o.side; a + 9 < o.ww; i++, a += 12) { o.R(a, 17, 9, 3, C[i % 4]); o.R(a + 2, 11, 5, 9, C[i % 4]); o.R(a + 3, 15, 3, 1, i % 2 ? '#3a8ad0' : WHITE); }
+    pack(o, 3, [[7, (a, y) => { o.R(a + 1, y, 5, 7, '#e05a5a'); o.R(a, y + 1, 7, 5, '#e05a5a'); o.R(a + 2, y + 2, 3, 3, '#e4f4f8'); o.R(a + 3, y, 1, 2, WHITE); o.R(a + 3, y + 5, 1, 2, WHITE); }], boxy(o, 8, 4, '#3a8ad0', WHITE)], { gap: 5 });
+  },
+  kiosk: (o) => { // 新聞・おかし・飲みもの
+    room(o, '#f4ecd8');
+    if (!o.side) { for (let a = 2, i = 0; a + 4 < o.ww; a += 6, i++) { o.R(a, 5, 4, 8 - (i % 2) * 2, WHITE); o.R(a + 1, 9, 2, 1, O); } o.R(0, 3, o.ww, 4, '#5a80b8'); board(o, 14); pack(o, 16, [boxy(o, 6, 4, '#e05a4a', WHITE), boxy(o, 3, 6, '#f0c040'), boxy(o, 5, 3, '#6ab070')], { gap: 4, empty: 0.2 }); }
+    else { board(o, 11); pack(o, 13, [[2, (a, y) => bottle(o, a, y, '#5a9a5a', 6)], [2, (a, y) => bottle(o, a, y, '#e0883a', 6)], [3, (a, y) => o.R(a, y, 3, 4, '#5a80c8')]], { gap: 3 }); pack(o, 3, [[7, (a, y) => { o.R(a, y, 7, 4, WOOD_L); o.R(a + 1, y + 4, 2, 2, '#e05a4a'); o.R(a + 4, y + 4, 2, 1, '#f0c040'); }], boxy(o, 5, 6, '#ee8098', WHITE)], { gap: 3, empty: 0 }); }
+  },
+};
+SCENES.kaisen = SCENES.fish;
