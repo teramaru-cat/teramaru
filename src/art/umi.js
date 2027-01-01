@@ -1,4 +1,4 @@
-// みなみの うみべの 小物の 絵（新しい 版）：ヤシの木
+// みなみの うみべの 小物の 絵（新しい 版）：ヤシの木・パラソル
 // きまりは art/machi.js と 同じ。足もとの 当たり判定は 前の 絵と 同じ（1ドット 約5.5cm）
 
 import { makeCanvas, shade } from '../core/renderer.js';
@@ -46,4 +46,27 @@ export function palmNew() {
   for (const a of [[26, 9, 9, 7], [17, 2, 17, 6]]) for (const s of [-1, 1]) x.drawImage(frond(W, H, 28, 14, s, ...a, false), 0, 0);
   for (const [a, b] of [[24, 18], [30, 18], [27, 21]]) stamp(x, ['.oo.', 'obbo', 'obbo', '.oo.'], a, b, { o: '#4e3422', b: '#8f6238' });
   return { img: c, ox: tx(H - 1) + 1, oy: H - 1, solid: { w: 8, h: 4 } };
+}
+
+// ---- パラソル ---- c1・c2：しまの 色。ぼうの 根もとは 砂を もって ある
+const POLE = '#f2eee2', SAND = '#d4b87c';
+function parasolPole(R, cx, y, h) { // cx：まん中 2ドットの 左がわ
+  R(cx - 1, y, 4, h, dk(POLE)); R(cx, y, 2, h, POLE);
+  const b = y + h; R(cx - 3, b - 3, 8, 1, '#a88c54'); R(cx - 5, b - 2, 12, 2, '#a88c54'); R(cx - 2, b - 2, 6, 1, SAND); R(cx - 4, b - 1, 10, 1, SAND);
+}
+export const PARASOL_COLORS = { parasol: ['#e0665a', '#fbf4e6'], parasolB: ['#4a98cc', '#fbf4e6'], parasolC: ['#5fae7c', '#f4cc5c'] };
+// よこから 見た 形：7まいの 布・なみの 形の すそ
+export function parasolNew(id = 'parasol') {
+  const [c1, c2] = PARASOL_COLORS[id];
+  const W = 46, H = 46, [c, x] = makeCanvas(W, H), R = pen(x), L = 19;
+  parasolPole(R, 22, 14, H - 14);
+  const [k, q] = makeCanvas(W, H), P = pen(q);
+  for (let b = 3; b <= L + 2; b++) for (let a = 0; a < W; a++) {
+    const h = 21.5 * Math.sqrt(1 - Math.min(1, Math.max(0, (L - b) / (L - 2))) ** 2), d = a + 0.5 - W / 2; if (Math.abs(d) > h) continue;
+    const th = (Math.asin(Math.max(-1, Math.min(1, d / h))) / Math.PI + 0.5) * 7, n = Math.min(6, Math.floor(th)), f = th - n;
+    if (b > L - 1 + Math.round(3 * Math.sin(Math.PI * f))) continue; // すその なみ
+    P(a, b, 1, 1, n % 2 ? c2 : c1);
+  }
+  edge(k, dk(c1)); x.drawImage(k, 0, 0); R(22, 0, 2, 3, dk(c1));
+  return { img: c, ox: W / 2, oy: H - 1, solid: { w: 4, h: 3 } };
 }
