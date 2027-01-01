@@ -319,6 +319,10 @@ export default {
   },
 
   intro: {
+    onedari: ['You got {n} hearts!', 'Now you can beg someone nearby', 'If it works, they play with you', 'for more score and more time!'],
+    onedariTouch: ['Press and hold Teramaru', 'Slide toward someone', 'Let go to beg!'],
+    onedariKey: ['Hold the OK key', 'Pick someone with the arrows', 'Let go of OK to beg!'],
+    onedariRate: ['The % is your chance of success', 'More hearts, better chance', 'Begging uses up all your hearts'],
     water: ['From here on, you need water', 'Touch a water spot to drink', "Go too long without it and you'll faint"],
     strays: ['Other cats are around', "Teramaru doesn't like cats. Can't get close", "You can't Teramaring people near a cat"],
     food: ['Teramaring gets you food', 'Eating fills your tummy and slows you down'],

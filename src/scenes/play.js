@@ -135,7 +135,9 @@ export class PlayScene {
     this.boss = this.stage.boss === 'oyabun' ? new OyabunBattle(this) : this.stage.boss === 'yokozuna' ? new YokozunaBattle(this) : this.stage.boss === 'sakuya' ? new SakuyaBattle(this) : this.stage.boss === 'sakuyaSummit' ? new SakuyaSummit(this) : this.stage.boss === 'renshu' ? new PunchPractice(this) : this.stage.boss ? new BossBattle(this) : null;
     // そのステージで初めて出てくる しくみ の「あそびかた」（はじめて遊ぶときだけ。読んでいる間は時間が止まる）
     const seen = game.save.seenIntro ?? [];
-    this.intro = this.stage.intro && !seen.includes(this.stage.id) ? { pages: this.stage.intro, i: 0, t: 0 } : null;
+    this.intro = this.stage.intro && !seen.includes(this.stage.id) ? { key: this.stage.id, pages: this.stage.intro, i: 0, t: 0 } : null;
+    // おねだりの あそびかた：はじめて TP が たまった ときに 1回だけ（ふつうは 1-1。seenIntro の 'onedari'。?fresh=onedari で もう一度）
+    this.teachOnedari = this.rules.onedari && !game.tryKamatte && !seen.includes('onedari');
   }
 
   enter() { input.releaseAll(); audio.music('play'); this.feverMusic = false; }
@@ -279,6 +281,7 @@ export class PlayScene {
       return;
     }
     if (this.state.timeLeft <= 0) { this.startEnding(); return; }
+    if (this.teachOnedari && this.canOnedari()) { this.startOnedariIntro(); return; }
 
     if (input.hit(KEY.pause)) { this.openPause(); return; }
     if (this.game.debug) this.debugKeys();
@@ -1417,20 +1420,30 @@ export class PlayScene {
   // ---- 描画 ----
 
   // ---- はじめての しくみ の あそびかた ----
+  // はじめて おねだり できるように なった ところで、時間を 止めて 説明する
+  startOnedariIntro() {
+    this.teachOnedari = false;
+    this.cat.stop();
+    this.hintT = 8; // 読みおわった あとも、やりかたを 下に 少し 長く 出す
+    const how = input.lastDevice === 'keyboard' ? 'onedariKey' : 'onedariTouch';
+    this.intro = { key: 'onedari', pages: ['onedari', how, 'onedariRate'], i: 0, t: 0, wait: 1.2 }; // あるいている 指の つづきで とばさない よう 長めに まつ
+    audio.sfx('sparkle');
+  }
+
   updateIntro(dt) {
     const it = this.intro;
     it.t += dt;
     let next = input.hit(KEY.confirm);
     for (const p of input.fresh()) { p.role = 'none'; next = true; }
     // ボス戦の セリフの すぐ あとに 出る ときは、セリフを おくる タップの つづきで とばして しまわない よう 長めに まつ（2026-12-25 ユーザー：はやく きえて 読めない）
-    if (!next || it.t < (this.boss ? 1.2 : 0.4)) return;
+    if (!next || it.t < (it.i === 0 && it.wait ? it.wait : this.boss ? 1.2 : 0.4)) return;
     audio.sfx('ui');
     it.i++;
     it.t = 0;
     if (it.i >= it.pages.length) {
       this.intro = null;
       const sv = this.game.save;
-      sv.seenIntro = [...new Set([...(sv.seenIntro ?? []), this.stage.id])];
+      sv.seenIntro = [...new Set([...(sv.seenIntro ?? []), it.key])];
       save(sv);
       input.releaseAll();
     }
@@ -1440,7 +1453,7 @@ export class PlayScene {
     const it = this.intro;
     ctx.fillStyle = 'rgba(20,12,8,0.4)';
     ctx.fillRect(0, 0, screen.W, screen.H);
-    const lines = [...tr(`intro.${it.pages[it.i]}`)];
+    const lines = [...tr(`intro.${it.pages[it.i]}`, { n: BAL.onedari.minTp })];
     drawHowTo(ctx, lines, 52);
     const more = it.pages.length > 1 ? ` (${it.i + 1}/${it.pages.length})` : '';
     const go = (input.lastDevice === 'keyboard' ? tr('intro.nextKey') : tr('intro.nextTouch')) + more;
