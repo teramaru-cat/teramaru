@@ -12,7 +12,7 @@ import { tozanguchiProp, lavaRockProp, okumiyaProp, yamagoyaProp, resthouseProp,
 import { kitchenCarProp, subwayEntranceProp, TAIYAKI_GOODS, SOFT_GOODS } from './skytree.js';
 import { subwayEntranceNew } from './solamachi.js';
 import { yataiNew, kitchenCarNew, gachaNew, craneGameNew, vendingNew, mailboxNew, bicycleNew, busStopNew, streetLampNew, clockPoleNew, standSignNew, chochinNew, tourouNew, toriiNew } from './komono.js';
-import { swingNew, slideNew, sandboxNew, jungleGymNew, pipesNew, fountainNew } from './yugu.js';
+import { swingNew, slideNew, sandboxNew, jungleGymNew, pipesNew, fountainNew, benchNew } from './yugu.js';
 import { softenProps } from './fuchi.js';
 import { gateRoof } from './tatemono.js';
 import { MACHI, treeNew, hedgeNew, flowerpotNew } from './machi.js';
@@ -1008,13 +1008,13 @@ function bridgeRail(L = 64) {
 
 // ベンチで ねている よっぱらい（よるの はんかがい）：ベンチの 上に あおむけ（頭は 向かって 左）。目を とじている
 function benchSleeper(look) {
-  const bench = makeBench().img;
+  const bench = (MACHI.on ? benchNew() : makeBench()).img;
   const p = makePerson(look);
   const px = p.getContext('2d');
   const skin = look.skin;
   for (const ex of [4, 8]) { px.fillStyle = skin; px.fillRect(ex, 8, 2, 2); px.fillStyle = INK; px.fillRect(ex, 9, 2, 1); } // とじた 目
   const [c, x] = makeCanvas(32, 24);
-  x.drawImage(bench, 2, 8);
+  x.drawImage(bench, 2, 24 - bench.height);
   x.save(); x.translate(1, 3 + p.width); x.rotate(-Math.PI / 2); x.drawImage(p, 0, 0); x.restore();
   return { img: c, ox: 16, oy: 23, solid: { w: 26, h: 5 } };
 }
@@ -1240,6 +1240,6 @@ export function buildProps() {
     ...Object.fromEntries([0, 1, 2, 3, 4, 5].map((k) => [k ? `gacha${k + 1}` : 'gacha', gachaNew(k)])),
   });
   // 公園の 遊具（art/yugu.js）
-  if (MACHI.on) Object.assign(PROPS, { swing: swingNew(), slide: slideNew(), sandbox: sandboxNew(), jungleGym: jungleGymNew(), pipes: pipesNew(), fountain: fountainNew() });
+  if (MACHI.on) Object.assign(PROPS, { swing: swingNew(), slide: slideNew(), sandbox: sandboxNew(), jungleGym: jungleGymNew(), pipes: pipesNew(), fountain: fountainNew(), bench: benchNew() });
   if (MACHI.on) softenProps(PROPS); // ふちを 新しい 背景に そろえる（art/fuchi.js）
 }

@@ -6,6 +6,8 @@ import { box, E } from './people.js'; // 関数は描くときに使う（読み
 import { shade } from '../core/renderer.js';
 import { isZooType, drawZooLeg, drawZooBody } from './zoo.js'; // うえのの 動物園の 動物
 import { drawRoboLeg, drawRoboBody } from './akiba.js'; // あきはばらの 店番の ロボット
+import { MACHI } from './machi.js';
+import { drawBenchLeg, drawBenchBody } from './yugu.js'; // ベンチ（新しい 絵）
 
 const INK = '#2a1d17';
 
@@ -309,6 +311,7 @@ export function drawAnimalLeg(ctx, look, leg, x, y, lift) {
     ctx.fillRect(E(x) - 4, E(fy) - 2, 8, 2);
   } else if (look.type === 'bench') {
     const top = gy - 50;
+    if (MACHI.on) { drawBenchLeg(ctx, x, fy, top, far); return; }
     box(ctx, x - 3, top, 6, fy - top, far ? '#3a3a3a' : '#4a4a4a');
   }
 }
@@ -365,6 +368,7 @@ export function drawAnimalBody(ctx, look, cx, bx, by, GROUND) {
       ctx.fillRect(E(bxk - 18), E(g - 44 + peck), 2, 2); // 目
     });
   } else if (look.type === 'bench') {
+    if (MACHI.on) { drawBenchBody(ctx, x, gy); return; }
     // 背もたれと座面（てらまるは座面の下をくぐれる）
     box(ctx, x - 44, gy - 92, 6, 42, '#3a3a3a');
     box(ctx, x + 38, gy - 92, 6, 42, '#3a3a3a');

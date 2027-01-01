@@ -8,6 +8,8 @@ import { makePerson, makeShafuRun, makeSunbather, makeCrouch, makeBigPerson, mak
 import { makePortrait, makeBigBack } from './portrait.js';
 import { TARGETS } from '../data/targets.js';
 import { ANIMAL_ROWS, ANIMAL_HD_ROWS } from './animals.js';
+import { MACHI } from './machi.js';
+import { benchNew } from './yugu.js';
 import { ZOO, makeZooAnimal, makeZooAnimalHD } from './zoo.js';
 import { bossSprites } from './bosscat.js';
 import { dress, wearPal, itemRows } from './wear.js';
@@ -1664,6 +1666,7 @@ export function buildSprites() {
       SPR.people[id] = makeRobo();
       SPR.animalsHD = { ...SPR.animalsHD, [id]: makeRoboHD() };
     }
+    else if (id === 'bench' && MACHI.on) { const b = benchNew('paw').img; SPR.people[id] = [b, b]; } // 公園の にくきゅう ベンチ（art/yugu.js）
     else if (ANIMAL_ROWS[id]) SPR.people[id] = ANIMAL_ROWS[id].frames.map((rows) => makeSprite(rows, ANIMAL_ROWS[id].pal));
     // かまって画面の 大きい絵（細かいドット。そのまま 1倍で 出す）
     if (ANIMAL_HD_ROWS[id]) SPR.animalsHD = { ...SPR.animalsHD, [id]: ANIMAL_HD_ROWS[id].frames.map((rows) => Object.assign(makeSprite(rows, ANIMAL_HD_ROWS[id].pal), { hd: true })) };

@@ -125,3 +125,37 @@ export function fountainNew() {
   });
   return { img: frames[0], frames, ox: 28, oy: 46, solid: { w: 48, h: 18 }, reach: { dy: -10, rx: 29, ry: 15 } };
 }
+
+// ---- ベンチ ---- 上から 見おろす 向きで、すわる ところに 奥行きを つける
+// flat：町の 置物（せもたれなし。木の 板と コンクリートの 台）
+// paw：公園の、てらまりんぐの 相手（水色の にくきゅう）。アップも 同じ デザイン（足の あいだを てらまるが とおるので 高い）
+const WOOD = '#c48a54', SEAT = '#dca874', SKY = '#86bcd8', SKYL = '#aed8ea', PIPE = '#e4e6e4';
+// 左 はんぶん（右は はんてん）。d：板の ふち w：板 s：すわる 面 k・i：足 e：おくの 足
+const ROWS = {
+  flat: ['.ddddddddddddd', 'dsssssssssssss', 'dsssssssssssss', 'dwwwwwwwwwwwww', 'dsssssssssssss', 'dsssssssssssss', 'dwwwwwwwwwwwww', 'dwwwwwwwwwwwww', '.ddddddddddddd', '...kiiiik.....', '...kiiiik.....', '...kiiiik.....', '...kkkkkk.....'],
+  paw: ['..dddddddddddd', '.dwwwwwwwwwwpw', 'dwwwwwwwwwpwpw', 'dwwwwwwwwwpwww', 'dwwwwwwwwwwwpp', 'dwwwwwwwwwwppp', '.dwwwwwwwwwwpp', '.ddddddddddddd', 'dsssssssssssss', 'dsssssssssssss', 'dsssssssssssss', 'dwwwwwwwwwwwww', '.ddddddddddddd', '...kikek......', '...kikek......', '...kikkk......', '...kkk........'],
+};
+const PALS = {
+  flat: { d: dk(WOOD), w: WOOD, s: SEAT, k: CONC_D, i: CONC },
+  paw: { d: dk(SKY), w: SKY, s: SKYL, p: '#fff8ec', k: dk(PIPE), i: PIPE, e: shade(PIPE, -0.2) },
+};
+export function benchNew(style = 'flat') {
+  const rows = ROWS[style], [c, x] = makeCanvas(28, rows.length);
+  stamp(x, rows.map((r) => r + [...r].reverse().join('')), 0, 0, PALS[style]);
+  return { img: c, ox: 14, oy: rows.length - 1, solid: { w: 26, h: 5 } };
+}
+// アップ（1ドット＝2）。far：おくの 足
+const E2 = (v) => Math.round(v / 2) * 2;
+const flat2 = (ctx, x, y, w, h, col) => { ctx.fillStyle = col; ctx.fillRect(E2(x), E2(y), w, h); };
+const ink2 = (ctx, x, y, w, h, col, cut = 0) => { // cut：かどを おとす
+  flat2(ctx, x - 2 + cut, y - 2, w + 4 - cut * 2, h + 4, dk(col)); if (cut) flat2(ctx, x - 2, y - 2 + cut, w + 4, h + 4 - cut * 2, dk(col));
+  flat2(ctx, x + cut, y, w - cut * 2, h, col); if (cut) flat2(ctx, x, y + cut, w, h - cut * 2, col);
+};
+export function drawBenchLeg(ctx, x, fy, top, far) { ink2(ctx, x - 2, top, 4, fy - top - 2, far ? shade(PIPE, -0.2) : PIPE); }
+export function drawBenchBody(ctx, x, gy) {
+  const P = '#fff8ec';
+  ink2(ctx, x - 64, gy - 102, 128, 32, SKY, 4);
+  flat2(ctx, x - 6, gy - 86, 12, 8, P); flat2(ctx, x - 4, gy - 88, 8, 2, P); flat2(ctx, x - 4, gy - 78, 8, 2, P); // にくきゅう
+  for (const [a, y] of [[-12, -90], [8, -90], [-6, -96], [2, -96]]) flat2(ctx, x + a, gy + y, 4, 6, P);
+  ink2(ctx, x - 66, gy - 66, 132, 18, SKYL, 2); flat2(ctx, x - 66, gy - 52, 132, 4, SKY);
+}
