@@ -64,6 +64,7 @@ export class RingingScene {
     this.placed = false;
     this.stun = 0;
     this.immune = 0;
+    this.topPush = 0; // 上の はしで 上へ 押しつづけている 秒数
     this.result = null;
     this.fx = new Effects();
     this.pauseBtn = new Button('pause', '', { icon: 'pause', pad: 6 });
@@ -178,7 +179,10 @@ export class RingingScene {
     if (this.play.thirsty()) { this.result = 'faint'; this.setPhase('out'); return; }
 
     const c = this.cat;
-    if (!this.dohyo && (c.x < -8 || c.x > screen.W + 8 || c.y > screen.H + 14)) { // 土俵では 出る 前に おしだし
+    // 上は 服の 手前で 止まるので、そこで 上へ 押しつづけたら 抜ける（ふれただけ・よろけて 押されただけでは 抜けない）
+    this.topPush = c.y <= this.TOP + 3 && mv.y < -0.5 ? this.topPush + dt : 0;
+    const offTop = this.topPush >= BAL.ring.topExit;
+    if (!this.dohyo && (offTop || c.x < -8 || c.x > screen.W + 8 || c.y > screen.H + 14)) { // 土俵では 出る 前に おしだし
       this.result = 'abort';
       audio.sfx('lose');
       this.target.cooldown = BAL.ring.abortCooldown;
@@ -1022,7 +1026,8 @@ export class RingingScene {
 
     if (this.play.tutorial && (this.phase === 'play' || this.phase === 'in')) {
       // チュートリアル：ズームインしたら、てらまりんぐのやり方を上に出しつづける
-      drawHowTo(ctx, tr('tutorial.howToRing'), 44);
+      // 1人目は まわりかた、2人目は とちゅうで やめる やりかた
+      drawHowTo(ctx, tr(this.play.tutorial.charmed === 0 ? 'tutorial.howToRing' : 'tutorial.howToLeave'), 44);
     } else if (this.phase === 'play' && this.pt < 3.5) {
       drawText(ctx, tr('ring.hint1'), W / 2, H - 22, { font: 'small', color: UI.ink, outline: UI.white, align: 'center' });
       drawText(ctx, tr(this.play.boss?.practice ? 'renshu.hint' : this.dohyo ? 'yokozuna.hint' : this.sakura ? 'sakuya.hint' : 'ring.hint2'), W / 2, H - 12, { font: 'small', color: UI.ink, outline: UI.white, align: 'center' });
