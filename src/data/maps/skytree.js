@@ -60,7 +60,7 @@ export const SKYTREE = {
     // 街灯（道路ぞい）と 爪とぎ（電柱）
     ...[5, 20, 35].map((c) => ({ type: 'streetLamp', ...at(c, 20), y: 20 * T + 12 })),
     { type: 'scratch', ...at(14, 20), y: 20 * T + 12 },
-    { type: 'scratch', ...at(8, 24), y: 24 * T + 12 },
+    { type: 'scratch', ...at(6, 24), y: 24 * T + 12 },
     // 川ぞいの 木
     ...[3, 12, 20, 36, 44].map((c) => ({ type: 'tree', ...at(c, 24), y: 24 * T + 14 })),
     // 水飲み・猫砂

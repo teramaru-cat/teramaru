@@ -70,7 +70,7 @@ export const YUKIGUNI = {
     // 爪とぎ（電柱）
     { type: 'scratch', ...at(1, 14), y: 14 * T + 12 },
     { type: 'scratch', ...at(33, 14), y: 14 * T + 12 },
-    { type: 'scratch', ...at(57, 20), y: 20 * T + 12 },
+    { type: 'scratch', ...at(55, 20), y: 20 * T + 12 },
     { type: 'scratch', ...at(20, 30), y: 30 * T + 12 },
     // 水飲み
     { type: 'water', ...at(24, 9) },

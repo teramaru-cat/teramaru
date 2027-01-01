@@ -34,7 +34,7 @@ export const AKICHI = {
     ...[[3, 9], [40, 9], [3, 22], [40, 22], [12, 23], [31, 8], [26, 22]].map(([c, r]) => ({ type: 'tree', ...at(c, r) })),
     // 爪とぎ（電柱）
     { type: 'scratch', ...at(9, 6), y: 6 * T + 12 },
-    { type: 'scratch', ...at(35, 6), y: 6 * T + 12 },
+    { type: 'scratch', ...at(32, 6), y: 6 * T + 12 },
     { type: 'scratch', ...at(21, 24), y: 24 * T + 12 },
     // 水飲み
     { type: 'water', ...at(6, 14) },

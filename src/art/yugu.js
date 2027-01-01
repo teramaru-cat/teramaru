@@ -159,3 +159,24 @@ export function drawBenchBody(ctx, x, gy) {
   for (const [a, y] of [[-12, -90], [8, -90], [-6, -96], [2, -96]]) flat2(ctx, x + a, gy + y, 4, 6, P);
   ink2(ctx, x - 66, gy - 66, 132, 18, SKYL, 2); flat2(ctx, x - 66, gy - 52, 132, 4, SKY);
 }
+
+// ---- つめとぎの 柱 ---- 下に 麻ひもを まいて ある（ひもの 高さは てらまるが のびて とどく ところ）
+const ROPE = '#e6cf98', ROPE_D = '#c4a468';
+function rope(R, cx, y, h) { // まん中 cx（2ドットの 左がわ）・はば 8
+  const D = dk(ROPE);
+  R(cx - 4, y, 10, h, D); R(cx - 3, y - 1, 8, h + 2, D); R(cx - 3, y, 8, h, ROPE);
+  for (let j = 2; j < h; j += 3) R(cx - 3, y + j, 8, 1, ROPE_D);
+  for (const [a, b, n] of [[-1, 4, 4], [1, 3, 5], [3, 5, 4]]) R(cx + a, y + b, 1, n, D); // つめの あと
+  for (const [a, b] of [[-5, 5], [6, 9], [-5, h - 3]]) R(cx + a, y + b, 1, 2, ROPE_D); // ほつれ
+}
+// コンクリートの 電柱：うで木と がいし・変圧器・番号の 札
+export function scratchNew() {
+  const [c, x] = makeCanvas(28, 72), R = pen(x), b = (a, y, w, h, col) => { R(a, y, w, h, dk(col)); R(a + 1, y + 1, w - 2, h - 2, col); }, ST = '#8e98a4', WH = '#f4f2ea', P = '#c4c0b6';
+  b(11, 0, 6, 72, P);
+  for (const [y, w] of [[5, 26], [12, 20]]) { for (const d of [w / 2 - 3, w / 2 - 8]) for (const a of [14 + d, 12 - d]) { R(a - 1, y - 4, 4, 4, dk(WH)); R(a, y - 3, 2, 3, WH); } b(14 - w / 2, y, w, 3, ST); }
+  for (const a of [3, 17]) { b(a, 19, 8, 12, ST); R(a + 1, 22, 6, 1, dk(ST)); R(a + 3, 17, 2, 2, dk(ST)); }
+  for (const [a, y] of [[9, 36], [17, 40], [9, 44], [17, 48]]) R(a, y, 2, 1, dk(ST)); // 足場の ボルト
+  R(12, 35, 4, 8, '#4a86b8'); R(13, 37, 2, 1, WH); R(13, 39, 2, 1, WH);
+  rope(R, 13, 53, 16);
+  return { img: c, ox: 14, oy: 71, solid: { w: 6, h: 4 } };
+}

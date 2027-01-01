@@ -12,7 +12,7 @@ import { tozanguchiProp, lavaRockProp, okumiyaProp, yamagoyaProp, resthouseProp,
 import { kitchenCarProp, subwayEntranceProp, TAIYAKI_GOODS, SOFT_GOODS } from './skytree.js';
 import { subwayEntranceNew } from './solamachi.js';
 import { yataiNew, kitchenCarNew, gachaNew, craneGameNew, vendingNew, mailboxNew, bicycleNew, busStopNew, streetLampNew, clockPoleNew, standSignNew, chochinNew, tourouNew, toriiNew } from './komono.js';
-import { swingNew, slideNew, sandboxNew, jungleGymNew, pipesNew, fountainNew, benchNew } from './yugu.js';
+import { swingNew, slideNew, sandboxNew, jungleGymNew, pipesNew, fountainNew, benchNew, scratchNew } from './yugu.js';
 import { softenProps } from './fuchi.js';
 import { gateRoof } from './tatemono.js';
 import { MACHI, treeNew, hedgeNew, flowerpotNew } from './machi.js';
@@ -1240,6 +1240,6 @@ export function buildProps() {
     ...Object.fromEntries([0, 1, 2, 3, 4, 5].map((k) => [k ? `gacha${k + 1}` : 'gacha', gachaNew(k)])),
   });
   // 公園の 遊具（art/yugu.js）
-  if (MACHI.on) Object.assign(PROPS, { swing: swingNew(), slide: slideNew(), sandbox: sandboxNew(), jungleGym: jungleGymNew(), pipes: pipesNew(), fountain: fountainNew(), bench: benchNew() });
+  if (MACHI.on) Object.assign(PROPS, { swing: swingNew(), slide: slideNew(), sandbox: sandboxNew(), jungleGym: jungleGymNew(), pipes: pipesNew(), fountain: fountainNew(), bench: benchNew(), scratch: scratchNew() });
   if (MACHI.on) softenProps(PROPS); // ふちを 新しい 背景に そろえる（art/fuchi.js）
 }
