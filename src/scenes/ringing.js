@@ -10,6 +10,7 @@
 
 import { screen, shade } from '../core/renderer.js';
 import { input, KEY } from '../core/input.js';
+import { save } from '../core/save.js';
 import { audio } from '../core/audio.js';
 import { drawText, textWidth } from '../core/text.js';
 import { Button, panel } from '../core/ui.js';
@@ -64,6 +65,8 @@ export class RingingScene {
     this.placed = false;
     this.stun = 0;
     this.immune = 0;
+    // 「やめる やりかた」は 本番の はじめての 1回だけ（seenIntro の 'leave'。?fresh=leave で もう一度）
+    this.teachLeave = !play.tutorial && !play.boss && !(game.save.seenIntro ?? []).includes('leave');
     this.topPush = 0; // 上の はしで 上へ 押しつづけている 秒数
     this.result = null;
     this.fx = new Effects();
@@ -825,6 +828,11 @@ export class RingingScene {
   }
 
   finish() {
+    if (this.teachLeave) {
+      const sv = this.game.save;
+      sv.seenIntro = [...new Set([...(sv.seenIntro ?? []), 'leave'])];
+      save(sv);
+    }
     this.game.scenes.pop();
     this.play.onRingingEnd(this.target, this.result === 'win', this.result);
   }
@@ -1026,8 +1034,10 @@ export class RingingScene {
 
     if (this.play.tutorial && (this.phase === 'play' || this.phase === 'in')) {
       // チュートリアル：ズームインしたら、てらまりんぐのやり方を上に出しつづける
-      // 1人目は まわりかた、2人目は とちゅうで やめる やりかた
-      drawHowTo(ctx, tr(this.play.tutorial.charmed === 0 ? 'tutorial.howToRing' : 'tutorial.howToLeave'), 44);
+      drawHowTo(ctx, tr('tutorial.howToRing'), 44);
+    } else if (this.teachLeave && (this.phase === 'play' || this.phase === 'in')) {
+      // 本番で はじめての てらまりんぐ（ふつうは 1-1）：とちゅうで やめる やりかたを 上に 出しつづける
+      drawHowTo(ctx, tr('tutorial.howToLeave'), 44);
     } else if (this.phase === 'play' && this.pt < 3.5) {
       drawText(ctx, tr('ring.hint1'), W / 2, H - 22, { font: 'small', color: UI.ink, outline: UI.white, align: 'center' });
       drawText(ctx, tr(this.play.boss?.practice ? 'renshu.hint' : this.dohyo ? 'yokozuna.hint' : this.sakura ? 'sakuya.hint' : 'ring.hint2'), W / 2, H - 12, { font: 'small', color: UI.ink, outline: UI.white, align: 'center' });
