@@ -71,7 +71,7 @@ export const HANKAGAI = {
     { type: 'vending', ...at(34, 25) }, // 横断歩道の 前は あける
     // 爪とぎ（電柱）
     { type: 'scratch', ...at(1, 7), y: 7 * T + 12 },
-    { type: 'scratch', ...at(47, 7), y: 7 * T + 12 },
+    { type: 'scratch', ...at(47, 6), y: 6 * T + 8 }, // バーと おでん屋の あいだの 道を ふさがない ところ
     { type: 'scratch', ...at(11, 25), y: 25 * T + 12 },
     { type: 'scratch', ...at(46, 25), y: 25 * T + 12 },
     // 水飲み

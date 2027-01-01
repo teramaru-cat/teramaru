@@ -85,8 +85,8 @@ export const KUIDAORE = {
     // 橋の らんかん（橋の 左右の はし。川の 上下を おおう。絵は 足もとが 下の まん中）
     ...[13 * T - 3, 17 * T + 3, 42 * T - 3, 46 * T + 3].map((x) => ({ type: 'bridgeRail', x, y: 19 * T + 8 })),
     // 自転車
-    { type: 'bicycle', ...at(28, 32) },
-    { type: 'bicycle', ...at(30, 32) },
+    { type: 'bicycle', ...at(28, 32), x: 28 * T }, // 左へ よせて、右を 通れるように
+    { type: 'bicycle', ...at(30, 32), x: 30 * T },
   ],
   start: at(30, 10),
   hospital: at(7, 33),
