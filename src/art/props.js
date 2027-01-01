@@ -11,6 +11,8 @@ import { craneGameProp, gachaProp, CRANE_COLORS } from './akiba.js';
 import { tozanguchiProp, lavaRockProp, okumiyaProp, yamagoyaProp, resthouseProp, monumentProp, sokkojoProp, dakeProp, sakuraTreeProp } from './fuji.js';
 import { kitchenCarProp, subwayEntranceProp, TAIYAKI_GOODS, SOFT_GOODS } from './skytree.js';
 import { subwayEntranceNew } from './solamachi.js';
+import { yataiNew, kitchenCarNew, gachaNew, craneGameNew, vendingNew, mailboxNew, bicycleNew, busStopNew, streetLampNew, clockPoleNew, standSignNew, chochinNew, tourouNew, toriiNew } from './komono.js';
+import { softenProps } from './fuchi.js';
 import { gateRoof } from './tatemono.js';
 import { MACHI, treeNew, hedgeNew, flowerpotNew } from './machi.js';
 import { tr } from '../i18n/index.js';
@@ -1227,4 +1229,14 @@ export function buildProps() {
     pillar: pillarProp(), // デパートの はしら（下に 麻ひも。爪とぎ）
     paperCup: paperCupProp(), // 水の 入った 紙コップ（ウォーターサーバーを 売る 人が 床に おく）
   });
+  // 街の 小物は 新しい 絵に（art/komono.js）
+  if (MACHI.on) Object.assign(PROPS, {
+    vending: vendingNew(), mailbox: mailboxNew(), bicycle: bicycleNew(), busStop: busStopNew(), clockPole: clockPoleNew(), streetLamp: streetLampNew(),
+    chochin: chochinNew(), tourou: tourouNew(), torii: toriiNew(), standSign: standSignNew('#f070c0'), standSignB: standSignNew('#40d8f0'),
+    yatai: yataiNew('yakitori', YATAI.yakitori), yataiRamen: yataiNew('ramen', YATAI.ramen), yataiOden: yataiNew('oden', YATAI.oden), yataiAmazake: yataiNew('amazake', YATAI.amazake), yataiTakoyaki: yataiNew('takoyaki', YATAI.takoyaki), yataiKakigori: yataiNew('kakigori', YATAI.kakigori),
+    yataiTaiyaki: kitchenCarNew('#f0a040', tr('sign.taiyaki'), 'taiyaki'), yataiSoftcream: kitchenCarNew('#f4b4cc', tr('sign.softcream'), 'softcream'),
+    ...Object.fromEntries(Object.entries(CRANE_COLORS).map(([k, o]) => [k, craneGameNew(o)])),
+    ...Object.fromEntries([0, 1, 2, 3, 4, 5].map((k) => [k ? `gacha${k + 1}` : 'gacha', gachaNew(k)])),
+  });
+  if (MACHI.on) softenProps(PROPS); // ふちを 新しい 背景に そろえる（art/fuchi.js）
 }
