@@ -201,3 +201,77 @@ export function kasetsuToilet(n = 5) {
   }
   return { img: c, ox: W >> 1, oy: H - 1, solid: { w: W - 2, h: 12 } };
 }
+
+// 登山口の 看板：こげ茶の 板 2まいに 白い 文字、丸太の 柱（五合目の「富士山表口五合目・標高 2400M」）
+export function tozanguchiNew(line1, line2) {
+  const w1 = textWidth(line1, 'small') + 12, w2 = textWidth(line2, 'small') + 12, W = Math.max(48, w1, w2) + (Math.max(48, w1, w2) % 2), H = 40, [c, x] = makeCanvas(W, H), R = pen(x), m = W / 2, B = '#5c4c48', L = '#a08a74';
+  for (const a of [m - 24, m + 19]) { R(a, 8, 5, 32, dk(L)); R(a + 1, 8, 3, 31, L); R(a + 2, 30, 1, 4, '#86705c'); R(a + 1, 36, 1, 3, '#86705c'); }
+  for (const [y, t, w] of [[0, line1, W], [15, line2, w2 + (w2 % 2)]]) {
+    const a = m - w / 2; R(a, y, w, 13, dk(B)); R(a + 1, y + 1, w - 2, 11, B); // 板と 木目
+    for (let i = a + 3, k = 0; i < a + w - 8; i += 9 + (hash(k, y) % 8), k++) R(i, y + (k % 2 ? 1 : 11), 4 + (hash(k, y + 5) % 4), 1, '#4c3e3c');
+    drawText(x, t, m, y + 2, { font: 'small', color: '#f4f0e6', align: 'center' });
+  }
+  return { img: c, ox: m, oy: 39, solid: { w: W - 4, h: 4 } };
+}
+
+// 溶岩の 岩：ごつごつの 黒っぽい 岩（red は 赤茶の 岩）。小さい あなと ひびが ある
+const ROCKS = {
+  big: [['......ooooo...........', '....oobbbbboo.........', '...obbbbpbbbbo..ooo...', '..obbpbbbbbbcbooabbo..', '..obbbbbbcbcbbbbbbbbo.', '.obbabbbbbcbbbbbpbbbo.', '.obbbbbbbcbbbpbbbbabbo', 'obpbbbpbbcbbbbbbbbbbbo', 'obbbbbbbcbbabbbbcbbbbo', 'obbabbbbcbbbbbbcbbpbbo', 'obbbbbbbbbbbpbbcbbbbbo', 'obbbpbbbbbbbbbbbbbbbo.', '.ooobbbboobbbbbooobbo.', '....oooo..ooooo...oo..'],
+    ['.............oooo.....', '..........ooobbbbo....', '.........obbbbpbbbo...', '...ooo..obbbbbbbbbbo..', '..obbbooobbabbbbcbbo..', '.obbpbbbbcbbbbbcbbbbo.', '.obbbbbbcbbbpbbcbbabo.', 'obbbabbbcbbbbbbbbbbbo.', 'obbbbbbbbcbbbbabbbpbbo', 'obpbbbbabbcbbbbbbbbbbo', 'obbbbbbbbbcbbpbbbcbbbo', '.obbbbpbbbbbbbbbcbbbbo', '.oobbbbbooobbbbbbboobo', '...ooooo...ooooooo..o.']],
+  small: [['....oooo......', '..oobbbbo.....', '.obbbpbbboo...', '.obabbbcbbbo..', 'obbbbbcbbpbbo.', 'obpbbbcbbbbbo.', 'obbbbbbbbabbbo', '.obboobbbbbbo.', '..oo..oooooo..'],
+    ['.......ooo....', '.....oobbbo...', '..ooobbbpbbo..', '.obbbbbcbbbbo.', '.obpbbcbbabbo.', 'obbbbbcbbbbbbo', 'obbabbbbbpbbbo', 'obbbbbbboobbo.', '.ooooooo..oo..']],
+};
+export function lavaRockNew(size) {
+  const pal = (b) => ({ o: shade(b, -0.5), b, c: shade(b, -0.28), p: shade(b, -0.28), a: shade(b, 0.2) });
+  const make = (rows, b) => { const [c, x] = makeCanvas(rows[0].length, rows.length); stamp(x, rows, 0, 0, pal(b)); return { img: c, ox: rows[0].length >> 1, oy: rows.length - 1, solid: { w: rows[0].length - 2, h: 4 } }; };
+  const variants = [make(ROCKS[size][0], '#645458'), make(ROCKS[size][1], '#7a4c46')];
+  return { ...variants[0], variants };
+}
+
+// 剣ヶ峰の 石碑：黒い 石の 四角い 柱が 丸い 石に のっている。本物の 大きさ（人の 背くらい）なので、「日本最高峰富士山剣ヶ峰」の うち「剣ヶ峰」だけ（2027-01-01 ユーザー）。右の 小さい 白い 柱は 三角点の しるし
+export function sekihiNew() {
+  const tall = 30, W = 40, H = tall + 6, [c, x] = makeCanvas(W, H), R = pen(x), m = W / 2, S = '#56585c', D = '#26282c';
+  for (const [y, w] of [[0, 16], [1, 20], [2, 22], [3, 24], [4, 24], [5, 22]]) { R(m - w / 2, H - 6 + y, w, 1, '#55504c'); if (y && y < 5) R(m - w / 2 + 1, H - 6 + y, w - 2, 1, '#9a938b'); } R(m - 8, H - 3, 3, 1, '#7d766f'); R(m + 5, H - 2, 3, 1, '#7d766f');
+  R(m - 4, 0, 8, 1, D); R(m - 6, 1, 12, tall + 1, D); R(m - 4, 1, 8, 1, '#8c9094'); R(m - 5, 2, 10, tall - 1, S); R(m - 5, 2, 10, 1, '#74787c');
+  [...'剣ヶ峰'].forEach((ch, i) => drawText(x, ch, m, 4 + i * 9, { font: 'small', color: '#eceadf', align: 'center' }));
+  R(m + 14, H - 11, 5, 11, '#77736c'); R(m + 15, H - 10, 3, 9, '#f2f0ea'); R(m + 16, H - 8, 1, 2, '#55504c'); R(m + 16, H - 5, 1, 2, '#55504c');
+  return { img: c, ox: m, oy: H - 1, solid: { w: 22, h: 6 } };
+}
+
+// 旧富士山測候所（いまは 人の いない 観測所）：溶岩の 石がきの 上に、銀色の 波板の たてもの・レーダーの あった まるい 台・こげ茶の 低い たてもの・白い アンテナ
+export function sokkojoNew() {
+  const W = 104, H = 72, [c, x] = makeCanvas(W, H), R = pen(x), S = '#bcc0c0', SD = '#9aa0a2', SK = '#5a6064', B = '#6a4e46', BK = '#38282a';
+  // レーダーの あった まるい 台（上は 平ら）
+  for (const [y, h, w] of [[0, 1, 30], [1, 2, 38], [3, 17, 42]]) R(75 - w / 2, y, w, h, SK);
+  R(61, 1, 28, 1, '#8e9496'); R(57, 2, 36, 1, '#8e9496'); R(55, 4, 40, 4, S); R(55, 8, 40, 6, '#4e4648'); R(55, 14, 40, 6, SD); for (let a = 61; a < 94; a += 7) { R(a, 4, 1, 4, SD); R(a, 8, 1, 6, '#6e6668'); R(a, 14, 1, 6, SK); }
+  // 銀色の 波板の たてもの・太陽電池・戸
+  R(50, 18, 52, 36, SK); R(51, 19, 50, 35, S); for (let a = 53; a < 101; a += 3) R(a, 21, 1, 33, SD); R(50, 18, 52, 3, SK); R(51, 19, 50, 1, '#dfe2e0');
+  R(84, 26, 14, 16, '#24344c'); R(85, 27, 12, 14, '#3f68a0'); for (const a of [88, 92]) R(a + 1, 27, 1, 14, '#6e94c0'); for (const b of [31, 36]) R(85, b, 12, 1, '#6e94c0');
+  R(60, 35, 12, 19, SK); R(61, 36, 10, 18, '#8a9094'); R(63, 38, 6, 5, GLASS); R(68, 46, 1, 2, '#3a3e42');
+  // こげ茶の 低い たてもの・えんとつ・ならんだ 太陽電池
+  R(16, 32, 35, 22, BK); R(17, 33, 33, 21, B); R(15, 30, 36, 3, SK); R(16, 31, 34, 1, '#dfe2e0'); ribs(R, 20, 34, 28, 6, 4, '#573e38');
+  for (const a of [21, 31, 41]) { R(a, 24, 2, 7, SK); R(a - 1, 23, 4, 3, SK); R(a, 24, 2, 1, '#dfe2e0'); }
+  R(18, 41, 31, 9, '#24344c'); for (let i = 0; i < 5; i++) { R(19 + i * 6, 42, 5, 3, '#3f68a0'); R(19 + i * 6, 46, 5, 3, '#3f68a0'); }
+  // 白い アンテナ（鉄の 足の 上）
+  for (let j = 0; j < 15; j++) { const d = 3 - Math.floor(j / 5); R(d, 31 + j, 14 - d * 2, 1, '#8a8e92'); if (j && j < 14) R(d + 1, 31 + j, 12 - d * 2, 1, '#f2f3f0'); }
+  R(1, 46, 2, 8, SK); R(11, 46, 2, 8, SK); R(1, 49, 12, 1, SK); for (let i = 0; i < 4; i++) { R(3 + i, 46 + i, 1, 1, SK); R(10 - i, 46 + i, 1, 1, SK); }
+  stones(R, 0, 53, W, 18, 41, ['#5e5256', '#6e5852', '#544a50', '#7a5650']);
+  return { img: c, ox: W / 2, oy: H - 2, solid: { w: W - 4, h: 16 } };
+}
+
+// 火口の ふちの 峰：赤茶の 砂れきの 山に、黒い 溶岩の がけと 灰色の 石。seed で ひとつずつ 形が ちがう
+export function dakeNew(big, seed) {
+  const W = big ? 72 : 50, H = big ? 38 : 27, [c, x] = makeCanvas(W, H), R = pen(x), side = hash(seed, 1) % 2 ? 1 : -1;
+  const px = W / 2 + side * (hash(seed, 2) % (big ? 8 : 5)), B = '#804a3c', K = '#4c4046', O = '#3e2622', top = [];
+  for (let a = 0, jag = 0, left = 0; a < W; a++) {
+    if (!left--) { left = 1 + (hash(a, seed + 3) % 4); jag = (hash(a, seed + 4) % 4) - 1; }
+    const t = a < px ? (px - a) / px : (a - px) / (W - px); top[a] = Math.max(0, Math.min(H - 2, Math.round((H - 4) * (t < 0.14 ? t * 0.4 : t - 0.084) * 1.09 + (t > 0.9 ? 1 : jag))));
+  }
+  for (let a = 0; a < W; a++) { const y = top[a], n = Math.max(top[a - 1] ?? H - 1, top[a + 1] ?? H - 1, y + 1); R(a, y, 1, H - y, B); R(a, y, 1, n - y, O); }
+  // 黒い 溶岩の がけ（上の ほう。片がわへ のびる）と たての ひび
+  for (let a = 2; a < W - 2; a++) { const d = (a - px) * side, len = W * 0.3; if (d < -W * 0.1 || d > len) continue; const y = Math.max(top[a - 1], top[a + 1], top[a] + 1), h = Math.max(0, Math.round((H * 0.34) * (1 - Math.max(0, d) / len * 0.6)) + (hash(a >> 1, seed + 6) % 4) - 1); const e = Math.min(H - 5, y + h); if (e <= y) continue; R(a, y, 1, e - y, hash(a, seed + 8) % 4 ? K : O); if (hash(a, seed + 9) % 3 === 0) R(a, y + 1, 1, 2, '#6a5c62'); }
+  // ちらばる 石・赤い 砂れき
+  for (let i = 0; i < (big ? 46 : 24); i++) { const a = 3 + (hash(i, seed + 11) % (W - 7)), y = 4 + (hash(i, seed + 12) % (H - 6)), t = Math.max(top[a - 1], top[a], top[a + 1], top[a + 2]); if (y < t + Math.round(H * 0.3)) continue; const k = i % 4; if (k === 0) { R(a, y, 3, 2, O); R(a, y, 2, 1, '#8c8284'); } else R(a, y, k === 1 ? 2 : 1, 1, ['', '#a0604c', '#5e362e', '#9a8c8a'][k]); }
+  for (let a = 3 + (hash(seed, 14) % 6); a < W - 7; a += 9 + (hash(a, seed + 13) % 13)) { const n = 3 + (hash(a, seed + 15) % 3); R(a, H - 3, n, 3, O); R(a + 1, H - 2, n - 2, 1, '#7a6c6e'); R(a, H - 3, 1, 1, B); } // すその 石
+  return { img: c, ox: W / 2, oy: H - 1, solid: { w: big ? 56 : 36, h: 8 } };
+}

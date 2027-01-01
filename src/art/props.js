@@ -15,7 +15,7 @@ import { yataiNew, kitchenCarNew, gachaNew, craneGameNew, vendingNew, mailboxNew
 import { swingNew, slideNew, sandboxNew, jungleGymNew, pipesNew, fountainNew, benchNew, scratchNew } from './yugu.js';
 import { palmNew, parasolNew, PARASOL_COLORS } from './umi.js';
 import { snowTreeNew, snowTreeBareNew, snowmanNew } from './yuki.js';
-import { okumiyaNew, toriiShiraki, fujikanNew, yubinkyokuNew, ginmeikanNew, yamagoyaNew, kusushiNew, kasetsuBaiten, kasetsuToilet } from './sanchou.js';
+import { okumiyaNew, toriiShiraki, fujikanNew, yubinkyokuNew, ginmeikanNew, yamagoyaNew, kusushiNew, kasetsuBaiten, kasetsuToilet, tozanguchiNew, lavaRockNew, sekihiNew, sokkojoNew, dakeNew } from './sanchou.js';
 import { softenProps } from './fuchi.js';
 import { gateRoof } from './tatemono.js';
 import { MACHI, treeNew, hedgeNew, flowerpotNew } from './machi.js';
@@ -1251,6 +1251,8 @@ export function buildProps() {
     okumiya: okumiyaNew(tr('sign.okumiya')), toriiShiraki: toriiShiraki(), fujikan: fujikanNew(tr('sign.fujikan')), yubinkyoku: yubinkyokuNew(tr('sign.yubin')),
     ginmeikan: ginmeikanNew(tr('sign.ginmeikan')), tokyoya: yamagoyaNew(tr('sign.tokyoya')), yamagoya: yamagoyaNew(tr('sign.yamagoya')), kusushi: kusushiNew(tr('sign.kusushi')),
     kasetsuBaiten: kasetsuBaiten(tr('sign.kiosk')), kasetsuToilet: kasetsuToilet(), // 五合目の 仮の 売店と トイレ
+    tozanguchi: tozanguchiNew(tr('sign.fujinomiyaguchi'), tr('sign.gogome2400')), lavaRock: lavaRockNew('big'), lavaRockS: lavaRockNew('small'), kengamine: sekihiNew(), sokkojo: sokkojoNew(),
+    ...Object.fromEntries(['Asahi', 'Izu', 'Joju', 'Hakusan', 'Mishima', 'Koma', 'Sengen', 'Kusushi'].map((k, i) => [`dake${k}`, dakeNew(i < 4, i + 1)])), // 火口の まわりの 峰（ひとつずつ 形が ちがう）
   });
   if (MACHI.on) softenProps(PROPS); // ふちを 新しい 背景に そろえる（art/fuchi.js）
 }

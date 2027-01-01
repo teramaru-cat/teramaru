@@ -73,14 +73,14 @@ export const OKUMIYA = {
     { type: 'tokyoya', ...foot(32, 13) },
     { type: 'torii', art: 'toriiShiraki', ...at(26, 13) },
     // 火口の ふちの 峰（ならびは じっさいの とおり。たてものに かさならない よう 少し ずらす）
-    { type: 'dakeS', ...foot(8, 44) }, // 三島岳（広場の 西）
-    { type: 'dakeS', ...foot(33, 43) }, // 駒ヶ岳（広場の 東）
-    { type: 'dakeS', ...foot(28, 38) }, // 浅間岳
-    { type: 'dake', ...foot(30, 35) }, // 朝日岳
-    { type: 'dake', ...foot(32, 24) }, // 伊豆岳
-    { type: 'dake', ...foot(33, 16) }, // 成就岳
-    { type: 'dakeS', ...foot(20, 7) }, // 久須志岳
-    { type: 'dake', ...foot(13, 3) }, // 白山岳
+    { type: 'dakeS', art: 'dakeMishima', ...foot(8, 44) }, // 三島岳（広場の 西）
+    { type: 'dakeS', art: 'dakeKoma', ...foot(33, 43) }, // 駒ヶ岳（広場の 東）
+    { type: 'dakeS', art: 'dakeSengen', ...foot(28, 38) }, // 浅間岳
+    { type: 'dake', art: 'dakeAsahi', ...foot(30, 35) }, // 朝日岳
+    { type: 'dake', art: 'dakeIzu', ...foot(32, 24) }, // 伊豆岳
+    { type: 'dake', art: 'dakeJoju', ...foot(33, 16) }, // 成就岳
+    { type: 'dakeS', art: 'dakeKusushi', ...foot(20, 7) }, // 久須志岳
+    { type: 'dake', art: 'dakeHakusan', ...foot(13, 3) }, // 白山岳
     { type: 'lavaRock', ...at(5, 8) }, // 雷岩
     ...[[2, 46], [10, 48], [33, 48], [1, 28], [35, 30], [2, 15], [34, 6], [18, 1], [8, 30]].map(([c, r], i) => ({ type: i % 2 ? 'lavaRockS' : 'lavaRock', ...at(c, r) })),
   ],
