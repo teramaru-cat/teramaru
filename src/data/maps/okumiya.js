@@ -51,7 +51,7 @@ export const OKUMIYA = {
     // 馬の背：広場の 西から 剣ヶ峰へ
     g.fill(5, 41, 9, 42, 'N');
     g.fill(4, 39, 6, 41, 'N');
-    g.fill(25, 11, 27, 13, 'N'); // 吉田口・須走口 頂上の まえ
+    g.fill(25, 10, 28, 13, 'N'); // 吉田口・須走口 頂上の まえ
   },
   crosswalks: [],
   centerLines: [],
@@ -62,14 +62,14 @@ export const OKUMIYA = {
     { type: 'yubinkyoku', ...foot(12, 41) },
     { type: 'fujikan', ...foot(17, 47) },
     { type: 'ginmeikan', ...foot(28, 47) },
-    { type: 'torii', ...at(22, 45) },
+    { type: 'torii', art: 'toriiShiraki', ...at(22, 45) },
     // 剣ヶ峰：旧測候所と 日本最高峰の 石碑
     { type: 'sokkojo', ...foot(4, 36) },
     { type: 'kengamine', ...foot(4, 39) },
     // 吉田口・須走口 頂上：久須志神社・東京屋・鳥居
     { type: 'kusushi', ...foot(28, 9) },
-    { type: 'tokyoya', ...foot(31, 12) },
-    { type: 'torii', ...at(29, 13) },
+    { type: 'tokyoya', ...foot(32, 13) },
+    { type: 'torii', art: 'toriiShiraki', ...at(26, 13) },
     // 火口の ふちの 峰（ならびは じっさいの とおり。たてものに かさならない よう 少し ずらす）
     { type: 'dakeS', ...foot(8, 44) }, // 三島岳（広場の 西）
     { type: 'dakeS', ...foot(33, 43) }, // 駒ヶ岳（広場の 東）
@@ -77,7 +77,7 @@ export const OKUMIYA = {
     { type: 'dake', ...foot(30, 35) }, // 朝日岳
     { type: 'dake', ...foot(32, 24) }, // 伊豆岳
     { type: 'dake', ...foot(33, 16) }, // 成就岳
-    { type: 'dakeS', ...foot(23, 7) }, // 久須志岳
+    { type: 'dakeS', ...foot(21, 7) }, // 久須志岳
     { type: 'dake', ...foot(13, 3) }, // 白山岳
     { type: 'lavaRock', ...at(5, 8) }, // 雷岩
     ...[[2, 46], [10, 48], [33, 48], [1, 28], [35, 30], [2, 15], [34, 6], [18, 1], [8, 30]].map(([c, r], i) => ({ type: i % 2 ? 'lavaRockS' : 'lavaRock', ...at(c, r) })),

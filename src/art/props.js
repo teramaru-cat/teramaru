@@ -15,6 +15,7 @@ import { yataiNew, kitchenCarNew, gachaNew, craneGameNew, vendingNew, mailboxNew
 import { swingNew, slideNew, sandboxNew, jungleGymNew, pipesNew, fountainNew, benchNew, scratchNew } from './yugu.js';
 import { palmNew, parasolNew, PARASOL_COLORS } from './umi.js';
 import { snowTreeNew, snowTreeBareNew, snowmanNew } from './yuki.js';
+import { okumiyaNew, toriiShiraki, fujikanNew, yubinkyokuNew, ginmeikanNew, yamagoyaNew, kusushiNew } from './sanchou.js';
 import { softenProps } from './fuchi.js';
 import { gateRoof } from './tatemono.js';
 import { MACHI, treeNew, hedgeNew, flowerpotNew } from './machi.js';
@@ -1245,5 +1246,10 @@ export function buildProps() {
   if (MACHI.on) Object.assign(PROPS, { swing: swingNew(), slide: slideNew(), sandbox: sandboxNew(), jungleGym: jungleGymNew(), pipes: pipesNew(), fountain: fountainNew(), bench: benchNew(), scratch: scratchNew() });
   if (MACHI.on) Object.assign(PROPS, { palmTree: palmNew(), ...Object.fromEntries(Object.keys(PARASOL_COLORS).map((k) => [k, parasolNew(k)])) }); // うみべの ヤシの木・パラソル（art/umi.js）
   if (MACHI.on) Object.assign(PROPS, { snowTree: snowTreeNew(), snowTreeBare: snowTreeBareNew(), snowman: snowmanNew() }); // ゆきの きたぐに（art/yuki.js）
+  // 富士山の 山頂の たてもの（art/sanchou.js）
+  if (MACHI.on) Object.assign(PROPS, {
+    okumiya: okumiyaNew(tr('sign.okumiya')), toriiShiraki: toriiShiraki(), fujikan: fujikanNew(tr('sign.fujikan')), yubinkyoku: yubinkyokuNew(tr('sign.yubin')),
+    ginmeikan: ginmeikanNew(tr('sign.ginmeikan')), tokyoya: yamagoyaNew(tr('sign.tokyoya')), yamagoya: yamagoyaNew(tr('sign.yamagoya')), kusushi: kusushiNew(tr('sign.kusushi')),
+  });
   if (MACHI.on) softenProps(PROPS); // ふちを 新しい 背景に そろえる（art/fuchi.js）
 }
