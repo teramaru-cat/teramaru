@@ -81,11 +81,11 @@ export const JUTAKU = {
     { type: 'bicycle', ...at(5, 8) },
     { type: 'bicycle', ...at(34, 8) },
     { type: 'bicycle', ...at(52, 10) },
-    { type: 'mailbox', ...at(25, 10) },
+    { type: 'mailbox', ...at(22, 10) },
     { type: 'mailbox', ...at(43, 15), y: 15 * T + 6 },
     { type: 'flowerpot', ...at(14, 8) },
     { type: 'flowerpot', ...at(29, 8) },
-    { type: 'vending', ...at(29, 16), y: 16 * T + 12 },
+    { type: 'vending', ...at(34, 16), y: 16 * T + 12 }, // 横断歩道の 出口を ふさがない
     // 左下の空き地
     { type: 'tree', ...at(3, 28) },
     { type: 'tree', ...at(12, 30) },

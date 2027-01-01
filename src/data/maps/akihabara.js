@@ -71,7 +71,7 @@ export const AKIHABARA = {
     { type: 'vending', ...at(26, 18) },
     { type: 'vending', ...at(39, 18) },
     { type: 'vending', ...at(24, 6) },
-    { type: 'vending', ...at(30, 25) },
+    { type: 'vending', ...at(23, 25) }, // 横断歩道の 前は あける
     // ベンチ
     ...[[44, 20], [55, 20], [24, 20]].map(([c, r]) => ({ type: 'bench', ...at(c, r) })),
     // 爪とぎ（電柱）

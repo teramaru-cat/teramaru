@@ -85,8 +85,8 @@ export const OTERA = {
     ...[[3, 14], [9, 16], [3, 20], [50, 14], [56, 16], [50, 21]].map(([c, r]) => ({ type: 'tree', ...at(c, r) })),
     ...[[12, 18], [47, 18]].map(([c, r]) => ({ type: 'flowerpot', ...at(c, r) })),
     // 自動販売機・自転車
-    { type: 'vending', ...at(8, 24) },
-    { type: 'vending', ...at(51, 24) },
+    { type: 'vending', ...at(6, 24) }, // 横断歩道の 前は あける
+    { type: 'vending', ...at(53, 24) },
     { type: 'bicycle', ...at(26, 32) },
     { type: 'bicycle', ...at(34, 32) },
   ],

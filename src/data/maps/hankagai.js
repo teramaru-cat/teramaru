@@ -68,7 +68,7 @@ export const HANKAGAI = {
     // 自動販売機（光る）
     { type: 'vending', ...at(24, 12) },
     { type: 'vending', ...at(57, 12) },
-    { type: 'vending', ...at(30, 25) },
+    { type: 'vending', ...at(34, 25) }, // 横断歩道の 前は あける
     // 爪とぎ（電柱）
     { type: 'scratch', ...at(1, 7), y: 7 * T + 12 },
     { type: 'scratch', ...at(47, 7), y: 7 * T + 12 },
