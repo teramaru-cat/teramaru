@@ -1,4 +1,4 @@
-// ゆきの きたぐにの 小物の 絵（新しい 版）：雪の 木
+// ゆきの きたぐにの 小物の 絵（新しい 版）：雪の 木・雪だるま
 // きまりは art/machi.js と 同じ。足もとの 当たり判定は 前の 絵と 同じ（1ドット 約5.5cm）
 
 import { makeCanvas } from '../core/renderer.js';
@@ -8,13 +8,13 @@ import { pen } from './machi.js';
 const SNOW = '#fafcff', SNOW_D = '#d3dfeb', SNOW_L = '#8499b0', LEAF = '#4b8a5c', LEAF_D = '#38704a', LEAF_L = '#234a34', BARK = '#8a6244', BARK_D = '#4e3526';
 const isSnow = (d, i) => d[i] > 200 && d[i + 2] > 225; // 雪の ドットか
 // 絵の 外がわに 1ドットの ふち（雪の まわりは 青い 灰色、ほかは line）
-function edge(c, line) {
+function edge(c, line, snow = SNOW_L) {
   const x = c.getContext('2d'), { width: W, height: H } = c, d = x.getImageData(0, 0, W, H).data;
   const at = (a, b) => (a >= 0 && b >= 0 && a < W && b < H && d[(b * W + a) * 4 + 3] > 0 ? (b * W + a) * 4 : -1);
   for (let b = 0; b < H; b++) for (let a = 0; a < W; a++) {
     if (at(a, b) >= 0) continue;
     const n = [at(a, b + 1), at(a + 1, b), at(a - 1, b), at(a, b - 1)].filter((i) => i >= 0); if (!n.length) continue;
-    x.fillStyle = n.every((i) => isSnow(d, i)) ? SNOW_L : line; x.fillRect(a, b, 1, 1);
+    x.fillStyle = n.every((i) => isSnow(d, i)) ? snow : line; x.fillRect(a, b, 1, 1);
   }
   return c;
 }
@@ -57,4 +57,15 @@ export function snowTreeBareNew() {
   const { c, R, m } = branchTree(52, 66, 5, { trunk: 40, col: BARK, line: BARK_D, w0: 6, split: [[46, 0.95, 12, 3], [41, 0.42, 12, 3], [39, 0, 11, 3]] });
   for (const [a, y] of [[-1, 48], [2, 53], [0, 57]]) R(m + a, y, 1, 3, '#6e4c34');
   return { img: c, ox: m + 1, oy: 65, solid: { w: 6, h: 4 } };
+}
+
+// ---- 雪だるま ---- 小さな 2つの 玉・点の 目・ほそい にんじん・まっすぐな 枝の 手・赤い バケツ
+const MAN_L = '#56667c', COAL = '#2f2d34', TWIG = '#6a4a2a', RED = '#d84a3a', RED_D = '#7e241c';
+const ball = (R, cx, cy, r, cut = 0) => { for (let d = -r; d <= r - cut; d++) { const h = Math.floor(Math.sqrt((r + 0.35) ** 2 - d * d)); R(cx - h, cy + d, h * 2 + 1, 1, SNOW); } };
+export function snowmanNew() {
+  const [c, x] = makeCanvas(23, 25), R = pen(x), [k, q] = makeCanvas(23, 25), P = pen(q);
+  ball(P, 11, 17, 6, 1); P(6, 21, 11, 2, SNOW); ball(P, 11, 9, 4); P(6, 22, 11, 1, SNOW_D); x.drawImage(edge(k, MAN_L, MAN_L), 0, 0);
+  R(1, 13, 5, 1, TWIG); R(17, 13, 5, 1, TWIG); for (const a of [0, 22]) R(a, 12, 1, 1, TWIG); for (const a of [2, 20]) R(a, 12, 1, 1, TWIG);
+  R(7, 1, 9, 5, RED_D); R(8, 2, 7, 3, RED); R(9, 8, 1, 1, COAL); R(13, 8, 1, 1, COAL); R(10, 10, 3, 1, '#f08a30'); R(11, 16, 1, 1, COAL); R(11, 19, 1, 1, COAL);
+  return { img: c, ox: 11, oy: 23, solid: { w: 12, h: 4 } };
 }
