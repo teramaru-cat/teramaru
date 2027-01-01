@@ -11,7 +11,7 @@ const METAL = '#a3acb8';
 const dark = (c) => shade(c, -0.45);
 
 // 1かいの 店先（高さ 36）：左右の ショーウィンドウ・まん中の 自動ドア・ひさし。ひさし：'shima'（しまの 布）| 'furiru'（まるい フリル）| 'ita'（色の 板）
-function storefront(x, b, px, w, bot, awn, door = GLASS) {
+export function storefront(x, b, px, w, bot, awn, door = GLASS) {
   const R = pen(x), cx = px + (w >> 1), top = bot - 36, WL = dark(b.wall), AL = shade(b.awning, -0.4);
   for (const s of [0, 1]) {
     const x0 = s ? cx + 11 : px + 5, ww = (s ? px + w - 5 : cx - 11) - x0;

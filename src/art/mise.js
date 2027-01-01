@@ -346,3 +346,14 @@ Object.assign(SCENES, {
     board(o, 15); if (o.side) { pack(o, 3, [cords, crt], { gap: 4, empty: 0 }); pack(o, 17, [keys, boxy(o, 6, 4, '#8a94a0')], { gap: 4, empty: 0 }); } else { pack(o, 3, [crt, cords], { gap: 4, empty: 0 }); pack(o, 17, [boxy(o, 7, 5, '#8a94a0', WHITE), keys], { gap: 5, empty: 0.1 }); }
   },
 });
+// ソラマチの スイーツの 店（art/solamachi.js）
+SCENES.sweets = (o) => { // ホールケーキ・ショートケーキ・シュークリーム・マカロン
+  room(o, '#fbe8dc', '#d8a8a0');
+  const hole = [12, (a, y) => { o.R(a, y, 12, 1, '#a9d2e4'); o.R(a + 5, y - 2, 2, 2, '#a9d2e4'); o.R(a + 1, y + 1, 10, 5, WHITE); o.R(a + 1, y + 3, 10, 1, '#ee8098'); for (const d of [2, 5, 8]) o.R(a + d, y + 6, 2, 2, '#d84a5a'); }];
+  const short = [6, (a, y) => { o.R(a, y, 6, 2, '#f4d088'); o.R(a, y + 2, 6, 1, WHITE); o.R(a, y + 3, 6, 1, '#f4d088'); o.R(a, y + 4, 6, 1, WHITE); o.R(a + 2, y + 5, 2, 2, '#d84a5a'); }];
+  const choux = [6, (a, y) => { o.R(a, y, 6, 2, '#d89848'); o.R(a, y + 2, 6, 1, WHITE); o.R(a + 1, y + 3, 4, 2, '#d89848'); }];
+  const maca = [4, (a, y) => { ['#f4a0b8', '#9ac870', '#c8a0dc'].forEach((c, i) => { o.R(a, y + i * 2, 4, 2, c); o.R(a + 1, y + i * 2, 2, 1, WHITE); }); }];
+  o.R(0, 0, o.ww, 5, '#e890b0'); o.R(0, 5, o.ww, 1, WHITE); board(o, 14);
+  if (o.side) { pack(o, 6, [short, choux, maca], { gap: 3, empty: 0 }); pack(o, 16, [boxy(o, 7, 5, '#e890b0', WHITE), boxy(o, 5, 4, '#9ac8b8', WHITE)], { gap: 4, empty: 0.1 }); }
+  else { hole[1](3, 8); pack(o, 6, [short, maca, choux], { x0: 18, gap: 3, empty: 0 }); pack(o, 16, [choux, maca, boxy(o, 8, 5, '#f0c860', WHITE)], { gap: 4, empty: 0.1 }); }
+};

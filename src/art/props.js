@@ -10,6 +10,7 @@ import { zooFenceProp, zoomonProp, swanBoatProp, boatDockProp } from './ueno.js'
 import { craneGameProp, gachaProp, CRANE_COLORS } from './akiba.js';
 import { tozanguchiProp, lavaRockProp, okumiyaProp, yamagoyaProp, resthouseProp, monumentProp, sokkojoProp, dakeProp, sakuraTreeProp } from './fuji.js';
 import { kitchenCarProp, subwayEntranceProp, TAIYAKI_GOODS, SOFT_GOODS } from './skytree.js';
+import { subwayEntranceNew } from './solamachi.js';
 import { gateRoof } from './tatemono.js';
 import { MACHI, treeNew, hedgeNew, flowerpotNew } from './machi.js';
 import { tr } from '../i18n/index.js';
@@ -1202,7 +1203,7 @@ export function buildProps() {
     // スカイツリーの ふもと（art/skytree.js）：キッチンカー（yatai〇〇 なので 前に お店の 人が 立つ）と 押上駅の 入口
     yataiTaiyaki: kitchenCarProp('#f0a040', tr('sign.taiyaki'), TAIYAKI_GOODS),
     yataiSoftcream: kitchenCarProp('#f6c8d8', tr('sign.softcream'), SOFT_GOODS),
-    subway: subwayEntranceProp(tr('sign.oshiage')),
+    subway: (MACHI.on ? subwayEntranceNew : subwayEntranceProp)(tr('sign.oshiage')),
     // 富士山（art/fuji.js）：五合目の 登山口の 看板・レストハウス・岩、山頂の 奥宮・山小屋
     tozanguchi: tozanguchiProp(tr('sign.fujinomiyaguchi'), tr('sign.gogome2400')),
     resthouse: resthouseProp(tr('sign.resthouse')),
