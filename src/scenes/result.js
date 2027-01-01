@@ -118,7 +118,7 @@ export class ResultScene {
     }
     const id = this.menu.update();
     if (id === 'again') this.game.startPlay(this.stageId);
-    if (id === 'select') this.game.toStageSelect();
+    if (id === 'select') this.game.toStageSelect(this.unlocked?.id ?? this.stageId);
   }
 
   // 内訳が1行出るごとにピッ、総合スコアが出たらベスト更新の音

@@ -33,7 +33,7 @@ const game = {
   // ステージ選択から 入る：まえに あそぶ ところ（prelude。よこづなの まえの スカイツリー）が あれば そこから
   startStage(stageId) { this.startPlay(STAGES[stageId]?.prelude ?? stageId); },
   toTitle() { this.scenes.replace(new TitleScene(this)); },
-  toStageSelect() { this.scenes.replace(new StageSelectScene(this)); },
+  toStageSelect(id) { this.scenes.replace(new StageSelectScene(this, id)); },
   toShop() { this.scenes.replace(new ShopScene(this)); },
   toArchive() { this.scenes.replace(new ArchiveScene(this)); },
 };

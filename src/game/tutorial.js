@@ -152,9 +152,10 @@ export class Tutorial {
     const sv = game.save;
     const id = this.play.stageId;
     if (!sv.cleared.includes(id)) sv.cleared.push(id);
-    for (const st of newlyOpened(id, 0, sv)) sv.unlocked.push(st.id);
+    const opened = newlyOpened(id, 0, sv);
+    for (const st of opened) sv.unlocked.push(st.id);
     save(sv);
-    game.toStageSelect();
+    game.toStageSelect(opened[0]?.id ?? id);
   }
 
   // ---- 描画（プレイ画面の上に重ねる） ----

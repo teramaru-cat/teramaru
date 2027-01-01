@@ -17,7 +17,7 @@ import { tr } from '../i18n/index.js';
 const ALL = AREAS.flatMap((a) => a.stages.map((s) => s.id)); // すべてのステージ（並び順）
 
 export class StageSelectScene {
-  constructor(game) {
+  constructor(game, at = null) { // at：カーソルを 合わせる ステージ（あそんだ あとは その ステージか、いま 開いた ステージ）
     this.game = game;
     this.t = 0;
     this.shake = 0;
@@ -27,6 +27,7 @@ export class StageSelectScene {
     // チュートリアルがまだなら、そこから
     const tut = ALL.find((id) => STAGES[id].tutorial && this.isOpen(id));
     if (tut && !game.save.cleared.includes(tut)) this.sel = tut;
+    if (ALL.includes(at) && this.isOpen(at)) this.sel = at;
     this.backBtn = new Button('back', tr('select.back'), { font: 'small', pad: 6 });
     this.prevBtn = new Button('prev', '', { icon: 'left', pad: 6 });
     this.nextBtn = new Button('next', '', { icon: 'right', pad: 6 });
