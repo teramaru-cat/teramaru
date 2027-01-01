@@ -15,7 +15,7 @@ import { yataiNew, kitchenCarNew, gachaNew, craneGameNew, vendingNew, mailboxNew
 import { swingNew, slideNew, sandboxNew, jungleGymNew, pipesNew, fountainNew, benchNew, scratchNew } from './yugu.js';
 import { palmNew, parasolNew, PARASOL_COLORS } from './umi.js';
 import { snowTreeNew, snowTreeBareNew, snowmanNew } from './yuki.js';
-import { okumiyaNew, toriiShiraki, fujikanNew, yubinkyokuNew, ginmeikanNew, yamagoyaNew, kusushiNew } from './sanchou.js';
+import { okumiyaNew, toriiShiraki, fujikanNew, yubinkyokuNew, ginmeikanNew, yamagoyaNew, kusushiNew, kasetsuBaiten, kasetsuToilet } from './sanchou.js';
 import { softenProps } from './fuchi.js';
 import { gateRoof } from './tatemono.js';
 import { MACHI, treeNew, hedgeNew, flowerpotNew } from './machi.js';
@@ -1250,6 +1250,7 @@ export function buildProps() {
   if (MACHI.on) Object.assign(PROPS, {
     okumiya: okumiyaNew(tr('sign.okumiya')), toriiShiraki: toriiShiraki(), fujikan: fujikanNew(tr('sign.fujikan')), yubinkyoku: yubinkyokuNew(tr('sign.yubin')),
     ginmeikan: ginmeikanNew(tr('sign.ginmeikan')), tokyoya: yamagoyaNew(tr('sign.tokyoya')), yamagoya: yamagoyaNew(tr('sign.yamagoya')), kusushi: kusushiNew(tr('sign.kusushi')),
+    kasetsuBaiten: kasetsuBaiten(tr('sign.kiosk')), kasetsuToilet: kasetsuToilet(), // 五合目の 仮の 売店と トイレ
   });
   if (MACHI.on) softenProps(PROPS); // ふちを 新しい 背景に そろえる（art/fuchi.js）
 }
