@@ -52,6 +52,8 @@ export const OKUMIYA = {
     g.fill(5, 41, 9, 42, 'N');
     g.fill(4, 39, 6, 41, 'N');
     g.fill(25, 10, 28, 13, 'N'); // 吉田口・須走口 頂上の まえ
+    g.fill(22, 8, 23, 9, 'N'); // お鉢めぐりの 道は 久須志神社の 左から まえへ（かどが せまくて 通れなかった。2027-01-01 ユーザー）
+    g.fill(22, 10, 24, 11, 'N');
   },
   crosswalks: [],
   centerLines: [],
@@ -77,7 +79,7 @@ export const OKUMIYA = {
     { type: 'dake', ...foot(30, 35) }, // 朝日岳
     { type: 'dake', ...foot(32, 24) }, // 伊豆岳
     { type: 'dake', ...foot(33, 16) }, // 成就岳
-    { type: 'dakeS', ...foot(21, 7) }, // 久須志岳
+    { type: 'dakeS', ...foot(20, 7) }, // 久須志岳
     { type: 'dake', ...foot(13, 3) }, // 白山岳
     { type: 'lavaRock', ...at(5, 8) }, // 雷岩
     ...[[2, 46], [10, 48], [33, 48], [1, 28], [35, 30], [2, 15], [34, 6], [18, 1], [8, 30]].map(([c, r], i) => ({ type: i % 2 ? 'lavaRockS' : 'lavaRock', ...at(c, r) })),
