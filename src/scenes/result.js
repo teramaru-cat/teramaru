@@ -171,7 +171,7 @@ export class ResultScene {
         drawMixed(ctx, [tr('result.coins'), `+${this.sc.coins}`, tr('result.mai')], lx + 10, py + 107, UI.ink);
         if (this.unlocked) {
           // 新しいステージが開いた
-          const msg = tr('result.opened', { name: this.unlocked.name });
+          const msg = tr('result.opened', { name: this.unlocked.title });
           const mw = textWidth(msg, 'small') + 10;
           const mx = px + Math.round((pw - mw) / 2);
           panel(ctx, mx, py + 119, mw, 13, Math.floor(this.t * 3) % 2 ? '#ffe8b8' : '#fff6e0');

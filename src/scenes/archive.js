@@ -154,7 +154,7 @@ export class ArchiveScene {
     const f = FINDS.find((q) => q.id === id);
     const open = (st) => (this.game.debug ? isReady(st) : isOpen(st, this.game.save));
     if (f?.get) return open(f.get.stage) ? tr(`archive.how.${f.get.how}`) : tr('archive.whereLocked');
-    const names = (f?.stages ?? []).filter(open).map((st) => STAGES[st].name);
+    const names = (f?.stages ?? []).filter(open).map((st) => STAGES[st].title);
     if (!names.length) return tr('archive.whereLocked');
     const sep = tr('archive.whereSep');
     for (let k = names.length; k > 0; k--) {

@@ -153,7 +153,7 @@ export class StageSelectScene {
 
     // 番号（2-1 など）と名前
     drawText(ctx, st.label, cx, y + 5, { font: 'small', color: open ? (st.boss ? UI.red : UI.orangeD) : '#8a8278', align: 'center' });
-    drawText(ctx, st.name, cx, y + 16, { font: 'small', color: ink, align: 'center' });
+    drawText(ctx, st.title, cx, y + 16, { font: 'small', color: ink, align: 'center' });
 
     // 絵：開いていれば街を小さく。開いていなければカギ、作っていなければ「？」
     const iy = y + 28;
@@ -162,7 +162,7 @@ export class StageSelectScene {
     ctx.fillStyle = UI.ink;
     ctx.fillRect(x + 5, iy - 1, iw + 2, ih + 2);
     if (open) {
-      const town = getTown(b.id);
+      const town = getTown(st.cardTown);
       ctx.save();
       ctx.imageSmoothingEnabled = true; // 縮めるときだけなめらかに
       ctx.drawImage(town.preview, x + 6, iy, iw, ih); // 小物も のせた 絵（town.js）
@@ -198,11 +198,11 @@ export class StageSelectScene {
       const u = st.unlock;
       if (u.score == null) {
         // 点数のいらない条件（チュートリアルのあと など）：「〜を クリア」
-        drawText(ctx, STAGES[u.after].name, cx, by, { font: 'small', color: '#6a6258', align: 'center' });
+        drawText(ctx, STAGES[u.after].title, cx, by, { font: 'small', color: '#6a6258', align: 'center' });
         drawText(ctx, tr('select.unlockClear'), cx, by + 10, { font: 'small', color: '#6a6258', align: 'center' });
         return;
       }
-      drawText(ctx, tr('select.unlockAt', { name: STAGES[u.after].name }), cx, by, { font: 'small', color: '#6a6258', align: 'center' });
+      drawText(ctx, tr('select.unlockAt', { name: STAGES[u.after].title }), cx, by, { font: 'small', color: '#6a6258', align: 'center' });
       const need = u.score ?? 0;
       const tw = digitsWidth(String(need)) + 2 + textWidth(tr('select.points'), 'small');
       drawDigits(ctx, need, cx - Math.round(tw / 2), by + 11, { color: '#6a6258' });

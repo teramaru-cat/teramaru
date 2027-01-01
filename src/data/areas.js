@@ -286,6 +286,9 @@ AREAS.forEach((area, ai) => {
   Object.defineProperty(area, 'name', { get: () => tr(`area.${area.id}`) }); // 名前は i18n
   area.stages.forEach((st, si) => {
     Object.defineProperty(st, 'name', { get: () => tr(`stage.${st.id}`) });
+    // ステージ選択・「ひらいた！」などに 出す 名前と 絵：ボスの ステージは だれが 出るか わからない ように、場所の 名前と さいしょに 着く 街（2027-01-01 ユーザー：ネタバレを ひかえる）
+    Object.defineProperty(st, 'title', { get: () => (st.boss ? tr(`place.${st.id}`) : st.name) });
+    st.cardTown = st.prelude ?? st.id;
     st.area = area;
     st.areaNo = ai; // チュートリアルがエリア0（てらまるのいえ＝0-1）、きんじょがエリア1（じゅうたくち＝1-1）
     st.no = si + 1;

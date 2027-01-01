@@ -494,6 +494,7 @@ export default {
   },
 
   area: { tutorial: 'チュートリアル', kinjo: 'きんじょ', machinaka: 'まちなか', tokyo: 'とうきょう', nippon: 'にっぽん たび' },
+  place: { bossneko: 'うらの あきち', oyabun: 'よるの ひろば', yokozuna: 'スカイツリー', fujisan: 'ふじさん' }, // ステージ選択に 出す ボスの ステージの 名前（ネタバレしない）
   stage: { home: 'てらまるのいえ', jutaku: 'じゅうたくち', park: 'こうえん', shotengai: 'しょうてんがい', bossneko: 'ボスねこ', ekimae: 'えきまえ', otera: 'あさくさ', depato: 'デパート', hankagai: 'よるの はんかがい', oyabun: 'おやおやおやぶん', ueno: 'うえの', akihabara: 'あきはばら', yukiguni: 'ゆきの きたぐに', kuidaore: 'くいだおれ どおり', umibe: 'みなみの うみべ', yokozuna: 'どすこい よこづな', renshu: 'パンチの れんしゅう', skytree: 'スカイツリー', fujisan: 'ふじさん', gogome: 'ふじさん 5ごうめ', sancho: 'ふじさん ちょうじょう' },
 
   // ターゲットの種類ごとのふつうの言葉（targets.js の KINDS）

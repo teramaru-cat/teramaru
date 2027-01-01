@@ -481,6 +481,7 @@ export default {
   },
 
   area: { tutorial: 'Tutorial', kinjo: 'Neighborhood', machinaka: 'Downtown', tokyo: 'Tokyo', nippon: 'Japan Trip' },
+  place: { bossneko: 'Vacant Lot', oyabun: 'Night Plaza', yokozuna: 'Skytree', fujisan: 'Mt. Fuji' }, // Boss stages on the select screen (no spoilers)
   stage: { home: "Teramaru's House", jutaku: 'Homes', park: 'Park', shotengai: 'Shops', bossneko: 'Boss Cat', ekimae: 'Station', otera: 'Asakusa', depato: 'Department Store', hankagai: 'Night Town', oyabun: 'Oyaoya Oyabun', ueno: 'Ueno', akihabara: 'Akihabara', yukiguni: 'Snow Country', kuidaore: 'Food Street', umibe: 'Southern Beach', yokozuna: 'Dosukoi Yokozuna', renshu: 'Punch Practice', skytree: 'Skytree', fujisan: 'Mt. Fuji', gogome: 'Mt. Fuji 5th Station', sancho: 'Mt. Fuji Summit' },
 
   kind: {
